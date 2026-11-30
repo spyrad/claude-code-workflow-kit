@@ -245,37 +245,33 @@ NIEMALS angefasst.
 
 <!--
 CLAUDE.md Pflege-Richtlinien:
-- Diese Datei wird in JEDE Conversation geladen — schlank halten (<150 Zeilen)
-- Bei architekturrelevanten Aenderungen (neue Routes, Schemas, Patterns, Configs)
-  die betroffene CLAUDE.md im gleichen Commit mitaktualisieren
-- Details gehoeren in Sub-CLAUDE.md (pro Repo), nicht hier
+- Diese Datei wird in JEDE Conversation geladen; schlank halten — die Groesse prueft `/dtb:project-health`
+- Leitsatz: nur, was der Agent nicht mit einem Befehl selbst findet — kein Ordner-Baum,
+  keine Datei- oder Routen-Liste; das liefern Verzeichnis-Listing und Suche aktueller als jede Karte
+- Details gehoeren in Sub-CLAUDE.md (pro Repo), nicht hier — der Leitsatz gilt dort genauso
 - Keine Redundanz: Root verweist auf Sub-CLAUDE.md, dupliziert keine Inhalte
 - Sub-CLAUDE.md werden nur geladen wenn im jeweiligen Verzeichnis gearbeitet wird
 -->
 
 ## Project Context
 
-[1-2 Saetze: Was ist das Projekt?]
+[1-2 Saetze: Was ist das Projekt, fuer wen und wozu? Nicht hierher: Tech-Stack-Aufzaehlung oder Ordnerstruktur — beides steht in den Manifest-Dateien bzw. im Verzeichnis]
 
-## Repository Structure
+## Haltung / Prioritaeten
 
-[Ordner-Baum mit 1-Wort-Beschreibungen]
+[Was soll der Agent im Zweifel bevorzugen? z.B. „Lesbarkeit vor Kuerze", „lieber nachfragen als ein Datenformat aendern". Nicht hierher: allgemeine Coding-Regeln, die Linter-Konfiguration oder Coding-Rules schon tragen]
 
 ## Development Commands
 
-[Start, Test, Build Commands pro Repo]
+[Start, Test, Build Commands pro Repo — nur, was sich nicht aus den Manifest-Dateien ablesen laesst (Reihenfolge, noetige Umgebungsvariablen, Sonderaufrufe). Nicht hierher: jedes Script aus `package.json` abgeschrieben]
 
-## Architecture Overview
+## Glossar
 
-[1-2 Saetze pro Architektur-Aspekt, Verweis auf Sub-CLAUDE.md fuer Details]
+[Fachbegriffe, die im Code anders heissen — je Zeile „Fachbegriff = Name im Code". Nicht hierher: Begriffe, die im Code genauso heissen]
 
-## Important Gotchas
+## Gotchas
 
-[Projekt-spezifische Fallstricke]
-
-## Quick Reference
-
-[Entry Points, kritische Dateien]
+[Was ist schon einmal schiefgegangen und im Code nicht sichtbar? z.B. „Die Testdatenbank wird bei jedem Lauf geleert". Nicht hierher: eine Liste kritischer Dateien oder Einstiegspunkte — die findet eine Suche]
 
 <!-- BEGIN dtb -->
 ## DTB Workflow

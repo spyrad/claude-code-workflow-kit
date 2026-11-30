@@ -185,17 +185,15 @@ den Artefakten ab (Artefakt-Existenz + `## Progress`-Checkboxen) und pruefe:
 
 #### Check 6: CLAUDE.md Compliance
 
-**Root CLAUDE.md:**
-- Zaehle Zeilen → Warnung ab >160 Zeilen
+Prueft nur die Groesse der Root-CLAUDE.md — die Kostenart einer Datei, die in jede Session geladen
+wird. Grenze: **15 KB** (fest; die einzige Datei, in der die Zahl steht — die CLAUDE.md-Vorlage von
+`dtb:project-init` verweist hierher).
 
-**Entry Points:**
-- `{repos[backend].path}/src/main.py` existiert
-- `{repos[frontend].path}/src/main.tsx` existiert
-
-**Quick Reference — Critical Files:**
-- Lies die "Critical Backend Files" und "Critical Frontend Files" Sektionen
-- Pruefe ob jeder gelistete Pfad (relativ zum jeweiligen Repo) existiert
-- Warnung bei nicht gefundenen Pfaden
+- Groesse in Bytes messen: `wc -c < CLAUDE.md | tr -d ' '` (Projekt-Root); verglichen wird in Bytes, angezeigt in KB (/1024, eine Nachkommastelle)
+- Gemessen wird die ganze Datei inkl. DTB-Block (der Agent laedt die ganze Datei)
+- Bis 15 360 B (15 KB) → ✅, darueber → ⚠️, nie als Fehler — bewusst eine eigene Grenze, nicht die KB-Regel der Lektions-Schwelle (`dtb:lesson`) — eine grosse CLAUDE.md bricht nichts, sie kostet Kontext
+- Fehlt die Datei → ⚠️ keine Root-CLAUDE.md (kein Fehler, Check laeuft weiter)
+- Sub-CLAUDE.md prueft dieser Check nicht
 
 #### Check 7: Git-Status
 
@@ -338,9 +336,7 @@ Erstelle einen kompakten Report (max 80 Zeilen) im folgenden Format. Zeige Detai
 - ✅/⚠️ Letzter Session-Log: {Datum}
 
 ## CLAUDE.md
-- ✅/⚠️ Root: {N} Zeilen (Limit: 160)
-- ✅/❌ Entry Points: {Status}
-- ✅/⚠️ Quick Reference: {Status}
+- ✅/⚠️ Root: {{N} KB (Limit: 15) / keine Root-CLAUDE.md}
 
 ## Git
 - ✅/⚠️ {Repo}: `{Branch}` — letzter Commit vor {N}, {Changes}
