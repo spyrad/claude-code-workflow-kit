@@ -44,7 +44,7 @@ The `/dtb:*` skills form a German-language workflow system for managing developm
 Skills are designed to work together in a session lifecycle:
 1. **Start/Resume**: `workflow-resume` derives the active feature from artifacts (PLAN `## Progress`) and reads `WORKFLOW_STATUS.md` for context
 2. **Work**: Use `feature-plan` (one command from discovery to `plan.md`: writes `spec.md`, then runs `impl-plan` by reference; `nur-spec` stops after the spec), `debug-plan` for planning; small features can take the fast-track lane (`feature-fast`: one bundled pass instead of three interviews, artifacts and reviews unchanged); `implement` drives the plan phase by phase (3x3 rhythm + phase-end ritual: checkbox flips are gated by checkpoint criteria, the commit SHA is written back as verification evidence); `impl-review` checks the result across three dimensions (plan drift, craft, rules)
-3. **Save**: `workflow-checkpoint` writes a session log AND overwrites `WORKFLOW_STATUS.md` (status block generated from artifacts, context block manual); it also captures the urgent no-loss findings itself into `project-rules/lessons.md`/`INBOX-BEFUNDE.md`, following the steps of `dtb:lesson`/`dtb:idea`/`dtb:idea-triage` by reference (structure check on their section anchors, never a copy); without asking — step 0 writes directly and the confirmation lists every capture (each lesson with its shortened rule, correction via `dtb:lesson-curate`); ONE `Kontrollpunkt` at the end of step 1 asks only about possible duplicates and uncertain task matches, and is skipped when there are none; the checkpoint ends with `→ Weiter mit: /dtb:commit-and-push` instead of asking whether to commit
+3. **Save**: `workflow-checkpoint` writes a session log AND overwrites `WORKFLOW_STATUS.md` (status block generated from artifacts, context block manual); it also captures the urgent no-loss findings itself into `project-rules/lessons.md`/`INBOX-BEFUNDE.md`, following the steps of `dtb:lesson`/`dtb:idea`/`dtb:idea-triage` by reference (structure check on their section anchors, never a copy), without asking — step 0 writes directly and the confirmation lists every capture (each lesson with its shortened rule, correction via `dtb:lesson-curate`); ONE `Kontrollpunkt` at the end of step 1 asks only about possible duplicates and uncertain task matches, and is skipped when there are none; the checkpoint ends with `→ Weiter mit: /dtb:commit-and-push` instead of asking whether to commit
 4. **Next session**: `workflow-resume` picks up where the progress checkboxes left off — even without a checkpoint
 
 **Derived State principle:** Feature status is never maintained manually — it is derived
@@ -56,12 +56,12 @@ On conflict the artifact wins and the mismatch is reported. `IMPL_STATUS_*.md` i
 
 ### Skill Categories
 
-Details je Skill stehen in seiner Frontmatter (`description`, `pipeline`), Übersicht: `/dtb:pipeline-graph`. Neue Skills hier nur mit Namen eintragen — keine Erlaeuterung, kein Datum.
+Details je Skill stehen in `skills/dtb-<name>/SKILL.md`, Übersicht: `/dtb:pipeline-graph`. Neue Skills hier nur mit Namen eintragen — keine Erläuterung, kein Datum (gilt für die ganze Datei).
 
 - **Session lifecycle**: `workflow-checkpoint`, `workflow-resume`, `workflow-next`, `workflow-status`, `session-summary`, `no-loss-check`
 - **Idea management**: `idea`, `idea-review`, `idea-rank`, `idea-triage`
 - **Feature workflow**: `feature-discover`, `feature-plan`, `impl-plan`, `plan-review`, `implement`, `feature-fast`
-- **Bug workflow**: `bug-report`, `debug-plan`, `feature-start`, `task`
+- **Bug & task workflow**: `bug-report`, `debug-plan`, `feature-start`, `task`
 - **Project setup**: `project-init`, `project-health`, `project-team`, `generate-rules`
 - **Greenfield**: `opportunity-map`, `greenfield-prd`, `greenfield-roadmap`
 - **Maintenance**: `archive`, `kit-sync`, `migrate-change-folders`

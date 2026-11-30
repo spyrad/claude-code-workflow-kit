@@ -245,10 +245,10 @@ NIEMALS angefasst.
 
 <!--
 CLAUDE.md Pflege-Richtlinien:
-- Diese Datei wird in JEDE Conversation geladen; schlank halten — die Groesse prueft `/dtb:project-health` (Check 6)
+- Diese Datei wird in JEDE Conversation geladen; schlank halten — die Groesse prueft `/dtb:project-health`
 - Leitsatz: nur, was der Agent nicht mit einem Befehl selbst findet — kein Ordner-Baum,
   keine Datei- oder Routen-Liste; das liefern Verzeichnis-Listing und Suche aktueller als jede Karte
-- Details gehoeren in Sub-CLAUDE.md (pro Repo), nicht hier
+- Details gehoeren in Sub-CLAUDE.md (pro Repo), nicht hier — der Leitsatz gilt dort genauso
 - Keine Redundanz: Root verweist auf Sub-CLAUDE.md, dupliziert keine Inhalte
 - Sub-CLAUDE.md werden nur geladen wenn im jeweiligen Verzeichnis gearbeitet wird
 -->

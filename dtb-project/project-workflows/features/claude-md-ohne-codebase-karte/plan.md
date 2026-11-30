@@ -166,11 +166,11 @@ Die Kit-CLAUDE.md ist ≤ 14 KB, `### Skill Categories` ist eine Namensliste, ke
 - [x] 1.1 CLAUDE.md-Vorlage umstellen — `dbdb926`
 - [x] 1.2 Check 6 auf KB-Groesse — `dbdb926`
 - [x] 1.3 Probelauf Check 6 und Sweep — `dbdb926`
-- [x] 2.0 Abgleich mit master
-- [x] 2.1 Fundort-Probe
-- [x] 2.2 Skill Categories als Namensliste
-- [x] 2.3 Datierte Verlaufsangaben entfernen
-- [x] 2.4 Abschluss-Pruefung
+- [x] 2.0 Abgleich mit master — `936a34a`
+- [x] 2.1 Fundort-Probe — `936a34a`
+- [x] 2.2 Skill Categories als Namensliste — `936a34a`
+- [x] 2.3 Datierte Verlaufsangaben entfernen — `936a34a`
+- [x] 2.4 Abschluss-Pruefung — `936a34a`
 
 ---
 

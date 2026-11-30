@@ -186,12 +186,12 @@ den Artefakten ab (Artefakt-Existenz + `## Progress`-Checkboxen) und pruefe:
 #### Check 6: CLAUDE.md Compliance
 
 Prueft nur die Groesse der Root-CLAUDE.md — die Kostenart einer Datei, die in jede Session geladen
-wird. Grenze: **15 KB** (fest; die einzige Stelle, an der die Zahl steht — die CLAUDE.md-Vorlage von
+wird. Grenze: **15 KB** (fest; die einzige Datei, in der die Zahl steht — die CLAUDE.md-Vorlage von
 `dtb:project-init` verweist hierher).
 
-- Groesse in Bytes messen: `wc -c < CLAUDE.md` (Projekt-Root), in KB umrechnen (/1024, eine Nachkommastelle)
+- Groesse in Bytes messen: `wc -c < CLAUDE.md | tr -d ' '` (Projekt-Root); verglichen wird in Bytes, angezeigt in KB (/1024, eine Nachkommastelle)
 - Gemessen wird die ganze Datei inkl. DTB-Block (der Agent laedt die ganze Datei)
-- Bis 15 KB → ✅, darueber → ⚠️, nie als Fehler — eine grosse CLAUDE.md bricht nichts, sie kostet Kontext
+- Bis 15 360 B (15 KB) → ✅, darueber → ⚠️, nie als Fehler — bewusst eine eigene Grenze, nicht die KB-Regel der Lektions-Schwelle (`dtb:lesson`) — eine grosse CLAUDE.md bricht nichts, sie kostet Kontext
 - Fehlt die Datei → ⚠️ keine Root-CLAUDE.md (kein Fehler, Check laeuft weiter)
 - Sub-CLAUDE.md prueft dieser Check nicht
 
@@ -336,7 +336,7 @@ Erstelle einen kompakten Report (max 80 Zeilen) im folgenden Format. Zeige Detai
 - ✅/⚠️ Letzter Session-Log: {Datum}
 
 ## CLAUDE.md
-- ✅/⚠️ Root: {N} KB (Limit: 15)
+- ✅/⚠️ Root: {{N} KB (Limit: 15) / keine Root-CLAUDE.md}
 
 ## Git
 - ✅/⚠️ {Repo}: `{Branch}` — letzter Commit vor {N}, {Changes}
