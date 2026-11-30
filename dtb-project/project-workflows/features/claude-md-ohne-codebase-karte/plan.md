@@ -163,14 +163,14 @@ Die Kit-CLAUDE.md ist ≤ 14 KB, `### Skill Categories` ist eine Namensliste, ke
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 CLAUDE.md-Vorlage umstellen
-- [x] 1.2 Check 6 auf KB-Groesse
-- [x] 1.3 Probelauf Check 6 und Sweep
-- [ ] 2.0 Abgleich mit master
-- [ ] 2.1 Fundort-Probe
-- [ ] 2.2 Skill Categories als Namensliste
-- [ ] 2.3 Datierte Verlaufsangaben entfernen
-- [ ] 2.4 Abschluss-Pruefung
+- [x] 1.1 CLAUDE.md-Vorlage umstellen — `dbdb926`
+- [x] 1.2 Check 6 auf KB-Groesse — `dbdb926`
+- [x] 1.3 Probelauf Check 6 und Sweep — `dbdb926`
+- [x] 2.0 Abgleich mit master
+- [x] 2.1 Fundort-Probe
+- [x] 2.2 Skill Categories als Namensliste
+- [x] 2.3 Datierte Verlaufsangaben entfernen
+- [x] 2.4 Abschluss-Pruefung
 
 ---
 
@@ -182,6 +182,14 @@ Die Kit-CLAUDE.md ist ≤ 14 KB, `### Skill Categories` ist eine Namensliste, ke
 - **1.3 Probelauf Check 6, 2026-11-30:** Kit (Arbeitskopie, CRLF, 26 344 B) → `- ⚠️ Root: 25,7 KB (Limit: 15)`; Index-Fassung LF 26 214 B (25,6 KB) — gleiches Ergebnis. Leerer Scratchpad-Ordner → `- ⚠️ keine Root-CLAUDE.md`. Grenze: ✅ bis einschliesslich 15 360 B.
 - **1.3 Sweep, 2026-11-30:** 0 Treffer; Positivprobe: dasselbe Muster trifft die Fassung 23d123d von `dtb-project-health` 2×. Zusaetzlich `Check 6|Entry Points|Critical Files` repo-weit: nur die Ueberschrift selbst und der neue Verweis in der Vorlage.
 - **Messhinweis Phase 1:** Die Plan-Bereiche (sed mit `$`-Anker) liefern auf der CRLF-Arbeitskopie dieselben Zeilenzahlen wie auf CR-bereinigtem Text (Vorlage 35, DTB-Block 13); die Kriterien liefen auf CR-bereinigtem Text.
+- **2.0 Abgleich mit master, 2026-11-30:** master lag 2 Commits vorn (d340491, 395b831 — nur `settings.json`, keine Ueberschneidung). `git rebase master` ohne Konflikt (offene SHA-Rueckschreibung in plan.md per temporaerem WIP-Commit geparkt und danach per `git reset HEAD~1` zurueckgeholt). Phase-1-Commit dadurch `c6c9bd8` → `dbdb926` (in `## Progress` nachgezogen). Phase-1-Kriterien neu gefahren: alle gruen (Bereiche 35/13/4 Zeilen, DTB-Block und Fall 1–3 gleich, Sweep 0), lint 45/0, Tests 37 OK. **Vorher-Basis Phase 2:** `dbdb92638c2498030ba9a6490053179617961cec`.
+- **2.1 Groessen-Trockenlauf, 2026-11-30:** Namensliste als Entwurf (11 Kategorien, alle 45 Skill-Ordner; `task` → Bug workflow, `generate-rules` → Project setup, `migrate-change-folders` → Maintenance, `meeting-dump` → Knowledge management) ersetzt 13 147 B durch 1 186 B; Datierungen gestrichen gedacht → Prognose **14 300 B** (Arbeitskopie CRLF) ≤ 14 336 — kein Anhalten, Luft 36 B.
+- **2.1 Fundort-Probe, 2026-11-30:** **161 Teilaussagen, 158 mit Fundort** (Zeilen 59/61/62: 49/49 · 60/63–66: 43/43 · 67: 32/33 · 68/69: 34/36). Zerlegung nach Plan-Regel, lange Klammern zusaetzlich an „—"/„and" geteilt, wo sie getrennte Fakten tragen; Zeile 63 und `repo-sync` tragen nur Namen. Probe durch vier lesende Subagenten, Stichprobe selbst nachgelesen.
+  - Stichprobe (10, Ersetzungsprobe bestanden): `skills/dtb-workflow-checkpoint/SKILL.md:604` (Aufgaben-Vergleich, ein Abgangsvermerk) · `skills/dtb-feature-plan/SKILL.md:190` (Struktur-Check auf impl-plan-Anker) · `skills/dtb-implement/SKILL.md:248` (naechste Phase ohne Rueckfrage, Schwelle) · `skills/dtb-feature-fast/SKILL.md:162` (Selbst-Eskalation 10/2) · `skills/dtb-idea-triage/SKILL.md:358` (Buendel ohne transitive Huelle) · `skills/dtb-archive/SKILL.md:202` (`## Offene Aufgaben` bleibt fuer den Checkpoint) · `skills/dtb-commit-and-push/SKILL.md:22` (Repo-Grenzen aus `--show-toplevel`) · `skills/dtb-pane-start/SKILL.md:319` (Wartepflicht) · `skills/dtb-lesson/SKILL.md:204` (Nummer zaehlt das Archiv mit) · `skills/dtb-project-dashboard/SKILL.md:153` (Worktrees per Verweis, keine Kopie)
+  - Ohne Fundort (1): Z. 68 `lesson` — „replaces the dead `pitfalls.md` concept" (Grep `pitfalls` repo-weit: nur CLAUDE.md:68) → **Entscheidung Mensch 2026-11-30: bewusst streichen** (Herkunft, keine geltende Regel)
+  - Teilweise (2): Z. 68 `open-question` — Bezeichnung „Variante-c" fuers Ziel-Routing (Verhalten steht in `skills/dtb-open-question/SKILL.md:61-122`, das Label nirgends); Z. 67 `worker` — dass der entfallene Mechanismus ein **Stop-Hook** war (Wegfall steht in `skills/dtb-worker/SKILL.md:407`, der Name nirgends) → **Entscheidung Mensch 2026-11-30: beide bewusst streichen** (Entwurfs-Label bzw. Verlaufswissen; Verhalten steht im Skill)
+- **2.3 Datierungen, 2026-11-30:** 5 Stellen (Lifecycle Punkt 3: 2 · Output Locations `lessons.md`: 3), nur die Datierung gestrichen, Saetze unveraendert; danach `grep -cE "(since|seit) 20[0-9]{2}-" CLAUDE.md` = 0.
+- **2.4 Abschluss-Pruefung, 2026-11-30:** `CLAUDE.md` Arbeitskopie (CRLF) **14 301 B** ≤ 14 336 (Prognose 14 300); Check 6 nach Repo-Fassung gegen das Kit → `- ✅ Root: 14,0 KB (Limit: 15)`; `### Personas — not hosted here` 1× vorhanden, Verweis `skills/CLAUDE.md:675` („see root `CLAUDE.md`") greift; Skill-Namen-Abgleich (Skript im Scratchpad, Vorher-Basis `dbdb926`): vorher 41 ⊆ nachher 45 = alle 45 Skill-Ordner, neu `generate-rules`, `meeting-dump`, `migrate-change-folders`, `task`; Wiederanwuchs-Sperre 1×; lint 45/0, Tests 37 OK.
 
 ---
 
