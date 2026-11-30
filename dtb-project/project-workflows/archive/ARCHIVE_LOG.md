@@ -140,3 +140,5 @@
 | 2026-11-27 | Feature | skill-lint | features/skill-lint/ | Abgenommen 2026-11-26 (Beleg: erster CI-Lauf `lint-skills.yml` grün, 37 Selbsttests, impl-review 10× FIXED, kit-sync 8/8) → Abgeschlossen. 6/6 |
 | 2026-11-27 | Idee | #215 "dtb:plan-review mit echten Subagenten statt Rollenspiel in einem Kontext" | INBOX.md | Ausgearbeitet → archive/plan-review-subagenten/ |
 | 2026-11-27 | Feature | plan-review-subagenten | features/plan-review-subagenten/ | Abgenommen 2026-11-27 (Beleg: Manual-Gate Phase 1 im Tab bestätigt, Probelauf 4/4 isoliert, impl-review 10× FIXED, kit-sync 7/7) → Abgeschlossen. 7/7 |
+| 2026-11-30 | Idee | #216 "CLAUDE.md ohne Codebase-Karte (Vorlage und Kit selbst)" | INBOX.md | Ausgearbeitet → archive/claude-md-ohne-codebase-karte/ |
+| 2026-11-30 | Feature | claude-md-ohne-codebase-karte | features/claude-md-ohne-codebase-karte/ | Abgenommen 2026-11-30 (Beleg: Gates in t22 bestätigt, impl-review 10× FIXED, kit-sync 2/2 → 53 synchron) → Abgeschlossen. 8/8 |
