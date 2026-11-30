@@ -3,7 +3,7 @@
 **Erstellt:** 2026-11-28
 **Ziel:** Die CLAUDE.md-Vorlage für Zielprojekte und die CLAUDE.md des Kits enthalten nur noch, was der Agent nicht mit einem Befehl selbst findet.
 **Prioritaet:** Mittel
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
