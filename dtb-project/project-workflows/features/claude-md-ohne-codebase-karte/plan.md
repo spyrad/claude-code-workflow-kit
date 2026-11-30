@@ -163,9 +163,9 @@ Die Kit-CLAUDE.md ist ≤ 14 KB, `### Skill Categories` ist eine Namensliste, ke
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [ ] 1.1 CLAUDE.md-Vorlage umstellen
-- [ ] 1.2 Check 6 auf KB-Groesse
-- [ ] 1.3 Probelauf Check 6 und Sweep
+- [x] 1.1 CLAUDE.md-Vorlage umstellen
+- [x] 1.2 Check 6 auf KB-Groesse
+- [x] 1.3 Probelauf Check 6 und Sweep
 - [ ] 2.0 Abgleich mit master
 - [ ] 2.1 Fundort-Probe
 - [ ] 2.2 Skill Categories als Namensliste
@@ -178,7 +178,10 @@ Die Kit-CLAUDE.md ist ≤ 14 KB, `### Skill Categories` ist eine Namensliste, ke
 
 > Ablageort fuer die Ergebnisse der Pruef-Schritte 1.1 (Eigenpruefung), 1.3, 2.0, 2.1 und 2.4 — status-neutral.
 
-— noch keine —
+- **1.1 Eigenpruefung (L15), 2026-11-30:** Vorlage gegen die Fehlerklasse gelesen — kein Platzhalter fordert Ordner-, Datei- oder Routen-Listen; Gotchas und Project Context schliessen sie per „Nicht hierher:" ausdruecklich aus, Development Commands verlangt nur nicht Ableitbares. Vorlagen-Bereich jetzt 35 Zeilen (vorher 39).
+- **1.3 Probelauf Check 6, 2026-11-30:** Kit (Arbeitskopie, CRLF, 26 344 B) → `- ⚠️ Root: 25,7 KB (Limit: 15)`; Index-Fassung LF 26 214 B (25,6 KB) — gleiches Ergebnis. Leerer Scratchpad-Ordner → `- ⚠️ keine Root-CLAUDE.md`. Grenze: ✅ bis einschliesslich 15 360 B.
+- **1.3 Sweep, 2026-11-30:** 0 Treffer; Positivprobe: dasselbe Muster trifft die Fassung 23d123d von `dtb-project-health` 2×. Zusaetzlich `Check 6|Entry Points|Critical Files` repo-weit: nur die Ueberschrift selbst und der neue Verweis in der Vorlage.
+- **Messhinweis Phase 1:** Die Plan-Bereiche (sed mit `$`-Anker) liefern auf der CRLF-Arbeitskopie dieselben Zeilenzahlen wie auf CR-bereinigtem Text (Vorlage 35, DTB-Block 13); die Kriterien liefen auf CR-bereinigtem Text.
 
 ---
 
