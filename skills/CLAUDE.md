@@ -375,6 +375,101 @@ ihre Form und ihre feste Zeile **inline**; diese Sektion ist Autoren-Doku und Pr
 Laufzeit-Pfad. **Spiegel-Verifikation** (Kopplungsregel unten): Grep auf die festen Zeilen ueber
 `skills/dtb-*/SKILL.md`, Zielzahl je Zeile = Anzahl der Anwender-Stellen in der Tabelle oben.
 
+### Drei Klassen je Frage-Stelle (heute / Ziel)
+
+Ergaenzt die Veto-Form um die Frage, **wer** an einer Frage-Stelle kuenftig antwortet. Wie oben:
+Autoren-Doku und Pruefgrundlage, nie Laufzeit-Pfad — die Tabelle aendert kein Skill-Verhalten.
+Quelle: `dtb-project/project-workflows/archive/frage-stellen-inventur/inventur.md` (Inventur
+2026-12-02, Skill-Stand `563e353`). Die Klasse ist ein Urteil, keine Messung. „Entwurf n" in der
+Tabelle meint `inbox-entwuerfe.md` im selben Ordner.
+
+**Frage-Stelle** = jede Stelle, an der ein Skill anhaelt und auf eine Antwort oder Entscheidung
+des Menschen wartet — auch ohne Fragezeichen (Stopp-Punkte, Fehlerpfade).
+
+**Drei Prueffragen:** (1) Kann Code das Ergebnis pruefen? (2) Ist der Schritt billig umkehrbar?
+(3) Braucht er ein Urteil des Menschen ueber das „Was"?
+
+**Drei Klassen:** `Code` — Code entscheidet nach fester Regel · `Modell` — ein Modell faellt genau
+ein eng begrenztes Urteil, das ein Eval-Set vorher belegt hat (Groesse des Modells offen; die
+Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
+
+- **Heute / Ziel:** `Heute` nennt die Form, in der der Mensch heute antwortet (Freitext-Frage,
+  Auswahlfrage, Textzeile, Knopf, Sammelliste, Handbefehl), `Ziel` die Klasse.
+  **Ein Ziel aendert kein Verhalten, solange seine Bedingung nicht erfuellt ist.**
+- **Unsicher → `Mensch`:** Passt eine Stelle in keine Klasse eindeutig, gilt `Mensch`.
+- **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
+  Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
+- **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
+  und Grund — ohne Zeile ist die Stelle unvollstaendig.
+- **Pflege-Pflicht:** Wer eine Stelle umbaut, zieht ihre Zeile mit. Die Zeile bleibt stehen:
+  `Heute` bekommt den neuen Stand (z. B. „Stille Anzeige" oder „entfallen"), `Bedingung` wird
+  „erfuellt". Gestrichen wird keine Zeile. Wer eine Zeile ergaenzt oder ein Ziel aendert, zaehlt
+  die Summenzeile neu.
+- **Restmenge:** Untersucht sind zwoelf Skills (`idea`, `idea-review`, `feature-discover`,
+  `feature-plan`, `impl-plan`, `plan-review`, `implement`, `impl-review`, `workflow-checkpoint`,
+  `kit-sync`, `commit-and-push`, `archive`). Alle uebrigen Skills gelten als noch nicht eingestuft
+  — bekannte Frage-Stellen haben u. a. `feature-fast`, `task`, `bug-report`, `debug-plan`,
+  `worker`, `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`;
+  `worker` steht nur mit der Merge-Folge (`F31`) in der Tabelle. Ein Skill der Restmenge bekommt
+  seine Zeilen, wenn er das naechste Mal geaendert wird.
+
+| # | Skill · Stelle | Heute | Ziel | Bedingung | Grund |
+|---|---|---|---|---|---|
+| F1 | `idea` Schritt 1 — Idee-Text erfragen (ohne Argument) | Freitext-Frage | Mensch | — | Inhalt, kein Vorschlag moeglich |
+| F2 | `idea` Duplikat-Check — „Trotzdem als neuen Eintrag speichern?" | Auswahlfrage | Modell | Eval-Set belegt das Urteil; Kopplungsregel „Meldeform folgt Vergleichsschaerfe" geaendert | unscharfer Vergleich, eine Zeile, billig umkehrbar |
+| F3 | `idea-review` Schritt 2 — „Gehe ich einzeln durch?" | Auswahlfrage | Code | fester Default „Ja" als Anzeige-Zeile | Default ist folgenlos |
+| F4 | `idea-review` Schritt 3 — Aktion je Idee | Auswahlfrage | Mensch | — | Urteil ueber das Was |
+| F5 | `idea-review` Schritt 3 „Aktionen ausfuehren" — Groessen-Einstufung | Auswahlfrage | Modell | Eval-Set belegt das Urteil | drei Ausgaenge, Fehlwahl kostet einen Neustart der Schiene |
+| F6 | `feature-discover` Schritt 1 — Kleinfall-Weiche (Z5) | Auswahlfrage | Modell | Eval-Set belegt das Urteil; Liste „Bewusst beim Menschen" (Z5) geaendert | dasselbe Urteil wie F5 |
+| F7 | `feature-discover` Schritt 2 — Scan-Liste (Z14) | Textzeile | Code | Kanon Z14 auf Stille Anzeige geaendert | Pfade per Glob pruefbar |
+| F8 | `feature-discover` Schritt 3 — Klaerungsfragen 3a–3e | Freitext-Frage | Mensch | — | Urteil ueber das Was, erstes Tor |
+| F9 | `feature-discover` Schritt 3 — Wiederaufnahme anbieten | Freitext-Frage | Code | Resume-Marker in `discovery.md` entscheidet, Anzeige-Zeile | Marker ist eindeutig |
+| F10 | `feature-discover` Schritt 5 — Feature-Name/Slug (Z1) | Textzeile | Code | Kanon Z1 auf Stille Anzeige geaendert | `git mv` umkehrbar, Zaehlung in der Inventur |
+| F11 | `feature-discover` Schritt 5 · `feature-plan` Punkt 3 — Slug-Kollision | Freitext-Frage | Mensch | — | selten, echte Rueckfrage (§4) |
+| F12 | `feature-plan` Punkt 2 — Idee aus der Inbox waehlen | Freitext-Frage | Code | Idee-Referenz aus `discovery.md` uebernommen, Anzeige-Zeile | nach einer Discovery ableitbar |
+| F13 | `feature-plan` Punkt 4 · `impl-plan` Punkt 4 · `impl-review` Schritt 8 — Ueberschreib-Fragen | Auswahlfrage | Mensch | — | Datenverlust, selten |
+| F14 | `impl-plan` · `implement` Eligibility-Gate · `plan-review` Schritt 1 · `impl-review` Schritt 1c — Escape-Hatch (Z6) | Freitext-Frage | Mensch | — | nie genutzt (Erhebung) |
+| F15 | `impl-plan` Codebase-Research 2b — Scan bestaetigen (Z14) | Textzeile | Code | Kanon Z14 auf Stille Anzeige geaendert | wie F7 |
+| F16 | `plan-review` Schritt 5 — Empfehlungen je Finding (Z7) | Freitext-Frage | Modell | Eval-Set belegt das Urteil; Satz „Finding-Entscheidungen bleiben einzeln beim Menschen" geaendert | Findings koennen Scope festlegen |
+| F17 | `plan-review` Schritt 5 — „Anpassungen?" bei SOUND (Z7) | Auswahlfrage | Code | fester Default „Nein" als Anzeige-Zeile | SOUND kam in der Erhebung nie vor |
+| F18 | `plan-review` Runde 4 — Fragen der Rollen | Freitext-Frage | Mensch | — | echte Entscheidungsfragen |
+| F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Auswahlfrage | Mensch | — | Urteil ueber das Was |
+| F20 | `implement` Schritt 1 — genau ein Kandidat (J) | Textzeile | Code | Kanon J auf Stille Anzeige geaendert | eindeutig abgeleitet |
+| F21 | `implement` Schritt 2 Punkt 2 — `## Progress` nachruesten | Freitext-Frage | Code | Zeilen aus dem Plan abgeleitet (§1.4), Anzeige-Zeile | aus dem Plan ableitbar |
+| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt; Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (Entwurf 2) |
+| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Knopf | Code | Bedienregel „Knopf bei allem, was zu einem Commit fuehrt" geaendert (Entwurf 1) | immer „nur geplantes Set" (Inventur) |
+| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" geaendert (Entwurf 1) | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
+| F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (INBOX #180) | immer „Triage jetzt" (Inventur) |
+| F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | immer „Fix anwenden" (Inventur) |
+| F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
+| F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion | Freitext-Frage | Code | fester Default „Ja" als Anzeige-Zeile | eine Lektion ersetzt keinen Fix |
+| F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (INBOX #180) | immer „Alle uebernehmen" (Inventur) |
+| F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Auswahlfrage | Mensch | — | zweites Tor |
+| F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl | Code | Abschluss-Skript vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
+| F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf gilt als Zustimmung zu Buendel 1 (INBOX #238) | das Ja zur Verteilung ist der Aufruf |
+| F33 | `kit-sync` sync Sequenz — Buendel 2 (einzeln) | Auswahlfrage | Mensch | — | potenziell zerstoerend |
+| F34 | `kit-sync` install Sequenz Punkt 2 — bestehendes Lock | Freitext-Frage | Mensch | — | selten, baut das Lock neu auf |
+| F35 | `workflow-checkpoint` Worktree-Guard — Weiche Wechsel/Ende (G) | Textzeile | Code | Ableitungsregel ohne Luecke (Becken #209), Kanon G geaendert | Fehlwahl kostet einen Checkpoint |
+| F36 | `workflow-checkpoint` Worktree-Guard — Orchestrator-Adresse (G) | Textzeile | Code | Adresse aus der Terminal-Kennung gelesen (Becken #205), Kanon G geaendert | lesbar statt erfragt |
+| F37 | `workflow-checkpoint` Schritt 1 — Kontrollpunkt (I) | Auswahlfrage | Modell | Eval-Set belegt das Urteil; Kopplungsregel „Meldeform folgt Vergleichsschaerfe" geaendert | Dubletten- und Zuordnungs-Urteil |
+| F38 | `commit-and-push` Schritt 3 — Red-Flag-Treffer | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
+| F39 | `commit-and-push` Schritt 4 — „Committen & pushen" | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" geaendert (INBOX #199) | immer der Vorschlag (Inventur) |
+| F40 | `commit-and-push` Schritt 6 — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
+| F41 | `archive` Schritt 3 — „Alles archivieren?" | Auswahlfrage | Code | Abnahme liegt vor; Regel „Immer bestaetigen" in `archive` geaendert (INBOX #238) | `git mv` umkehrbar |
+| F42 | `implement` Schritt 3 — Mismatch-Dialog (Z12) | Auswahlfrage | Mensch | — | Plan weicht von der Realitaet ab; ergaenzt 2026-12-04, ohne Beleg |
+| F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Freitext-Frage | Mensch | — | Feedback zum Block; ergaenzt 2026-12-04, ohne Beleg |
+| F44 | `commit-and-push` Schritt 6 Edge Cases — non-fast-forward | Freitext-Frage | Mensch | — | Rebase oder Merge; ergaenzt 2026-12-04, ohne Beleg |
+| F45 | `commit-and-push` Schritt 6 Edge Cases — kein Tracking-Branch | Freitext-Frage | Mensch | — | Push-Ziel nicht gesetzt; ergaenzt 2026-12-04, ohne Beleg |
+| F46 | `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt; ergaenzt 2026-12-04, ohne Beleg |
+| F47 | `impl-plan` Codebase-Research 2b — Scan ohne Treffer, Frage nach den Modulen | Freitext-Frage | Mensch | — | Angabe fehlt; ergaenzt 2026-12-04, ohne Beleg |
+| F48 | `feature-discover` Schritt 5 — Scope-Schnitt bei einer Sammelidee | Auswahlfrage | Mensch | — | Urteil ueber das Was; ergaenzt 2026-12-04, ohne Beleg |
+| F49 | `implement` Schritt 2 Punkt 4 — „Nachruesten?" bei fehlenden Kriterien | Freitext-Frage | Mensch | — | Alt-Plan; ergaenzt 2026-12-04, ohne Beleg |
+| F50 | `implement` Schritt 5 — Rest-Scan offener Zeilen | Freitext-Frage | Mensch | — | pausieren oder offen lassen; ergaenzt 2026-12-04, ohne Beleg |
+| F51 | `impl-review` Schritt 2 Punkt 4 — Review-Scope erfragen | Freitext-Frage | Mensch | — | Scope nicht ableitbar; ergaenzt 2026-12-04, ohne Beleg |
+| F52 | `workflow-checkpoint` Schritt 1 Empfangsseite — fehlende Hand-off-Pflichtfelder (I) | Freitext-Frage | Mensch | — | Angabe fehlt; ergaenzt 2026-12-04, ohne Beleg |
+
+**Summen:** Code 20 · Modell 6 · Mensch 26
+
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
 Ideen liegen in **zwei** Dateien, und welche es ist, entscheidet **der Schreiber** — nicht ein

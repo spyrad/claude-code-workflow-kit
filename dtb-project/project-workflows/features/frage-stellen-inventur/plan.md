@@ -206,11 +206,11 @@ Der Kanon zeigt auf gültige Orte, die Haupt-`CLAUDE.md` kennt den neuen Abschni
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [ ] 1.1 Stellen-Abgleich
-- [ ] 1.2 Gerüst des Abschnitts
-- [ ] 1.3 Bedingungen gegen den Kanon prüfen
-- [ ] 1.4 Tabelle übertragen
-- [ ] 1.5 Selbstprüfung des neuen Texts
+- [x] 1.1 Stellen-Abgleich
+- [x] 1.2 Gerüst des Abschnitts
+- [x] 1.3 Bedingungen gegen den Kanon prüfen
+- [x] 1.4 Tabelle übertragen
+- [x] 1.5 Selbstprüfung des neuen Texts
 - [ ] 2.1 Quellen-Verweis berichtigen
 - [ ] 2.2 Zeiger in der Haupt-CLAUDE.md
 - [ ] 2.3 Drei INBOX-Entwürfe
