@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-11-30 (#216 claude-md-ohne-codebase-karte archiviert)
+**Letzte Aktualisierung:** 2026-12-04 (#239 frage-stellen-inventur abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 239 | Frage-Stellen-Inventur | Abgenommen | Mittel | features/frage-stellen-inventur/spec.md | Jede Frage-Stelle der Workflow-Kette trägt im Kanon eine Klasse — wer antwortet heute, wer künftig, unter welcher Bedingung |
 
 ---
 

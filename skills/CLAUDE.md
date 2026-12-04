@@ -383,8 +383,7 @@ Laufzeit-Pfad. **Spiegel-Verifikation** (Kopplungsregel unten): Grep auf die fes
 Ergaenzt die Veto-Form um die Frage, **wer** an einer Frage-Stelle kuenftig antwortet. Wie oben:
 Autoren-Doku und Pruefgrundlage, nie Laufzeit-Pfad — die Tabelle aendert kein Skill-Verhalten.
 Quelle: `dtb-project/project-workflows/archive/frage-stellen-inventur/inventur.md` (Inventur
-2026-12-02, Skill-Stand `563e353`). Die Klasse ist ein Urteil, keine Messung. „Entwurf n" in der
-Tabelle meint `inbox-entwuerfe.md` im selben Ordner.
+2026-12-02, Skill-Stand `563e353`). Die Klasse ist ein Urteil, keine Messung.
 
 **Frage-Stelle** = jede Stelle, an der ein Skill anhaelt und auf eine Antwort oder Entscheidung
 des Menschen wartet — auch ohne Fragezeichen (Stopp-Punkte, Fehlerpfade).
@@ -443,9 +442,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F20 | `implement` Schritt 1 — genau ein Kandidat (J) | Textzeile | Code | Kanon J auf Stille Anzeige geaendert | eindeutig abgeleitet |
 | F21 | `implement` Schritt 2 Punkt 2 — `## Progress` nachruesten | Freitext-Frage | Code | Zeilen aus dem Plan abgeleitet (§1.4), Anzeige-Zeile | aus dem Plan ableitbar |
-| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt; Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (Entwurf 2) |
-| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Knopf | Code | Bedienregel „Knopf bei allem, was zu einem Commit fuehrt" und Kanon Z9 geaendert (Entwurf 1) | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
-| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und Kanon Z10 geaendert (Entwurf 1) | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
+| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt; Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
+| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Knopf | Code | Bedienregel „Knopf bei allem, was zu einem Commit fuehrt" und Kanon Z9 geaendert (INBOX #242) | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
+| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und Kanon Z10 geaendert (INBOX #242) | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
 | F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (Nachtrag zu INBOX #180) | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |
 | F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
 | F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |

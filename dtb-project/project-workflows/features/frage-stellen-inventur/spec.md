@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-04
 **Ziel:** Jede Frage-Stelle der Workflow-Kette trägt im Kanon eine benannte Klasse — wer antwortet heute, wer soll künftig antworten und unter welcher Bedingung.
 **Prioritaet:** Mittel
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
