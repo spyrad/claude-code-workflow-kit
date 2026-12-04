@@ -299,7 +299,7 @@ akzeptierte Restluecke — Regressions-Erkennung waere ein eigenes Feature, kein
 Eine Rueckfrage, deren Antwort faktisch immer gleich ausfaellt, kostet Aufmerksamkeit ohne
 Qualitaet. Diese Konvention legt fest, **welche** Rueckfragen der Voll-Schiene durch einen
 sichtbaren Vorschlag oder einen stillen Default ersetzt sind und **in welcher Form**. Quelle der
-Entscheidung: `dtb-project/project-workflows/features/rueckfragen-erhebung/erhebung.md` →
+Entscheidung: `dtb-project/project-workflows/archive/rueckfragen-erhebung/erhebung.md` →
 „Festlegung 2026-09-22 (verbindlich)"; Umsetzung: Change `rueckfragen-defaults`.
 
 **Abgrenzungskriterium (ein Satz):** Eine Rueckfrage ist delegierbar, wenn ihre Antwort keine
