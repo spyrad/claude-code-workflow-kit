@@ -82,6 +82,8 @@
 
 ## Offene Punkte
 
+- **Nachtrag 2026-12-04 (Festlegung beim Schreiben der Spec):** Die Klasse heißt im Kanon „Modell urteilt" statt „kleines Modell urteilt" — die Größe des Modells bleibt offen und wird erst mit dem Eval-Set (#231) entschieden. Wo diese Discovery „kleines Modell" schreibt, ist diese Klasse gemeint.
+
 - Wie wird die Angabe „heute" je Stelle hergeleitet? `inventur.md` trägt nur die Ziel-Klasse; die Spalte „heute" muss beim Übertragen je Zeile aus dem Kanon (Zuordnung Z1–J, Liste „Bewusst beim Menschen") und dem Skill-Wortlaut abgelesen werden.
 - Gibt es neben der Kleinfall-Weiche (Z5) weitere Stellen, bei denen Ziel-Klasse und bestehender Kanon auseinanderliegen? Beim Übertragen alle 41 Zeilen gegen den Kanon abgleichen.
 - Wo liegt der Wortlaut der drei neuen INBOX-Einträge im Change-Ordner — eigene Datei oder Abschnitt in `spec.md`?
