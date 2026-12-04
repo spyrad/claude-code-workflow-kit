@@ -211,9 +211,9 @@ Der Kanon zeigt auf gültige Orte, die Haupt-`CLAUDE.md` kennt den neuen Abschni
 - [x] 1.3 Bedingungen gegen den Kanon prüfen — `919003e`
 - [x] 1.4 Tabelle übertragen — `919003e`
 - [x] 1.5 Selbstprüfung des neuen Texts — `919003e`
-- [x] 2.1 Quellen-Verweis berichtigen
-- [x] 2.2 Zeiger in der Haupt-CLAUDE.md
-- [x] 2.3 Drei INBOX-Entwürfe
+- [x] 2.1 Quellen-Verweis berichtigen — `362a705`
+- [x] 2.2 Zeiger in der Haupt-CLAUDE.md — `362a705`
+- [x] 2.3 Drei INBOX-Entwürfe — `362a705`
 
 ---
 
