@@ -185,17 +185,15 @@ den Artefakten ab (Artefakt-Existenz + `## Progress`-Checkboxen) und pruefe:
 
 #### Check 6: CLAUDE.md Compliance
 
-**Root CLAUDE.md:**
-- Zaehle Zeilen → Warnung ab >160 Zeilen
+Prueft nur die Groesse der Root-CLAUDE.md — die Kostenart einer Datei, die in jede Session geladen
+wird. Grenze: **15 KB** (fest; die einzige Datei, in der die Zahl steht — die CLAUDE.md-Vorlage von
+`dtb:project-init` verweist hierher).
 
-**Entry Points:**
-- `{repos[backend].path}/src/main.py` existiert
-- `{repos[frontend].path}/src/main.tsx` existiert
-
-**Quick Reference — Critical Files:**
-- Lies die "Critical Backend Files" und "Critical Frontend Files" Sektionen
-- Pruefe ob jeder gelistete Pfad (relativ zum jeweiligen Repo) existiert
-- Warnung bei nicht gefundenen Pfaden
+- Groesse in Bytes messen: `wc -c < CLAUDE.md | tr -d ' '` (Projekt-Root); verglichen wird in Bytes, angezeigt in KB (/1024, eine Nachkommastelle)
+- Gemessen wird die ganze Datei inkl. DTB-Block (der Agent laedt die ganze Datei)
+- Bis 15 360 B (15 KB) → ✅, darueber → ⚠️, nie als Fehler — bewusst eine eigene Grenze, nicht die KB-Regel der Lektions-Schwelle (`dtb:lesson`) — eine grosse CLAUDE.md bricht nichts, sie kostet Kontext
+- Fehlt die Datei → ⚠️ keine Root-CLAUDE.md (kein Fehler, Check laeuft weiter)
+- Sub-CLAUDE.md prueft dieser Check nicht
 
 #### Check 7: Git-Status
 
@@ -208,6 +206,19 @@ git -C {repo.path} log -1 --format="%cr"
 - Zeige: Branch, Uncommitted Changes (Warnung wenn vorhanden), letzter Commit-Zeitpunkt
 
 #### Check 8: Skill-Frontmatter-Konsistenz
+
+**Pruefskript zuerst (Kit-Repo):** Liegt `scripts/lint-skills.py` im Projekt-Root, fuehre es aus
+(`python scripts/lint-skills.py` — ohne `-I`, sonst fehlt PyYAML) und uebernimm seine Befunde
+unveraendert (je Zeile `{FEHLER|WARNUNG} {skill}: {regel} — {detail}`). Das Skript prueft die
+Quelle `skills/dtb-*/SKILL.md` und deckt ab: Pflichtfelder, `name` = Verzeichnis,
+`Use when:`-Praefix, Listenform von `after`/`next`, Kanten-Ziel, Gegenkante (mit Ausnahmeliste
+im Skript), Stage im Wertebereich, Beschreibungslaenge, `Bash`-Pflicht bei Shell-Block oder
+Worktree-Guard. Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
+verwaiste `consumes`, zirkulaere `next`-Ketten und `Write` im Body ohne `allowed-tools`-Eintrag —
+und zwar ueber dieselbe Quelle `skills/dtb-*/SKILL.md` (im Kit-Repo gibt es kein `.claude/skills/`).
+Endet das Skript mit Exit 2 (Aufruf-/Umgebungsfehler, z.B. PyYAML fehlt) → seine Meldung als
+WARNUNG zeigen und die volle Modell-Sicht laufen lassen. **Fehlt das Skript** (Zielprojekt —
+`dtb:kit-sync` verteilt kein `scripts/`) → unveraendert die volle Modell-Sicht unten.
 
 Scanne alle `.claude/skills/dtb-*/SKILL.md` im Projekt:
 
@@ -224,7 +235,10 @@ Scanne alle `.claude/skills/dtb-*/SKILL.md` im Projekt:
 - Zirkulaere Referenzen (A→B→A via `next`, ueber alle `next`-Listenelemente) → FEHLER
 
 **allowed-tools vs. Body pruefen:**
-- Skill-Body referenziert `Write` oder `Bash` Aktionen aber `allowed-tools` enthaelt es nicht → WARNUNG
+- Skill-Body enthaelt einen Shell-Block (```` ```bash ````/`sh`/`shell`) oder einen Worktree-Guard-Anker
+  (`## Worktree-Guard`, `**Teil-Guard (Worktree):**`), aber `allowed-tools` enthaelt `Bash` nicht → FEHLER
+  (gleiche Einstufung wie `scripts/lint-skills.py`)
+- Skill-Body referenziert sonst `Write` oder `Bash` Aktionen, aber `allowed-tools` enthaelt es nicht → WARNUNG
 
 #### Check 9: Memory-Health
 
@@ -322,9 +336,7 @@ Erstelle einen kompakten Report (max 80 Zeilen) im folgenden Format. Zeige Detai
 - ✅/⚠️ Letzter Session-Log: {Datum}
 
 ## CLAUDE.md
-- ✅/⚠️ Root: {N} Zeilen (Limit: 160)
-- ✅/❌ Entry Points: {Status}
-- ✅/⚠️ Quick Reference: {Status}
+- ✅/⚠️ Root: {{N} KB (Limit: 15) / keine Root-CLAUDE.md}
 
 ## Git
 - ✅/⚠️ {Repo}: `{Branch}` — letzter Commit vor {N}, {Changes}

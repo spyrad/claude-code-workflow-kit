@@ -127,3 +127,18 @@
 | 2026-11-09 | Feature | plan-in-einem-befehl | features/plan-in-einem-befehl/ | Abgenommen 2026-11-09 (Beleg: Probelauf A/B + Fehlerpfad „Anker fehlt“ an einer Kopie, Merge `4bc2a47`) → Abgeschlossen |
 | 2026-11-10 | Idee | #179 "Kette straffen (3/4): feature-start vor implement überflüssig machen" | INBOX.md | Ausgearbeitet → archive/implement-ohne-feature-start/ |
 | 2026-11-10 | Feature | implement-ohne-feature-start | features/implement-ohne-feature-start/ | Abgenommen 2026-11-10 (Beleg: Auswahl in implement an echter Ausgabe abgenommen, Gegenprobe 25 Treffer / 0 Defekte, zwei impl-review-Läufe je 8 FIXED, Merge `3ab951d`) → Abgeschlossen |
+| 2026-11-23 | Idee | #200 "Kit auf die Herdr-App umstellen (`herdr-app` + `hc` statt `herdr`-CLI)" | INBOX.md | Ausgearbeitet → archive/herdr-app-umstellung/ |
+| 2026-11-23 | Feature | herdr-app-umstellung | features/herdr-app-umstellung/ | Abgenommen 2026-11-12 (Beleg: Abnahme-Läufe 4.1–4.3 in der App, Gegenprüfung F1/F5 `02ff5e8`, Merge `164c644`) → Abgeschlossen. 19/19 über 4 Phasen, impl-review 9 FIXED · 1 SKIPPED (`1818764`), kit-sync 4/4; L130–L137 |
+| 2026-11-23 | Idee | #177 "Kette straffen (1/4): `dtb:workflow-checkpoint` schneller machen" | INBOX.md | Ausgearbeitet → archive/checkpoint-schneller/ |
+| 2026-11-23 | Feature | checkpoint-schneller | features/checkpoint-schneller/ | Abgenommen 2026-11-20 (Beleg: `nachmessung.md` — 58 Läufe nach dem Merge, Kern-Median 3,0 min statt 5,2) → Abgeschlossen. 6/6 |
+| 2026-11-23 | Idee | #173 "Checkpoint ohne Rückfragen bei Verlustfunden und offenen Aufgaben" | INBOX.md | Ausgearbeitet → archive/checkpoint-ohne-rueckfragen/ |
+| 2026-11-23 | Feature | checkpoint-ohne-rueckfragen | features/checkpoint-ohne-rueckfragen/ | Abgenommen 2026-11-20 (Beleg: gemeinsame Nachmessung `archive/checkpoint-schneller/nachmessung.md` — Alters-Fragen 0, Kontrollpunkt nur 2× Duplikat) → Abgeschlossen. 8/8 |
+| 2026-11-26 | Idee | #218 "Vier Status-Skills in ihren Beschreibungen voneinander abgrenzen" | INBOX.md | Verworfen → zusammengelegt mit #217 |
+| 2026-11-26 | Idee | #217 "Längengrenze für Skill-Beschreibungen (Auslöser), darin #218" | INBOX.md | Ausgearbeitet → archive/skill-beschreibungen/ |
+| 2026-11-26 | Feature | skill-beschreibungen | features/skill-beschreibungen/ | Abgenommen 2026-11-26 (Beleg: im Tab gegengelesen, Phase 1 „passt"; die 4 nach dem Review geänderten Beschreibungen im Orchestrator gegengelesen) → Abgeschlossen |
+| 2026-11-27 | Idee | #214 "Skill-Regeln als Skript plus CI statt Prosa-Prüfung" | INBOX.md | Ausgearbeitet → archive/skill-lint/ |
+| 2026-11-27 | Feature | skill-lint | features/skill-lint/ | Abgenommen 2026-11-26 (Beleg: erster CI-Lauf `lint-skills.yml` grün, 37 Selbsttests, impl-review 10× FIXED, kit-sync 8/8) → Abgeschlossen. 6/6 |
+| 2026-11-27 | Idee | #215 "dtb:plan-review mit echten Subagenten statt Rollenspiel in einem Kontext" | INBOX.md | Ausgearbeitet → archive/plan-review-subagenten/ |
+| 2026-11-27 | Feature | plan-review-subagenten | features/plan-review-subagenten/ | Abgenommen 2026-11-27 (Beleg: Manual-Gate Phase 1 im Tab bestätigt, Probelauf 4/4 isoliert, impl-review 10× FIXED, kit-sync 7/7) → Abgeschlossen. 7/7 |
+| 2026-11-30 | Idee | #216 "CLAUDE.md ohne Codebase-Karte (Vorlage und Kit selbst)" | INBOX.md | Ausgearbeitet → archive/claude-md-ohne-codebase-karte/ |
+| 2026-11-30 | Feature | claude-md-ohne-codebase-karte | features/claude-md-ohne-codebase-karte/ | Abgenommen 2026-11-30 (Beleg: Gates in t22 bestätigt, impl-review 10× FIXED, kit-sync 2/2 → 53 synchron) → Abgeschlossen. 8/8 |
