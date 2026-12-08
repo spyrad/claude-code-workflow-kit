@@ -277,10 +277,10 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [ ] 1.1 Schnittstelle und Exit-Codes
-- [ ] 1.2 commit-check
-- [ ] 1.3 push
-- [ ] 1.4 Probe-Suite
+- [x] 1.1 Schnittstelle und Exit-Codes
+- [x] 1.2 commit-check
+- [x] 1.3 push
+- [x] 1.4 Probe-Suite
 - [ ] 2.1 Eigene/fremde Pfade
 - [ ] 2.2 Kontrollpunkt mitnehmen
 - [ ] 2.3 Schritt 5b Sichern
