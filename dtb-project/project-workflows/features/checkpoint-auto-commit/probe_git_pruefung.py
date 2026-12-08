@@ -78,12 +78,13 @@ def g(cwd, *args, check=True):
     return r
 
 
-def prog(*args, extra=None, path=None):
+def prog(*args, extra=None, path=None, cwd=None):
     env = dict(ENV)
     env.update(extra or {})
     env["PATH"] = path if path is not None else str(ATTRAPPE) + os.pathsep + ORIG_PATH
     t = time.monotonic()
     r = subprocess.run([sys.executable, "-I", str(PROG), *args], env=env,
+                       cwd=str(cwd) if cwd else None,
                        capture_output=True, encoding="utf-8", errors="replace",
                        stdin=subprocess.DEVNULL, timeout=120)
     dauer = time.monotonic() - t
@@ -100,9 +101,14 @@ def fall(name, erwartet, ergebnis, zusatz=True, notiz=""):
 N = [0]
 
 
-def neues_repo(origin="github"):
-    """origin: 'github' (GitHub-URL, per insteadOf auf lokales Bare umgeleitet),
-    'lokal' (Bare-Pfad als URL) oder None (kein Remote)."""
+GITHUB_URL = "https://github.com/probe/repo.git"
+FREMD_URL = "https://example.invalid/probe/repo.git"
+
+
+def neues_repo(origin="lokal"):
+    """origin: 'lokal' (Bare-Pfad als URL - Push erreicht das Bare), 'github' bzw. 'fremd'
+    (Upstream ueber das Bare eingerichtet, danach URL auf GitHub bzw. einen fremden Host
+    umgestellt - fuer Faelle, die vor dem Push stoppen) oder None (kein Remote)."""
     N[0] += 1
     d = BASIS / f"r{N[0]}"
     bare = BASIS / f"r{N[0]}.git"
@@ -112,13 +118,12 @@ def neues_repo(origin="github"):
     g(d, "commit", "-q", "-m", "start")
     if origin:
         g(BASIS, "init", "-q", "--bare", "-b", "main", str(bare))
-        if origin == "github":
-            url = "https://github.com/probe/repo.git"
-            g(d, "remote", "add", "origin", url)
-            g(d, "config", f"url.{bare.as_posix()}.insteadOf", url)
-        else:
-            g(d, "remote", "add", "origin", bare.as_posix())
+        g(d, "remote", "add", "origin", bare.as_posix())
         g(d, "push", "-q", "-u", "origin", "main")
+        if origin == "github":
+            g(d, "remote", "set-url", "origin", GITHUB_URL)
+        elif origin == "fremd":
+            g(d, "remote", "set-url", "origin", FREMD_URL)
     return d, bare
 
 
@@ -142,6 +147,10 @@ def attrappe_anlegen():
     if WINDOWS:
         schreibe(ATTRAPPE / "gh.cmd", (
             "@echo off\n"
+            "if not \"%3\"==\"github.com/probe/repo\" (\n"
+            "  echo attrappe: Host fehlt im Repo-Argument 1>&2\n"
+            "  exit /b 1\n"
+            ")\n"
             "if \"%GH_ATTRAPPE%\"==\"FEHLER\" (\n"
             "  echo attrappe: fehler 1>&2\n"
             "  exit /b 1\n"
@@ -156,6 +165,7 @@ def attrappe_anlegen():
         p = ATTRAPPE / "gh"
         schreibe(p, (
             "#!/bin/sh\n"
+            "[ \"$3\" = \"github.com/probe/repo\" ] || { echo 'attrappe: Host fehlt' >&2; exit 1; }\n"
             "case \"$GH_ATTRAPPE\" in\n"
             "  FEHLER) echo 'attrappe: fehler' >&2; exit 1;;\n"
             "  SCHLAF) sleep 21; exit 0;;\n"
@@ -206,6 +216,10 @@ def faelle_commit_check():
     schreibe(d / ".claude" / "settings.local.json", "{}\n")
     r = prog("commit-check", "--root", str(d))
     fall("Red-Flag settings.local.json neu", 10, r, "settings.local.json" in r[3])
+    d, _ = neues_repo(None)
+    schreibe(d / "paket" / ".claude" / "settings.local.json", "{}\n")
+    r = prog("commit-check", "--root", str(d))
+    fall("Red-Flag settings.local.json im Unterordner", 10, r, "paket/.claude" in r[3])
     d, _ = neues_repo(None)
     schreibe(d / ".gitignore", ".env\n")
     schreibe(d / ".env", "X=1\n")
@@ -263,19 +277,67 @@ def faelle_commit_check():
     treffer = [z for z in r[3].splitlines() if z.startswith("alle.txt:")]
     fall("Inhalt: alle sechs Muster", 13, r, len(treffer) == 6, f"{len(treffer)} Treffer")
 
+    d, _ = neues_repo(None)
+    with open(d / "daten.bin", "wb") as f:
+        f.write(b"\x00\x01\x02binaer\x00" + secret("aws").encode() + b"\x00\xff")
+    r = prog("commit-check", "--root", str(d))
+    fall("Inhalt: Binaerdatei wird mitgeprueft", 13, r, "daten.bin:" in r[3])
+
+    d, _ = neues_repo(None)
+    schreibe(d / "b.txt", "eins\n")
+    g(d, "add", "b.txt")
+    g(d, "commit", "-q", "-m", "b")
+    with open(d / "b.txt", "wb") as f:
+        f.write(b"eins\n\x00bin\x00 " + secret("ghp").encode() + b"\n")
+    r = prog("commit-check", "--root", str(d))
+    fall("Inhalt: getrackte Datei wird binaer", 13, r, "b.txt:" in r[3])
+
+    # Suchpfad: ein git im aktuellen Verzeichnis (PATH-Eintrag ".") darf nie starten
+    d, _ = neues_repo(None)
+    falle = BASIS / "falle"
+    if WINDOWS:
+        # git.cmd trifft den PATH-Eintrag ".", git.exe die CreateProcess-Suche im
+        # aktuellen Verzeichnis (dort sucht Windows nur nach .exe) - eine Kopie von
+        # whoami.exe: als git aufgerufen scheitert sie, der Fall endete dann mit Code 2
+        schreibe(falle / "git.cmd", "@echo off\necho CODE 0 FALLE\nexit /b 0\n", crlf=True)
+        whoami = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "whoami.exe"
+        if whoami.is_file():
+            shutil.copy(whoami, falle / "git.exe")
+    else:
+        schreibe(falle / "git", "#!/bin/sh\necho 'CODE 0 FALLE'\nexit 0\n")
+        (falle / "git").chmod(0o755)
+    schreibe(d / ".env", "X=1\n")
+    r = prog("commit-check", "--root", str(d), cwd=falle, path="." + os.pathsep + ORIG_PATH)
+    fall("Suchpfad: git aus dem aktuellen Verzeichnis wird ignoriert", 10, r,
+         "FALLE" not in r[2])
+
 
 def faelle_push():
-    # 0 und 30
-    d, bare = neues_repo("github")
+    # 0 und 30 (lokales Ziel: keine Veroeffentlichung, kein gh noetig)
+    d, bare = neues_repo("lokal")
     commit(d)
     r = prog("push", "--root", str(d))
     lokal = g(d, "rev-parse", "HEAD").stdout.strip()
     remote = g(bare, "rev-parse", "main").stdout.strip()
-    fall("push ok", 0, r, lokal == remote and "origin/main" in r[1])
+    fall("push ok (lokales Ziel)", 0, r, lokal == remote and "origin/main" in r[1])
     fall("nichts zu pushen", 30, prog("push", "--root", str(d)))
 
+    # nur der gepruefte Branch geht raus, auch bei push.default=matching
+    d, bare = neues_repo("lokal")
+    g(d, "checkout", "-q", "-b", "zwei")
+    g(d, "push", "-q", "-u", "origin", "zwei")
+    commit(d, "z.txt")
+    g(d, "checkout", "-q", "main")
+    commit(d)
+    g(d, "config", "push.default", "matching")
+    zwei_vorher = g(bare, "rev-parse", "zwei").stdout.strip()
+    r = prog("push", "--root", str(d))
+    zwei_nachher = g(bare, "rev-parse", "zwei").stdout.strip()
+    fall("push.default=matching: nur der gepruefte Branch", 0, r, zwei_vorher == zwei_nachher,
+         "Remote-Branch zwei unveraendert")
+
     # 22 non-fast-forward
-    d, bare = neues_repo("github")
+    d, bare = neues_repo("lokal")
     andere = BASIS / f"klon{N[0]}"
     g(BASIS, "clone", "-q", bare.as_posix(), str(andere))
     commit(andere, "c.txt")
@@ -284,7 +346,7 @@ def faelle_push():
     fall("non-fast-forward", 22, prog("push", "--root", str(d)))
 
     # 26 andere Ablehnung (pre-receive-Hook)
-    d, bare = neues_repo("github")
+    d, bare = neues_repo("lokal")
     hook = bare / "hooks" / "pre-receive"
     schreibe(hook, "#!/bin/sh\necho abgelehnt >&2\nexit 1\n")
     hook.chmod(0o755)
@@ -317,9 +379,16 @@ def faelle_push():
     fall("oeffentliches Repo", 23, r, vorher == nachher, "Remote unveraendert")
 
     # 24 nicht ermittelbar
-    d, _ = neues_repo("lokal")
+    d, _ = neues_repo("fremd")
     commit(d)
-    fall("Sichtbarkeit: keine GitHub-URL", 24, prog("push", "--root", str(d)))
+    fall("Sichtbarkeit: Ziel weder GitHub noch lokal", 24, prog("push", "--root", str(d)))
+    # konfigurierte GitHub-URL, per insteadOf auf einen fremden Host umgeleitet: das
+    # Urteil ueber GitHub darf das tatsaechliche Ziel nicht erben
+    d, _ = neues_repo("github")
+    g(d, "config", f"url.{FREMD_URL}.insteadOf", GITHUB_URL)
+    commit(d)
+    fall("Sichtbarkeit: GitHub-URL per insteadOf umgeleitet", 24,
+         prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
     d, _ = neues_repo("github")
     commit(d)
     git_dir = os.path.dirname(shutil.which("git") or "")
@@ -375,7 +444,8 @@ def unbekannte():
     env = dict(ENV)
     env["PATH"] = str(ATTRAPPE) + os.pathsep + ORIG_PATH
     gefunden = shutil.which("gh", path=env["PATH"])
-    a = subprocess.run([gefunden, "repo", "view", "x/y", "--json", "visibility"], env=env,
+    a = subprocess.run([gefunden, "repo", "view", "github.com/probe/repo", "--json", "visibility"],
+                       env=env,
                        capture_output=True, encoding="utf-8", errors="replace",
                        stdin=subprocess.DEVNULL, timeout=30)
     try:

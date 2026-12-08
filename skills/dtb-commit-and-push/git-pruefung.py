@@ -15,8 +15,10 @@ Aufruf
       --pfad darf relativ zum Root oder absolut sein und darf ein Verzeichnis nennen.
 
   python git-pruefung.py push --root {root} [--deploy-on-push]
-      Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach `git push` ohne
-      Optionen (nie --force). Eine Ablehnung wird klassifiziert.
+      Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach
+      `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
+      Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
+      GitHub -> gh, lokaler Pfad -> keine Veroeffentlichung, sonst Code 24.
 
 Ausgabe
 -------
@@ -27,22 +29,26 @@ Exit-Codes
 ----------
    0  ok (push: `CODE 0 {short-sha} -> {remote}/{branch}`)
    2  Aufruffehler (falsche Argumente, Root ist kein Git-Repo)
-  10  Red-Flag (Dateiname, Datei > 1 MB, neu getracktes .claude/settings.local.json)
+  10  Red-Flag (Dateiname, Datei > 1 MB, neu getracktes .claude/settings.local.json
+      in jedem Ordner)
   11  Merge, Rebase oder Cherry-Pick laeuft
   12  detached HEAD
-  13  Inhalts-Treffer (Schluesselmuster in hinzugefuegten Zeilen)
+  13  Inhalts-Treffer (Schluesselmuster in hinzugefuegten Zeilen, auch Binaerinhalt;
+      eine unlesbare Datei zaehlt als Treffer)
   20  kein Tracking-Branch
   21  fremdes Remote (nicht genau ein Remote `origin`, oder Push-Ziel nicht `origin`)
   22  non-fast-forward (Push abgelehnt, Remote divergiert)
   23  oeffentliches Repo
-  24  Sichtbarkeit nicht ermittelbar (keine GitHub-URL, kein gh, Fehler, Timeout 15 s)
+  24  Sichtbarkeit nicht ermittelbar (Ziel weder GitHub noch lokal, kein gh, Fehler,
+      Timeout 15 s)
   25  Live-Deploy (--deploy-on-push)
   26  Push aus anderem Grund abgelehnt
   30  nichts zu pushen
 
 Plattform: setzt UTF-8 und LF auf stdout/stderr selbst, loest `~` und MSYS-Pfade
 (`/c/...`) selbst auf, ruft git mit LC_ALL=C auf (englische Meldungen fuer die
-Klassifizierung).
+Klassifizierung). git und gh werden nur aus absoluten PATH-Eintraegen gestartet, nie aus
+dem aktuellen Verzeichnis.
 """
 
 import argparse
@@ -50,7 +56,6 @@ import fnmatch
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -124,6 +129,27 @@ def pfad_aufloesen(p):
     return os.path.abspath(p)
 
 
+def finde_programm(name):
+    """Absoluter Pfad eines Programms aus PATH. Nur absolute PATH-Eintraege zaehlen, nie das
+    aktuelle Verzeichnis: ein `git.exe`/`gh.cmd` im Projekt koennte sonst die Pruefung ersetzen
+    (Windows-CreateProcess und shutil.which unter Windows suchen dort zuerst)."""
+    exts = [""]
+    if os.name == "nt":
+        exts = [e for e in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e]
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        d = d.strip().strip('"')
+        if not d or not os.path.isabs(d):
+            continue
+        for e in exts:
+            p = os.path.join(d, name + e)
+            if os.path.isfile(p) and (os.name == "nt" or os.access(p, os.X_OK)):
+                return p
+    return None
+
+
+GIT = [None]
+
+
 def git_env():
     env = dict(os.environ)
     env["LC_ALL"] = "C"
@@ -134,8 +160,12 @@ def git_env():
 
 
 def git(root, *args, timeout=None):
+    if GIT[0] is None:
+        GIT[0] = finde_programm("git")
+        if GIT[0] is None:
+            raise Stopp(2, "Aufruffehler", ["git nicht gefunden (PATH)"])
     return subprocess.run(
-        ["git", "-C", root, *args],
+        [GIT[0], "-C", root, *args],
         capture_output=True, encoding="utf-8", errors="replace",
         env=git_env(), stdin=subprocess.DEVNULL, timeout=timeout,
     )
@@ -214,25 +244,30 @@ def red_flags(root, eintraege):
         if os.path.isfile(voll) and os.path.getsize(voll) > RED_FLAG_GROESSE:
             treffer.append(f"{pfad}: Datei groesser als 1 MB")
             continue
-        if pfad in RED_FLAG_NEU_GETRACKT and status in ("??", "A ", "AM"):
+        neu_getrackt = status == "??" or status.startswith("A")
+        if neu_getrackt and any(pfad == m or pfad.endswith("/" + m) for m in RED_FLAG_NEU_GETRACKT):
             treffer.append(f"{pfad}: neu getrackt (gehoert in .gitignore)")
     return treffer
 
 
+class NichtLesbar(Exception):
+    pass
+
+
 def hinzugefuegte_zeilen(root, status, pfad, mit_head):
-    """(Zeilennummer, Text) aller Zeilen, die der Commit neu in die Historie bringt."""
+    """(Zeilennummer, Text) aller Zeilen, die der Commit neu in die Historie bringt.
+    Binaerinhalt wird mitgeprueft (die Muster sind ASCII), nie uebersprungen; eine
+    unlesbare Datei ist ein Treffer, kein Durchlass."""
     voll = os.path.join(root, pfad)
     if status == "??" or not mit_head or status.startswith("A"):
         try:
             with open(voll, "rb") as f:
                 daten = f.read()
-        except OSError:
-            return []
-        if b"\0" in daten[:8192]:
-            return []
+        except OSError as e:
+            raise NichtLesbar(str(e))
         text = daten.decode("utf-8", errors="replace")
-        return list(enumerate(text.splitlines(), start=1))
-    r = git(root, "diff", "--no-color", "--no-ext-diff", "-U0", "HEAD", "--", pfad)
+        return list(enumerate(text.split("\n"), start=1))
+    r = git(root, "diff", "--no-color", "--no-ext-diff", "--text", "-U0", "HEAD", "--", pfad)
     zeilen = []
     neu = 0
     for zeile in r.stdout.splitlines():
@@ -255,7 +290,12 @@ def inhalts_treffer(root, eintraege):
     for status, pfad in eintraege:
         if "D" in status:
             continue
-        for nr, text in hinzugefuegte_zeilen(root, status, pfad, mit_head):
+        try:
+            zeilen = hinzugefuegte_zeilen(root, status, pfad, mit_head)
+        except NichtLesbar:
+            treffer.append(f"{pfad}: nicht lesbar - Inhalt nicht pruefbar")
+            continue
+        for nr, text in zeilen:
             for name, rx in muster.items():
                 if rx.search(text):
                     treffer.append(f"{pfad}:{nr}: {name}")
@@ -290,34 +330,40 @@ def github_repo(url):
     return None
 
 
-def push_urls(root):
-    """Push-URL von origin: zuerst expandiert (insteadOf/pushInsteadOf angewandt), dann
-    wie konfiguriert. Geht der Push zu GitHub, ist die expandierte URL eine GitHub-URL
-    und wird geprueft; nur wenn sie es nicht ist, zaehlt die konfigurierte."""
-    urls = []
-    r = git(root, "remote", "get-url", "--push", "origin")
-    if r.returncode == 0 and r.stdout.strip():
-        urls.append(r.stdout.strip())
-    for schluessel in ("remote.origin.pushurl", "remote.origin.url"):
-        c = git(root, "config", "--get", schluessel)
-        if c.returncode == 0 and c.stdout.strip():
-            urls.append(c.stdout.strip())
-            break
-    return urls
+def lokaler_pfad(url):
+    """Push-Ziel ist ein Pfad auf dieser Maschine (keine Veroeffentlichung). Netzwerkpfade
+    (UNC `\\\\host`, `//host`) und jede Form mit Host zaehlen nicht dazu."""
+    if url.startswith(("\\\\", "//")):
+        return False
+    if url.startswith("file:///"):
+        return True
+    if re.match(r"^[A-Za-z]:[\\/]", url) or url.startswith(("/", "./", "../")):
+        return True
+    return False
 
 
 def sichtbarkeit(root):
-    repo = next((x for x in map(github_repo, push_urls(root)) if x), None)
+    """Geprueft wird nur die tatsaechliche Push-URL (`get-url --push`, insteadOf und
+    pushInsteadOf angewandt) - nie die konfigurierte: deren Urteil darf ein anderes Ziel
+    nicht erben. GitHub -> Sichtbarkeit per gh; lokaler Pfad -> keine Veroeffentlichung;
+    alles andere -> nicht ermittelbar."""
+    r = git(root, "remote", "get-url", "--push", "origin")
+    url = r.stdout.strip() if r.returncode == 0 else ""
+    repo = github_repo(url)
     if not repo:
-        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (keine GitHub-URL)")
-    gh = shutil.which("gh")
+        if url and lokaler_pfad(url):
+            return
+        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)")
+    gh = finde_programm("gh")
     if not gh:
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (gh fehlt)")
     env = dict(os.environ)
     env["GH_PROMPT_DISABLED"] = "1"
+    for k in ("GH_HOST", "GH_REPO"):
+        env.pop(k, None)  # Host steht explizit im Argument
     try:
         g = subprocess.run(
-            [gh, "repo", "view", repo, "--json", "visibility"],
+            [gh, "repo", "view", f"github.com/{repo}", "--json", "visibility"],
             capture_output=True, encoding="utf-8", errors="replace",
             env=env, stdin=subprocess.DEVNULL, timeout=GH_TIMEOUT_S,
         )
@@ -355,11 +401,16 @@ def push(args):
     if args.deploy_on_push:
         raise Stopp(25, "Live-Deploy (deploy_on_push)")
     sichtbarkeit(root)
-    ahead = git(root, "rev-list", "--count", "@{u}..HEAD").stdout.strip()
-    if ahead in ("", "0"):
+    a = git(root, "rev-list", "--count", f"{ziel_name}..HEAD")
+    if a.returncode != 0:
+        a = git(root, "rev-list", "--count", "@{u}..HEAD")
+    if a.stdout.strip() in ("", "0"):
         raise Stopp(30, "nichts zu pushen")
+    # Expliziter Refspec: genau der gepruefte Branch geht zum geprueften Ziel - unabhaengig
+    # von push.default (bei `matching` schickte ein nacktes `git push` alle Branches mit)
+    ziel_branch = ziel_name.split("/", 1)[1]
     try:
-        p = git(root, "push", timeout=PUSH_TIMEOUT_S)
+        p = git(root, "push", "origin", f"HEAD:refs/heads/{ziel_branch}", timeout=PUSH_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         raise Stopp(26, f"Push abgelehnt (Timeout {PUSH_TIMEOUT_S} s)")
     if p.returncode != 0:

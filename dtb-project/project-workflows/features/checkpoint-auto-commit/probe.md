@@ -16,6 +16,7 @@
 | Red-Flag Dateiname .env | 10 | 10 | `CODE 10 Red-Flag` | ok |
 | Red-Flag Datei > 1 MB | 10 | 10 | `CODE 10 Red-Flag` | ok |
 | Red-Flag settings.local.json neu | 10 | 10 | `CODE 10 Red-Flag` | ok |
+| Red-Flag settings.local.json im Unterordner | 10 | 10 | `CODE 10 Red-Flag` | ok |
 | Red-Flag ignoriert -> kein Stopp (L11) | 0 | 0 | `CODE 0 ok (1 Pfade geprueft)` | ok |
 | Merge laeuft | 11 | 11 | `CODE 11 Merge laeuft` | ok |
 | Rebase laeuft | 11 | 11 | `CODE 11 Rebase laeuft` | ok |
@@ -27,8 +28,12 @@
 | Inhalt: Treffer nur in entfernter Zeile -> kein Stopp | 0 | 0 | `CODE 0 ok (1 Pfade geprueft)` | ok |
 | Inhalt: Treffer ausserhalb --pfad -> kein Stopp | 0 | 0 | `CODE 0 ok (1 Pfade geprueft)` | ok |
 | Inhalt: alle sechs Muster (6 Treffer) | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
-| push ok | 0 | 0 | `CODE 0 1b1b5de → origin/main` | ok |
+| Inhalt: Binaerdatei wird mitgeprueft | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Inhalt: getrackte Datei wird binaer | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Suchpfad: git aus dem aktuellen Verzeichnis wird ignoriert | 10 | 10 | `CODE 10 Red-Flag` | ok |
+| push ok (lokales Ziel) | 0 | 0 | `CODE 0 b78d12c → origin/main` | ok |
 | nichts zu pushen | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
+| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 b2d80f8 → origin/main` | ok |
 | non-fast-forward | 22 | 22 | `CODE 22 non-fast-forward` | ok |
 | Push aus anderem Grund abgelehnt | 26 | 26 | `CODE 26 Push abgelehnt` | ok |
 | kein Tracking-Branch | 20 | 20 | `CODE 20 kein Tracking-Branch` | ok |
@@ -36,7 +41,8 @@
 | kein Remote | 21 | 21 | `CODE 21 fremdes Remote` | ok |
 | Live-Deploy | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | oeffentliches Repo (Remote unveraendert) | 23 | 23 | `CODE 23 oeffentliches Repo (probe/repo)` | ok |
-| Sichtbarkeit: keine GitHub-URL | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (keine GitHub-URL)` | ok |
+| Sichtbarkeit: Ziel weder GitHub noch lokal | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
+| Sichtbarkeit: GitHub-URL per insteadOf umgeleitet | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | Sichtbarkeit: gh fehlt (PATH nur Git-Ordner) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh fehlt)` | ok |
 | Sichtbarkeit: gh Fehler | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh Exit 1)` | ok |
 | Sichtbarkeit: gh Timeout (Dauer 20.4 s) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh Timeout 15 s)` | ok |
