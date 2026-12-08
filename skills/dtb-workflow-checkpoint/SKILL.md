@@ -3,7 +3,8 @@ name: dtb:workflow-checkpoint
 description: >-
   Use when: "Session speichern", "checkpoint", "workflow checkpoint",
   "Session dokumentieren". Documents the current development session with
-  a session log entry and updates WORKFLOW_STATUS.md.
+  a session log entry, updates WORKFLOW_STATUS.md and commits its own files
+  (push only per repo opt-in).
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Grep, Bash
 pipeline:
@@ -16,9 +17,10 @@ pipeline:
 
 # DTB Workflow-Checkpoint (Log + Status)
 
-Du dokumentierst den aktuellen Stand einer Development-Session. Zwei Aufgaben:
+Du dokumentierst den aktuellen Stand einer Development-Session. Drei Aufgaben:
 1. **Session-Log schreiben** (Tages-Changelog)
 2. **WORKFLOW_STATUS.md aktualisieren** (kompaktes Status-Dashboard)
+3. **Sichern** — die eigenen Dateien committen, pushen nur per Opt-in (Schritt 5b; nur im Haupt-Checkout)
 
 ---
 
@@ -601,6 +603,41 @@ Ohne Hand-off-Block: normal aus dem Chat-Verlauf (unten).
 git -C {repo.path} status --short && git -C {repo.path} log --oneline -3
 ```
 
+**Eigene und fremde Pfade (Grundlage fuer Schritt 5b — nur bei Guard `HAUPT-CHECKOUT`, VOR Schritt 2
+erheben, bevor der Lauf selbst etwas schreibt):**
+
+1. **Roots wie `dtb:commit-and-push` Schritt 1:** je `repo.path` (ohne Config: `.`)
+   `git -C {repo.path} rev-parse --show-toplevel`, normalisiert (Laufwerksbuchstabe
+   case-insensitiv, einheitliche Trenner) und nach Root dedupliziert — dazu der Root des
+   Projekt-Roots selbst (`git -C . rev-parse --show-toplevel`), in dem die eigenen Dateien liegen;
+   er kann ein anderer sein als der Code-Root (Poly-Repo). **Eigener Root** = dieser Root;
+   `{praefix}` = `git -C . rev-parse --show-prefix` (leer, wenn der Projekt-Root der Git-Root ist)
+2. **Feste Menge (eigene Pfade)** — relativ zum Projekt-Root, Fallbacks wie Schritt 0:
+   - `{config.paths.changelog}/` (Session-Log, auch ein neuer Monatsordner)
+   - `{config.paths.workflows}/WORKFLOW_STATUS.md`, `BACKLOG.md`, `INBOX.md` (Hand-off-Nachzug,
+     Empfangsseite Punkt 4), `INBOX-BEFUNDE.md`
+   - `{config.paths.rules}/lessons.md` (Fallback `dtb-project/project-rules/lessons.md`)
+   - `dtb-project/project-strategy/ROADMAP.md` (Status-Sync, Schritt 2)
+
+   Nicht dabei: `dtb-project/project-dashboard.html` (ignoriert, lokal), die Uebergabe-Notiz
+   (Git-Verwaltungsordner, nur im Worktree) und jede Skill-Datei — Nacharbeit an Skills bekommt
+   einen eigenen Commit, nie den `docs(session)`-Commit (L136).
+
+   > **Wartungs-Hinweis (Kopplung):** Kopie der Schreibziele aus dem Frontmatter `produces` —
+   > aendert sich `produces`, die feste Menge mitziehen (L44).
+3. **Fremd** = jeder Pfad aus `git -C {root} status --short` (geaendert, gestaged oder untracked)
+   ausserhalb der festen Menge, je Root — jetzt erhoben, bevor Schritt 2 Statusfelder schreibt.
+   Ein Pfad, der selbst ein anderer Root aus Punkt 1 ist oder in einem liegt (Code-Repos im
+   Ordner eines Meta-Repos, `git status` meldet sie als `?? {ordner}/`), zaehlt nur in jenem Root —
+   sonst checkte ein `ja` das ganze Repo als Gitlink ein. Diese **Fremd-Liste je Root** gilt bis
+   Schritt 5b
+4. **`spec.md`/`task.md`:** eigen nur, wenn Schritt 2 ihr `**Status:**`-Feld schreibt UND sie in der
+   Fremd-Liste aus Punkt 3 NICHT stand. Stand sie dort (vor dem Lauf fremd geaendert), bleibt sie
+   fremd: Sie laeuft ueber die Mitnehmen-Frage im Kontrollpunkt, und bei `nein` bleibt auch ihre
+   Status-Synchronisation uncommittet (eine `↷`-Zeile in Schritt 6) — sonst ginge ein fremder
+   Spec-Entwurf still ueber den Checkpoint-Commit mit
+5. Ein Root mit leerer Fremd-Liste bekommt keine Mitnehmen-Zeile im Kontrollpunkt
+
 **Aufgaben-Vergleich (§9 — hier, VOR Teil 1: der Log braucht die Abgaenge):** Jeder Punkt der bisherigen Liste wird entweder weitergetragen oder bekommt genau einen Abgangsvermerk in `### Aufgaben-Abgaenge` — kein Punkt verschwindet ohne Spur.
 - **Basis:** `## Offene Aufgaben` der `WORKFLOW_STATUS.md` auf der Platte, gelesen VOR dem Ueberschreiben
   (kein Git noetig). Datei/Sektion fehlt oder leer → kein Vergleich, alle Punkte gelten als neu
@@ -630,16 +667,18 @@ Anzeigezeile der Bestaetigung (Schritt 6).
 
 #### Kontrollpunkt (eine Rueckfrage-Runde)
 
-Hier steht nur, was ein unscharfer Vergleich nicht allein entscheiden darf — in EINER Nachricht:
-moegliche Duplikate unter den Verlustfunden (Schritt 0) und unsichere Zuordnungen bzw. Abgaenge
-ohne Beleg aus dem Aufgaben-Vergleich. Ein falscher Rateversuch verloere einen Fund ohne Spur oder
-erzeugte eine stille Dublette in der Aufgabenliste, die kein spaeterer Vergleich mehr findet.
-Verlustfunde ohne Treffer und ⏳ fragen nicht (Schritt 0, „⏳ Alter"). **Ohne solche Frage → keine
-Runde**, weiter mit Schritt 2 — der Normalfall. **Nicht hierher gehoeren** (eigene Fragen, bewusst):
+Hier steht, was der Lauf nicht allein entscheiden darf — in EINER Nachricht: moegliche Duplikate
+unter den Verlustfunden (Schritt 0) und unsichere Zuordnungen bzw. Abgaenge ohne Beleg aus dem
+Aufgaben-Vergleich (unscharfe Vergleiche: ein falscher Rateversuch verloere einen Fund ohne Spur oder
+erzeugte eine stille Dublette in der Aufgabenliste, die kein spaeterer Vergleich mehr findet), dazu
+je Root mit fremden Aenderungen die Absichtsfrage „mitnehmen?" (Schritt 5b) — ob fremde Aenderungen
+jetzt in die Historie gehoeren, weiss nur der Mensch; still mitcommitten waere ein Commit ohne
+Willen. Verlustfunde ohne Treffer und ⏳ fragen nicht (Schritt 0, „⏳ Alter"). **Ohne solche Frage →
+keine Runde**, weiter mit Schritt 2 — der Normalfall. **Nicht hierher gehoeren** (eigene Fragen, bewusst):
 fehlende Pflichtfelder eines Hand-off-Blocks (Empfangsseite Punkt 1 — vor allem anderen) und die
 Abnahme-Frage (Schritt 2 — explizite Entscheidung mit Beleg).
 
-**Mengenprobe vor dem Zeigen (L90):** Nummern = Duplikat-Treffer + Zuordnungs- + Abgangsfragen, sonst neu zaehlen.
+**Mengenprobe vor dem Zeigen (L90):** Nummern = Duplikat-Treffer + Zuordnungs- + Abgangsfragen + Mitnehmen-Zeilen (eine je Root mit nicht leerer Fremd-Liste, Schritt 1), sonst neu zaehlen.
 
 **Format** — fortlaufend nummeriert, Kurzfassung je Zeile (nie der volle Wortlaut der vier Felder
 einer Lektion), Bestandstext auf ~120 Zeichen gekuerzt:
@@ -651,10 +690,16 @@ einer Lektion), Bestandstext auf ~120 Zeichen gekuerzt:
 2  Idee „{Idee-Satz gekuerzt}" — dasselbe wie #{N} ({Status}) „{Bestand gekuerzt}"{ +N weitere}?
 3  „{neuer Punkt}" = „{alter Punkt}" (seit YYYY-MM-DD)?
 4  „{alter Punkt}" erledigt? — Hinweis: {Session-Signal}
+5  Fremde Aenderungen in {Root} ({n} Dateien: {bis 5 Pfade}{ +N weitere}) — als eigenen Commit „{Message}" mitnehmen?
 
-Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt":
-  {Nr} ja | {Nr} nein · {Nr} verwerfen: {Grund} (nur Abgangs-Zeilen)
+Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt · 5 ja":
+  {Nr} ja | {Nr} nein · {Nr} verwerfen: {Grund} (nur Abgangs-Zeilen) · {Nr} ja, Message: {Text} (nur Mitnehmen-Zeilen)
 ```
+
+**Message der Mitnehmen-Zeile** wie `dtb:commit-and-push` Schritt 4 Punkt 2: Stil aus
+`git -C {Root} log --oneline -5` (Sprache, Conventional-Commits-Praefix), Titel imperativ, knapp,
+ohne Punkt — abgeleitet aus den fremden Pfaden und dem Chat-Verlauf. `{Root}` als Ordnername, bei
+nur einem Root genuegt `.`.
 
 **Antwortregeln** — jede Zeile wird mit `ja`/`nein` beantwortet:
 - **Duplikat-Zeile:** `ja` → nicht erfassen, Meldung `übersprungen — ähnlich {Fundstelle}`; `nein` →
@@ -663,10 +708,13 @@ Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt":
   weiter, neuer Punkt neu (`seit` heute)
 - **Abgangs-Zeile:** `ja` → Abgangsvermerk `erledigt`; `nein` → still weitertragen;
   `verwerfen: {Grund}` → Abgangsvermerk `verworfen` (§9.3)
+- **Mitnehmen-Zeile:** `ja` → zweiter, eigener Commit dieser fremden Pfade mit der gezeigten Message
+  (Schritt 5b); `ja, Message: {Text}` → derselbe Commit mit `{Text}` als Message; `nein` → die
+  fremden Aenderungen bleiben unangetastet (vorab Gestagtes bleibt gestaged)
 - **`Abbruch`** (ganze Antwort — keine unklare) → Duplikat-Funde nicht erfassen, sie bleiben Befehle
-  (⚠-Zeile in Schritt 6); Zuordnungs- und Abgangs-Zeilen wie `nein`
-- **Verb und Nummer muessen zusammenpassen:** `verwerfen` auf einer Duplikat- oder Zuordnungs-Zeile
-  gilt als unklar
+  (⚠-Zeile in Schritt 6); Zuordnungs-, Abgangs- und Mitnehmen-Zeilen wie `nein`
+- **Verb und Nummer muessen zusammenpassen:** `verwerfen` auf einer Duplikat-, Zuordnungs- oder
+  Mitnehmen-Zeile gilt als unklar, ebenso `Message:` auf jeder anderen als einer Mitnehmen-Zeile
 - **Ohne Angabe oder unklar → genau eine Fallback-Rueckfrage** nur zu diesen Nummern
   (`{Nr} ja / {Nr} nein?`) — nie still entscheiden. Bleibt sie unklar → wie `nein`: der Fund wird
   erfasst, die Dublette steht sichtbar in der Liste — beides spaeter korrigierbar
@@ -678,6 +726,8 @@ Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt":
    `übersprungen`-Zeilen gehen in den Erfassungs-Block der Bestaetigung (Schritt 6)
 2. **Zuordnungen und Abgaenge** gehen in die neue Liste: Abgaenge nach `### Aufgaben-Abgaenge` im
    Session-Log (Schritt 3), die Liste nach `## Offene Aufgaben` (Schritt 4)
+3. **Mitnehmen-Zeilen:** Entscheid je Root merken (`ja` + Message oder `nein`) — ausgefuehrt wird er
+   erst in Schritt 5b, nach allen Schreibschritten
 
 ### Schritt 2: Status ableiten & Anzeige-Felder synchronisieren
 
@@ -796,6 +846,81 @@ Zaehle in INBOX.md (Status `Verworfen` + `Ausgearbeitet` nur mit gueltigem Chang
 - Falls >5 archivierbare Eintraege: Hinweis in die Bestaetigung aufnehmen
 - Falls <=5: Keinen Hinweis zeigen
 
+### Schritt 5b: Sichern (Commit und Push)
+
+Der Checkpoint committet die Dateien, die er selbst schreibt — ohne Rueckfrage, mit fester Message,
+beschraenkt auf seine eigenen Pfade. Fremde Aenderungen committet er nur nach `ja` im Kontrollpunkt,
+als eigenen Commit. Gepusht wird nur per Opt-in am Repo-Eintrag. Jeder Folgeschritt ist an den Erfolg
+des vorigen gebunden (L100, L117); kein Ergebnis erscheint verstreut im Lauf — alle Zeilen sammeln
+sich fuer Schritt 6.
+
+1. **Nur bei Guard `HAUPT-CHECKOUT`.** `DURCHLASS-NOGIT` → Schritt entfaellt still. Im verlinkten
+   Worktree wird 5b nie erreicht (Voll-Guard oben — dort bleibt es bei Notiz bzw. Hand-off-Block)
+2. **Pruefprogramm aufloesen** (eigener Bash-Block, eigene Shell — in jedem Block wiederholen):
+   ```bash
+   PY=$(command -v python || command -v python3) || { echo PYTHON-FEHLT; exit 0; }
+   PROG="skills/dtb-commit-and-push/git-pruefung.py"
+   [ -f "$PROG" ] || PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+   [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+   echo "$PY|$PROG"
+   ```
+   Reihenfolge wie Schritt 4b: zuerst `skills/` im Projekt-Root (Kit-Repo — dort laeuft so immer
+   die neueste Fassung), dann die installierte Kopie.
+   `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` → kein Commit, kein Push; Schritt 6 zeigt
+   `⚠ Pruefprogramm fehlt → /dtb:kit-sync` und den heutigen Hinweis `→ Weiter mit: /dtb:commit-and-push`.
+   Nie ein Commit ohne Pruefung.
+
+   > **Wartungs-Hinweis (Kopplung):** Der Programmpfad `skills/dtb-commit-and-push/git-pruefung.py`
+   > gehoert `dtb:commit-and-push` und wird hier mitgenutzt — beim Umbenennen/Verschieben, bei neuen
+   > Unterbefehlen oder Exit-Codes beide Seiten mitziehen (Gegen-Hinweis in `commit-and-push`).
+
+   **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root "{root}" …`; stdout ist genau eine
+   Zeile `CODE {n} {kurzgrund}`. Der Kurzgrund ist der Text jeder ⚠-Zeile unten — nie selbst
+   umformulieren, keine Deutung der git-Ausgabe. Codes: `commit-check` → `0` ok · `2` Aufruffehler ·
+   `10` Red-Flag · `11` Merge/Rebase/Cherry-Pick laeuft · `12` detached HEAD · `13` Inhalts-Treffer;
+   `push` → `0` gepusht · `20`–`26` Stopp (kein Tracking, fremdes Remote, non-fast-forward,
+   oeffentlich, Sichtbarkeit nicht ermittelbar, Live-Deploy, abgelehnt) · `30` nichts zu pushen.
+   Details (betroffene Pfade, Datei:Zeile) stehen auf stderr; einen Musterwert gibt das Programm nie
+   aus (L71)
+3. **Je Root mit `ja` im Kontrollpunkt zuerst der Mitnehmen-Commit** (Arbeit vor Doku — L136):
+   1. `commit-check --root "{root}" --pfad "{fremder Pfad}" …` (alle Pfade der Fremd-Liste, relativ zum
+      Root) → Code ≠ 0: `⚠ Mitnehmen ({Root}): {kurzgrund}`, nichts stagen, nichts committen
+   2. Sonst untracked fremde Pfade gezielt `git -C {root} add -- {pfad}`, dann
+      `git -C {root} commit -q -F {msgdatei} -- {fremde Pfade}` mit der Message aus dem Kontrollpunkt
+4. **Eigene Pfade bestimmen** (eigener Root aus Schritt 1, `{praefix}` vor jeden Pfad der festen Menge):
+   `git -C {root} status --porcelain --untracked-files=all -- {praefix}{feste Menge}` plus die
+   eigenen `spec.md`/`task.md` (Schritt 1 Punkt 4). Was git dort nicht meldet, ist unveraendert oder
+   ignoriert — den Ignorier-Status liefert git, nie ein Grep in `.gitignore` (L11). Leer →
+   `↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)`, weiter mit Punkt 7
+5. **`commit-check --root "{root}" --pfad "{eigener Pfad}" …`** → Code ≠ 0:
+   `⚠ {kurzgrund}` + Hinweis, kein Checkpoint-Commit
+6. **Dann der Checkpoint-Commit:** untracked eigene Pfade (neuer Session-Log, neuer Monatsordner)
+   gezielt `git -C {root} add -- {pfad}`, dann `git -C {root} commit -q -F {msgdatei} -- {eigene Pfade}`.
+   Commit per Pfadangabe statt `add -A` + `commit`: vorab gestagte fremde Dateien bleiben draussen
+   und gestaged. Message: `docs(session): Checkpoint {YYYY-MM-DD} S{N} - {Kurzthema}` (Session-Nummer
+   aus Teil 1, Kurzthema aus dem Log-Eintrag)
+
+   **Message per Datei** (beide Commits): mit dem Write-Werkzeug nach
+   `{git -C {root} rev-parse --absolute-git-dir}/dtb-checkpoint-msg.txt`, dann `-F` — nie per
+   heredoc oder `-m` mit Anfuehrungszeichen (L38, L100). Die Datei bleibt liegen und wird beim
+   naechsten Lauf ueberschrieben (Git-Verwaltungsordner, nie committet).
+
+   **6a. Fehlschlag (beide Commits):** Commit-Exit ≠ 0 (z.B. ein `pre-commit`-Hook) →
+   `⚠ Commit gescheitert ({Root}): {erste Fehlerzeile}`. Kein Wiederholungsversuch, nie
+   `--no-verify`, `--amend` oder `--force`, kein Rollback (die Dateien bleiben geschrieben); der Push
+   fuer diesen Root entfaellt. Die beiden Commits sind unabhaengig — scheitert der Mitnehmen-Commit,
+   laeuft der Checkpoint-Commit trotzdem und umgekehrt
+7. **Push nur per Opt-in:** `auto_push: true` am zugeordneten `config.repos`-Eintrag (Zuordnung
+   `repo.path` → Root wie Schritt 1; Root ohne Eintrag oder Schluessel fehlt/`false` → kein Push,
+   Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). Sonst je Root, in dem kein Commit gestoppt (⚠ aus
+   Punkt 3.1/5) oder gescheitert (6a) ist:
+   `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht.
+   `CODE 0` → Berichtszeile `✔ Push {kurzgrund}`; `CODE 30` → `↷ Push: nichts zu pushen`; jeder
+   andere Code → `⚠ Push ({Root}): {kurzgrund}`. Das Programm pusht selbst, genau den geprueften Branch — nie ein
+   eigener `git push`, nie `pull`/`rebase` als Ausweg
+8. **Kurz-SHA je Commit** (`git -C {root} rev-parse --short HEAD` direkt nach dem jeweiligen Commit)
+   und Dateizahl fuer Schritt 6 merken
+
 ### Schritt 6: Bestaetigung
 
 ```
@@ -821,8 +946,25 @@ Blocker: [Keine / Beschreibung]
 {Falls >5 archivierbare Eintraege: "Aufraumen: {N} Eintraege koennten archiviert werden → /dtb:archive"}
 
 Fuer naechste Session: /dtb:workflow-resume
-{Nur wenn der Worktree-Guard HAUPT-CHECKOUT meldete: "→ Weiter mit: /dtb:commit-and-push"}
+
+{Sicherungs-Block aus Schritt 5b — nur bei Guard HAUPT-CHECKOUT, Zeilen in dieser Reihenfolge:}
+✔ Commit {short-sha} — mitgenommen: {n} Dateien ({Root})
+✔ Commit {short-sha} — {n} Dateien ({Root})
+↷ Status-Sync {features/<slug>/spec.md|task.md} nicht committet (fremde Aenderung, „nein" im Kontrollpunkt)
+↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)
+⚠ {Mitnehmen ({Root}): }{kurzgrund} | ⚠ Commit gescheitert ({Root}): {erste Fehlerzeile} | ⚠ Pruefprogramm fehlt → /dtb:kit-sync
+✔ Push {short-sha} → {remote}/{branch} | ↷ Push: nichts zu pushen | ⚠ Push ({Root}): {kurzgrund}
+{Ohne Push-Opt-in: "→ Push: /dtb:commit-and-push"}
+{Nach jeder ⚠-Zeile dieses Blocks, einmal am Ende: "→ Weiter mit: /dtb:commit-and-push"}
 ```
+
+**Sicherungs-Block:** zeigt das Ergebnis von Schritt 5b — der Commit ist schon geschehen, deshalb
+steht hier keine Frage. Nur Zeilen, die zutreffen; die Alternativen einer Zeile (`|`) schliessen
+sich aus. Je `↷ Status-Sync`-Zeile eine Datei aus Schritt 1 Punkt 4, direkt unter den
+`✔ Commit`-Zeilen — keine eigene Schreibstelle bleibt still uncommittet. Bei mehreren Roots je Root
+die eigenen Zeilen. `→ Weiter mit: /dtb:commit-and-push` erscheint nur nach einem Stopp oder
+Fehlschlag (dort ist es der Rueckfallweg), `→ Push: /dtb:commit-and-push` nur ohne Push-Opt-in.
+Guard `DURCHLASS-NOGIT` → der Block entfaellt ganz.
 
 **Erfassungs-Block:** sammelt die Meldungen aus Schritt 0 und dem Kontrollpunkt — die Erfassung laeuft
 ohne Vorab-Bestaetigung, also muss das Ergebnis hier sichtbar sein; je Lektion der gekuerzte Regelsatz,
@@ -831,8 +973,11 @@ Kontrollpunkt als `übersprungen`, ohne Erfassungs-Befehl. Die Zeilen ⚠ und �
 Blocks, weil sie keine Erfassung melden (Probelauf 2026-11-03); ⏳ fragt nicht, sie zeigt den Weg hinaus.
 
 **Kein Commit-Nachlauf:** Nach der Bestaetigung endet der Skill. Frage NICHT, ob committet oder
-gepusht werden soll, und biete es nicht an — die letzte Zeile `→ Weiter mit: /dtb:commit-and-push` ist
-der Uebergang, den Befehl setzt der Mensch ab (Stille Anzeige statt Rueckfrage). Ohne Git (Guard
-`DURCHLASS-NOGIT`) entfaellt die Zeile — dort gibt es nichts zu committen. Grund: Diese von keinem
-Skill verlangte Frage war der groesste Einzelposten der Wartezeit (Messung 2026-11-02: 35 % der
-Antwort-Wartezeit, 55 von 176 Antworten).
+gepusht werden soll, und biete es nicht an — die eigenen Pfade sind in Schritt 5b bereits committet,
+fremde nur nach `ja` im Kontrollpunkt, gepusht nur per Opt-in; der Sicherungs-Block zeigt das
+Ergebnis. Ein Stopp oder fehlender Push fuehrt per Textzeile zu `/dtb:commit-and-push`, nie per
+Frage. Grund: Die frueher vom Modell ungefragt angebotene Commit-Frage war der groesste Einzelposten
+der Wartezeit (Messung 2026-11-02: 35 % der Antwort-Wartezeit, 55 von 176 Antworten), danach lag der
+Commit als zweiter Befehl beim Menschen (Messung 2026-11-27: Checkpoint → commit-and-push 35×).
+Im verlinkten Worktree bleibt die Sende-Seite unveraendert: kein Commit, offene Aenderungen gehen
+unter `Uncommittet:` in Notiz bzw. Hand-off-Block.
