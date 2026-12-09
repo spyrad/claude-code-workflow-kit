@@ -16,7 +16,9 @@ This is a **distribution repository**, not a standalone project. Users copy part
 - `commands/` → target project's `.claude/commands/`
 - `settings.json` → target project's `.claude/settings.json`
 
-There are no build steps, and the distributed parts have no runtime dependencies. The kit repo
+There are no build steps; the only runtime dependency of the distributed parts is Python 3 for
+`skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push` and the checkpoint commit;
+without it both fall back to a hint, never to an unchecked commit). The kit repo
 itself carries one check: `python scripts/lint-skills.py` lints the frontmatter of
 `skills/dtb-*/SKILL.md` against the rules in `skills/CLAUDE.md` (needs PyYAML; call it without
 `-I`, which hides the user site-packages), its self-test is
@@ -25,7 +27,7 @@ itself carries one check: `python scripts/lint-skills.py` lints the frontmatter 
 distributed by `dtb:kit-sync` — in target projects `dtb:project-health` Check 8 stays the model's
 view. The `context7` plugin is enabled in settings.json.
 
-**Distribution model:** `dtb:kit-sync` installs class-A artifacts (`skills/dtb-*/SKILL.md`,
+**Distribution model:** `dtb:kit-sync` installs class-A artifacts (`skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`,
 `agents/*.md`, `commands/dtb-*.md`, `output-styles/dtb-*.md`) globally to `~/.claude/` and records a content hash per
 file in `~/.claude/dtb-lock.json` (three-point drift detection repo ↔ lock ↔ copy; source is
 this repo on GitHub). Seeds (`settings.json`, `DERIVED_STATE_RULES.md`) are
@@ -44,7 +46,7 @@ The `/dtb:*` skills form a German-language workflow system for managing developm
 Skills are designed to work together in a session lifecycle:
 1. **Start/Resume**: `workflow-resume` derives the active feature from artifacts (PLAN `## Progress`) and reads `WORKFLOW_STATUS.md` for context
 2. **Work**: Use `feature-plan` (one command from discovery to `plan.md`: writes `spec.md`, then runs `impl-plan` by reference; `nur-spec` stops after the spec), `debug-plan` for planning; small features can take the fast-track lane (`feature-fast`: one bundled pass instead of three interviews, artifacts and reviews unchanged); `implement` drives the plan phase by phase (3x3 rhythm + phase-end ritual: checkbox flips are gated by checkpoint criteria, the commit SHA is written back as verification evidence); `impl-review` checks the result across three dimensions (plan drift, craft, rules)
-3. **Save**: `workflow-checkpoint` writes a session log AND overwrites `WORKFLOW_STATUS.md` (status block generated from artifacts, context block manual); it also captures the urgent no-loss findings itself into `project-rules/lessons.md`/`INBOX-BEFUNDE.md`, following the steps of `dtb:lesson`/`dtb:idea`/`dtb:idea-triage` by reference (structure check on their section anchors, never a copy), without asking — step 0 writes directly and the confirmation lists every capture (each lesson with its shortened rule, correction via `dtb:lesson-curate`); ONE `Kontrollpunkt` at the end of step 1 asks only about possible duplicates and uncertain task matches, and is skipped when there are none; the checkpoint ends with `→ Weiter mit: /dtb:commit-and-push` instead of asking whether to commit
+3. **Save**: `workflow-checkpoint` writes a session log AND overwrites `WORKFLOW_STATUS.md` (status block generated from artifacts, context block manual); it also captures the urgent no-loss findings itself into `project-rules/lessons.md`/`INBOX-BEFUNDE.md`, following the steps of `dtb:lesson`/`dtb:idea`/`dtb:idea-triage` by reference (structure check on their section anchors, never a copy), without asking — step 0 writes directly and the confirmation lists every capture (each lesson with its shortened rule, correction via `dtb:lesson-curate`); ONE `Kontrollpunkt` at the end of step 1 asks only about possible duplicates, uncertain task matches and — per root with foreign changes — `mitnehmen?` (separate commit with the message shown in the question), and is skipped when there are none; in the main checkout step 5b then commits the checkpoint's own paths without asking (fixed message `docs(session): …`, path-limited, checked by `git-pruefung.py`) and pushes only with `auto_push: true` on the repo entry; without the check program or after a stop it falls back to `→ Weiter mit: /dtb:commit-and-push` (in a linked worktree: no commit, hand-off as before)
 4. **Next session**: `workflow-resume` picks up where the progress checkboxes left off — even without a checkpoint
 
 **Derived State principle:** Feature status is never maintained manually — it is derived

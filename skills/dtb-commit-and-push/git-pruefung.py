@@ -14,11 +14,14 @@ Aufruf
       Ohne --pfad: alle geaenderten und untracked Pfade des Roots (wie commit-and-push).
       --pfad darf relativ zum Root oder absolut sein und darf ein Verzeichnis nennen.
 
-  python git-pruefung.py push --root {root} [--deploy-on-push]
+  python git-pruefung.py push --root {root} [--deploy-on-push] [--ohne-sichtbarkeit]
       Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach
       `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
       Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
       GitHub -> gh, lokaler Pfad -> keine Veroeffentlichung, sonst Code 24.
+      --ohne-sichtbarkeit: Sichtbarkeitspruefung entfaellt (keine Codes 23/24) - nur fuer
+      einen vom Menschen aufgerufenen Push (dtb:commit-and-push); der Auto-Push des
+      Checkpoints setzt den Schalter nie. Alle uebrigen Stopps gelten weiter.
 
 Ausgabe
 -------
@@ -400,7 +403,8 @@ def push(args):
         raise Stopp(21, "fremdes Remote", [f"Push-Ziel: {ziel_name}"])
     if args.deploy_on_push:
         raise Stopp(25, "Live-Deploy (deploy_on_push)")
-    sichtbarkeit(root)
+    if not args.ohne_sichtbarkeit:
+        sichtbarkeit(root)
     a = git(root, "rev-list", "--count", f"{ziel_name}..HEAD")
     if a.returncode != 0:
         a = git(root, "rev-list", "--count", "@{u}..HEAD")
@@ -436,6 +440,7 @@ def main(argv=None):
     pu = sub.add_parser("push")
     pu.add_argument("--root", required=True)
     pu.add_argument("--deploy-on-push", action="store_true")
+    pu.add_argument("--ohne-sichtbarkeit", action="store_true")
     args = parser.parse_args(argv)
     try:
         return commit_check(args) if args.befehl == "commit-check" else push(args)

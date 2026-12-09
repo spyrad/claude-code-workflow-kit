@@ -914,7 +914,8 @@ sich fuer Schritt 6.
    `repo.path` → Root wie Schritt 1; Root ohne Eintrag oder Schluessel fehlt/`false` → kein Push,
    Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). Sonst je Root, in dem kein Commit gestoppt (⚠ aus
    Punkt 3.1/5) oder gescheitert (6a) ist:
-   `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht.
+   `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
+   nie `--ohne-sichtbarkeit` (der Schalter gehoert dem Handlauf von `commit-and-push`).
    `CODE 0` → Berichtszeile `✔ Push {kurzgrund}`; `CODE 30` → `↷ Push: nichts zu pushen`; jeder
    andere Code → `⚠ Push ({Root}): {kurzgrund}`. Das Programm pusht selbst, genau den geprueften Branch — nie ein
    eigener `git push`, nie `pull`/`rebase` als Ausweg

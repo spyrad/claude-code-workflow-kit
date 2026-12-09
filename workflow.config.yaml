@@ -14,6 +14,8 @@ repos:
     type: "[python|typescript|go|rust|...]"
     test_command: null
     build_command: null
+    auto_push: false       # dtb:workflow-checkpoint Schritt 5b — true = Checkpoint pusht nach seinem Commit; fehlend = false; die Stopps des Pruefprogramms (oeffentlich, fremdes Remote, non-fast-forward …) gelten trotzdem
+    deploy_on_push: false  # true = ein Push loest ein Live-Deploy aus → Checkpoint pusht nie, commit-and-push fragt vorher; fehlend = false
 
 idea_triage:
   becken_schwelle: 10   # dtb:workflow-checkpoint — ab N ungesichteten Becken-Eintraegen Handoff-Zeile

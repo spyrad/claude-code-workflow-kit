@@ -377,6 +377,17 @@ def faelle_push():
     r = prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PUBLIC"})
     nachher = g(bare, "rev-parse", "main").stdout.strip()
     fall("oeffentliches Repo", 23, r, vorher == nachher, "Remote unveraendert")
+    # --ohne-sichtbarkeit (Handlauf commit-and-push): die Sichtbarkeit entfaellt. Ohne
+    # Netzzugriff belegt: ein Repo ohne neuen Commit stoppt ohne Schalter mit 23 bzw. 24
+    # (Sichtbarkeit vor "nichts zu pushen"), mit Schalter erst bei 30 - die Pruefung lief nicht
+    d, _ = neues_repo("github")
+    fall("--ohne-sichtbarkeit: oeffentlich -> weiter bis 30", 30,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", extra={"GH_ATTRAPPE": "PUBLIC"}))
+    d, _ = neues_repo("fremd")
+    fall("--ohne-sichtbarkeit: nicht ermittelbar -> weiter bis 30", 30,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    fall("--ohne-sichtbarkeit: Live-Deploy stoppt weiter", 25,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--deploy-on-push"))
 
     # 24 nicht ermittelbar
     d, _ = neues_repo("fremd")

@@ -3,7 +3,7 @@
 Entstanden in der Erhebung zu #177 (Checkpoint schneller), 2026-11-02. Liest nur, schreibt nichts.
 
 Aufruf (aus dem Projekt-Root, Python 3.9+):
-    python -I dtb-project/project-workflows/features/checkpoint-schneller/checkpoint-phasen.py
+    python -I dtb-project/project-workflows/archive/checkpoint-schneller/checkpoint-phasen.py
     ... -v             zusaetzlich eine Tabellenzeile je Lauf
     ... --rueckfragen  zusaetzlich Wartezeit nach Art der Rueckfrage (nur Zahlen und Kategorien)
     ... --auszuege     zusaetzlich Klartext-Auszuege je Antwort (Frage des Modells + Antwort)
@@ -32,6 +32,10 @@ Grenzen (benannt):
   abweichendem Changelog- oder Status-Pfad landen bei Log/Status zu niedrig, ihre Zeit faellt in
   die vorherige Phase.
 - Die Rueckfrage-Kategorien sind Textmuster ueber das Ende der vorangehenden Modell-Nachricht.
+  Je Nachricht zaehlt eine Kategorie, die erste passende: ein Kontrollpunkt mit einer Zeile
+  „mitnehmen?" (seit checkpoint-auto-commit, 2026-12-09) zaehlt als "Mitnehmen", auch wenn er
+  daneben Duplikat- oder Zuordnungsfragen traegt — die Absichtsfrage ueber fremde Arbeit soll
+  in Folgemessungen getrennt sichtbar sein, nicht als Zuordnungs- oder Commit-Frage.
 - Nur Hauptsitzungen (keine Subagenten), nur die letzten ~30 Tage (Claude Code raeumt aeltere
   Protokolle ab) — Wiederholungen rechtzeitig terminieren.
 """
@@ -54,6 +58,7 @@ PH = ["P_start", "P0_verlust", "P1_sammeln", "P2_status_sync", "P3_log", "P4_sta
       "P4b_dashboard", "P5_abschluss", "Mensch"]
 SKIP_TEXT = ("<", "[Request", "Caveat")
 FRAGE_ARTEN = [
+    ("Mitnehmen", r"mitnehmen\?"),
     ("Sammelvorlage/Kontrollpunkt", r"nicht gestrichenen|streiche \{|Verlustfunde erfassen|Kontrollpunkt —"),
     ("Alters-Vorlage", r"alle behalten"),
     ("Weiche Wechsel/Ende", r"Wechsel\W{1,3} oder"),

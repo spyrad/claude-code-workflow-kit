@@ -1,6 +1,6 @@
 # Probe: git-pruefung.py
 
-**Lauf:** 2026-12-08 · Windows 10 · Python 3.11.6 · git version 2.47.0.windows.2
+**Lauf:** 2026-12-09 · Windows 10 · Python 3.11.6 · git version 2.47.0.windows.2
 **Aufruf:** `python -I dtb-project/project-workflows/features/checkpoint-auto-commit/probe_git_pruefung.py` (schreibt diese Datei neu)
 
 **Belegzeile:** Belegte Codes: 0, 2, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 30 — alle ok
@@ -31,9 +31,9 @@
 | Inhalt: Binaerdatei wird mitgeprueft | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: getrackte Datei wird binaer | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Suchpfad: git aus dem aktuellen Verzeichnis wird ignoriert | 10 | 10 | `CODE 10 Red-Flag` | ok |
-| push ok (lokales Ziel) | 0 | 0 | `CODE 0 b78d12c → origin/main` | ok |
+| push ok (lokales Ziel) | 0 | 0 | `CODE 0 74cab04 → origin/main` | ok |
 | nichts zu pushen | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
-| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 b2d80f8 → origin/main` | ok |
+| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 77d798f → origin/main` | ok |
 | non-fast-forward | 22 | 22 | `CODE 22 non-fast-forward` | ok |
 | Push aus anderem Grund abgelehnt | 26 | 26 | `CODE 26 Push abgelehnt` | ok |
 | kein Tracking-Branch | 20 | 20 | `CODE 20 kein Tracking-Branch` | ok |
@@ -41,6 +41,9 @@
 | kein Remote | 21 | 21 | `CODE 21 fremdes Remote` | ok |
 | Live-Deploy | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | oeffentliches Repo (Remote unveraendert) | 23 | 23 | `CODE 23 oeffentliches Repo (probe/repo)` | ok |
+| --ohne-sichtbarkeit: oeffentlich -> weiter bis 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
+| --ohne-sichtbarkeit: nicht ermittelbar -> weiter bis 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
+| --ohne-sichtbarkeit: Live-Deploy stoppt weiter | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | Sichtbarkeit: Ziel weder GitHub noch lokal | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | Sichtbarkeit: GitHub-URL per insteadOf umgeleitet | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | Sichtbarkeit: gh fehlt (PATH nur Git-Ordner) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh fehlt)` | ok |

@@ -318,9 +318,14 @@ Menschen. Massstab sind die **Ruecknahmekosten der Folge**, nicht die Haeufigkei
 | **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung) |
 
 **Bedienregel:** Knopf bei allem, was zu einem Commit fuehrt; Textzeile bei Kleinem ohne
-Commit-Folge. **Form-Auflage:** jeder Vorschlag ist sichtbar und hat ein eindeutiges „weiter";
-ein stiller Default ohne Anzeige ist nie zulaessig, und keiner loest einen Commit aus (Lehre
-2026-07-30: eine Freitext-Bestaetigung ohne Default wurde uebersehen, der Lauf versandete still).
+Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
+eine nummerierte ja/nein-Zeile der einen Rueckfrage-Runde, kein Knopf — die Commit-Message steht
+sichtbar in der Frage, `ja, Message: …` korrigiert sie (Zeile I).
+**Form-Auflage:** jeder Vorschlag ist sichtbar und hat ein eindeutiges „weiter";
+ein stiller Default ohne Anzeige ist nie zulaessig, und keiner loest einen Commit aus — einzige erklaerte Ausnahme: der Checkpoint-Commit der eigenen Pfade (`workflow-checkpoint` Schritt 5b: feste Message, auf die eigenen Pfade beschraenkt, Ergebnis als `✔ Commit`-Zeile in der Bestaetigung; Zeile I).
+(Lehre 2026-07-30: eine Freitext-Bestaetigung ohne Default wurde uebersehen, der Lauf versandete
+still. Die Ausnahme haelt das ein: nichts daran ist ein Vorschlag, den man uebersehen koennte —
+Umfang und Message sind fest, das Ergebnis steht sichtbar in der Bestaetigung.)
 
 ### Feste Zeilen (woertlich in jede Anwender-Stelle)
 
@@ -337,7 +342,7 @@ nicht beschrieben, der Backlog-Eintrag geht in den Hand-off) — diese Konventio
 
 Z = Zeile der Festlegung 2026-09-22; A–E = Zusaetze der Discovery 2026-09-30; F = Zusatz
 `triage-vorsortierung` 2026-10-16; G = Zusatz `pane-session-neustart` 2026-10-21; H = Zusatz
-`lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03); J = Zusatz `implement-ohne-feature-start` 2026-11-10.
+`lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03, `checkpoint-auto-commit` 2026-12-09); J = Zusatz `implement-ohne-feature-start` 2026-11-10.
 
 Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit (unten:
 „Drei Klassen je Frage-Stelle").
@@ -363,7 +368,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | F | `idea-triage` Schritt 5 — Vorschlaege der Vorsortierung | eine Frage je Befund | **Sammelliste** (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`); Einzelfaelle (`Unklar`, Verwerfen unter `hoch` oder ohne pruefbaren Ort, Dublette eines Funds oder Nachtrag an einen Fund im selben Lauf, ohne Vorschlag) einzeln in Schritt 6; gestrichen = einzeln, nie verworfen |
 | G | `workflow-checkpoint` Sende-Seite (verlinkter Worktree) — Weiche Wechsel/Ende · `workflow-resume` Schritt 2a — Orchestrator-Adresse | — (neu) | **Textzeile**, Vorschlag abgeleitet (Checkliste des Changes vollstaendig und keine Zeile `^Decision: PENDING` in `review.md` → Ende, sonst Wechsel; Fehlwahl kostet nur einen erneuten Checkpoint) — benannte Abweichung von der Textzeilen-Form: Antwort nur `„Wechsel"`/`„Ende"`, KEIN `weiter = uebernehmen` (Abnahme 2026-10-22: „weiter" wurde als „Arbeit geht weiter" gelesen und landete in „Ende"); fehlende bzw. nicht erreichbare Adresse → **Textzeile** `weiter = ohne (Block manuell tragen)` |
 | H | `lesson-curate` Schritt 4/5 — Ausmusterungs-Vorschlaege der Voranalyse | — (neu) | **Sammelliste** wie F (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`), nur Sicherheit `hoch` mit pruefbarem Ort; Einzelfaelle (`mittel`, ohne Ort, Ketten/Kreise bei `doppelt`) einzeln mit Knopf `Ausmustern` / `Behalten` (bei `doppelt` zusaetzlich `Die andere ausmustern`); gestrichen = einzeln, nie ausgemustert; unklare Antwort → behalten |
-| I | `workflow-checkpoint` Schritt 6 — Commit nach dem Checkpoint · Schritt 0 — Verlustfunde · Schritt 1 „⏳ Alter" und `#### Kontrollpunkt (eine Rueckfrage-Runde)` | Commit: vom Modell ungefragt angeboten (in keinem Skill verlangt) · drei Runden nacheinander (Verlust-Sammelvorlage, Zuordnungsfragen, ⏳-Vorlage), 2026-11-02 gebuendelt zu einem Kontrollpunkt mit drei Teilen | Commit: **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push`, ausdruecklich keine Commit-Rueckfrage · Verlustfunde: Schritt 0 erfasst ohne Rueckfrage, sichtbar im Erfassungs-Block der Bestaetigung (je Lektion der gekuerzte Regelsatz, Korrekturweg `/dtb:lesson-curate`); mehr als 10 Funde → nichts erfassen, Befehle bleiben im Report · ⏳: **Stille Anzeige** (eine Zeile in der Bestaetigung), keine Frage, kein `· behalten`-Stempel · Kontrollpunkt: EINE Nachricht nur noch fuer moegliche Duplikate (unscharfer Vergleich, Kopplungsregel „Meldeform folgt Vergleichsschaerfe") und unsichere Aufgaben-Zuordnung bzw. Abgang ohne Beleg, fortlaufend nummeriert, je Nummer ja/nein; ohne solche Frage keine Runde; ohne Angabe genau eine Fallback-Rueckfrage (sonst stille Dublette); Abnahme-Frage und fehlende Hand-off-Pflichtfelder bleiben eigene Fragen (Messung 2026-11-02: Warten = 39 % der Checkpoint-Zeit, Commit-Frage allein 35 % der Wartezeit; Bestaetigungen ohne Informationsgewinn entfernt 2026-11-03, `checkpoint-ohne-rueckfragen`) |
+| I | `workflow-checkpoint` Schritt 5b/6 — Commit nach dem Checkpoint · Schritt 0 — Verlustfunde · Schritt 1 „⏳ Alter" und `#### Kontrollpunkt (eine Rueckfrage-Runde)` | Commit: vom Modell ungefragt angeboten (in keinem Skill verlangt), 2026-11-03 bis 2026-12-09 **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` · drei Runden nacheinander (Verlust-Sammelvorlage, Zuordnungsfragen, ⏳-Vorlage), 2026-11-02 gebuendelt zu einem Kontrollpunkt mit drei Teilen | Commit: **Auto-Commit der eigenen Pfade** im Haupt-Checkout (Schritt 5b, feste Message `docs(session): …`, pfadbeschraenkt, Pruefprogramm `git-pruefung.py` davor; Ergebnis `✔ Commit …` in der Bestaetigung), ausdruecklich keine Commit-Rueckfrage; fremde Aenderungen nur ueber die Mitnehmen-Frage im Kontrollpunkt (eigener zweiter Commit); Push nur per Opt-in `auto_push: true` am Repo-Eintrag; ohne Programm, nach einem Stopp oder ohne Push-Opt-in **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` bzw. `→ Push: /dtb:commit-and-push` · Verlustfunde: Schritt 0 erfasst ohne Rueckfrage, sichtbar im Erfassungs-Block der Bestaetigung (je Lektion der gekuerzte Regelsatz, Korrekturweg `/dtb:lesson-curate`); mehr als 10 Funde → nichts erfassen, Befehle bleiben im Report · ⏳: **Stille Anzeige** (eine Zeile in der Bestaetigung), keine Frage, kein `· behalten`-Stempel · Kontrollpunkt: EINE Nachricht nur noch fuer moegliche Duplikate (unscharfer Vergleich, Kopplungsregel „Meldeform folgt Vergleichsschaerfe"), unsichere Aufgaben-Zuordnung bzw. Abgang ohne Beleg und je Root mit fremden Aenderungen die Frage „mitnehmen?" (Message in der Frage; `ja` / `ja, Message: …` / `nein`), fortlaufend nummeriert, je Nummer ja/nein; ohne solche Frage keine Runde; ohne Angabe genau eine Fallback-Rueckfrage (sonst stille Dublette); Abnahme-Frage und fehlende Hand-off-Pflichtfelder bleiben eigene Fragen (Messung 2026-11-02: Warten = 39 % der Checkpoint-Zeit, Commit-Frage allein 35 % der Wartezeit; Bestaetigungen ohne Informationsgewinn entfernt 2026-11-03, `checkpoint-ohne-rueckfragen`) |
 | J | `implement` Schritt 1 — Auswahl ohne Argument, genau ein Kandidat | — (neu) | **Textzeile** `→ {Feature-Name} ({slug}) — weiter = uebernehmen · oder anderen Namen nennen`; mehrere Kandidaten → nummerierte Liste, keiner → Meldung und Stopp |
 
 **Bewusst beim Menschen (nie automatisch, unveraendert):** Kleinfall-Weiche (Z5), Escape-Hatch
@@ -402,7 +407,8 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   und `Sammelliste` wie oben in „Die vier Formen". `Ziel` nennt die Klasse.
   **Ein Ziel aendert kein Verhalten, solange seine Bedingung nicht erfuellt ist.**
 - **Unsicher → `Mensch`:** Passt eine Stelle in keine Klasse eindeutig, gilt `Mensch`. `F42`–`F52`
-  sind am 2026-12-04 ergaenzt und nicht ausgezaehlt.
+  sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
+  (`checkpoint-auto-commit`).
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -473,8 +479,10 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F50 | `implement` Schritt 5 — Rest-Scan offener Zeilen | Freitext-Frage | Mensch | — | pausieren oder offen lassen |
 | F51 | `impl-review` Schritt 2 Punkt 4 — Review-Scope erfragen | Freitext-Frage | Mensch | — | Scope nicht ableitbar |
 | F52 | `workflow-checkpoint` Schritt 1 Empfangsseite — fehlende Hand-off-Pflichtfelder (I) | Freitext-Frage | Mensch | — | Angabe fehlt |
+| F53 | `workflow-checkpoint` `#### Kontrollpunkt` — „mitnehmen?" je Root mit fremden Aenderungen (I) | Optionsfrage | Mensch | — | Absicht ueber fremde Arbeit, legt den Commit-Umfang fest |
+| F54 | `commit-and-push` Schritt 6 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
 
-**Summen:** Code 20 · Modell 6 · Mensch 26
+**Summen:** Code 20 · Modell 6 · Mensch 28
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
@@ -765,9 +773,10 @@ Skills are distributed to `~/.claude/skills/` by `dtb:kit-sync` (modes: check/sy
 A lock file `~/.claude/dtb-lock.json` records source, ref, and a content hash per artifact
 (three-point drift detection: repo ↔ lock ↔ installed copy; hashing normalizes line endings).
 
-- **Class A (`mode: synced`, drift-checked):** `skills/dtb-*/SKILL.md`, `agents/*.md`,
+- **Class A (`mode: synced`, drift-checked):** `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`
+  (helper programs a skill calls at runtime, e.g. `git-pruefung.py`), `agents/*.md`,
   `commands/dtb-*.md`, `output-styles/dtb-*.md` — a NEW skill is covered automatically by the
-  pattern, no registration needed
+  pattern, no registration needed; probe suites stay in the change folder, never under `skills/`
 - **Class B (`mode: seed`, copied once, never counted as drift):** `frameworks/` templates,
   `settings.json`, `DERIVED_STATE_RULES.md` (distributed per project by `dtb:project-init`).
   Exception, read-only: `kit-sync check` reports a working project's `DERIVED_STATE_RULES.md`

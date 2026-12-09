@@ -281,15 +281,15 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 - [x] 1.2 commit-check — `5120074`
 - [x] 1.3 push — `5120074`
 - [x] 1.4 Probe-Suite — `5120074`
-- [x] 2.1 Eigene/fremde Pfade
-- [x] 2.2 Kontrollpunkt mitnehmen
-- [x] 2.3 Schritt 5b Sichern
-- [x] 2.4 Bestaetigung und Restbezuege
-- [ ] 3.1 commit-and-push nutzt Programm
-- [ ] 3.2 kit-sync verteilt .py
-- [ ] 3.3 Config und project-init
-- [ ] 3.4 Kanon und CLAUDE.md
-- [ ] 3.5 Messwerkzeug
+- [x] 2.1 Eigene/fremde Pfade — `e269b10`
+- [x] 2.2 Kontrollpunkt mitnehmen — `e269b10`
+- [x] 2.3 Schritt 5b Sichern — `e269b10`
+- [x] 2.4 Bestaetigung und Restbezuege — `e269b10`
+- [x] 3.1 commit-and-push nutzt Programm
+- [x] 3.2 kit-sync verteilt .py
+- [x] 3.3 Config und project-init
+- [x] 3.4 Kanon und CLAUDE.md
+- [x] 3.5 Messwerkzeug
 - [ ] 4.1 Wegwerf-Projekt aufsetzen
 - [ ] 4.2 Normal- und Fremdfall
 - [ ] 4.3 Push-Opt-in und Stopps

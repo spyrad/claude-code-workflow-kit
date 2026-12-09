@@ -76,11 +76,18 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 | Klasse | Repo-Quelle | Globales Ziel | mode | Drift-Check |
 |--------|------------|---------------|------|-------------|
 | A | `skills/dtb-*/SKILL.md` | `~/.claude/skills/dtb-*/SKILL.md` | synced | ja |
+| A | `skills/dtb-*/*.py` | `~/.claude/skills/dtb-*/*.py` | synced | ja |
 | A | `agents/*.md` | `~/.claude/agents/*.md` | synced | ja |
 | A | `commands/dtb-*.md` | `~/.claude/commands/dtb-*.md` | synced | ja |
 | A | `output-styles/dtb-*.md` | `~/.claude/output-styles/dtb-*.md` | synced | ja |
 | B | `settings.json` | projektlokal (via project-init) | seed | nein — nie als Drift melden, auch kein Seed-Hinweis (projekteigen, Abweichung ist Normalfall) |
 | B | `dtb-project/project-rules/DERIVED_STATE_RULES.md` | projektlokal (via project-init) | seed | nein — nie als Drift melden; `check` meldet eine Abweichung im Arbeitsprojekt als **Seed-Hinweis** (Schritt 6) |
+
+`skills/dtb-*/*.py` sind Hilfsprogramme, die ein Skill zur Laufzeit aufruft (z.B.
+`skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint`) —
+gleiches Hash-Verfahren (`kithash`, CR-bereinigt) wie die `.md`-Artefakte. Probe-Suiten und
+Messwerkzeuge liegen deshalb im Change-Ordner, nie unter `skills/`: das Muster wuerde sie
+sonst nach `~/.claude/` verteilen.
 
 Nicht Teil des Kits: `personas/` (2026-07-23 entfernt — Personas leben im separaten
 `oma-personas`-Repo). Nicht in v1: projektlokale Ziele. Klasse B wird weder kopiert noch
@@ -133,7 +140,11 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    → Randfall 1/10 (siehe Tabelle), Ende.
 2. **Quelle beschaffen** (Referenz 3).
 3. **Repo-Bestand erfassen:** alle Klasse-A-Dateien im `$SRC` gemaess Klassen-Tabelle
-   auflisten, je `kithash` berechnen.
+   auflisten — woertlich die fuenf Muster `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`,
+   `agents/*.md`, `commands/dtb-*.md`, `output-styles/dtb-*.md` —, je `kithash` berechnen.
+   Lesefehler abfangen statt einen Leer-Hash zu werten (in der Pipe zaehlt sonst nur der
+   Exit von `git hash-object`): `H=$(set -o pipefail; kithash "$f") || { echo
+   "WERKZEUG-FEHLSCHLAG: $f nicht einlesbar"; exit 1; }` — Werkzeug-Fehlschlag, kein Datenbefund.
 4. **Pro Repo-Datei klassifizieren** (R = Repo-Hash, L = Lock-Hash, K = Hash der
    installierten Kopie):
 
@@ -153,8 +164,9 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    - `dtb-*`-Dateien in den vier Zielverzeichnissen (skills/, agents/, commands/,
      output-styles/ unter `~/.claude/`) ohne Repo-Entsprechung und ohne
      Lock-Eintrag (Altbestand, z.B. umbenannter Skill; die Heuristik deckt sich mit den
-     Praefix-Klassen-Mustern `skills/dtb-*`, `commands/dtb-*` und `output-styles/dtb-*.md`
-     — `agents/*.md` ohne Praefix wird ueber die Lock-Eintrags-Quelle oben abgedeckt)
+     Praefix-Klassen-Mustern `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`, `commands/dtb-*`
+     und `output-styles/dtb-*.md` — `agents/*.md` ohne Praefix wird ueber die
+     Lock-Eintrags-Quelle oben abgedeckt)
    Nutzer-eigene Dateien OHNE dtb-Praefix und OHNE Lock-Eintrag (z.B. fremde Agents)
    werden ignoriert — sie gehoeren nicht dem Kit.
 6. **Seed-Hinweis (read-only, kein Drift):** Die Regel-Datei `DERIVED_STATE_RULES.md` ist

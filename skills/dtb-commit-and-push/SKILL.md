@@ -3,9 +3,10 @@ name: dtb:commit-and-push
 description: >-
   Use when: "committen", "commit and push", "pushen", "Aenderungen einchecken",
   "commit-and-push", "commit + push". Guided routine commit+push: groups paths by
-  their real git root (rev-parse --show-toplevel, not config.repos), runs a red-flag
-  scan before staging, proposes a repo-style message, commits with hard safety rules
-  (never --force/--no-verify/--amend) and pushes with edge-case handling.
+  their real git root (rev-parse --show-toplevel, not config.repos), runs the shared
+  check program git-pruefung.py before staging and for the push, proposes a repo-style
+  message, commits with hard safety rules (never --force/--no-verify/--amend) and
+  translates every stop code into a question.
 disable-model-invocation: true
 argument-hint: "[optional: Repo-Name oder Pfad]"
 allowed-tools: Read, Glob, Grep, Bash, AskUserQuestion
@@ -27,9 +28,37 @@ Einzel-Repos und config-losen Verzeichnissen automatisch korrekt.
 
 > **Abgrenzung:** Dies ist der **Routine-Pfad** ausserhalb des Phasen-Rhythmus.
 > Verifikationsgebundene Phasen-Commits macht `dtb:implement` (mit SHA-Rueckschreibung
-> in `## Progress`); Session-Log-Commits macht `dtb:workflow-checkpoint`; read-only
-> Multi-Repo-Status liefert `dtb:repo-sync`. Dieser Skill beruehrt **kein**
-> `## Progress` und schreibt **keine** SHA zurueck (kein `Edit`/`Write`).
+> in `## Progress`); seine eigenen Pfade (Session-Log, Status, Lektionen …) committet
+> `dtb:workflow-checkpoint` selbst; read-only Multi-Repo-Status liefert `dtb:repo-sync`.
+> Dieser Skill beruehrt **kein** `## Progress` und schreibt **keine** SHA zurueck
+> (kein `Edit`/`Write`).
+
+## Pruefprogramm `git-pruefung.py`
+
+Alle Stopps vor Commit und Push entscheidet ein Programm, nicht dieser Text:
+`skills/dtb-commit-and-push/git-pruefung.py` (Unterbefehle `commit-check` und `push`, je
+eine Zeile `CODE {n} {kurzgrund}` auf stdout, Details auf stderr, ein Musterwert wird nie
+ausgegeben). Die Red-Flag- und Inhaltsmuster stehen als benannte Listen im Programmkopf —
+die eine Quelle. Aufloesung in **jedem** Bash-Block neu (eigene Shell, Wiederholung ist
+Absicht):
+
+```bash
+PY=$(command -v python || command -v python3) || { echo PYTHON-FEHLT; exit 0; }
+PROG="skills/dtb-commit-and-push/git-pruefung.py"
+[ -f "$PROG" ] || PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+[ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+"$PY" -I "$PROG" {unterbefehl} --root "{root}" …
+```
+
+Reihenfolge: zuerst `skills/` im Projekt-Root (Kit-Repo — dort laeuft die neueste Fassung),
+dann die installierte Kopie. `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` → **Abbruch** mit
+`⛔ Pruefprogramm fehlt (git-pruefung.py) → /dtb:kit-sync` — kein Rueckfall auf eine Pruefung
+im Text, nie ein Commit ohne Pruefung.
+
+> **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b
+> mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit beiden Seiten aendern. Der Schalter
+> `--ohne-sichtbarkeit` gehoert nur diesem Skill (der Mensch hat den Push selbst aufgerufen);
+> der Auto-Push des Checkpoints setzt ihn nie.
 
 ## Schritt 0: Config laden
 
@@ -79,41 +108,38 @@ git -C {root} diff --stat
 git -C {root} log --oneline -3
 ```
 
-Werte pro Root aus. Nur **ein** Sonderfall bricht ab; der Rest ist ein einziger Pfad, in dem
-Commit und Push je fuer sich konditional sind (das deckt ahead/behind/up-to-date natuerlich mit,
-ohne Leer-Commit):
+Dann je Root das Pruefprogramm (Block aus „Pruefprogramm" oben) mit
+`commit-check --root "{root}"` — ohne `--pfad` prueft es alle geaenderten und untracked
+Pfade, also genau das, was `add -A` in Schritt 4 stagen wuerde. Der Code entscheidet:
 
-| Zustand | Verhalten |
-|---------|-----------|
-| **Detached HEAD** (kein aktueller Branch) | erkennen (`git -C {root} symbolic-ref -q HEAD` leer / `branch --show-current` leer) → **abbrechen** fuer diesen Root (kein Push-Ziel), melden |
-| **sonst** | regulaerer Ablauf: Red-Flag-Scan → `add -A` → **Commit nur, wenn danach etwas gestaged ist** (sonst ueberspringen, kein Leer-Commit) → **Push nur, wenn lokal ahead ODER gerade committet**. Ist am Ende nichts zu committen und nichts zu pushen (clean & up-to-date) → „nichts zu tun" |
+| Code | Verhalten |
+|------|-----------|
+| `11` Merge, Rebase oder Cherry-Pick laeuft | **abbrechen** fuer diesen Root, melden (erst abschliessen oder abbrechen — der Mensch) |
+| `12` detached HEAD | **abbrechen** fuer diesen Root (kein Push-Ziel), melden |
+| `10` Red-Flag · `13` Inhalts-Treffer | weiter zu Schritt 3 (Rueckfrage) |
+| `2` Aufruffehler | melden, Root ueberspringen |
+| `0` | regulaerer Ablauf: `add -A` → **Commit nur, wenn danach etwas gestaged ist** (sonst ueberspringen, kein Leer-Commit) → **Push nur, wenn lokal ahead ODER gerade committet**. Ist am Ende nichts zu committen und nichts zu pushen (clean & up-to-date) → „nichts zu tun" |
 
 Zeige den Status je Root knapp (Branch, Anzahl Aenderungen, ahead/behind), dann weiter mit dem
 Ablauf (Schritte 3 ff.) fuer alle nicht abgebrochenen Roots.
 
-## Schritt 3: Red-Flag-Scan (vor dem Staging)
+## Schritt 3: Red-Flag- und Inhalts-Treffer (vor dem Staging)
 
-Der Default-Stage ist `git add -A` (Schritt 4) — er staged **blind alles**. Deshalb ist
-diese Liste die **einzige** Barriere gegen versehentlich eingecheckte Secrets/Grossdateien.
-Sie ist bewusst als benannter, erweiterbarer Block gehalten:
+Der Default-Stage ist `git add -A` (Schritt 4) — er staged **blind alles**. Deshalb ist der
+`commit-check` aus Schritt 2 die **einzige** Barriere gegen versehentlich eingecheckte
+Secrets und Grossdateien. Welche Namen, Groessen und Inhaltsmuster zaehlen, steht in den
+benannten Listen im Programmkopf von `git-pruefung.py` — erweitert wird dort, nicht hier.
+`.gitignore`-ausgeschlossene Pfade sind kein Treffer (das Programm fragt git).
 
-```
-# Red-Flags (Stopp & Rueckfrage, ausser .gitignore schliesst den Pfad aus):
-#   Secrets/Keys : .env*  secrets.*  credentials.*  *.pem  *.key  id_rsa*
-#                  *.p12  *.pfx  *.keystore  .npmrc
-#   Grosse Datei : jede Datei > 1 MB (Binaries, DB-Dumps) — bewusst? nachfragen
-#   Sonderfall   : neu getracktes .claude/settings.local.json (sollte in .gitignore sein)
-```
-
-Ablauf pro Root:
-1. Untracked + modifizierte Pfade aus `git -C {root} status --short` gegen die Namens-Muster
-   pruefen. **Groesse** mechanisch pruefen (ein Prompt „sieht" keine Dateigroesse), z. B.
-   `git -C {root} ls-files -om --exclude-standard` → verdaechtige Pfade mit `find <pfad> -size +1M`
-   bzw. `wc -c` gegenpruefen. `.gitignore`-ausgeschlossene Pfade sind kein Treffer (bleiben
-   ohnehin ungestaged).
-2. **Treffer → STOPP & Rueckfrage** (nie automatisch mitstagen): Pfad(e) zeigen, fragen ob
-   bewusst gewollt. Erst nach expliziter Bestaetigung weiter.
-3. Kein Treffer → die zu stagenden Pfade zur Sicht auflisten, dann Schritt 4.
+Ablauf pro Root mit Code `10` oder `13`:
+1. **STOPP & Rueckfrage** (nie automatisch mitstagen): die Pfade aus stderr zeigen
+   (bei `13` Datei:Zeile und Musterart — den Wert selbst gibt das Programm nie aus) und fragen,
+   ob das bewusst gewollt ist. Hier entscheidet der Mensch.
+2. **Nach Bestaetigung** erneut `commit-check --root "{root}" --pfad "{pfad}" …` mit allen
+   uebrigen Pfaden (ohne die bestaetigten): das Programm stoppt beim ersten Treffer-Typ, die
+   Inhaltspruefung hat die uebrigen Pfade nach einem `10` noch nicht gesehen. Erneuter Treffer
+   → wieder Punkt 1.
+3. Code `0` → die zu stagenden Pfade zur Sicht auflisten, dann Schritt 4.
 
 ## Schritt 4: Staging + Commit-Message-Vorschlag
 
@@ -168,22 +194,29 @@ git -C {root} rev-parse --abbrev-ref HEAD          # aktueller Branch
 git -C {root} config --get branch.<branch>.remote  # Tracking-Remote (falls vorhanden)
 git -C {root} log @{u}.. --oneline                 # zu pushende Commits (nur bei gesetztem Upstream; fehlt er → Edge Case "kein Tracking-Branch")
 ```
-Anzeigen: Ziel-Remote + Branch + Commit-Range. **Auffaelligkeits-Stopp** (git kennt keine
-abfragbare Push-Historie, daher ableitbare Trigger): mehr als ein Remote
-(`git -C {root} remote`) ODER Ziel-Remote heisst nicht `origin` → vor dem Push rueckfragen.
+Anzeigen: Ziel-Remote + Branch + Commit-Range.
 
-**Push:**
-```bash
-git -C {root} push
-```
+**Push — das Programm pusht selbst** (Block aus „Pruefprogramm" oben):
+`push --root "{root}" --ohne-sichtbarkeit`, dazu `--deploy-on-push`, wenn `deploy_on_push: true`
+am `config.repos`-Eintrag dieses Roots steht (Zuordnung `repo.path` → Root wie Schritt 1).
+`--ohne-sichtbarkeit`, weil der Aufruf dieses Skills selbst die Zustimmung zum Push ist — ein
+oeffentliches Repo ist hier kein Stopp (der Schalter entfaellt nur fuer diesen Skill).
+Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads/{ziel}`), nie
+`--force`. Den Code uebersetzen, nie die git-Ausgabe selbst deuten:
 
-Edge Cases:
-
-| Fall | Verhalten |
+| Code | Verhalten |
 |------|-----------|
-| **non-fast-forward** (Push abgelehnt, Remote divergiert) | **NIE** `--force`. Lage zeigen, `git pull --rebase` vs. `git pull` (merge) vorschlagen — **Nutzer entscheidet** |
-| **kein Tracking-Branch** | `git -C {root} push -u origin <branch>` zeigen und fragen, nicht automatisch ausfuehren |
-| **heterogener Diff** (mehrere Themen im selben Commit) | als Routine-Werkzeug flaggen: Hinweis „fuer getrennte Historie manuell aufteilen" — kein Auto-Split |
+| `0` | gepusht — Kurzgrund (`{sha} → {remote}/{branch}`) in die Summary |
+| `30` nichts zu pushen | Summary-Zeile, kein Fehler |
+| `21` fremdes Remote (nicht genau ein Remote `origin`, oder Ziel nicht `origin`) | **Auffaelligkeits-Stopp:** Remotes und Ziel zeigen, rueckfragen. Nach `ja`: `git -C {root} push` (ohne Optionen) |
+| `20` kein Tracking-Branch | `git -C {root} push -u origin <branch>` zeigen und fragen, nicht automatisch ausfuehren |
+| `22` non-fast-forward (Remote divergiert) | **NIE** `--force`. Lage zeigen, `git pull --rebase` vs. `git pull` (merge) vorschlagen — **Nutzer entscheidet** |
+| `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: `git -C {root} push` |
+| `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
+| `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |
+
+**Heterogener Diff** (mehrere Themen im selben Commit): als Routine-Werkzeug flaggen — Hinweis
+„fuer getrennte Historie manuell aufteilen", kein Auto-Split.
 
 **Sammel-Summary** (ein Block ueber alle bearbeiteten Roots):
 ```
@@ -203,11 +236,14 @@ Untracked `.gitignore`-Pfade kurz erwaehnen, falls vorhanden („N in .gitignore
   (`allowed-tools` ohne `Edit`/`Write`) — das ist `dtb:implement` (Phasen-Ritual).
 - **Sicherheitsregeln unverhandelbar:** nie `--force`/`--no-verify`/`--amend`/Signing-Bypass;
   nie Force-Push auf `main`/`master`. Hook rot → fixen + NEUER Commit.
-- **Routine, aber nicht blind:** Red-Flag-Scan (Schritt 3) laeuft immer vor `add -A`.
+- **Routine, aber nicht blind:** `commit-check` (Schritt 2/3) laeuft immer vor `add -A`;
+  ohne Pruefprogramm kein Commit.
 - **Kompakt & Deutsch:** Ausgaben knapp; alle Texte auf Deutsch.
 
 ## Verwandte Skills
 
 - `/dtb:implement` — verifikationsgebundene Phasen-Commits mit SHA-Rueckschreibung (nicht Routine)
-- `/dtb:workflow-checkpoint` — Session-Log-Commit am Session-Ende
+- `/dtb:workflow-checkpoint` — committet seine eigenen Pfade selbst (Schritt 5b, gleiches
+  Pruefprogramm); dieser Skill bleibt der Weg fuer Code-Commits und der Rueckfallweg nach
+  einem ⚠-Stopp des Checkpoints
 - `/dtb:repo-sync` — read-only Multi-Repo-Status (committet nie)

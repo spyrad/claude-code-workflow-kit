@@ -98,6 +98,8 @@ repos:
     type: "[python|typescript|go|rust|...]"
     test_command: "[test command oder null]"
     build_command: "[build command oder null]"
+    auto_push: false       # dtb:workflow-checkpoint Schritt 5b — true = Checkpoint pusht nach seinem Commit; fehlend = false; die Stopps des Pruefprogramms (oeffentlich, fremdes Remote, non-fast-forward …) gelten trotzdem
+    deploy_on_push: false  # true = ein Push loest ein Live-Deploy aus → Checkpoint pusht nie, commit-and-push fragt vorher; fehlend = false
 
 worker:
   max_attempts: 3   # dtb:worker — Versuche pro Task
