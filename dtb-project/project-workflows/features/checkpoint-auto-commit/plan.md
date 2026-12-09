@@ -285,15 +285,15 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 - [x] 2.2 Kontrollpunkt mitnehmen — `e269b10`
 - [x] 2.3 Schritt 5b Sichern — `e269b10`
 - [x] 2.4 Bestaetigung und Restbezuege — `e269b10`
-- [x] 3.1 commit-and-push nutzt Programm
-- [x] 3.2 kit-sync verteilt .py
-- [x] 3.3 Config und project-init
-- [x] 3.4 Kanon und CLAUDE.md
-- [x] 3.5 Messwerkzeug
-- [ ] 4.1 Wegwerf-Projekt aufsetzen
-- [ ] 4.2 Normal- und Fremdfall
-- [ ] 4.3 Push-Opt-in und Stopps
-- [ ] 4.4 Worktree und Rueckfall
+- [x] 3.1 commit-and-push nutzt Programm — `3e3993b`
+- [x] 3.2 kit-sync verteilt .py — `3e3993b`
+- [x] 3.3 Config und project-init — `3e3993b`
+- [x] 3.4 Kanon und CLAUDE.md — `3e3993b`
+- [x] 3.5 Messwerkzeug — `3e3993b`
+- [x] 4.1 Wegwerf-Projekt aufsetzen
+- [x] 4.2 Normal- und Fremdfall
+- [x] 4.3 Push-Opt-in und Stopps
+- [x] 4.4 Worktree und Rueckfall
 - [ ] 4.5 kit-sync-Nachweis nach Merge
 
 ---

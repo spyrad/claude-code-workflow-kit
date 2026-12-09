@@ -25,15 +25,19 @@
 | Inhalt: neue Datei | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: Ausgabe ohne Musterwert | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: geaenderte Datei, Zeilennummer | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Inhalt: Treffer hinter \v in derselben Zeile | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Inhalt: Treffer hinter einzelnem \r | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Inhalt: hinzugefuegte Zeile beginnt mit ++ | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
+| Red-Flag settings.local.json per Umbenennen | 10 | 10 | `CODE 10 Red-Flag` | ok |
 | Inhalt: Treffer nur in entfernter Zeile -> kein Stopp | 0 | 0 | `CODE 0 ok (1 Pfade geprueft)` | ok |
 | Inhalt: Treffer ausserhalb --pfad -> kein Stopp | 0 | 0 | `CODE 0 ok (1 Pfade geprueft)` | ok |
 | Inhalt: alle sechs Muster (6 Treffer) | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: Binaerdatei wird mitgeprueft | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: getrackte Datei wird binaer | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Suchpfad: git aus dem aktuellen Verzeichnis wird ignoriert | 10 | 10 | `CODE 10 Red-Flag` | ok |
-| push ok (lokales Ziel) | 0 | 0 | `CODE 0 74cab04 → origin/main` | ok |
+| push ok (lokales Ziel) | 0 | 0 | `CODE 0 64ac4cc → origin/main` | ok |
 | nichts zu pushen | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
-| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 77d798f → origin/main` | ok |
+| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 34fc408 → origin/main` | ok |
 | non-fast-forward | 22 | 22 | `CODE 22 non-fast-forward` | ok |
 | Push aus anderem Grund abgelehnt | 26 | 26 | `CODE 26 Push abgelehnt` | ok |
 | kein Tracking-Branch | 20 | 20 | `CODE 20 kein Tracking-Branch` | ok |
@@ -45,7 +49,11 @@
 | --ohne-sichtbarkeit: nicht ermittelbar -> weiter bis 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
 | --ohne-sichtbarkeit: Live-Deploy stoppt weiter | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | Sichtbarkeit: Ziel weder GitHub noch lokal | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
+| Sichtbarkeit: file:////-UNC ist kein lokaler Pfad | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | Sichtbarkeit: GitHub-URL per insteadOf umgeleitet | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
+| --ohne-sichtbarkeit: Push-URL umgeleitet | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)` | ok |
+| Sichtbarkeit: mehrere Push-URLs | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)` | ok |
+| --ohne-sichtbarkeit: mehrere Push-URLs | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)` | ok |
 | Sichtbarkeit: gh fehlt (PATH nur Git-Ordner) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh fehlt)` | ok |
 | Sichtbarkeit: gh Fehler | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh Exit 1)` | ok |
 | Sichtbarkeit: gh Timeout (Dauer 20.4 s) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (gh Timeout 15 s)` | ok |

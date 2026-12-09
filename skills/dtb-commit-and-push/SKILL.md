@@ -200,7 +200,8 @@ Anzeigen: Ziel-Remote + Branch + Commit-Range.
 `push --root "{root}" --ohne-sichtbarkeit`, dazu `--deploy-on-push`, wenn `deploy_on_push: true`
 am `config.repos`-Eintrag dieses Roots steht (Zuordnung `repo.path` → Root wie Schritt 1).
 `--ohne-sichtbarkeit`, weil der Aufruf dieses Skills selbst die Zustimmung zum Push ist — ein
-oeffentliches Repo ist hier kein Stopp (der Schalter entfaellt nur fuer diesen Skill).
+oeffentliches Repo oder ein Ziel ohne GitHub ist hier kein Stopp (der Schalter gehoert nur diesem
+Skill). Eine verdeckte Umleitung der Push-URL bleibt auch mit Schalter ein Stopp (Code 24).
 Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads/{ziel}`), nie
 `--force`. Den Code uebersetzen, nie die git-Ausgabe selbst deuten:
 
@@ -211,6 +212,7 @@ Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads
 | `21` fremdes Remote (nicht genau ein Remote `origin`, oder Ziel nicht `origin`) | **Auffaelligkeits-Stopp:** Remotes und Ziel zeigen, rueckfragen. Nach `ja`: `git -C {root} push` (ohne Optionen) |
 | `20` kein Tracking-Branch | `git -C {root} push -u origin <branch>` zeigen und fragen, nicht automatisch ausfuehren |
 | `22` non-fast-forward (Remote divergiert) | **NIE** `--force`. Lage zeigen, `git pull --rebase` vs. `git pull` (merge) vorschlagen — **Nutzer entscheidet** |
+| `24` Push-URL umgeleitet (`insteadOf`/`pushInsteadOf`) oder mehrere Push-URLs | kein Push. `git -C {root} remote -v` und `git -C {root} config --get-regexp "^url\."` zeigen; der Mensch klaert die Konfiguration, kein Push am Programm vorbei |
 | `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: `git -C {root} push` |
 | `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
 | `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |

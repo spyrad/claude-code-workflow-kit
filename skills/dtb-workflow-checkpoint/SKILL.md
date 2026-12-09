@@ -886,7 +886,7 @@ sich fuer Schritt 6.
    1. `commit-check --root "{root}" --pfad "{fremder Pfad}" …` (alle Pfade der Fremd-Liste, relativ zum
       Root) → Code ≠ 0: `⚠ Mitnehmen ({Root}): {kurzgrund}`, nichts stagen, nichts committen
    2. Sonst untracked fremde Pfade gezielt `git -C {root} add -- {pfad}`, dann
-      `git -C {root} commit -q -F {msgdatei} -- {fremde Pfade}` mit der Message aus dem Kontrollpunkt
+      `git -C {root} commit -q -m "{Message}" -- {fremde Pfade}` mit der Message aus dem Kontrollpunkt
 4. **Eigene Pfade bestimmen** (eigener Root aus Schritt 1, `{praefix}` vor jeden Pfad der festen Menge):
    `git -C {root} status --porcelain --untracked-files=all -- {praefix}{feste Menge}` plus die
    eigenen `spec.md`/`task.md` (Schritt 1 Punkt 4). Was git dort nicht meldet, ist unveraendert oder
@@ -895,15 +895,17 @@ sich fuer Schritt 6.
 5. **`commit-check --root "{root}" --pfad "{eigener Pfad}" …`** → Code ≠ 0:
    `⚠ {kurzgrund}` + Hinweis, kein Checkpoint-Commit
 6. **Dann der Checkpoint-Commit:** untracked eigene Pfade (neuer Session-Log, neuer Monatsordner)
-   gezielt `git -C {root} add -- {pfad}`, dann `git -C {root} commit -q -F {msgdatei} -- {eigene Pfade}`.
+   gezielt `git -C {root} add -- {pfad}`, dann `git -C {root} commit -q -m "{Message}" -- {eigene Pfade}`.
    Commit per Pfadangabe statt `add -A` + `commit`: vorab gestagte fremde Dateien bleiben draussen
    und gestaged. Message: `docs(session): Checkpoint {YYYY-MM-DD} S{N} - {Kurzthema}` (Session-Nummer
    aus Teil 1, Kurzthema aus dem Log-Eintrag)
 
-   **Message per Datei** (beide Commits): mit dem Write-Werkzeug nach
-   `{git -C {root} rev-parse --absolute-git-dir}/dtb-checkpoint-msg.txt`, dann `-F` — nie per
-   heredoc oder `-m` mit Anfuehrungszeichen (L38, L100). Die Datei bleibt liegen und wird beim
-   naechsten Lauf ueberschrieben (Git-Verwaltungsordner, nie committet).
+   **Message einzeilig per `-m`** (beide Commits): Beide Messages sind genau eine Zeile. Vor dem
+   Einsetzen in `"…"` aus Kurzthema bzw. Mitnehmen-Message die Zeichen `"`, `` ` ``, `$` und `\`
+   entfernen (ein `"` wird zu `'`) — sonst bricht oder deutet die Shell die Zeile. Keine
+   Message-Datei: Claude Code stuft den Git-Verwaltungsordner als sensibel ein, ein Schreiben dorthin
+   fragt nach oder wird gesperrt (Probelauf 2026-12-09) — der Checkpoint waere nicht mehr ohne
+   Rueckfrage. Kein heredoc (L38).
 
    **6a. Fehlschlag (beide Commits):** Commit-Exit ≠ 0 (z.B. ein `pre-commit`-Hook) →
    `⚠ Commit gescheitert ({Root}): {erste Fehlerzeile}`. Kein Wiederholungsversuch, nie

@@ -256,6 +256,28 @@ def faelle_commit_check():
     r = prog("commit-check", "--root", str(d))
     fall("Inhalt: geaenderte Datei, Zeilennummer", 13, r, "a.txt:3:" in r[3])
 
+    # Umgehungswege aus dem Sicherheits-Review der Probelaeufe (Phase 4)
+    d, _ = neues_repo(None)
+    with open(d / "a.txt", "ab") as f:
+        f.write(b"x\x0b" + secret("ant").encode() + b"\n")
+    fall("Inhalt: Treffer hinter \\v in derselben Zeile", 13, prog("commit-check", "--root", str(d)))
+    d, _ = neues_repo(None)
+    with open(d / "a.txt", "ab") as f:
+        f.write(b"x\r" + secret("ant").encode() + b"\n")
+    fall("Inhalt: Treffer hinter einzelnem \\r", 13, prog("commit-check", "--root", str(d)))
+    d, _ = neues_repo(None)
+    with open(d / "a.txt", "a", encoding="utf-8", newline="\n") as f:
+        f.write("++" + secret("ghp") + "\n")
+    fall("Inhalt: hinzugefuegte Zeile beginnt mit ++", 13, prog("commit-check", "--root", str(d)))
+    d, _ = neues_repo(None)
+    schreibe(d / "lokal.json", "{}\n")
+    g(d, "add", "lokal.json")
+    g(d, "commit", "-q", "-m", "json")
+    (d / ".claude").mkdir()
+    g(d, "mv", "lokal.json", ".claude/settings.local.json")
+    r = prog("commit-check", "--root", str(d))
+    fall("Red-Flag settings.local.json per Umbenennen", 10, r, "settings.local.json" in r[3])
+
     d, _ = neues_repo(None)
     schreibe(d / "alt.txt", "eins\n" + secret("ghp") + "\n")
     g(d, "add", "alt.txt")
@@ -393,6 +415,10 @@ def faelle_push():
     d, _ = neues_repo("fremd")
     commit(d)
     fall("Sichtbarkeit: Ziel weder GitHub noch lokal", 24, prog("push", "--root", str(d)))
+    d, _ = neues_repo("lokal")
+    g(d, "remote", "set-url", "origin", "file:////probehost/share/repo.git")
+    commit(d)
+    fall("Sichtbarkeit: file:////-UNC ist kein lokaler Pfad", 24, prog("push", "--root", str(d)))
     # konfigurierte GitHub-URL, per insteadOf auf einen fremden Host umgeleitet: das
     # Urteil ueber GitHub darf das tatsaechliche Ziel nicht erben
     d, _ = neues_repo("github")
@@ -400,6 +426,18 @@ def faelle_push():
     commit(d)
     fall("Sichtbarkeit: GitHub-URL per insteadOf umgeleitet", 24,
          prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
+    # Mit --ohne-sichtbarkeit bleibt die verdeckte Umleitung ein Stopp (Sicherheits-Review p3)
+    fall("--ohne-sichtbarkeit: Push-URL umgeleitet", 24,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    # Zweite pushurl auf einen oeffentlichen Host: gepusht wuerde an beide, geprueft nur eine
+    d, _ = neues_repo("github")
+    g(d, "config", "--add", "remote.origin.pushurl", GITHUB_URL)
+    g(d, "config", "--add", "remote.origin.pushurl", FREMD_URL)
+    commit(d)
+    fall("Sichtbarkeit: mehrere Push-URLs", 24,
+         prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
+    fall("--ohne-sichtbarkeit: mehrere Push-URLs", 24,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
     d, _ = neues_repo("github")
     commit(d)
     git_dir = os.path.dirname(shutil.which("git") or "")

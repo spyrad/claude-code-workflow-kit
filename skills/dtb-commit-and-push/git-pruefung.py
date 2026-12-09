@@ -19,9 +19,13 @@ Aufruf
       `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
       Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
       GitHub -> gh, lokaler Pfad -> keine Veroeffentlichung, sonst Code 24.
-      --ohne-sichtbarkeit: Sichtbarkeitspruefung entfaellt (keine Codes 23/24) - nur fuer
-      einen vom Menschen aufgerufenen Push (dtb:commit-and-push); der Auto-Push des
-      Checkpoints setzt den Schalter nie. Alle uebrigen Stopps gelten weiter.
+      Mehr als eine Push-URL (zweite pushurl/url) -> Code 24: gepusht wuerde an alle,
+      geprueft waere nur eine.
+      --ohne-sichtbarkeit: oeffentlich (23) und „kein GitHub-Ziel" (24) sind kein Stopp -
+      nur fuer einen vom Menschen aufgerufenen Push (dtb:commit-and-push); der Auto-Push des
+      Checkpoints setzt den Schalter nie. Auch mit Schalter bleibt Code 24, wenn die
+      tatsaechliche Push-URL von der eingetragenen abweicht (insteadOf/pushInsteadOf - eine
+      verdeckte Umleitung) oder es mehrere Push-URLs gibt. Alle uebrigen Stopps gelten weiter.
 
 Ausgabe
 -------
@@ -162,15 +166,18 @@ def git_env():
     return env
 
 
-def git(root, *args, timeout=None):
+def git(root, *args, timeout=None, roh=False):
+    """roh=True: stdout als Bytes, ohne Zeilenende-Uebersetzung - der Textmodus machte aus
+    einem einzelnen \r einen Zeilenumbruch und teilte so eine hinzugefuegte Zeile."""
     if GIT[0] is None:
         GIT[0] = finde_programm("git")
         if GIT[0] is None:
             raise Stopp(2, "Aufruffehler", ["git nicht gefunden (PATH)"])
+    text = {} if roh else {"encoding": "utf-8", "errors": "replace"}
     return subprocess.run(
         [GIT[0], "-C", root, *args],
-        capture_output=True, encoding="utf-8", errors="replace",
-        env=git_env(), stdin=subprocess.DEVNULL, timeout=timeout,
+        capture_output=True, env=git_env(), stdin=subprocess.DEVNULL, timeout=timeout,
+        **text,
     )
 
 
@@ -237,7 +244,7 @@ def pfadangabe(root, p):
 def red_flags(root, eintraege):
     treffer = []
     for status, pfad in eintraege:
-        if "D" in status:
+        if "D" in status and not os.path.lexists(os.path.join(root, pfad)):
             continue  # Loeschung bringt nichts in die Historie
         name = pfad.rsplit("/", 1)[-1].lower()
         if any(fnmatch.fnmatchcase(name, m.lower()) for m in RED_FLAG_NAMEN):
@@ -247,7 +254,8 @@ def red_flags(root, eintraege):
         if os.path.isfile(voll) and os.path.getsize(voll) > RED_FLAG_GROESSE:
             treffer.append(f"{pfad}: Datei groesser als 1 MB")
             continue
-        neu_getrackt = status == "??" or status.startswith("A")
+        # neu im Baum: untracked, hinzugefuegt, oder per Umbenennen/Kopieren entstanden
+        neu_getrackt = status == "??" or status[0] in "ARC"
         if neu_getrackt and any(pfad == m or pfad.endswith("/" + m) for m in RED_FLAG_NEU_GETRACKT):
             treffer.append(f"{pfad}: neu getrackt (gehoert in .gitignore)")
     return treffer
@@ -270,16 +278,22 @@ def hinzugefuegte_zeilen(root, status, pfad, mit_head):
             raise NichtLesbar(str(e))
         text = daten.decode("utf-8", errors="replace")
         return list(enumerate(text.split("\n"), start=1))
-    r = git(root, "diff", "--no-color", "--no-ext-diff", "--text", "-U0", "HEAD", "--", pfad)
+    r = git(root, "diff", "--no-color", "--no-ext-diff", "--text", "-U0", "HEAD", "--", pfad,
+            roh=True)
     zeilen = []
     neu = 0
-    for zeile in r.stdout.splitlines():
+    im_hunk = False
+    # nur an \n teilen (git trennt Diff-Zeilen nur dort) - splitlines() teilte auch an \r,
+    # \v, \f, \u2028 usw. und liess den Rest einer hinzugefuegten Zeile ungeprueft
+    for zeile in r.stdout.decode("utf-8", errors="replace").split("\n"):
         m = re.match(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", zeile)
         if m:
             neu = int(m.group(1))
+            im_hunk = True
             continue
-        if zeile.startswith("+++") or zeile.startswith("---"):
-            continue
+        if not im_hunk:
+            continue  # Kopf (diff/index/---/+++) - nur vor dem ersten Hunk; danach ist
+            # eine Zeile `+++…` eine hinzugefuegte Zeile, die mit `++` beginnt
         if zeile.startswith("+"):
             zeilen.append((neu, zeile[1:]))
             neu += 1
@@ -291,7 +305,7 @@ def inhalts_treffer(root, eintraege):
     muster = {name: re.compile(rx) for name, rx in INHALT_MUSTER.items()}
     treffer = []
     for status, pfad in eintraege:
-        if "D" in status:
+        if "D" in status and not os.path.lexists(os.path.join(root, pfad)):
             continue
         try:
             zeilen = hinzugefuegte_zeilen(root, status, pfad, mit_head)
@@ -339,10 +353,35 @@ def lokaler_pfad(url):
     if url.startswith(("\\\\", "//")):
         return False
     if url.startswith("file:///"):
-        return True
+        rest = url[len("file:///"):]
+        return not rest.startswith(("/", "\\"))  # file:////host/share ist ein Netzpfad
     if re.match(r"^[A-Za-z]:[\\/]", url) or url.startswith(("/", "./", "../")):
         return True
     return False
+
+
+def push_urls(root):
+    """Tatsaechliche Push-URLs von origin (insteadOf/pushInsteadOf angewandt) und die
+    eingetragenen Rohwerte (pushurl, sonst url). Mehr als eine tatsaechliche URL -> Code 24."""
+    r = git(root, "remote", "get-url", "--push", "--all", "origin")
+    eff = [z.strip() for z in r.stdout.splitlines() if z.strip()] if r.returncode == 0 else []
+    if len(eff) > 1:
+        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)",
+                    [f"{len(eff)} Push-URLs fuer origin"])
+    def werte(schluessel):  # zeilenweise: lokale Pfade duerfen Leerzeichen enthalten
+        out = git(root, "config", "--get-all", schluessel).stdout
+        return [z.strip() for z in out.splitlines() if z.strip()]
+    roh = werte("remote.origin.pushurl") or werte("remote.origin.url")
+    return eff, roh
+
+
+def umleitung(root):
+    """Mit --ohne-sichtbarkeit: nur noch die verdeckte Umleitung und mehrere Push-URLs
+    stoppen; ein normales Ziel ohne GitHub (z.B. GitLab) laeuft durch."""
+    eff, roh = push_urls(root)
+    if eff != roh:
+        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)",
+                    ["tatsaechliche Push-URL weicht von der eingetragenen ab (insteadOf)"])
 
 
 def sichtbarkeit(root):
@@ -350,8 +389,8 @@ def sichtbarkeit(root):
     pushInsteadOf angewandt) - nie die konfigurierte: deren Urteil darf ein anderes Ziel
     nicht erben. GitHub -> Sichtbarkeit per gh; lokaler Pfad -> keine Veroeffentlichung;
     alles andere -> nicht ermittelbar."""
-    r = git(root, "remote", "get-url", "--push", "origin")
-    url = r.stdout.strip() if r.returncode == 0 else ""
+    eff, _ = push_urls(root)
+    url = eff[0] if eff else ""
     repo = github_repo(url)
     if not repo:
         if url and lokaler_pfad(url):
@@ -403,7 +442,9 @@ def push(args):
         raise Stopp(21, "fremdes Remote", [f"Push-Ziel: {ziel_name}"])
     if args.deploy_on_push:
         raise Stopp(25, "Live-Deploy (deploy_on_push)")
-    if not args.ohne_sichtbarkeit:
+    if args.ohne_sichtbarkeit:
+        umleitung(root)
+    else:
         sichtbarkeit(root)
     a = git(root, "rev-list", "--count", f"{ziel_name}..HEAD")
     if a.returncode != 0:
