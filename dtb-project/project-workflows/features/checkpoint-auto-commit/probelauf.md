@@ -18,7 +18,7 @@
 | 8 | Stopps | 4.3b, 4.3c + Probe-Suite | siehe Laeufe 4.3b/4.3c; jeder Code einzeln in `probe.md` | ok |
 | 9 | Worktree ohne Commit | 4.4a | siehe Lauf 4.4a | ok |
 | 10 | Rueckfall ohne Programm | 4.4b | siehe Lauf 4.4b | ok |
-| 11 | Eine Quelle + kit-sync | 4.5 | — | offen |
+| 11 | Eine Quelle + kit-sync | 4.5 | siehe Lauf 4.5 | ok |
 | 12 | Messwerkzeug-Kategorie | 3.5 | `probe_frage_art.py` Exit 0, 4/4 Saetze (Kategorie „Mitnehmen" vor allen anderen) | ok |
 
 ## Lauf A — ohne fremde Aenderungen (2026-12-09, Mensch in eigener Session)
@@ -92,3 +92,16 @@ Befunde der Laeufe (nicht kriterienrelevant, Folgearbeit):
   `probe_git_pruefung.py` — gegen die Fassung `3e3993b` alle fuenf rot (Code 0 bzw. 26), gegen die
   neue gruen (`probe.md`). „Arbeitsbaum statt Index" trifft nicht zu (`commit -- {pfade}` und
   `add -A` committen den Arbeitsbaum)
+
+## Lauf 4.5 — kit-sync nach Merge und Push (2026-12-10, Orchestrator im Haupt-Checkout)
+
+- **Voraussetzung:** `feature/checkpoint-auto-commit` per Vorspul-Merge in `master`, Push `cdc6a1b..4ad1fa3`;
+  `master` gleich `origin/master` (0/0)
+- **Eine Quelle:** genau eine Datei `skills/dtb-commit-and-push/git-pruefung.py`; aufgerufen von
+  `dtb:commit-and-push` (8 Nennungen) und `dtb:workflow-checkpoint` (3 Nennungen)
+- **sync** (Quelle frischer Klon von GitHub @ `master` `4ad1fa3`, Lock vorher `2b64ad7` / 53 Artefakte):
+  49 synchron, 4 Update verfuegbar (`commit-and-push`, `kit-sync`, `project-init`, `workflow-checkpoint`),
+  1 **neu** `skills/dtb-commit-and-push/git-pruefung.py`, 0 verwaist → Buendel 1 uebernommen (5)
+- **Installation:** `~/.claude/skills/dtb-commit-and-push/git-pruefung.py`, mtime 2026-12-10 05:43:51 (L35);
+  Lock-Eintrag `mode: synced`, `hash 739c216c8d01eb154c8b4a2167c2bd6f5b9bd3cf`, Lock jetzt `4ad1fa3` / 54 Artefakte
+- **zweiter check:** 54 synchron, 0 verwaist — ok

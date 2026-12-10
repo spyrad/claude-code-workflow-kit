@@ -251,7 +251,7 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 
 #### Manual
 - [ ] Mensch fuehrt Lauf A und Lauf B selbst aus (je Nachricht ein Handgriff, L131) und nimmt das Bild der Bestaetigung ab
-- [ ] Nach dem Merge: `kit-sync`-Nachweis aus 4.5 in `probelauf.md` eingetragen (laeuft nach dem Merge, daher manuell)
+- [x] Nach dem Merge: `kit-sync`-Nachweis aus 4.5 in `probelauf.md` eingetragen (laeuft nach dem Merge, daher manuell)
 
 ---
 
@@ -294,7 +294,7 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 - [x] 4.2 Normal- und Fremdfall — `033a7be`
 - [x] 4.3 Push-Opt-in und Stopps — `033a7be`
 - [x] 4.4 Worktree und Rueckfall — `033a7be`
-- [ ] 4.5 kit-sync-Nachweis nach Merge
+- [x] 4.5 kit-sync-Nachweis nach Merge — kit-sync @ `4ad1fa3`, `probelauf.md` Lauf 4.5
 
 ---
 
