@@ -290,10 +290,10 @@ Der umgebaute Checkpoint verhaelt sich in einem Wegwerf-Projekt in allen Spec-Fa
 - [x] 3.3 Config und project-init — `3e3993b`
 - [x] 3.4 Kanon und CLAUDE.md — `3e3993b`
 - [x] 3.5 Messwerkzeug — `3e3993b`
-- [x] 4.1 Wegwerf-Projekt aufsetzen
-- [x] 4.2 Normal- und Fremdfall
-- [x] 4.3 Push-Opt-in und Stopps
-- [x] 4.4 Worktree und Rueckfall
+- [x] 4.1 Wegwerf-Projekt aufsetzen — `033a7be`
+- [x] 4.2 Normal- und Fremdfall — `033a7be`
+- [x] 4.3 Push-Opt-in und Stopps — `033a7be`
+- [x] 4.4 Worktree und Rueckfall — `033a7be`
 - [ ] 4.5 kit-sync-Nachweis nach Merge
 
 ---
