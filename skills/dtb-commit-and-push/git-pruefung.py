@@ -15,6 +15,7 @@ Aufruf
       --pfad darf relativ zum Root oder absolut sein und darf ein Verzeichnis nennen.
 
   python git-pruefung.py push --root {root} [--deploy-on-push] [--ohne-sichtbarkeit]
+                              [--bestaetigt 21|25]...
       Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach
       `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
       Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
@@ -24,8 +25,12 @@ Aufruf
       --ohne-sichtbarkeit: oeffentlich (23) und „kein GitHub-Ziel" (24) sind kein Stopp -
       nur fuer einen vom Menschen aufgerufenen Push (dtb:commit-and-push); der Auto-Push des
       Checkpoints setzt den Schalter nie. Auch mit Schalter bleibt Code 24, wenn die
-      tatsaechliche Push-URL von der eingetragenen abweicht (insteadOf/pushInsteadOf - eine
-      verdeckte Umleitung) oder es mehrere Push-URLs gibt. Alle uebrigen Stopps gelten weiter.
+      tatsaechliche Push-URL auf einen anderen Host oder ein anderes Repo zeigt als die
+      eingetragene (insteadOf/pushInsteadOf - eine verdeckte Umleitung; https<->ssh auf
+      dasselbe Repo ist keine) oder es mehrere Push-URLs gibt. Alle uebrigen Stopps gelten.
+      --bestaetigt 21|25: der Mensch hat genau diesen Stopp (fremdes Remote bzw. Live-Deploy)
+      bestaetigt - nur er entfaellt, alle uebrigen Pruefungen und der explizite Refspec
+      gelten weiter (dtb:commit-and-push nach `ja`; der Checkpoint setzt ihn nie).
 
 Ausgabe
 -------
@@ -38,7 +43,7 @@ Exit-Codes
    2  Aufruffehler (falsche Argumente, Root ist kein Git-Repo)
   10  Red-Flag (Dateiname, Datei > 1 MB, neu getracktes .claude/settings.local.json
       in jedem Ordner)
-  11  Merge, Rebase oder Cherry-Pick laeuft
+  11  Merge, Rebase, Cherry-Pick oder Revert laeuft
   12  detached HEAD
   13  Inhalts-Treffer (Schluesselmuster in hinzugefuegten Zeilen, auch Binaerinhalt;
       eine unlesbare Datei zaehlt als Treffer)
@@ -51,6 +56,9 @@ Exit-Codes
   25  Live-Deploy (--deploy-on-push)
   26  Push aus anderem Grund abgelehnt
   30  nichts zu pushen
+
+Unerwartete Fehler enden als Code 2 (Aufruffehler) mit Fehlertyp auf stderr - nie ohne
+CODE-Zeile.
 
 Plattform: setzt UTF-8 und LF auf stdout/stderr selbst, loest `~` und MSYS-Pfade
 (`/c/...`) selbst auf, ruft git mit LC_ALL=C auf (englische Meldungen fuer die
@@ -163,10 +171,13 @@ def git_env():
     env["LANG"] = "C"
     env["LANGUAGE"] = "C"
     env["GIT_TERMINAL_PROMPT"] = "0"
+    # kein GUI-Dialog des Git Credential Manager: unter Windows haelt er die Pipes offen,
+    # der Timeout greift dann nicht und der Checkpoint haengt
+    env["GCM_INTERACTIVE"] = "never"
     return env
 
 
-def git(root, *args, timeout=None, roh=False):
+def git(root, *args, timeout=None, roh=False, env_extra=None):
     """roh=True: stdout als Bytes, ohne Zeilenende-Uebersetzung - der Textmodus machte aus
     einem einzelnen \r einen Zeilenumbruch und teilte so eine hinzugefuegte Zeile."""
     if GIT[0] is None:
@@ -174,9 +185,11 @@ def git(root, *args, timeout=None, roh=False):
         if GIT[0] is None:
             raise Stopp(2, "Aufruffehler", ["git nicht gefunden (PATH)"])
     text = {} if roh else {"encoding": "utf-8", "errors": "replace"}
+    env = git_env()
+    env.update(env_extra or {})
     return subprocess.run(
         [GIT[0], "-C", root, *args],
-        capture_output=True, env=git_env(), stdin=subprocess.DEVNULL, timeout=timeout,
+        capture_output=True, env=env, stdin=subprocess.DEVNULL, timeout=timeout,
         **text,
     )
 
@@ -196,7 +209,8 @@ def git_pfad(root, name):
 
 def sonderzustaende(root):
     for name, art in (("MERGE_HEAD", "Merge"), ("rebase-merge", "Rebase"),
-                      ("rebase-apply", "Rebase"), ("CHERRY_PICK_HEAD", "Cherry-Pick")):
+                      ("rebase-apply", "Rebase"), ("CHERRY_PICK_HEAD", "Cherry-Pick"),
+                      ("REVERT_HEAD", "Revert"), ("sequencer", "Cherry-Pick/Revert")):
         if os.path.exists(git_pfad(root, name)):
             raise Stopp(11, f"{art} laeuft")
     if git(root, "symbolic-ref", "-q", "HEAD").returncode != 0:
@@ -278,8 +292,11 @@ def hinzugefuegte_zeilen(root, status, pfad, mit_head):
             raise NichtLesbar(str(e))
         text = daten.decode("utf-8", errors="replace")
         return list(enumerate(text.split("\n"), start=1))
-    r = git(root, "diff", "--no-color", "--no-ext-diff", "--text", "-U0", "HEAD", "--", pfad,
-            roh=True)
+    # --no-textconv: gepruft werden die Bytes, die committet werden, nicht eine Umwandlung
+    r = git(root, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--text", "-U0",
+            "HEAD", "--", pfad, roh=True)
+    if r.returncode != 0:  # ein git-Fehler ist kein "keine Zeilen" - fail-closed
+        raise NichtLesbar(r.stderr.decode("utf-8", errors="replace").strip())
     zeilen = []
     neu = 0
     im_hunk = False
@@ -360,10 +377,10 @@ def lokaler_pfad(url):
     return False
 
 
-def push_urls(root):
-    """Tatsaechliche Push-URLs von origin (insteadOf/pushInsteadOf angewandt) und die
+def push_urls(root, remote):
+    """Tatsaechliche Push-URLs des Remotes (insteadOf/pushInsteadOf angewandt) und die
     eingetragenen Rohwerte (pushurl, sonst url). Mehr als eine tatsaechliche URL -> Code 24."""
-    r = git(root, "remote", "get-url", "--push", "--all", "origin")
+    r = git(root, "remote", "get-url", "--push", "--all", remote)
     eff = [z.strip() for z in r.stdout.splitlines() if z.strip()] if r.returncode == 0 else []
     if len(eff) > 1:
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)",
@@ -371,25 +388,47 @@ def push_urls(root):
     def werte(schluessel):  # zeilenweise: lokale Pfade duerfen Leerzeichen enthalten
         out = git(root, "config", "--get-all", schluessel).stdout
         return [z.strip() for z in out.splitlines() if z.strip()]
-    roh = werte("remote.origin.pushurl") or werte("remote.origin.url")
+    roh = werte(f"remote.{remote}.pushurl") or werte(f"remote.{remote}.url")
     return eff, roh
 
 
-def umleitung(root):
-    """Mit --ohne-sichtbarkeit: nur noch die verdeckte Umleitung und mehrere Push-URLs
-    stoppen; ein normales Ziel ohne GitHub (z.B. GitLab) laeuft durch."""
-    eff, roh = push_urls(root)
-    if eff != roh:
+def ziel_kennung(url):
+    """(Host, Pfad) eines Push-Ziels, Schreibweise egal: https://github.com/a/b.git und
+    git@github.com:a/b bezeichnen dasselbe Repo. Lokale Pfade -> ("lokal", Pfad)."""
+    url = url.strip()
+    repo = github_repo(url)
+    if repo:
+        return ("github.com", repo.lower())
+    if lokaler_pfad(url):
+        pfad = url[len("file://"):] if url.startswith("file://") else url
+        if re.match(r"^/[A-Za-z]:", pfad):  # file:///C:/… -> C:/…
+            pfad = pfad[1:]
+        return ("lokal", os.path.normcase(os.path.abspath(pfad)))
+    m = re.match(r"^[a-z][a-z0-9+.-]*://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.*)$", url, re.I) \
+        or re.match(r"^(?:[^@/]+@)?([^/:]+):(.*)$", url)
+    if m:
+        pfad = re.sub(r"(\.git)?/*$", "", m.group(2)).strip("/")
+        return (m.group(1).lower(), pfad.lower())
+    return ("?", url)
+
+
+def umleitung(root, remote):
+    """Mit --ohne-sichtbarkeit: nur noch die verdeckte Umleitung (anderer Host oder anderes
+    Repo als eingetragen) und mehrere Push-URLs stoppen; https<->ssh auf dasselbe Repo und
+    ein normales Ziel ohne GitHub (z.B. GitLab) laufen durch."""
+    eff, roh = push_urls(root, remote)
+    soll = {ziel_kennung(u) for u in roh}
+    if any(ziel_kennung(u) not in soll for u in eff):
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)",
-                    ["tatsaechliche Push-URL weicht von der eingetragenen ab (insteadOf)"])
+                    ["tatsaechliche Push-URL zeigt auf ein anderes Ziel als die eingetragene"])
 
 
-def sichtbarkeit(root):
+def sichtbarkeit(root, remote):
     """Geprueft wird nur die tatsaechliche Push-URL (`get-url --push`, insteadOf und
     pushInsteadOf angewandt) - nie die konfigurierte: deren Urteil darf ein anderes Ziel
     nicht erben. GitHub -> Sichtbarkeit per gh; lokaler Pfad -> keine Veroeffentlichung;
     alles andere -> nicht ermittelbar."""
-    eff, _ = push_urls(root)
+    eff, _ = push_urls(root, remote)
     url = eff[0] if eff else ""
     repo = github_repo(url)
     if not repo:
@@ -426,11 +465,22 @@ def sichtbarkeit(root):
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (unbekannte Antwort)")
 
 
+def push_remote(root, branch):
+    """Das Remote, an das `git push` diesen Branch schickt (pushRemote, pushDefault, remote)."""
+    for schluessel in (f"branch.{branch}.pushRemote", "remote.pushDefault",
+                       f"branch.{branch}.remote"):
+        wert = git(root, "config", "--get", schluessel).stdout.strip()
+        if wert:
+            return wert
+    return "origin"
+
+
 def push(args):
     root = git_root(pfad_aufloesen(args.root))
+    bestaetigt = set(args.bestaetigt or [])
     sonderzustaende(root)
     remotes = [z for z in git(root, "remote").stdout.split() if z]
-    if remotes != ["origin"]:
+    if remotes != ["origin"] and 21 not in bestaetigt:
         raise Stopp(21, "fremdes Remote", [f"Remotes: {', '.join(remotes) or '(keins)'}"])
     branch = git(root, "branch", "--show-current").stdout.strip()
     up = git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
@@ -438,24 +488,35 @@ def push(args):
         raise Stopp(20, "kein Tracking-Branch", [f"Branch: {branch}"])
     ziel = git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{push}")
     ziel_name = ziel.stdout.strip() if ziel.returncode == 0 else up.stdout.strip()
-    if not ziel_name.startswith("origin/"):
+    remote = push_remote(root, branch)
+    if not ziel_name.startswith(remote + "/"):
+        raise Stopp(26, "Push abgelehnt (Push-Ziel nicht ermittelbar)", [f"Ziel: {ziel_name}"])
+    if remote != "origin" and 21 not in bestaetigt:
         raise Stopp(21, "fremdes Remote", [f"Push-Ziel: {ziel_name}"])
-    if args.deploy_on_push:
-        raise Stopp(25, "Live-Deploy (deploy_on_push)")
-    if args.ohne_sichtbarkeit:
-        umleitung(root)
-    else:
-        sichtbarkeit(root)
+    # "nichts zu pushen" vor Deploy und Sichtbarkeit: ohne neuen Commit ist keiner der beiden
+    # Stopps ein Befund, und der gh-Aufruf entfaellt
     a = git(root, "rev-list", "--count", f"{ziel_name}..HEAD")
     if a.returncode != 0:
         a = git(root, "rev-list", "--count", "@{u}..HEAD")
     if a.stdout.strip() in ("", "0"):
         raise Stopp(30, "nichts zu pushen")
+    if args.deploy_on_push and 25 not in bestaetigt:
+        raise Stopp(25, "Live-Deploy (deploy_on_push)")
+    if args.ohne_sichtbarkeit:
+        umleitung(root, remote)
+    else:
+        sichtbarkeit(root, remote)
     # Expliziter Refspec: genau der gepruefte Branch geht zum geprueften Ziel - unabhaengig
     # von push.default (bei `matching` schickte ein nacktes `git push` alle Branches mit)
-    ziel_branch = ziel_name.split("/", 1)[1]
+    ziel_branch = ziel_name[len(remote) + 1:]
+    # kein Passphrasen-Prompt von ssh - ausser der Nutzer hat ssh selbst konfiguriert
+    ssh = {}
+    if not (os.environ.get("GIT_SSH_COMMAND") or os.environ.get("GIT_SSH")
+            or git(root, "config", "--get", "core.sshCommand").stdout.strip()):
+        ssh = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
     try:
-        p = git(root, "push", "origin", f"HEAD:refs/heads/{ziel_branch}", timeout=PUSH_TIMEOUT_S)
+        p = git(root, "push", remote, f"HEAD:refs/heads/{ziel_branch}",
+                timeout=PUSH_TIMEOUT_S, env_extra=ssh)
     except subprocess.TimeoutExpired:
         raise Stopp(26, f"Push abgelehnt (Timeout {PUSH_TIMEOUT_S} s)")
     if p.returncode != 0:
@@ -482,11 +543,14 @@ def main(argv=None):
     pu.add_argument("--root", required=True)
     pu.add_argument("--deploy-on-push", action="store_true")
     pu.add_argument("--ohne-sichtbarkeit", action="store_true")
+    pu.add_argument("--bestaetigt", type=int, choices=(21, 25), action="append")
     args = parser.parse_args(argv)
     try:
         return commit_check(args) if args.befehl == "commit-check" else push(args)
     except Stopp as s:
         return melde(s.code, s.grund, s.details)
+    except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag beider Skills)
+        return melde(2, "Aufruffehler", [f"{type(e).__name__}: {e}"])
 
 
 if __name__ == "__main__":

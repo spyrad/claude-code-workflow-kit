@@ -625,7 +625,8 @@ erheben, bevor der Lauf selbst etwas schreibt):**
 
    > **Wartungs-Hinweis (Kopplung):** Kopie der Schreibziele aus dem Frontmatter `produces` —
    > aendert sich `produces`, die feste Menge mitziehen (L44).
-3. **Fremd** = jeder Pfad aus `git -C {root} status --short` (geaendert, gestaged oder untracked)
+3. **Fremd** = jeder Pfad aus `git -C {root} -c core.quotepath=off status --porcelain=v1 --untracked-files=all`
+   (geaendert, gestaged oder untracked; Pfade unescaped und einzeln — wie im Pruefprogramm)
    ausserhalb der festen Menge, je Root — jetzt erhoben, bevor Schritt 2 Statusfelder schreibt.
    Ein Pfad, der selbst ein anderer Root aus Punkt 1 ist oder in einem liegt (Code-Repos im
    Ordner eines Meta-Repos, `git status` meldet sie als `?? {ordner}/`), zaehlt nur in jenem Root —
@@ -858,14 +859,18 @@ sich fuer Schritt 6.
    Worktree wird 5b nie erreicht (Voll-Guard oben — dort bleibt es bei Notiz bzw. Hand-off-Block)
 2. **Pruefprogramm aufloesen** (eigener Bash-Block, eigene Shell — in jedem Block wiederholen):
    ```bash
-   PY=$(command -v python || command -v python3) || { echo PYTHON-FEHLT; exit 0; }
-   PROG="skills/dtb-commit-and-push/git-pruefung.py"
-   [ -f "$PROG" ] || PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+   PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
    [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
    echo "$PY|$PROG"
    ```
-   Reihenfolge wie Schritt 4b: zuerst `skills/` im Projekt-Root (Kit-Repo — dort laeuft so immer
-   die neueste Fassung), dann die installierte Kopie.
+   Reihenfolge: zuerst die installierte, drift-gepruefte Kopie; die Fassung unter `skills/` im
+   Projekt nur als Rueckfall im Kit-Repo selbst (erkannt an `skills/dtb-kit-sync/SKILL.md`). In
+   einem Zielprojekt wird eine Datei an diesem Pfad nie ausgefuehrt — sie koennte sonst ohne
+   Rueckfrage die Pruefung ersetzen. Python: zuerst `python3`, dann `python`, je nur ab Version
+   3.7 (Python 2 kennt `-I` nicht; der Windows-Store-Platzhalter faellt an der Versionsprobe durch).
    `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` → kein Commit, kein Push; Schritt 6 zeigt
    `⚠ Pruefprogramm fehlt → /dtb:kit-sync` und den heutigen Hinweis `→ Weiter mit: /dtb:commit-and-push`.
    Nie ein Commit ohne Pruefung.
@@ -877,7 +882,7 @@ sich fuer Schritt 6.
    **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root "{root}" …`; stdout ist genau eine
    Zeile `CODE {n} {kurzgrund}`. Der Kurzgrund ist der Text jeder ⚠-Zeile unten — nie selbst
    umformulieren, keine Deutung der git-Ausgabe. Codes: `commit-check` → `0` ok · `2` Aufruffehler ·
-   `10` Red-Flag · `11` Merge/Rebase/Cherry-Pick laeuft · `12` detached HEAD · `13` Inhalts-Treffer;
+   `10` Red-Flag · `11` Merge/Rebase/Cherry-Pick/Revert laeuft · `12` detached HEAD · `13` Inhalts-Treffer;
    `push` → `0` gepusht · `20`–`26` Stopp (kein Tracking, fremdes Remote, non-fast-forward,
    oeffentlich, Sichtbarkeit nicht ermittelbar, Live-Deploy, abgelehnt) · `30` nichts zu pushen.
    Details (betroffene Pfade, Datei:Zeile) stehen auf stderr; einen Musterwert gibt das Programm nie
@@ -917,7 +922,7 @@ sich fuer Schritt 6.
    Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). Sonst je Root, in dem kein Commit gestoppt (⚠ aus
    Punkt 3.1/5) oder gescheitert (6a) ist:
    `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
-   nie `--ohne-sichtbarkeit` (der Schalter gehoert dem Handlauf von `commit-and-push`).
+   nie `--ohne-sichtbarkeit` oder `--bestaetigt` (die Schalter gehoeren dem Handlauf von `commit-and-push`).
    `CODE 0` → Berichtszeile `✔ Push {kurzgrund}`; `CODE 30` → `↷ Push: nichts zu pushen`; jeder
    andere Code → `⚠ Push ({Root}): {kurzgrund}`. Das Programm pusht selbst, genau den geprueften Branch — nie ein
    eigener `git push`, nie `pull`/`rebase` als Ausweg

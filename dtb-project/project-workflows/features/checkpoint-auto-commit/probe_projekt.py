@@ -179,6 +179,9 @@ def main():
         ziel = d / "skills" / "dtb-commit-and-push" / "git-pruefung.py"
         ziel.parent.mkdir(parents=True)
         shutil.copyfile(PROGRAMM, ziel)
+        # Kit-Markierung: nur im Kit-Repo greift der Rueckfall auf skills/ (Review F2) -
+        # das Probe-Projekt spielt den Kit-Repo-Fall
+        schreibe(d / "skills" / "dtb-kit-sync" / "SKILL.md", "# Kit-Markierung (Probe)\n")
 
     g(basis, "init", "-q", "-b", "main", str(d))
     g(d, "config", "user.name", "Probe")

@@ -237,6 +237,13 @@ def faelle_commit_check():
     g(d, "cherry-pick", "x", check=False)
     fall("Cherry-Pick laeuft", 11, prog("commit-check", "--root", str(d)))
     g(d, "cherry-pick", "--abort")
+    d, _ = neues_repo(None)
+    git_dir = g(d, "rev-parse", "--absolute-git-dir").stdout.strip()
+    schreibe(Path(git_dir) / "REVERT_HEAD", g(d, "rev-parse", "HEAD").stdout)
+    fall("Revert laeuft (REVERT_HEAD)", 11, prog("commit-check", "--root", str(d)))
+    (Path(git_dir) / "REVERT_HEAD").unlink()
+    (Path(git_dir) / "sequencer").mkdir()
+    fall("Sequencer laeuft (Cherry-Pick/Revert-Folge)", 11, prog("commit-check", "--root", str(d)))
 
     # 12 detached HEAD
     d, _ = neues_repo(None)
@@ -269,6 +276,20 @@ def faelle_commit_check():
     with open(d / "a.txt", "a", encoding="utf-8", newline="\n") as f:
         f.write("++" + secret("ghp") + "\n")
     fall("Inhalt: hinzugefuegte Zeile beginnt mit ++", 13, prog("commit-check", "--root", str(d)))
+    d, _ = neues_repo(None)
+    schreibe(d / ".gitattributes", "a.txt diff=leer\n")
+    g(d, "add", ".gitattributes")
+    g(d, "commit", "-q", "-m", "attr")
+    g(d, "config", "diff.leer.textconv", "true")  # Umwandlung liefert leeren Text
+    with open(d / "a.txt", "a", encoding="utf-8", newline="\n") as f:
+        f.write(secret("ghp") + "\n")
+    fall("Inhalt: textconv verdeckt nichts (--no-textconv)", 13,
+         prog("commit-check", "--root", str(d)))
+    if WINDOWS:
+        laufwerk = "Q:" if not str(d).upper().startswith("Q:") else "R:"
+        r = prog("commit-check", "--root", str(d), "--pfad", f"{laufwerk}/x.txt")
+        fall("Unerwarteter Fehler -> CODE 2 statt Traceback", 2, r,
+             "Traceback" not in r[3], "kein Traceback")
     d, _ = neues_repo(None)
     schreibe(d / "lokal.json", "{}\n")
     g(d, "add", "lokal.json")
@@ -391,6 +412,25 @@ def faelle_push():
     d, _ = neues_repo("github")
     commit(d)
     fall("Live-Deploy", 25, prog("push", "--root", str(d), "--deploy-on-push"))
+    # F10: ohne neuen Commit ist Live-Deploy kein Befund - "nichts zu pushen" kommt zuerst
+    d, _ = neues_repo("github")
+    fall("Live-Deploy ohne neuen Commit -> 30", 30,
+         prog("push", "--root", str(d), "--deploy-on-push"))
+    # F4: --bestaetigt ueberspringt nur den bestaetigten Stopp
+    d, bare = neues_repo("lokal")
+    commit(d)
+    r = prog("push", "--root", str(d), "--deploy-on-push", "--bestaetigt", "25")
+    fall("--bestaetigt 25: Live-Deploy bestaetigt -> gepusht", 0, r,
+         g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout, "Remote = HEAD")
+    d, bare = neues_repo("lokal")
+    g(d, "remote", "add", "zweit", bare.as_posix())
+    commit(d)
+    fall("--bestaetigt 21: Deploy-Stopp gilt weiter", 25,
+         prog("push", "--root", str(d), "--bestaetigt", "21", "--deploy-on-push"))
+    r = prog("push", "--root", str(d), "--bestaetigt", "21")
+    fall("--bestaetigt 21: zweites Remote bestaetigt -> gepusht", 0, r,
+         g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout, "Remote = HEAD")
+    fall("--bestaetigt nur 21/25", 2, prog("push", "--root", str(d), "--bestaetigt", "22"))
 
     # 23 oeffentlich
     d, bare = neues_repo("github")
@@ -408,6 +448,7 @@ def faelle_push():
     d, _ = neues_repo("fremd")
     fall("--ohne-sichtbarkeit: nicht ermittelbar -> weiter bis 30", 30,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    commit(d)  # Deploy ist erst mit neuem Commit ein Befund (Code 30 kommt vorher)
     fall("--ohne-sichtbarkeit: Live-Deploy stoppt weiter", 25,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--deploy-on-push"))
 
@@ -428,6 +469,11 @@ def faelle_push():
          prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
     # Mit --ohne-sichtbarkeit bleibt die verdeckte Umleitung ein Stopp (Sicherheits-Review p3)
     fall("--ohne-sichtbarkeit: Push-URL umgeleitet", 24,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    # F3: https -> ssh auf dasselbe Repo ist keine Umleitung
+    d, _ = neues_repo("github")
+    g(d, "config", "url.git@github.com:.insteadOf", "https://github.com/")
+    fall("--ohne-sichtbarkeit: https->ssh dasselbe Repo -> weiter bis 30", 30,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
     # Zweite pushurl auf einen oeffentlichen Host: gepusht wuerde an beide, geprueft nur eine
     d, _ = neues_repo("github")

@@ -43,22 +43,25 @@ die eine Quelle. Aufloesung in **jedem** Bash-Block neu (eigene Shell, Wiederhol
 Absicht):
 
 ```bash
-PY=$(command -v python || command -v python3) || { echo PYTHON-FEHLT; exit 0; }
-PROG="skills/dtb-commit-and-push/git-pruefung.py"
-[ -f "$PROG" ] || PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+[ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
 [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
 "$PY" -I "$PROG" {unterbefehl} --root "{root}" …
 ```
 
-Reihenfolge: zuerst `skills/` im Projekt-Root (Kit-Repo — dort laeuft die neueste Fassung),
-dann die installierte Kopie. `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` → **Abbruch** mit
+Reihenfolge: zuerst die installierte, drift-gepruefte Kopie; die Fassung unter `skills/` im Projekt
+nur als Rueckfall im Kit-Repo selbst (erkannt an `skills/dtb-kit-sync/SKILL.md`) — in einem
+Zielprojekt wird eine Datei an diesem Pfad nie ausgefuehrt. Python: zuerst `python3`, dann
+`python`, je nur ab Version 3.7. `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` → **Abbruch** mit
 `⛔ Pruefprogramm fehlt (git-pruefung.py) → /dtb:kit-sync` — kein Rueckfall auf eine Pruefung
 im Text, nie ein Commit ohne Pruefung.
 
 > **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b
-> mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit beiden Seiten aendern. Der Schalter
-> `--ohne-sichtbarkeit` gehoert nur diesem Skill (der Mensch hat den Push selbst aufgerufen);
-> der Auto-Push des Checkpoints setzt ihn nie.
+> mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit beiden Seiten aendern. Die Schalter
+> `--ohne-sichtbarkeit` und `--bestaetigt` gehoeren nur diesem Skill (der Mensch hat den Push
+> selbst aufgerufen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
 
 ## Schritt 0: Config laden
 
@@ -114,7 +117,7 @@ Pfade, also genau das, was `add -A` in Schritt 4 stagen wuerde. Der Code entsche
 
 | Code | Verhalten |
 |------|-----------|
-| `11` Merge, Rebase oder Cherry-Pick laeuft | **abbrechen** fuer diesen Root, melden (erst abschliessen oder abbrechen — der Mensch) |
+| `11` Merge, Rebase, Cherry-Pick oder Revert laeuft | **abbrechen** fuer diesen Root, melden (erst abschliessen oder abbrechen — der Mensch) |
 | `12` detached HEAD | **abbrechen** fuer diesen Root (kein Push-Ziel), melden |
 | `10` Red-Flag · `13` Inhalts-Treffer | weiter zu Schritt 3 (Rueckfrage) |
 | `2` Aufruffehler | melden, Root ueberspringen |
@@ -209,11 +212,11 @@ Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads
 |------|-----------|
 | `0` | gepusht — Kurzgrund (`{sha} → {remote}/{branch}`) in die Summary |
 | `30` nichts zu pushen | Summary-Zeile, kein Fehler |
-| `21` fremdes Remote (nicht genau ein Remote `origin`, oder Ziel nicht `origin`) | **Auffaelligkeits-Stopp:** Remotes und Ziel zeigen, rueckfragen. Nach `ja`: `git -C {root} push` (ohne Optionen) |
+| `21` fremdes Remote (nicht genau ein Remote `origin`, oder Ziel nicht `origin`) | **Auffaelligkeits-Stopp:** Remotes und Ziel zeigen, rueckfragen. Nach `ja`: erneut `push … --bestaetigt 21` (nur dieser Stopp entfaellt; alle uebrigen Pruefungen und der explizite Refspec gelten, der Code wird wieder nach dieser Tabelle uebersetzt) |
 | `20` kein Tracking-Branch | `git -C {root} push -u origin <branch>` zeigen und fragen, nicht automatisch ausfuehren |
 | `22` non-fast-forward (Remote divergiert) | **NIE** `--force`. Lage zeigen, `git pull --rebase` vs. `git pull` (merge) vorschlagen — **Nutzer entscheidet** |
 | `24` Push-URL umgeleitet (`insteadOf`/`pushInsteadOf`) oder mehrere Push-URLs | kein Push. `git -C {root} remote -v` und `git -C {root} config --get-regexp "^url\."` zeigen; der Mensch klaert die Konfiguration, kein Push am Programm vorbei |
-| `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: `git -C {root} push` |
+| `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: erneut `push … --bestaetigt 25` (bei vorher bestaetigtem 21 beide: `--bestaetigt 21 --bestaetigt 25`) — nie ein `git push` am Programm vorbei |
 | `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
 | `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |
 
