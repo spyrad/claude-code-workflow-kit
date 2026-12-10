@@ -18,7 +18,7 @@
 | 8 | Stopps | 4.3b, 4.3c + Probe-Suite | siehe Laeufe 4.3b/4.3c; jeder Code einzeln in `probe.md` | ok |
 | 9 | Worktree ohne Commit | 4.4a | siehe Lauf 4.4a | ok |
 | 10 | Rueckfall ohne Programm | 4.4b | siehe Lauf 4.4b | ok |
-| 11 | Eine Quelle + kit-sync | 4.5 | — | offen |
+| 11 | Eine Quelle + kit-sync | 4.5 | siehe Lauf 4.5 | ok |
 | 12 | Messwerkzeug-Kategorie | 3.5 | `probe_frage_art.py` Exit 0, 4/4 Saetze (Kategorie „Mitnehmen" vor allen anderen) | ok |
 
 ## Lauf A — ohne fremde Aenderungen (2026-12-09, Mensch in eigener Session)
@@ -92,3 +92,16 @@ Befunde der Laeufe (nicht kriterienrelevant, Folgearbeit):
   `probe_git_pruefung.py` — gegen die Fassung `3e3993b` alle fuenf rot (Code 0 bzw. 26), gegen die
   neue gruen (`probe.md`). „Arbeitsbaum statt Index" trifft nicht zu (`commit -- {pfade}` und
   `add -A` committen den Arbeitsbaum)
+
+## Lauf 4.5 — kit-sync nach dem Merge (2026-12-10, Haupt-Checkout)
+
+- Stand: master `4ad1fa3` gemergt und gepusht, `HEAD...@{u}` = `0 0` (nicht ahead)
+- Quelle: frischer Klon von GitHub @ master (`4ad1fa3`), Lock vorher `6d053bc` vom 2026-11-30, 53 Artefakte
+- `check`: 49 synchron, 4 Update verfuegbar (`commit-and-push`, `kit-sync`, `project-init`,
+  `workflow-checkpoint`), **1 neu: `skills/dtb-commit-and-push/git-pruefung.py`**, 0 verwaist;
+  Seed-Block „Kit-Repo"
+- `sync` (Buendel 1, eine Sammel-Bestaetigung): 5 Dateien nach `~/.claude/skills/` kopiert, Lock auf
+  `sourceCommit 4ad1fa3`, 54 Artefakte, neuer Eintrag `git-pruefung.py` (Hash `739c216…`)
+- Zielkopie: `~/.claude/skills/dtb-commit-and-push/git-pruefung.py` mtime `2026-12-10 08:48:49 +0100`
+  (24 234 B) — vorher lag dort nur `SKILL.md` vom 2026-07-31 (L35)
+- zweiter `check` gegen dieselbe Quelle: 54 synchron, 0 Abweichungen — ok (11)
