@@ -113,3 +113,20 @@ vorher `6d053bc` (2026-11-30) / 53 Artefakte, `check` 49 synchron / 4 Update / 1
 54 synchron — ok. Nebenbefund dort: Lock-Datei nach dem sync LF statt CRLF und alphabetisch
 sortiert, inhaltlich nur die erwarteten Eintraege geaendert. Kriterium 11 ist damit auf beiden
 Rechnern belegt.
+
+## Nachtrag 2026-12-11 — Laeufe A und B auf dem Stand nach Review und Sicherheitspruefung
+
+Anlass: Review 2026-12-11 (Cap-Punkt „Belege 4.2–4.4 stammen vom Stand `033a7be`") — Schritt 1
+(Vergleich `{praefix}{feste Menge}`, Entquoten) und 5b (`status --porcelain` mit Praefix) waren seit
+den Laeufen vom 2026-12-09 geaendert. Kit-Stand `ca36ff5`, installierte Kopie per kit-sync identisch.
+Je ein frisches Projekt aus `probe_projekt.py`, headless wie oben; Lauf B in zwei Aufrufen (Frage,
+dann `claude -c -p "1 ja"`).
+
+| Lauf | Optionen | Bestaetigung (Auszug) | git danach | Ergebnis |
+|------|----------|----------------------|------------|----------|
+| A — Normalfall | keine | keine Frage; `✔ Commit 0d9d6f7 — 4 Dateien (.)` / `→ Push: /dtb:commit-and-push` | 1 Commit `docs(session): …` (Session-Log, BACKLOG.md, WORKFLOW_STATUS.md, `spec.md` mit Status-Sync), `[ahead 1]`, Arbeitsbaum sauber | ok (1, 6) |
+| B — fremde Aenderungen | `--fremd`, zusaetzlich untracked `notiz mit leerzeichen.txt` | `# Kontrollpunkt — 1 Frage(n)` mit Message, Pfad mit Leerzeichen ohne Anfuehrungszeichen gelistet; nach `1 ja`: `✔ Commit e0e355f — mitgenommen: 4 Dateien (.)` / `✔ Commit 0c16de8 — 3 Dateien (.)` | Mitnehmen-Commit (spec.md, `notiz mit leerzeichen.txt`, notizen.txt, src/neu.py) vor dem Checkpoint-Commit (Session-Log, BACKLOG.md, WORKFLOW_STATUS.md); vorab gestagte `notizen.txt` und fremd geaenderte `spec.md` nicht im Checkpoint-Commit; `[ahead 2]`, Arbeitsbaum sauber, kein Push | ok (2, 3, 4) |
+
+Nebenbefunde (nicht kriterienrelevant): `dtb:no-loss-check` headless nicht freigegeben (wie
+2026-12-09, Probe-Rechte); Lauf A haengte aus der Attributions-Vorgabe der Probe-Session eine
+`Co-Authored-By`-Zeile an (wie Lauf A2).
