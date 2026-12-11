@@ -18,7 +18,7 @@
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-10: #199 checkpoint-auto-commit per Pane fertig (impl-review REJECTED → 10 FIXED), gemergt und gepusht (`4ad1fa3`), kit-sync 54/54 synchron, Nachweis `d03bf80`; Abnahme bewusst verschoben — dieser Checkpoint ist der erste echte Auto-Commit, erst ansehen. #239 abgenommen, wartet auf `/dtb:archive`. Als Nächstes laut #221: #219 |
+| **Notizen** | 2026-12-10: #199 checkpoint-auto-commit per Pane fertig (impl-review REJECTED → 10 FIXED), gemergt und gepusht (`4ad1fa3`), kit-sync 54/54 synchron, Nachweis `d03bf80`; Abnahme bewusst verschoben — dieser Checkpoint ist der erste echte Auto-Commit, erst ansehen. #239 abgenommen, wartet auf `/dtb:archive`. Als Nächstes laut #221: #219. 2026-12-11: 4.5 und Checkpoint liefen am 2026-12-10 auf dem zweiten Rechner doppelt (`56ea662`) — zusammengeführt, dort Session 2 im Log |
 
 ---
 

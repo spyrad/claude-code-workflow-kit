@@ -105,3 +105,11 @@ Befunde der Laeufe (nicht kriterienrelevant, Folgearbeit):
 - **Installation:** `~/.claude/skills/dtb-commit-and-push/git-pruefung.py`, mtime 2026-12-10 05:43:51 (L35);
   Lock-Eintrag `mode: synced`, `hash 739c216c8d01eb154c8b4a2167c2bd6f5b9bd3cf`, Lock jetzt `4ad1fa3` / 54 Artefakte
 - **zweiter check:** 54 synchron, 0 verwaist — ok
+
+**Nachtrag (Merge 2026-12-11):** Lauf 4.5 lief am 2026-12-10 um 10:26 ein zweites Mal auf dem
+zweiten Rechner (`fb56dfc`, Doppelarbeit). Gleiches Ergebnis: Quelle GitHub @ `4ad1fa3`, Lock dort
+vorher `6d053bc` (2026-11-30) / 53 Artefakte, `check` 49 synchron / 4 Update / 1 neu, `sync` →
+54 Artefakte, Zielkopie `git-pruefung.py` mtime 2026-12-10 08:48:49 (24 234 B), zweiter `check`
+54 synchron — ok. Nebenbefund dort: Lock-Datei nach dem sync LF statt CRLF und alphabetisch
+sortiert, inhaltlich nur die erwarteten Eintraege geaendert. Kriterium 11 ist damit auf beiden
+Rechnern belegt.
