@@ -142,3 +142,8 @@
 | 2026-11-27 | Feature | plan-review-subagenten | features/plan-review-subagenten/ | Abgenommen 2026-11-27 (Beleg: Manual-Gate Phase 1 im Tab bestätigt, Probelauf 4/4 isoliert, impl-review 10× FIXED, kit-sync 7/7) → Abgeschlossen. 7/7 |
 | 2026-11-30 | Idee | #216 "CLAUDE.md ohne Codebase-Karte (Vorlage und Kit selbst)" | INBOX.md | Ausgearbeitet → archive/claude-md-ohne-codebase-karte/ |
 | 2026-11-30 | Feature | claude-md-ohne-codebase-karte | features/claude-md-ohne-codebase-karte/ | Abgenommen 2026-11-30 (Beleg: Gates in t22 bestätigt, impl-review 10× FIXED, kit-sync 2/2 → 53 synchron) → Abgeschlossen. 8/8 |
+
+| 2026-12-11 | Idee | #239 "Workflow-Kette Schritt für Schritt auf Automatisierbarkeit untersuchen" | INBOX.md | Ausgearbeitet → archive/frage-stellen-inventur/ |
+| 2026-12-11 | Feature | frage-stellen-inventur | features/frage-stellen-inventur/ | Abgenommen 2026-12-04 (Kanon „Drei Klassen je Frage-Stelle“ F1–F52, impl-review 10× FIXED) |
+| 2026-12-11 | Idee | #199 "Checkpoint committet eigene Pfade automatisch, Push per Opt-in je Repo" | INBOX.md | Ausgearbeitet → archive/checkpoint-auto-commit/ |
+| 2026-12-11 | Feature | checkpoint-auto-commit | features/checkpoint-auto-commit/ | Abgenommen 2026-12-11 (Beleg: Läufe A/B auf `ca36ff5` automatisch wiederholt, beide grün; impl-review F1–F10 FIXED, Sicherheitsprüfung, Probe-Suite 75/75) |
