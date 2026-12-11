@@ -138,9 +138,10 @@ Ablauf pro Root mit Code `10` oder `13`:
 1. **STOPP & Rueckfrage** (nie automatisch mitstagen): die Pfade aus stderr zeigen
    (bei `13` Datei:Zeile und Musterart — den Wert selbst gibt das Programm nie aus) und fragen,
    ob das bewusst gewollt ist. Hier entscheidet der Mensch.
-2. **Nach Bestaetigung** erneut `commit-check --root "{root}" --pfad "{pfad}" …` mit allen
-   uebrigen Pfaden (ohne die bestaetigten): das Programm stoppt beim ersten Treffer-Typ, die
-   Inhaltspruefung hat die uebrigen Pfade nach einem `10` noch nicht gesehen. Erneuter Treffer
+2. **Nach Bestaetigung:** das Programm hat in einem Lauf alle Pfade geprueft, beide Pruefungen
+   auch fuer die Red-Flag-Pfade (`13` hat Vorrang, stderr nennt die Treffer beider) — ein reines
+   `10` heisst also: Inhalt sauber. Alle gezeigten Pfade bestaetigt → weiter mit 3; sonst die
+   ungewollten Pfade aus dem Commit nehmen und erneut `commit-check`. Erneuter Treffer
    → wieder Punkt 1.
 3. Code `0` → die zu stagenden Pfade zur Sicht auflisten, dann Schritt 4.
 
@@ -204,18 +205,20 @@ Anzeigen: Ziel-Remote + Branch + Commit-Range.
 am `config.repos`-Eintrag dieses Roots steht (Zuordnung `repo.path` → Root wie Schritt 1).
 `--ohne-sichtbarkeit`, weil der Aufruf dieses Skills selbst die Zustimmung zum Push ist — ein
 oeffentliches Repo oder ein Ziel ohne GitHub ist hier kein Stopp (der Schalter gehoert nur diesem
-Skill). Eine verdeckte Umleitung der Push-URL bleibt auch mit Schalter ein Stopp (Code 24).
+Skill). Eine verdeckte Umleitung der Push-URL bleibt auch mit Schalter ein Stopp (Code 24) —
+bestaetigbar nach Rueckfrage, siehe Tabelle.
 Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads/{ziel}`), nie
 `--force`. Den Code uebersetzen, nie die git-Ausgabe selbst deuten:
 
 | Code | Verhalten |
 |------|-----------|
-| `0` | gepusht — Kurzgrund (`{sha} → {remote}/{branch}`) in die Summary |
+| `0` | gepusht — Kurzgrund (`{alt}..{neu} ({n} Commits) → {remote}/{branch}`, bei neuem Branch `{neu} ({n} Commits, neuer Branch) → …`) in die Summary |
 | `30` nichts zu pushen | Summary-Zeile, kein Fehler |
 | `21` fremdes Remote (nicht genau ein Remote `origin`, oder Ziel nicht `origin`) | **Auffaelligkeits-Stopp:** Remotes und Ziel zeigen, rueckfragen. Nach `ja`: erneut `push … --bestaetigt 21` (nur dieser Stopp entfaellt; alle uebrigen Pruefungen und der explizite Refspec gelten, der Code wird wieder nach dieser Tabelle uebersetzt) |
-| `20` kein Tracking-Branch | `git -C {root} push -u origin <branch>` zeigen und fragen, nicht automatisch ausfuehren |
+| `20` kein Tracking-Branch | Ziel zeigen (`{remote}/{branch}`, neuer Remote-Branch gleichen Namens) und rueckfragen. Nach `ja`: erneut `push … --bestaetigt 20` — das Programm pusht mit `-u` und setzt den Upstream; alle uebrigen Pruefungen gelten, nie ein `git push` am Programm vorbei |
 | `22` non-fast-forward (Remote divergiert) | **NIE** `--force`. Lage zeigen, `git pull --rebase` vs. `git pull` (merge) vorschlagen — **Nutzer entscheidet** |
-| `24` Push-URL umgeleitet (`insteadOf`/`pushInsteadOf`) oder mehrere Push-URLs | kein Push. `git -C {root} remote -v` und `git -C {root} config --get-regexp "^url\."` zeigen; der Mensch klaert die Konfiguration, kein Push am Programm vorbei |
+| `24` Push-URL umgeleitet (`insteadOf`/`pushInsteadOf`) | **Auffaelligkeits-Stopp:** eingetragenes und tatsaechliches Ziel aus stderr zeigen (Host/Pfad, nie Zugangsdaten), dazu `git -C {root} config --get-regexp "^url\."`, und rueckfragen („Push geht an {tatsaechlich} — gewollt?", z.B. ein eigener Kurzalias). Nach `ja`: erneut `push … --bestaetigt 24` (bei vorher bestaetigten Stopps alle zusammen) — nie ein `git push` am Programm vorbei |
+| `24` mehrere Push-URLs | kein Push. `git -C {root} remote -v` zeigen; der Mensch klaert die Konfiguration (nicht bestaetigbar: gepusht wuerde an alle) |
 | `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: erneut `push … --bestaetigt 25` (bei vorher bestaetigtem 21 beide: `--bestaetigt 21 --bestaetigt 25`) — nie ein `git push` am Programm vorbei |
 | `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
 | `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |

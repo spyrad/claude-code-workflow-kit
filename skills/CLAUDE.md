@@ -408,7 +408,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   **Ein Ziel aendert kein Verhalten, solange seine Bedingung nicht erfuellt ist.**
 - **Unsicher → `Mensch`:** Passt eine Stelle in keine Klasse eindeutig, gilt `Mensch`. `F42`–`F52`
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
-  (`checkpoint-auto-commit`).
+  (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review).
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -481,8 +481,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F52 | `workflow-checkpoint` Schritt 1 Empfangsseite — fehlende Hand-off-Pflichtfelder (I) | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F53 | `workflow-checkpoint` `#### Kontrollpunkt` — „mitnehmen?" je Root mit fremden Aenderungen (I) | Optionsfrage | Mensch | — | Absicht ueber fremde Arbeit, legt den Commit-Umfang fest |
 | F54 | `commit-and-push` Schritt 6 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
+| F55 | `commit-and-push` Schritt 6 — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
 
-**Summen:** Code 20 · Modell 6 · Mensch 28
+**Summen:** Code 20 · Modell 6 · Mensch 29
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 

@@ -307,6 +307,29 @@ abgehakte Schritt in `## Progress` ist der naechste.
 Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint`).
 **Fruehester Beginn:** nach Abschluss der gemeinsamen Nachmessung #177 + #173 (bis 2026-12-02).
 
+### Abweichungen von der Planung
+
+Nachgetragen nach dem Impl-Review 2026-12-11 (Finding F7). Die Schritte oben bleiben im
+Originalwortlaut; massgeblich fuer das Verhalten ist der Code.
+
+1. **1.3 Reihenfolge:** „nichts zu pushen" (30) kommt vor Live-Deploy (25) und Sichtbarkeit —
+   ohne neuen Commit ist keiner der beiden ein Befund (Review 2026-12-10 F10, `4ad1fa3`)
+2. **1.3 Push-Befehl:** expliziter Refspec `git push {remote} HEAD:refs/heads/{ziel}` statt
+   `git push` ohne Optionen — bei `push.default=matching` gingen sonst alle Branches mit (`be177c0`)
+3. **1.3 Sichtbarkeit:** ein lokaler Pfad als Ziel ist keine Veroeffentlichung (kein Stopp); geprueft
+   wird nur die tatsaechliche Push-URL, mehrere Push-URLs → 24; Code 26 hat den Fall „Push-Ziel nicht
+   ermittelbar" (`be177c0`)
+4. **1.1/3.1 Schalter:** `--ohne-sichtbarkeit` (`3e3993b`; ohne ihn stoppte `commit-and-push` an
+   jedem oeffentlichen Repo) und `--bestaetigt 20|21|24|25` (21/25: Review 2026-12-10 F4; 20: Review
+   2026-12-11 F3, pusht mit `-u`; 24 nur fuer die umgeleitete Push-URL: Review 2026-12-11 F9) — nur
+   fuer den Handlauf, der Checkpoint setzt beide nie
+5. **1.3 Kurzgrund bei Code 0:** `{alt}..{neu} ({n} Commits) → {remote}/{branch}` statt nur HEAD
+   (Review 2026-12-11 F4, Spec: „Hash, Bereich und Ziel")
+6. **2.3 Message:** beide Commits einzeilig per `-m` statt `-F {msgdatei}` — Claude Code sperrt
+   Schreiben in den Git-Verwaltungsordner (Probelauf, Nachtrag 2026-12-09, Entscheidung des Menschen)
+7. **1.2 Inhaltspruefung:** laeuft immer ueber alle Pfade, auch Red-Flag-Pfade; 13 hat Vorrang vor 10;
+   NUL-Bytes werden vor dem Abgleich entfernt (UTF-16) (Review 2026-12-11 F1, F2)
+
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`

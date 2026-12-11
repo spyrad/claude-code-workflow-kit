@@ -626,8 +626,14 @@ erheben, bevor der Lauf selbst etwas schreibt):**
    > **Wartungs-Hinweis (Kopplung):** Kopie der Schreibziele aus dem Frontmatter `produces` —
    > aendert sich `produces`, die feste Menge mitziehen (L44).
 3. **Fremd** = jeder Pfad aus `git -C {root} -c core.quotepath=off status --porcelain=v1 --untracked-files=all`
-   (geaendert, gestaged oder untracked; Pfade unescaped und einzeln — wie im Pruefprogramm)
-   ausserhalb der festen Menge, je Root — jetzt erhoben, bevor Schritt 2 Statusfelder schreibt.
+   (geaendert, gestaged oder untracked; Pfade einzeln. `quotepath=off` laesst Umlaute stehen, git
+   setzt aber Pfade mit Leerzeichen, `"`, `\` oder Steuerzeichen weiter in `"…"` mit C-Escapes
+   (Git 2.47 belegt 2026-12-11) — einen solchen
+   Pfad vor `--pfad`/`commit --` entquoten: Anfuehrungszeichen weg, `\"`, `\\`, `\t`, `\n` und
+   Oktal-Escapes `\ooo` aufloesen; eine Rename-Zeile `alt -> neu` liefert beide Pfade)
+   ausserhalb von `{praefix}{feste Menge}` (die Statuspfade sind relativ zum Git-Root, die feste
+   Menge zum Projekt-Root — wie in 5b Punkt 4), je Root — jetzt erhoben, bevor Schritt 2
+   Statusfelder schreibt.
    Ein Pfad, der selbst ein anderer Root aus Punkt 1 ist oder in einem liegt (Code-Repos im
    Ordner eines Meta-Repos, `git status` meldet sie als `?? {ordner}/`), zaehlt nur in jenem Root —
    sonst checkte ein `ja` das ganze Repo als Gitlink ein. Diese **Fremd-Liste je Root** gilt bis
@@ -893,7 +899,8 @@ sich fuer Schritt 6.
    2. Sonst untracked fremde Pfade gezielt `git -C {root} add -- {pfad}`, dann
       `git -C {root} commit -q -m "{Message}" -- {fremde Pfade}` mit der Message aus dem Kontrollpunkt
 4. **Eigene Pfade bestimmen** (eigener Root aus Schritt 1, `{praefix}` vor jeden Pfad der festen Menge):
-   `git -C {root} status --porcelain --untracked-files=all -- {praefix}{feste Menge}` plus die
+   `git -C {root} -c core.quotepath=off status --porcelain=v1 --untracked-files=all -- {praefix}{feste Menge}`
+   (derselbe Befehl wie Schritt 1 Punkt 3, Pfade wie dort aufgeloest) plus die
    eigenen `spec.md`/`task.md` (Schritt 1 Punkt 4). Was git dort nicht meldet, ist unveraendert oder
    ignoriert — den Ignorier-Status liefert git, nie ein Grep in `.gitignore` (L11). Leer →
    `↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)`, weiter mit Punkt 7
@@ -906,8 +913,8 @@ sich fuer Schritt 6.
    aus Teil 1, Kurzthema aus dem Log-Eintrag)
 
    **Message einzeilig per `-m`** (beide Commits): Beide Messages sind genau eine Zeile. Vor dem
-   Einsetzen in `"…"` aus Kurzthema bzw. Mitnehmen-Message die Zeichen `"`, `` ` ``, `$` und `\`
-   entfernen (ein `"` wird zu `'`) — sonst bricht oder deutet die Shell die Zeile. Keine
+   Einsetzen in `"…"` aus Kurzthema bzw. Mitnehmen-Message `"` durch `'` ersetzen und
+   `` ` ``, `$` und `\` entfernen — sonst bricht oder deutet die Shell die Zeile. Keine
    Message-Datei: Claude Code stuft den Git-Verwaltungsordner als sensibel ein, ein Schreiben dorthin
    fragt nach oder wird gesperrt (Probelauf 2026-12-09) — der Checkpoint waere nicht mehr ohne
    Rueckfrage. Kein heredoc (L38).
@@ -961,7 +968,7 @@ Fuer naechste Session: /dtb:workflow-resume
 ↷ Status-Sync {features/<slug>/spec.md|task.md} nicht committet (fremde Aenderung, „nein" im Kontrollpunkt)
 ↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)
 ⚠ {Mitnehmen ({Root}): }{kurzgrund} | ⚠ Commit gescheitert ({Root}): {erste Fehlerzeile} | ⚠ Pruefprogramm fehlt → /dtb:kit-sync
-✔ Push {short-sha} → {remote}/{branch} | ↷ Push: nichts zu pushen | ⚠ Push ({Root}): {kurzgrund}
+✔ Push {alt}..{neu} ({n} Commits) → {remote}/{branch} | ↷ Push: nichts zu pushen | ⚠ Push ({Root}): {kurzgrund}
 {Ohne Push-Opt-in: "→ Push: /dtb:commit-and-push"}
 {Nach jeder ⚠-Zeile dieses Blocks, einmal am Ende: "→ Weiter mit: /dtb:commit-and-push"}
 ```

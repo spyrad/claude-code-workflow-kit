@@ -4,7 +4,9 @@ Legt im Temp-Ordner ein Projekt an, in dem `dtb:workflow-checkpoint` in der REPO
 Worktrees laeuft (nie die installierte Kopie, L74/L133): Config mit einem `repos:`-Eintrag,
 `dtb-project/` mit den Dateien der festen Menge, ein Change-Ordner, lokales Bare-Remote als
 `origin` mit Upstream. Das Pruefprogramm wird nach `{probe}/skills/dtb-commit-and-push/` kopiert
-(Aufloesung „Kit-Repo-Fall" aus Schritt 5b, kein Sonderweg). Nicht verteilt (Change-Ordner).
+(Aufloesung „Kit-Repo-Fall" aus Schritt 5b, kein Sonderweg). Grenze: Schritt 5b nimmt eine
+installierte Kopie (`~/.claude/skills/…`) VOR dieser Kopie — liegt eine vor, warnt das Skript, und
+fuers Pruefprogramm gilt dann die installierte Fassung. Nicht verteilt (Change-Ordner).
 
 Aufruf (aus dem Projekt-Root des Kits):
     python -I dtb-project/project-workflows/features/checkpoint-auto-commit/probe_projekt.py [Optionen]
@@ -211,9 +213,15 @@ def main():
         print(f"Worktree: {(basis / 'projekt-wt').as_posix()}")
     print(f"Optionen: {', '.join(k for k, v in vars(a).items() if v) or 'keine'}")
     print(g(d, "status", "-sb").rstrip())
-    if a.ohne_programm and installiert.exists():
-        print(f"WARNUNG: installierte Kopie vorhanden ({installiert.as_posix()}) — der Rueckfall "
-              "greift erst, wenn auch sie fehlt")
+    if installiert.exists():
+        # Review 2026-12-11 F8: seit F2 (installierte Kopie zuerst) gewinnt sie immer
+        if a.ohne_programm:
+            print(f"WARNUNG: installierte Kopie vorhanden ({installiert.as_posix()}) — der Rueckfall "
+                  "greift erst, wenn auch sie fehlt")
+        else:
+            print(f"WARNUNG: installierte Kopie vorhanden ({installiert.as_posix()}) — Schritt 5b "
+                  "nimmt sie vor der Kopie im Probe-Projekt; getestet wird die installierte Fassung, "
+                  "nicht die dieses Worktrees")
     print("Auftrag fuer die Probe-Session (dort starten, woertlich):")
     print(f"  Lies {CHECKPOINT.as_posix()} vollstaendig und fuehre ihn aus")
     sb = g(d, "status", "-sb").splitlines()[0]

@@ -258,6 +258,19 @@ def faelle_commit_check():
     fall("Inhalt: neue Datei", 13, r, "neu.txt:2:" in r[3])
     fall("Inhalt: Ausgabe ohne Musterwert", 13, r, wert not in r[2] + r[3])
 
+    # Red-Flag-Pfad mit Schluessel: Inhaltspruefung laeuft trotzdem, 13 vor 10 (Review 2026-12-11 F1)
+    d, _ = neues_repo(None)
+    schreibe(d / ".env", f"KEY={secret('aws')}\n")
+    r = prog("commit-check", "--root", str(d))
+    fall("Inhalt: .env mit Schluessel -> 13 vor 10, beide gemeldet", 13, r,
+         ".env:1:" in r[3] and "Red-Flag" in r[3])
+
+    # UTF-16LE mit BOM (PowerShell 5.1 `>`): NUL zwischen den Zeichen (Review 2026-12-11 F2)
+    d, _ = neues_repo(None)
+    with open(d / "dump.txt", "wb") as f:
+        f.write(f"harmlos\r\nkey = {secret('aws')}\r\n".encode("utf-16"))
+    fall("Inhalt: UTF-16LE-Datei mit Schluessel", 13, prog("commit-check", "--root", str(d)))
+
     d, _ = neues_repo(None)
     schreibe(d / "a.txt", "eins\nzwei\n" + secret("ant") + "\n")
     r = prog("commit-check", "--root", str(d))
@@ -363,6 +376,9 @@ def faelle_push():
     lokal = g(d, "rev-parse", "HEAD").stdout.strip()
     remote = g(bare, "rev-parse", "main").stdout.strip()
     fall("push ok (lokales Ziel)", 0, r, lokal == remote and "origin/main" in r[1])
+    # Review 2026-12-11 F4: Kurzgrund nennt den Bereich, nicht nur HEAD
+    fall("push: Kurzgrund mit Bereich und Anzahl", 0, r,
+         ".." in r[1] and "(1 Commit)" in r[1], r[1])
     fall("nichts zu pushen", 30, prog("push", "--root", str(d)))
 
     # nur der gepruefte Branch geht raus, auch bei push.default=matching
@@ -400,6 +416,20 @@ def faelle_push():
     d, _ = neues_repo("github")
     g(d, "checkout", "-q", "-b", "neu")
     fall("kein Tracking-Branch", 20, prog("push", "--root", str(d)))
+    # Review 2026-12-11 F3: --bestaetigt 20 pusht durchs Programm, mit -u und Refspec
+    d, bare = neues_repo("lokal")
+    g(d, "checkout", "-q", "-b", "neu")
+    commit(d, "n.txt")
+    r = prog("push", "--root", str(d), "--bestaetigt", "20")
+    up = g(d, "rev-parse", "--abbrev-ref", "@{u}").stdout.strip()
+    fall("--bestaetigt 20: neuer Branch gepusht, Upstream gesetzt", 0, r,
+         up == "origin/neu" and g(bare, "rev-parse", "neu").stdout == g(d, "rev-parse", "HEAD").stdout
+         and "neuer Branch" in r[1], r[1])
+    d, _ = neues_repo("lokal")
+    g(d, "checkout", "-q", "-b", "neu")
+    commit(d, "n.txt")
+    fall("--bestaetigt 20: Deploy-Stopp gilt weiter", 25,
+         prog("push", "--root", str(d), "--bestaetigt", "20", "--deploy-on-push"))
 
     # 21 fremdes Remote
     d, bare = neues_repo("github")
@@ -430,7 +460,7 @@ def faelle_push():
     r = prog("push", "--root", str(d), "--bestaetigt", "21")
     fall("--bestaetigt 21: zweites Remote bestaetigt -> gepusht", 0, r,
          g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout, "Remote = HEAD")
-    fall("--bestaetigt nur 21/25", 2, prog("push", "--root", str(d), "--bestaetigt", "22"))
+    fall("--bestaetigt nur 20/21/24/25", 2, prog("push", "--root", str(d), "--bestaetigt", "22"))
 
     # 23 oeffentlich
     d, bare = neues_repo("github")
@@ -468,8 +498,18 @@ def faelle_push():
     fall("Sichtbarkeit: GitHub-URL per insteadOf umgeleitet", 24,
          prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
     # Mit --ohne-sichtbarkeit bleibt die verdeckte Umleitung ein Stopp (Sicherheits-Review p3)
-    fall("--ohne-sichtbarkeit: Push-URL umgeleitet", 24,
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit")
+    fall("--ohne-sichtbarkeit: Push-URL umgeleitet", 24, r,
+         "tatsaechlich: example.invalid/probe/repo" in r[3], "stderr nennt das tatsaechliche Ziel")
+    # Review 2026-12-11 F9: Umleitung ist bestaetigbar (eigener Kurzalias) - Ziel hier das Bare
+    d, bare = neues_repo("github")
+    g(d, "config", f"url.{bare.as_posix()}.insteadOf", GITHUB_URL)
+    commit(d)
+    fall("--bestaetigt 24 ohne Bestaetigung: Stopp", 24,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24")
+    fall("--bestaetigt 24: umgeleitete Push-URL bestaetigt -> gepusht", 0, r,
+         g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout, "Remote = HEAD")
     # F3: https -> ssh auf dasselbe Repo ist keine Umleitung
     d, _ = neues_repo("github")
     g(d, "config", "url.git@github.com:.insteadOf", "https://github.com/")
@@ -484,6 +524,8 @@ def faelle_push():
          prog("push", "--root", str(d), extra={"GH_ATTRAPPE": "PRIVATE"}))
     fall("--ohne-sichtbarkeit: mehrere Push-URLs", 24,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
+    fall("--bestaetigt 24: mehrere Push-URLs bleiben ein Stopp", 24,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24"))
     d, _ = neues_repo("github")
     commit(d)
     git_dir = os.path.dirname(shutil.which("git") or "")
