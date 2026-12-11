@@ -321,8 +321,9 @@ Originalwortlaut; massgeblich fuer das Verhalten ist der Code.
    ermittelbar" (`be177c0`)
 4. **1.1/3.1 Schalter:** `--ohne-sichtbarkeit` (`3e3993b`; ohne ihn stoppte `commit-and-push` an
    jedem oeffentlichen Repo) und `--bestaetigt 20|21|24|25` (21/25: Review 2026-12-10 F4; 20: Review
-   2026-12-11 F3, pusht mit `-u`; 24 nur fuer die umgeleitete Push-URL: Review 2026-12-11 F9) — nur
-   fuer den Handlauf, der Checkpoint setzt beide nie
+   2026-12-11 F3, pusht mit `-u`; 24 nur fuer die umgeleitete Push-URL: Review 2026-12-11 F9,
+   nur zusammen mit `--bestaetigt-ziel {host/pfad}` — gepusht wird nur an das gezeigte Ziel,
+   Sicherheitspruefung 2026-12-11) — nur fuer den Handlauf, der Checkpoint setzt sie nie
 5. **1.3 Kurzgrund bei Code 0:** `{alt}..{neu} ({n} Commits) → {remote}/{branch}` statt nur HEAD
    (Review 2026-12-11 F4, Spec: „Hash, Bereich und Ziel")
 6. **2.3 Message:** beide Commits einzeilig per `-m` statt `-F {msgdatei}` — Claude Code sperrt

@@ -59,7 +59,7 @@ Decision: FIXED
 ### F9 — Architecture — [S:Niedrig × I:Niedrig]
 skills/dtb-commit-and-push/git-pruefung.py:415-423 (`umleitung`) — ein selbst gesetzter Kurzalias (`url."git@github.com:".insteadOf gh:`) ergibt die Kennung `("gh", …)` statt `("github.com", …)` → commit-and-push stoppt dort bei jedem Push mit Code 24 (Restform F3 des Vorgaengers; Verbreitung solcher Aliase ist Vermutung).
 Fix: Mit `--ohne-sichtbarkeit` nur bei mehreren Push-URLs stoppen; die tatsaechliche Push-Kennung in die `CODE 0`-Zeile schreiben, damit der Mensch das Ziel sieht.
-Decision: FIXED (anders: --bestaetigt 24 statt Stopp entfernen — der Umleitungs-Stopp stammt aus dem Sicherheits-Review p3; Ziel steht im Stopp, F55 in skills/CLAUDE.md)
+Decision: FIXED (anders: --bestaetigt 24 statt Stopp entfernen — der Umleitungs-Stopp stammt aus dem Sicherheits-Review p3; Ziel steht im Stopp, F55 in skills/CLAUDE.md; Sicherheitspruefung 2026-12-11: Bestaetigung per --bestaetigt-ziel an das gezeigte Ziel gebunden, Zugangsdaten nie auf stderr)
 
 ### F10 — Pattern Consistency — [S:Niedrig × I:Niedrig]
 skills/dtb-workflow-checkpoint/SKILL.md:909-910 — „die Zeichen `"`, `` ` ``, `$` und `\` entfernen (ein `"` wird zu `'`)" widerspricht sich: entfernen oder ersetzen? (Cap-Punkt des Vorgaengers, bestaetigt)

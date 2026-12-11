@@ -15,7 +15,7 @@ Aufruf
       --pfad darf relativ zum Root oder absolut sein und darf ein Verzeichnis nennen.
 
   python git-pruefung.py push --root {root} [--deploy-on-push] [--ohne-sichtbarkeit]
-                              [--bestaetigt 20|21|24|25]...
+                              [--bestaetigt 20|21|24|25]... [--bestaetigt-ziel {host/pfad}]
       Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach
       `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
       Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
@@ -34,6 +34,10 @@ Aufruf
       der Checkpoint setzt ihn nie). Bei 20 pusht das Programm mit -u auf einen Branch gleichen
       Namens am Push-Remote. 24 wirkt nur mit --ohne-sichtbarkeit und nur auf die Umleitung
       (stderr nennt eingetragenes und tatsaechliches Ziel); mehrere Push-URLs bleiben ein Stopp.
+      --bestaetigt-ziel {host/pfad}: Pflicht zu --bestaetigt 24 (sonst Code 2) - die
+      `tatsaechlich:`-Zeile, die der Mensch bestaetigt hat. Gepusht wird nur, wenn das
+      tatsaechliche Ziel genau dieses ist; sonst Code 24. Ein Ziel `<nicht lesbar>` ist nicht
+      bestaetigbar.
 
 Ausgabe
 -------
@@ -411,27 +415,50 @@ def ziel_kennung(url):
         if re.match(r"^/[A-Za-z]:", pfad):  # file:///C:/… -> C:/…
             pfad = pfad[1:]
         return ("lokal", os.path.normcase(os.path.abspath(pfad)))
-    m = re.match(r"^[a-z][a-z0-9+.-]*://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.*)$", url, re.I) \
-        or re.match(r"^(?:[^@/]+@)?([^/:]+):(.*)$", url)
+    m = re.match(r"^[a-z][a-z0-9+.-]*://(?:[^@/]+@)?([^/:]+)(?::\d+)?(?:/(.*))?$", url, re.I) \
+        or (None if "://" in url else re.match(r"^(?:[^@/]+@)?([^/:]+):(.*)$", url))
     if m:
-        pfad = re.sub(r"(\.git)?/*$", "", m.group(2)).strip("/")
-        return (m.group(1).lower(), pfad.lower())
-    return ("?", url)
+        pfad = re.sub(r"(\.git)?/*$", "", m.group(2) or "").strip("/")
+        kennung = (m.group(1).lower(), pfad.lower())
+        if not any("@" in teil for teil in kennung):
+            return kennung
+    return ("?", url)  # nur zum Vergleich - angezeigt wird es ueber anzeige()
 
 
-def umleitung(root, remote, bestaetigt=False):
+def anzeige(kennung):
+    """Kennung fuer stderr: nie Zugangsdaten (user:token@) - eine nicht lesbare URL wird
+    geschwaerzt statt ausgegeben."""
+    host, pfad = kennung
+    if host == "?" or "@" in host or "@" in pfad:
+        return "<nicht lesbar>"
+    return f"{host}/{pfad}"
+
+
+def umleitung(root, remote, bestaetigt_ziel=None):
     """Mit --ohne-sichtbarkeit: nur noch die verdeckte Umleitung (anderer Host oder anderes
     Repo als eingetragen) und mehrere Push-URLs stoppen; https<->ssh auf dasselbe Repo und
     ein normales Ziel ohne GitHub (z.B. GitLab) laufen durch. Die Umleitung ist mit
-    --bestaetigt 24 bestaetigbar (z.B. ein eigener insteadOf-Kurzalias) - der Stopp nennt dafuer
-    beide Ziele als Host/Pfad (nie Zugangsdaten); mehrere Push-URLs bleiben ein Stopp."""
+    --bestaetigt 24 --bestaetigt-ziel {host/pfad} bestaetigbar (z.B. ein eigener
+    insteadOf-Kurzalias) - der Stopp nennt dafuer beide Ziele als Host/Pfad (nie Zugangsdaten).
+    Die Bestaetigung gilt nur fuer genau das gezeigte Ziel: weicht das tatsaechliche Ziel beim
+    zweiten Aufruf ab, bleibt es Code 24. Ein nicht lesbares Ziel und mehrere Push-URLs sind
+    nicht bestaetigbar."""
     eff, roh = push_urls(root, remote)
     soll = {ziel_kennung(u) for u in roh}
     ist = [ziel_kennung(u) for u in eff]
-    if not bestaetigt and any(k not in soll for k in ist):
+    umgeleitet = [k for k in ist if k not in soll]
+    if not umgeleitet:
+        return
+    if bestaetigt_ziel is None:
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)",
-                    [f"eingetragen: {h}/{p}" for h, p in sorted(soll)]
-                    + [f"tatsaechlich: {h}/{p}" for h, p in ist])
+                    [f"eingetragen: {anzeige(k)}" for k in sorted(soll)]
+                    + [f"tatsaechlich: {anzeige(k)}" for k in ist])
+    falsch = [k for k in umgeleitet
+              if anzeige(k) == "<nicht lesbar>" or anzeige(k) != bestaetigt_ziel.strip()]
+    if falsch:
+        gezeigt = "<nicht lesbar>" if "@" in bestaetigt_ziel else bestaetigt_ziel.strip()
+        raise Stopp(24, "Push-URL umgeleitet, bestaetigtes Ziel stimmt nicht",
+                    [f"bestaetigt: {gezeigt}"] + [f"tatsaechlich: {anzeige(k)}" for k in falsch])
 
 
 def sichtbarkeit(root, remote):
@@ -489,6 +516,8 @@ def push_remote(root, branch):
 def push(args):
     root = git_root(pfad_aufloesen(args.root))
     bestaetigt = set(args.bestaetigt or [])
+    if (24 in bestaetigt) != (args.bestaetigt_ziel is not None):
+        raise Stopp(2, "Aufruffehler", ["--bestaetigt 24 und --bestaetigt-ziel nur zusammen"])
     sonderzustaende(root)
     remotes = [z for z in git(root, "remote").stdout.split() if z]
     if remotes != ["origin"] and 21 not in bestaetigt:
@@ -524,7 +553,7 @@ def push(args):
     if args.deploy_on_push and 25 not in bestaetigt:
         raise Stopp(25, "Live-Deploy (deploy_on_push)")
     if args.ohne_sichtbarkeit:
-        umleitung(root, remote, 24 in bestaetigt)
+        umleitung(root, remote, args.bestaetigt_ziel)
     else:
         sichtbarkeit(root, remote)
     # Expliziter Refspec: genau der gepruefte Branch geht zum geprueften Ziel - unabhaengig
@@ -568,6 +597,7 @@ def main(argv=None):
     pu.add_argument("--deploy-on-push", action="store_true")
     pu.add_argument("--ohne-sichtbarkeit", action="store_true")
     pu.add_argument("--bestaetigt", type=int, choices=(20, 21, 24, 25), action="append")
+    pu.add_argument("--bestaetigt-ziel")
     args = parser.parse_args(argv)
     try:
         return commit_check(args) if args.befehl == "commit-check" else push(args)

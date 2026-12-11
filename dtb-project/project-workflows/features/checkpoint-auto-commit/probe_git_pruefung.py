@@ -501,15 +501,41 @@ def faelle_push():
     r = prog("push", "--root", str(d), "--ohne-sichtbarkeit")
     fall("--ohne-sichtbarkeit: Push-URL umgeleitet", 24, r,
          "tatsaechlich: example.invalid/probe/repo" in r[3], "stderr nennt das tatsaechliche Ziel")
+    # Sicherheitspruefung 2026-12-11: Umleitung auf eine URL mit Zugangsdaten und ohne Pfad -
+    # stderr darf das Token nie zeigen
+    d, _ = neues_repo("github")
+    g(d, "config", "url.https://u:geheimtoken@example.invalid.insteadOf", GITHUB_URL)
+    commit(d)
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit")
+    fall("--ohne-sichtbarkeit: Umleitung mit Zugangsdaten, kein Token auf stderr", 24, r,
+         "geheimtoken" not in r[2] + r[3], "Token nicht ausgegeben")
+    fall("--bestaetigt 24: nicht lesbares Ziel nicht bestaetigbar", 24,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24",
+              "--bestaetigt-ziel", "<nicht lesbar>"))
     # Review 2026-12-11 F9: Umleitung ist bestaetigbar (eigener Kurzalias) - Ziel hier das Bare
     d, bare = neues_repo("github")
     g(d, "config", f"url.{bare.as_posix()}.insteadOf", GITHUB_URL)
     commit(d)
-    fall("--bestaetigt 24 ohne Bestaetigung: Stopp", 24,
-         prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
-    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24")
-    fall("--bestaetigt 24: umgeleitete Push-URL bestaetigt -> gepusht", 0, r,
-         g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout, "Remote = HEAD")
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit")
+    fall("--bestaetigt 24 ohne Bestaetigung: Stopp", 24, r)
+    # Sicherheitspruefung 2026-12-11: Bestaetigung an das gezeigte Ziel gebunden
+    gezeigt = next((z[len("tatsaechlich: "):] for z in r[3].splitlines()
+                    if z.startswith("tatsaechlich: ")), "")
+    fall("--bestaetigt 24 ohne --bestaetigt-ziel: Aufruffehler", 2,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24"))
+    fall("--bestaetigt-ziel ohne --bestaetigt 24: Aufruffehler", 2,
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt-ziel", gezeigt))
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24",
+             "--bestaetigt-ziel", "example.invalid/anderes/repo")
+    fall("--bestaetigt 24: anderes Ziel bestaetigt -> Stopp", 24, r,
+         "bestaetigtes Ziel stimmt nicht" in r[2]
+         and g(bare, "rev-parse", "main").stdout != g(d, "rev-parse", "HEAD").stdout,
+         "nichts gepusht")
+    r = prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24",
+             "--bestaetigt-ziel", gezeigt)
+    fall("--bestaetigt 24: gezeigtes Ziel bestaetigt -> gepusht", 0, r,
+         bool(gezeigt) and g(bare, "rev-parse", "main").stdout == g(d, "rev-parse", "HEAD").stdout,
+         "Remote = HEAD")
     # F3: https -> ssh auf dasselbe Repo ist keine Umleitung
     d, _ = neues_repo("github")
     g(d, "config", "url.git@github.com:.insteadOf", "https://github.com/")
@@ -525,7 +551,8 @@ def faelle_push():
     fall("--ohne-sichtbarkeit: mehrere Push-URLs", 24,
          prog("push", "--root", str(d), "--ohne-sichtbarkeit"))
     fall("--bestaetigt 24: mehrere Push-URLs bleiben ein Stopp", 24,
-         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24"))
+         prog("push", "--root", str(d), "--ohne-sichtbarkeit", "--bestaetigt", "24",
+              "--bestaetigt-ziel", "example.invalid/probe/repo"))
     d, _ = neues_repo("github")
     commit(d)
     git_dir = os.path.dirname(shutil.which("git") or "")

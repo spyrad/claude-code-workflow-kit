@@ -41,22 +41,22 @@
 | Inhalt: Binaerdatei wird mitgeprueft | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Inhalt: getrackte Datei wird binaer | 13 | 13 | `CODE 13 Inhalts-Treffer (Schluesselmuster)` | ok |
 | Suchpfad: git aus dem aktuellen Verzeichnis wird ignoriert | 10 | 10 | `CODE 10 Red-Flag` | ok |
-| push ok (lokales Ziel) | 0 | 0 | `CODE 0 bb77065..be159f2 (1 Commit) → origin/main` | ok |
-| push: Kurzgrund mit Bereich und Anzahl (CODE 0 bb77065..be159f2 (1 Commit) → origin/main) | 0 | 0 | `CODE 0 bb77065..be159f2 (1 Commit) → origin/main` | ok |
+| push ok (lokales Ziel) | 0 | 0 | `CODE 0 28567bd..f4b096f (1 Commit) → origin/main` | ok |
+| push: Kurzgrund mit Bereich und Anzahl (CODE 0 28567bd..f4b096f (1 Commit) → origin/main) | 0 | 0 | `CODE 0 28567bd..f4b096f (1 Commit) → origin/main` | ok |
 | nichts zu pushen | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
-| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 33ab71e..5039e81 (1 Commit) → origin/main` | ok |
+| push.default=matching: nur der gepruefte Branch (Remote-Branch zwei unveraendert) | 0 | 0 | `CODE 0 1ca5feb..60de5f7 (1 Commit) → origin/main` | ok |
 | non-fast-forward | 22 | 22 | `CODE 22 non-fast-forward` | ok |
 | Push aus anderem Grund abgelehnt | 26 | 26 | `CODE 26 Push abgelehnt` | ok |
 | kein Tracking-Branch | 20 | 20 | `CODE 20 kein Tracking-Branch` | ok |
-| --bestaetigt 20: neuer Branch gepusht, Upstream gesetzt (CODE 0 949d798 (1 Commit, neuer Branch) → origin/neu) | 0 | 0 | `CODE 0 949d798 (1 Commit, neuer Branch) → origin/neu` | ok |
+| --bestaetigt 20: neuer Branch gepusht, Upstream gesetzt (CODE 0 8216f04 (1 Commit, neuer Branch) → origin/neu) | 0 | 0 | `CODE 0 8216f04 (1 Commit, neuer Branch) → origin/neu` | ok |
 | --bestaetigt 20: Deploy-Stopp gilt weiter | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | zweites Remote | 21 | 21 | `CODE 21 fremdes Remote` | ok |
 | kein Remote | 21 | 21 | `CODE 21 fremdes Remote` | ok |
 | Live-Deploy | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
 | Live-Deploy ohne neuen Commit -> 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
-| --bestaetigt 25: Live-Deploy bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 f2521f0..418a01b (1 Commit) → origin/main` | ok |
+| --bestaetigt 25: Live-Deploy bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 773259d..048ec64 (1 Commit) → origin/main` | ok |
 | --bestaetigt 21: Deploy-Stopp gilt weiter | 25 | 25 | `CODE 25 Live-Deploy (deploy_on_push)` | ok |
-| --bestaetigt 21: zweites Remote bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 ff23cff..ad9d20e (1 Commit) → origin/main` | ok |
+| --bestaetigt 21: zweites Remote bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 c1b7c5d..afbc659 (1 Commit) → origin/main` | ok |
 | --bestaetigt nur 20/21/24/25 | 2 | 2 | `CODE 2 Aufruffehler` | ok |
 | oeffentliches Repo (Remote unveraendert) | 23 | 23 | `CODE 23 oeffentliches Repo (probe/repo)` | ok |
 | --ohne-sichtbarkeit: oeffentlich -> weiter bis 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
@@ -66,8 +66,13 @@
 | Sichtbarkeit: file:////-UNC ist kein lokaler Pfad | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | Sichtbarkeit: GitHub-URL per insteadOf umgeleitet | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)` | ok |
 | --ohne-sichtbarkeit: Push-URL umgeleitet (stderr nennt das tatsaechliche Ziel) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)` | ok |
+| --ohne-sichtbarkeit: Umleitung mit Zugangsdaten, kein Token auf stderr (Token nicht ausgegeben) | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)` | ok |
+| --bestaetigt 24: nicht lesbares Ziel nicht bestaetigbar | 24 | 24 | `CODE 24 Push-URL umgeleitet, bestaetigtes Ziel stimmt nicht` | ok |
 | --bestaetigt 24 ohne Bestaetigung: Stopp | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (Push-URL umgeleitet)` | ok |
-| --bestaetigt 24: umgeleitete Push-URL bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 259c06e..c1049e5 (1 Commit) → origin/main` | ok |
+| --bestaetigt 24 ohne --bestaetigt-ziel: Aufruffehler | 2 | 2 | `CODE 2 Aufruffehler` | ok |
+| --bestaetigt-ziel ohne --bestaetigt 24: Aufruffehler | 2 | 2 | `CODE 2 Aufruffehler` | ok |
+| --bestaetigt 24: anderes Ziel bestaetigt -> Stopp (nichts gepusht) | 24 | 24 | `CODE 24 Push-URL umgeleitet, bestaetigtes Ziel stimmt nicht` | ok |
+| --bestaetigt 24: gezeigtes Ziel bestaetigt -> gepusht (Remote = HEAD) | 0 | 0 | `CODE 0 17bec65..5dcf841 (1 Commit) → origin/main` | ok |
 | --ohne-sichtbarkeit: https->ssh dasselbe Repo -> weiter bis 30 | 30 | 30 | `CODE 30 nichts zu pushen` | ok |
 | Sichtbarkeit: mehrere Push-URLs | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)` | ok |
 | --ohne-sichtbarkeit: mehrere Push-URLs | 24 | 24 | `CODE 24 Sichtbarkeit nicht ermittelbar (mehrere Push-URLs)` | ok |
