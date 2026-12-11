@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-10 (#199 checkpoint-auto-commit fertig zum Testen)
+**Letzte Aktualisierung:** 2026-12-11 (#199 checkpoint-auto-commit abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -13,7 +13,7 @@
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
 | 239 | Frage-Stellen-Inventur | Abgenommen | Mittel | features/frage-stellen-inventur/spec.md | Jede Frage-Stelle der Workflow-Kette trägt im Kanon eine Klasse — wer antwortet heute, wer künftig, unter welcher Bedingung |
-| 199 | Checkpoint Auto-Commit | Fertig zum Testen | Mittel | features/checkpoint-auto-commit/spec.md | Der Checkpoint sichert seine eigenen Schreibergebnisse selbst per Commit und pusht nur dort, wo ein Repo das ausdrücklich erlaubt. |
+| 199 | Checkpoint Auto-Commit | Abgenommen | Mittel | features/checkpoint-auto-commit/spec.md | Der Checkpoint sichert seine eigenen Schreibergebnisse selbst per Commit und pusht nur dort, wo ein Repo das ausdrücklich erlaubt. |
 
 ---
 

@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-10
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-10.md`
+**Letztes Update:** 2026-12-11
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-11.md`
 
 ---
 
@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| Checkpoint Auto-Commit | Fertig zum Testen | 18/18 | /dtb:impl-review Checkpoint Auto-Commit |
+
+Kein aktives Feature.
 
 ---
 
@@ -18,18 +19,16 @@
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-10: #199 checkpoint-auto-commit per Pane fertig (impl-review REJECTED → 10 FIXED), gemergt und gepusht (`4ad1fa3`), kit-sync 54/54 synchron, Nachweis `d03bf80`; Abnahme bewusst verschoben — dieser Checkpoint ist der erste echte Auto-Commit, erst ansehen. #239 abgenommen, wartet auf `/dtb:archive`. Als Nächstes laut #221: #219. 2026-12-11: 4.5 und Checkpoint liefen am 2026-12-10 auf dem zweiten Rechner doppelt (`56ea662`) — zusammengeführt, dort Session 2 im Log |
+| **Notizen** | 2026-12-11: #199 checkpoint-auto-commit abgenommen — impl-review REJECTED → F1–F10 FIXED (`6e49649`), Sicherheitsprüfung: Schwärzung + Zielbindung `--bestaetigt-ziel` (`ca36ff5`), kit-sync 3 Updates, Läufe A/B auf `ca36ff5` grün; `auto_push` bleibt `false`. Doppellauf 2026-12-10 zusammengeführt (`78e21b0`). Als Nächstes laut #221: #219 |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **#199 checkpoint-auto-commit abnehmen** — Kontext: zuerst Auto-Commit dieses Checkpoints ansehen (`✔ Commit`-Zeile), optional frisches `/dtb:impl-review`; offene Manual-Kriterien in `plan.md` (Root-Fälle durchgespielt, Lauf A/B durch den Menschen — laut `probelauf.md` am 2026-12-09); danach `/dtb:archive` (seit 2026-12-10)
+- [ ] **#199 archivieren (`/dtb:archive`)** — Kontext: abgenommen 2026-12-11 (Läufe A/B auf `ca36ff5` grün); Rest-Funde unter dem Cap stehen als Becken #246 (seit 2026-12-11)
 - [ ] **#199 Pane abbauen** — Kontext: Tab t2b, Probe-Tab t2d (Temp-Ordner `dtb-checkpoint-probe-…`), Worktree `pane-checkpoint-auto-commit`, Branch `feature/checkpoint-auto-commit` (nur lokal, in master enthalten) (seit 2026-12-10)
-- [ ] **#199: 2 Review-Punkte unter dem Cap** — Kontext: Satz zur Zeichenbereinigung der Message in Schritt 5b widersprüchlich („entfernen" vs. „wird zu '"); vorab geänderte Dateien der festen Menge in der `✔ Commit`-Zeile benennen (seit 2026-12-10)
-- [ ] **#199: `auto_push` fürs Kit-Repo entscheiden** — Kontext: `workflow.config.yaml` steht auf `false`; bis dahin endet jeder Checkpoint mit `→ Push: /dtb:commit-and-push` (seit 2026-12-10)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #199 14 859 B, Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10)
-- [ ] **lessons.md über dem Soft-Limit** — Kontext: 82 KB nach L164–L166, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
+- [ ] **lessons.md über dem Soft-Limit** — Kontext: 82 KB nach L164–L167, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
 - [ ] **#239 archivieren (`/dtb:archive`)** — Kontext: abgenommen 2026-12-04; danach prüfen, dass `archive/frage-stellen-inventur/inventur.md` und `inbox-entwuerfe.md` existieren — `skills/CLAUDE.md` verweist schon dorthin (seit 2026-12-04)
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04)
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04)
@@ -41,7 +40,7 @@
 - [ ] **#215: Rückfall-Pfade „Agent-Werkzeug fehlt“ und „Rückgabe unbrauchbar“ beobachten** — Kontext: im Probelauf nicht herbeiführbar, ungeprüft; nächster echter `/dtb:plan-review`-Lauf (seit 2026-11-27) ⏳
 - [ ] **PKP-Durchlaufzeiten-Seite: Vergleichsabschnitt im Browser ansehen** — Kontext: Abschnitt „Zweiter Monat im Vergleich" auf https://claude.ai/artifact/AA1DVkgDV1WXR2PsjhWUpn; die Seitenprüfung des Dashboards meldete sich nicht, Rechnungen offline geprüft (seit 2026-11-27) ⏳
 - [ ] **INBOX-BEFUNDE #46, #58 Fall (1), #88, #195 abräumen** — Kontext: durch skill-lint erledigt (Gegenkanten-Regel, greenfield-prd.after, Stage-Tabelle, Bash in Teil-Guard-Skills); beim nächsten `/dtb:idea-triage` (seit 2026-11-26) ⏳
-- [ ] **mega.dev-Reihenfolge #221: #216 und #199 erledigt, als Nächstes #219** — Kontext: #216 am 2026-11-30, #199 am 2026-12-10 gemergt; #219 (große Skills aufteilen) ist jetzt frei (seit 2026-11-26) ⏳
+- [ ] **mega.dev-Reihenfolge #221: #216 und #199 erledigt, als Nächstes #219** — Kontext: #216 am 2026-11-30, #199 am 2026-12-10 gemergt und am 2026-12-11 abgenommen; #219 (große Skills aufteilen) ist jetzt frei (seit 2026-11-26) ⏳
 - [ ] **#217 skill-beschreibungen: Auslöse-Probe in frischer Session** — Kontext: „was steht an", „wo steckt was", „offene Features", „Projektstand als Seite" → wählt Claude den passenden Status-Skill? (offener Punkt in archive/skill-beschreibungen/spec.md) (seit 2026-11-26) ⏳
 - [ ] **#200 herdr-app-umstellung: Zweig `feature/herdr-app-umstellung` auf GitHub und lokal löschen** — Kontext: archiviert 2026-11-23; am 2026-12-01 geprüft: `origin/feature/herdr-app-umstellung` und der lokale Zweig existieren beide noch (seit 2026-11-12) ⏳
 - [ ] **#200 herdr-app-umstellung: restliche Review-Fixes im nächsten echten Worker-/Pane-Lauf beobachten** — Kontext: F1 und F5 belegt (`archive/herdr-app-umstellung/probe.md` → Nachtrag); `pane-start` lief am 2026-11-13 (#199), 2026-11-26 (#217) und 2026-11-28 (#216) sauber, F2, F3, F4, F9, F10 dort nicht einzeln geprüft; Schließen eines Worker-Tabs mit laufender Claude-Session offen (seit 2026-11-12) ⏳
@@ -64,11 +63,11 @@
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-11 | #199 checkpoint-auto-commit abgenommen | impl-review 10× FIXED, Sicherheitsprüfung (Schwärzung, Zielbindung), Probe-Suite 75/75, Läufe A/B grün; L167, #246 | `2026-12/2026-12-11.md` |
 | 2026-12-10 | #199 checkpoint-auto-commit per Pane umgesetzt, gemergt, kit-sync-Nachweis | Checkpoint committet eigene Pfade selbst, Prüfprogramm `git-pruefung.py` (Klasse A), Push nur per Opt-in; impl-review 10× FIXED; 12/12 Kriterien ok; L164–L166 | `2026-12/2026-12-10.md` |
 | 2026-12-04 | #239 frage-stellen-inventur per Pane umgesetzt, abgenommen, gemergt | Kanon „Drei Klassen je Frage-Stelle" mit F1–F52 (Code 20 / Modell 6 / Mensch 26), INBOX #242–#244; impl-review 10× FIXED; L160–L163, #241 | `2026-12/2026-12-04.md` |
 | 2026-12-02 | INBOX #238/#239 aus mega.dev #91/#92 (s04) übernommen, Inventur zu #239 | 41 Frage-Stellen (Code 20 / kleines Modell 6 / Mensch 15), Stichprobe 37 Sitzungen ohne Abweichung vom Vorschlag; Nachtrag in #239, Notiz `features/frage-stellen-inventur/`; L157–L159, #240 | `2026-12/2026-12-02.md` |
 | 2026-12-01 | INBOX #232–#237 aus mega.dev #85–#90 (s03/s04) übernommen | 6 Ideen ohne Dublette, 24 Belege bestätigt, Rückmeldung an t1q; L156 (CR-Prüfung korrigiert L104) | `2026-12/2026-12-01.md` |
-| 2026-11-30 | #216 claude-md-ohne-codebase-karte per Pane umgesetzt, abgenommen, gemergt | Vorlage ohne Codebase-Karte, Check 6 misst Bytes gegen 15 KB, Kit-CLAUDE.md 26 344 → 14 318 B; impl-review 10× FIXED; #229–#231 aus mega.dev s02; L153–L155 | `2026-11/2026-11-30.md` |
 
 ---
 
@@ -80,6 +79,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:impl-review Checkpoint Auto-Commit`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 140 ungesichtet → /dtb:idea-triage
+**Becken:** 141 ungesichtet → /dtb:idea-triage

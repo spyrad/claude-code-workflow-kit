@@ -3,7 +3,7 @@
 **Erstellt:** 2026-11-13
 **Ziel:** Der Checkpoint sichert seine eigenen Schreibergebnisse selbst per Commit und pusht nur dort, wo ein Repo das ausdruecklich erlaubt.
 **Prioritaet:** Mittel
-**Status:** Fertig zum Testen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
