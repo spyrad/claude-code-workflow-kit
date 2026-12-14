@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-11
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-11.md`
+**Letztes Update:** 2026-12-14
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-14.md`
 
 ---
 
@@ -19,22 +19,19 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-11: #199 checkpoint-auto-commit abgenommen — impl-review REJECTED → F1–F10 FIXED (`6e49649`), Sicherheitsprüfung: Schwärzung + Zielbindung `--bestaetigt-ziel` (`ca36ff5`), kit-sync 3 Updates, Läufe A/B auf `ca36ff5` grün; `auto_push` bleibt `false`. Doppellauf 2026-12-10 zusammengeführt (`78e21b0`). Als Nächstes laut #221: #219 |
+| **Notizen** | 2026-12-14: INBOX #247 (Pflege im festen Takt) und #248 (Reviews durch eine fremde Modellfamilie) aus mega.dev #99/#102 übernommen; #199 und #239 archiviert (`669541d`). Als Nächstes laut #221: #219 |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **#199 archivieren (`/dtb:archive`)** — Kontext: abgenommen 2026-12-11 (Läufe A/B auf `ca36ff5` grün); Rest-Funde unter dem Cap stehen als Becken #246 (seit 2026-12-11)
-- [ ] **#199 Pane abbauen** — Kontext: Tab t2b, Probe-Tab t2d (Temp-Ordner `dtb-checkpoint-probe-…`), Worktree `pane-checkpoint-auto-commit`, Branch `feature/checkpoint-auto-commit` (nur lokal, in master enthalten) (seit 2026-12-10)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #199 14 859 B, Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10)
-- [ ] **lessons.md über dem Soft-Limit** — Kontext: 82 KB nach L164–L167, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
-- [ ] **#239 archivieren (`/dtb:archive`)** — Kontext: abgenommen 2026-12-04; danach prüfen, dass `archive/frage-stellen-inventur/inventur.md` und `inbox-entwuerfe.md` existieren — `skills/CLAUDE.md` verweist schon dorthin (seit 2026-12-04)
-- [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04)
-- [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04)
-- [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `features/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04)
-- [ ] **frage-stellen-inventur: 6 Review-Findings unter dem Cap + spec.md nennt 41 statt 52 Stellen** — Kontext: Liste im Session-Log 2026-12-04 (F31-Zitat, F36 vs. Becken #205, #231 überzeichnet, F12/„drei Knöpfe", F11/F19 ohne Schlüssel, #242 Becken #220/#140 doppelt) (seit 2026-12-04)
-- [ ] **/dtb:idea-review für INBOX #232–#238 und #242–#244** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239 (2026-12-04, #239 selbst erledigt); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #236 (hc-send-Wiederholung als Bash-Block) und #237 (Laufzeile) eher Aufgaben (seit 2026-12-01) ⏳
+- [ ] **lessons.md über dem Soft-Limit** — Kontext: 83 KB nach L168, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
+- [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04) ⏳
+- [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
+- [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `archive/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04) ⏳
+- [ ] **frage-stellen-inventur: 6 Review-Findings unter dem Cap + spec.md nennt 41 statt 52 Stellen** — Kontext: Liste im Session-Log 2026-12-04 (F31-Zitat, F36 vs. Becken #205, #231 überzeichnet, F12/„drei Knöpfe", F11/F19 ohne Schlüssel, #242 Becken #220/#140 doppelt) (seit 2026-12-04) ⏳
+- [ ] **/dtb:idea-review für INBOX #232–#238, #242–#244 und #247–#248** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239, #247–#248 aus mega.dev #99/#102 (2026-12-14); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #236 (hc-send-Wiederholung als Bash-Block) und #237 (Laufzeile) eher Aufgaben (seit 2026-12-01) ⏳
 - [ ] **#215: 4 Nits unter dem Cap aus impl-review** — Kontext: general-purpose statt Explore begründen, Form des Lektionen-Slots, Warte-Regel harness-neutral, Begriffe Agent/Rolle/Subagent; optional erneutes `/dtb:impl-review` (seit 2026-11-27) ⏳
 - [ ] **#215: offene Runde-4-Fragen aus plan-review** — Kontext: Subagent-Typ `Plan` statt `general-purpose`? Zahl der Läufe in der 🤖-Zeile zeigen? (seit 2026-11-27) ⏳
 - [ ] **#215: Rückfall-Pfade „Agent-Werkzeug fehlt“ und „Rückgabe unbrauchbar“ beobachten** — Kontext: im Probelauf nicht herbeiführbar, ungeprüft; nächster echter `/dtb:plan-review`-Lauf (seit 2026-11-27) ⏳
@@ -54,7 +51,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) und 2026-12-10 (#199) nur „Ende", kein Wechsel (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 140 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 141 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 - [ ] **edge-tts auf dem Arbeitsrechner aktualisieren** — Kontext: `pip install --user --upgrade edge-tts --cert ~/.claude/tts/ca-bundle.pem` (L88) (seit 2026-10-15 · behalten 2026-10-29) ⏳
 
 ---
@@ -63,11 +60,11 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-14 | INBOX #247/#248 aus mega.dev #99/#102 übernommen | Pflege im festen Takt; Reviews durch fremde Modellfamilie (Abgrenzung #182, `plan-review-subagenten`); L168 | `2026-12/2026-12-14.md` |
 | 2026-12-11 | #199 checkpoint-auto-commit abgenommen | impl-review 10× FIXED, Sicherheitsprüfung (Schwärzung, Zielbindung), Probe-Suite 75/75, Läufe A/B grün; L167, #246 | `2026-12/2026-12-11.md` |
 | 2026-12-10 | #199 checkpoint-auto-commit per Pane umgesetzt, gemergt, kit-sync-Nachweis | Checkpoint committet eigene Pfade selbst, Prüfprogramm `git-pruefung.py` (Klasse A), Push nur per Opt-in; impl-review 10× FIXED; 12/12 Kriterien ok; L164–L166 | `2026-12/2026-12-10.md` |
 | 2026-12-04 | #239 frage-stellen-inventur per Pane umgesetzt, abgenommen, gemergt | Kanon „Drei Klassen je Frage-Stelle" mit F1–F52 (Code 20 / Modell 6 / Mensch 26), INBOX #242–#244; impl-review 10× FIXED; L160–L163, #241 | `2026-12/2026-12-04.md` |
 | 2026-12-02 | INBOX #238/#239 aus mega.dev #91/#92 (s04) übernommen, Inventur zu #239 | 41 Frage-Stellen (Code 20 / kleines Modell 6 / Mensch 15), Stichprobe 37 Sitzungen ohne Abweichung vom Vorschlag; Nachtrag in #239, Notiz `features/frage-stellen-inventur/`; L157–L159, #240 | `2026-12/2026-12-02.md` |
-| 2026-12-01 | INBOX #232–#237 aus mega.dev #85–#90 (s03/s04) übernommen | 6 Ideen ohne Dublette, 24 Belege bestätigt, Rückmeldung an t1q; L156 (CR-Prüfung korrigiert L104) | `2026-12/2026-12-01.md` |
 
 ---
 
