@@ -19,12 +19,13 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-14: INBOX #247 (Pflege im festen Takt) und #248 (Reviews durch eine fremde Modellfamilie) aus mega.dev #99/#102 übernommen; #199 und #239 archiviert (`669541d`). Als Nächstes laut #221: #219 |
+| **Notizen** | 2026-12-14 S2: nächstes Vorhaben #248 (Reviews durch eine fremde Modellfamilie) → `/dtb:feature-discover 248`; #231 um drei Eval-Punkte aus dem Ponytail-Artikel ergänzt; Becken #249 (Craft-Linse Ponytail-Leiter); kit-sync 54/54 synchron |
 
 ---
 
 ## Offene Aufgaben
 
+- [ ] **#248 per `/dtb:feature-discover 248` starten** — Kontext: Voll-Schiene; zuerst klären, ob Pi z.ai (GLM) direkt ansprechen kann; Schalter je Projekt, standardmäßig aus (seit 2026-12-14)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #199 14 859 B, Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10)
 - [ ] **lessons.md über dem Soft-Limit** — Kontext: 83 KB nach L168, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04) ⏳
@@ -51,8 +52,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) und 2026-12-10 (#199) nur „Ende", kein Wechsel (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 141 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
-- [ ] **edge-tts auf dem Arbeitsrechner aktualisieren** — Kontext: `pip install --user --upgrade edge-tts --cert ~/.claude/tts/ca-bundle.pem` (L88) (seit 2026-10-15 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 142 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -60,11 +60,11 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-14 | Ideen-Rangliste, #231-Nachtrag, claude-code-tts aktualisiert | idea-rank über 38 Ideen; #231 um Vergleichsgruppe/Abschottung/Auslöse-Fälle ergänzt; Becken #249; kit-sync 54/54 | `2026-12/2026-12-14.md` |
 | 2026-12-14 | INBOX #247/#248 aus mega.dev #99/#102 übernommen | Pflege im festen Takt; Reviews durch fremde Modellfamilie (Abgrenzung #182, `plan-review-subagenten`); L168 | `2026-12/2026-12-14.md` |
 | 2026-12-11 | #199 checkpoint-auto-commit abgenommen | impl-review 10× FIXED, Sicherheitsprüfung (Schwärzung, Zielbindung), Probe-Suite 75/75, Läufe A/B grün; L167, #246 | `2026-12/2026-12-11.md` |
 | 2026-12-10 | #199 checkpoint-auto-commit per Pane umgesetzt, gemergt, kit-sync-Nachweis | Checkpoint committet eigene Pfade selbst, Prüfprogramm `git-pruefung.py` (Klasse A), Push nur per Opt-in; impl-review 10× FIXED; 12/12 Kriterien ok; L164–L166 | `2026-12/2026-12-10.md` |
 | 2026-12-04 | #239 frage-stellen-inventur per Pane umgesetzt, abgenommen, gemergt | Kanon „Drei Klassen je Frage-Stelle" mit F1–F52 (Code 20 / Modell 6 / Mensch 26), INBOX #242–#244; impl-review 10× FIXED; L160–L163, #241 | `2026-12/2026-12-04.md` |
-| 2026-12-02 | INBOX #238/#239 aus mega.dev #91/#92 (s04) übernommen, Inventur zu #239 | 41 Frage-Stellen (Code 20 / kleines Modell 6 / Mensch 15), Stichprobe 37 Sitzungen ohne Abweichung vom Vorschlag; Nachtrag in #239, Notiz `features/frage-stellen-inventur/`; L157–L159, #240 | `2026-12/2026-12-02.md` |
 
 ---
 
@@ -78,4 +78,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 141 ungesichtet → /dtb:idea-triage
+**Becken:** 142 ungesichtet → /dtb:idea-triage
