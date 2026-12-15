@@ -44,3 +44,9 @@ plan_review:
     pragmatiker: null
     senior-dev: null
     betriebs-waechter: null
+
+zweit_pruefer:          # dtb:impl-review, dtb:plan-review — Pruefer aus fremder Modellfamilie (Pi, ohne Werkzeuge)
+  aktiv: false          # Standard aus; fehlender Block = aus
+  modell: null          # Pi-Modell "anbieter/modell-id" (nur A-Z a-z 0-9 . _ : / -); keine Endpunkte ins Repo
+  prompt_praefix: null  # optionaler Vorsatz je Modell, z.B. "/no_think" fuer denkende Modelle
+  zeitgrenze_s: 300     # begrenzt den Pruefaufruf; Unteraufrufe (Version, Anmeldung, Modell-Liste) je 30 s

@@ -124,6 +124,12 @@ plan_review:
     pragmatiker: null
     senior-dev: null
     betriebs-waechter: null
+
+zweit_pruefer:          # dtb:impl-review, dtb:plan-review — Pruefer aus fremder Modellfamilie (Pi, ohne Werkzeuge)
+  aktiv: false          # Standard aus; fehlender Block = aus
+  modell: null          # Pi-Modell "anbieter/modell-id" (nur A-Z a-z 0-9 . _ : / -); keine Endpunkte ins Repo
+  prompt_praefix: null  # optionaler Vorsatz je Modell, z.B. "/no_think" fuer denkende Modelle
+  zeitgrenze_s: 300     # begrenzt den Pruefaufruf; Unteraufrufe (Version, Anmeldung, Modell-Liste) je 30 s
 ```
 
 **Regeln:**
@@ -138,6 +144,7 @@ plan_review:
 - `dashboard.bei_checkpoint`: Optional (Default `true` bei fehlendem Key — Bestandsprojekte ohne den Key sind gueltig). `false` schaltet die automatische Aktualisierung von `dtb-project/project-dashboard.html` durch `dtb:workflow-checkpoint` (Schritt 4b) ab; `/dtb:project-dashboard` auf Abruf bleibt. Auch bei `true` frischt der Checkpoint die Seite nur auf, wenn sie schon existiert — angelegt wird sie nur per `/dtb:project-dashboard`
 - `lessons.schwelle_kb` / `lessons.einzeln_pro_lauf`: Optional (Defaults 40 / 5 bei fehlendem Key — Bestandsprojekte ohne den Block sind gueltig). Ab `schwelle_kb` warnt `dtb:lesson` und verweist auf `dtb:lesson-curate`; das Dashboard zeigt den Fuellstand gegen denselben Wert; `einzeln_pro_lauf` kappt die Einzelfaelle eines Kuratierungs-Laufs
 - `plan_review.modelle`: Optional (Default `null` = Session-Modell erben bei fehlendem Block oder Key — Bestandsprojekte ohne den Block sind gueltig). Je Rolle (`architekt`, `pragmatiker`, `senior-dev`, `betriebs-waechter`) ein Modellname, den das Agent-Werkzeug anbietet; ein unbekannter Wert oder Schluessel erbt mit einer ⚠-Zeile (`dtb:plan-review` Schritt 0)
+- `zweit_pruefer`: Optional (fehlender Block oder `aktiv: false` = aus — Bestandsprojekte ohne den Block sind gueltig). `aktiv: true` laesst `dtb:impl-review` und `dtb:plan-review` zusaetzlich ein Modell einer fremden Familie ueber Pi befragen (Pi installiert und angemeldet ist Sache des Menschen). `modell` ist der Pi-Name `anbieter/modell-id`; `aktiv: true` ohne `modell` → eine ⚠-Zeile, kein Aufruf. Ob ein Anbieter **intern** ist, steht nie im Repo, sondern lokal je Rechner in `~/.claude/dtb-zweit-pruefer.json` (`intern_anbieter`: Liste von Anbieter-Kennungen) — dort nur eintragen, wenn der Endpunkt des lokal aufgeloesten Pi-Modells geprueft ist. Alles andere gilt als extern und braucht je Projekt einmal die Freigabe des Menschen (Kontrollpunkt im Skill, gespeichert unter `freigaben` derselben Datei)
 
 ---
 
