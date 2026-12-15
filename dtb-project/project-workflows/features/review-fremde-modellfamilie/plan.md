@@ -269,13 +269,13 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - [x] 1.2 Hilfsprogramm — `166dd20`
 - [x] 1.3 Selbsttest — `166dd20`
 - [x] 1.4 Probe und Qualitaets-Gate — `166dd20`
-- [x] 2.1 impl-review Start
-- [x] 2.2 impl-review Report
-- [x] 2.3 impl-review Snapshot/Triage
-- [x] 2.4 Mechanismus-Probe
-- [ ] 3.1 plan-review
-- [ ] 3.2 Doku
-- [ ] 3.3 Lint/Tests/Kopplungen
+- [x] 2.1 impl-review Start — `dff29ed`
+- [x] 2.2 impl-review Report — `dff29ed`
+- [x] 2.3 impl-review Snapshot/Triage — `dff29ed`
+- [x] 2.4 Mechanismus-Probe — `dff29ed`
+- [x] 3.1 plan-review
+- [x] 3.2 Doku
+- [x] 3.3 Lint/Tests/Kopplungen
 - [ ] 4.1 Skill-Laeufe
 - [ ] 4.2 Groessen-Befund
 

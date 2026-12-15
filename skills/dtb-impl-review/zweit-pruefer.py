@@ -18,7 +18,8 @@ zu alt · 11 nicht angemeldet oder Modell unbekannt · 12 zu gross oder Groesse 
 
 Kopplungs-Hinweis: Programmpfad, Unterbefehle und Codes werden in dtb:impl-review (Schritt 3b) und
 dtb:plan-review (Schritt 3a) genannt; ARTEFAKTE spiegelt dtb:impl-review Schritt 2 Punkt 5;
-LEKTIONEN_IMPL spiegelt den Filter aus dtb:impl-review Schritt 3 (Legacy-Alias code-review).
+LEKTIONEN_IMPL spiegelt den Filter aus dtb:impl-review Schritt 3 (Legacy-Alias code-review),
+LEKTIONEN_PLAN den aus dtb:plan-review Schritt 2b. Gegen-Hinweise stehen in beiden Skills.
 Aenderung hier → beide Skills mitziehen und per Grep zaehlen.
 """
 import argparse

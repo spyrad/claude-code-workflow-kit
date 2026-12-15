@@ -111,6 +111,9 @@ keine Datums-Heuristik.
    `project-changelog/**`. Im Report erscheinen sie als **genau eine** Info-Zeile:
    `{N} Workflow-Artefakte im Diff, bekannt — nicht bewertet`.
 
+   > **Kopplungs-Hinweis (Spiegel):** Diese Artefakt-Liste steht als Default `ARTEFAKTE` in
+   > `zweit-pruefer.py` (dort nie Pruefgegenstand). Aenderung hier → dort mitziehen, und umgekehrt.
+
 ## Schritt 3: Lektionen als Prior (mit Legacy-Alias)
 
 Lies `{config.paths.rules}/lessons.md` (Fallback: `dtb-project/project-rules/lessons.md`).
@@ -127,6 +130,9 @@ Lies `{config.paths.rules}/lessons.md` (Fallback: `dtb-project/project-rules/les
 - **Konflikt** (zwei nach dem Filter behaltene Lektionen mit gegensaetzlicher `Rule`):
   beide zeigen und den Widerspruch melden — **nicht** selbst aufloesen.
 
+> **Kopplungs-Hinweis (Spiegel):** Der Filter samt Legacy-Alias steht als `LEKTIONEN_IMPL` in
+> `zweit-pruefer.py` (Prompt des Zweit-Pruefers). Aenderung hier → dort mitziehen, und umgekehrt.
+
 ## Schritt 3b: Zweit-Pruefer starten (fremde Modellfamilie, optional)
 
 Nur bei **Schalter an** (Schritt 0) — sonst entfaellt dieser Schritt still. Ein Modell aus einer
@@ -137,7 +143,7 @@ das Modell mit Zeitgrenze auf, prueft das antwortende Modell und meldet genau ei
 `CODE {n} {kurzgrund}`, bei Code 0 gefolgt von den Befundzeilen.
 Die Schritte 4–6 laufen unveraendert daneben.
 
-**1. Einstufung** — eigener Bash-Block (eigene Shell, die Aufloesung wiederholt sich in jedem
+**1. Einstufung** (`zweit-pruefer.py einstufung`) — eigener Bash-Block (eigene Shell, die Aufloesung wiederholt sich in jedem
 Block mit Absicht):
 
 ```bash
@@ -192,6 +198,12 @@ PROG="$HOME/.claude/skills/dtb-impl-review/zweit-pruefer.py"
 - **Einsammeln vor Schritt 7:** Ende des Hintergrund-Laufs abwarten (die Benachrichtigung bei
   seinem Ende, kein Abfragen in einer Schleife) und seine Ausgabe lesen. Schlaegt schon der
   Start fehl oder kommt keine lesbare `CODE`-Zeile zurueck → Ausfall-Zeile in Schritt 7.
+
+> **Kopplungs-Hinweis (Spiegel):** Programmpfad, Aufloesungsblock, Unterbefehle, Ausgabe-Woerter
+> (`intern`, `extern-freigegeben`, `extern-offen`, `aus`), Kontrollpunkt und Ausfall-Zeile stehen
+> gleichlautend in `dtb:plan-review` Schritt 3a/3d; Codes und Unterbefehle definiert
+> `zweit-pruefer.py`. Aenderung hier → beide mitziehen und per Grep zaehlen
+> (Einstufungs-Aufruf und Ausfall-Zeile je in genau 2 Skills).
 
 ## Schritt 4: Sub-Agent 1 — Drift (mechanisch)
 
