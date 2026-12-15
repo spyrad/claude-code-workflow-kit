@@ -265,14 +265,14 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Config und lokale Einstufung
-- [x] 1.2 Hilfsprogramm
-- [x] 1.3 Selbsttest
-- [x] 1.4 Probe und Qualitaets-Gate
-- [ ] 2.1 impl-review Start
-- [ ] 2.2 impl-review Report
-- [ ] 2.3 impl-review Snapshot/Triage
-- [ ] 2.4 Mechanismus-Probe
+- [x] 1.1 Config und lokale Einstufung — `166dd20`
+- [x] 1.2 Hilfsprogramm — `166dd20`
+- [x] 1.3 Selbsttest — `166dd20`
+- [x] 1.4 Probe und Qualitaets-Gate — `166dd20`
+- [x] 2.1 impl-review Start
+- [x] 2.2 impl-review Report
+- [x] 2.3 impl-review Snapshot/Triage
+- [x] 2.4 Mechanismus-Probe
 - [ ] 3.1 plan-review
 - [ ] 3.2 Doku
 - [ ] 3.3 Lint/Tests/Kopplungen
@@ -294,6 +294,16 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - Fund unterwegs: Befundzeilen verloren einen schliessenden Backtick am Zeilenende → im Programm behoben, Selbsttest `test_backticks_bleiben_ganz`
 - Selbsttest lokal (Windows, taskkill-Pfad): 62 Tests OK. CI (POSIX-Pfad): offen bis zum Push
 
+**2.4 Mechanismus-Probe (2026-12-15)** — impl-review gegen Phase 1 (`166dd20`), Schalter voruebergehend an (internes Modell, `/no_think`, `zeitgrenze_s: 300`), danach `workflow.config.yaml` zurueckgesetzt (`git diff` leer)
+- **Lauf 1 — Code 12:** `Pruefgegenstand zu gross (107962 Bytes, Fenster 49200 Tokens)` — ganzer Plan 25,7 KB + 114 Lektionen 22,6 KB + Diff 58,8 KB. Belegt: Start im Hintergrund, Einsammeln per Benachrichtigung, Ausfall-Zeile genau einmal, Claude-Report vollstaendig (Drift + Craft, 23 Findings, `review.md` gespeichert). Zeugen: node-Prozesse 14/14, Pi-Sitzungsordner 6/6, `git status` nur die erwarteten Dateien
+- Fund daraus: ohne Ergebnis haetten alle Claude-Findings die Marke „nur Claude" getragen → Satz in Schritt 7 (ohne Ergebnis kein Abgleich, keine Marke)
+- **Abweichung (Nutzer: anpassen):** Prompt traegt nur die `### Schritte` der geprueften Phasen statt des ganzen Plans (`plan_schritte`, 25,7 → 5,4 KB); Groessen-Schwelle 75 % statt 2/3 aus Phase 4.2 vorgezogen (Fenster 49,2K minus Ausgabe 8,2K = 83 %); Craft-Finding F1 (Wert in Anfuehrungszeichen mit Kommentar) behoben. Selbsttest 65 OK
+- **Lauf 2 — Code 14:** Prompt im Fenster (Eingabe 27100 Tokens; gemessen 3,2 Bytes je Token, Schaetzung Bytes/3 leicht vorsichtig), aber Ausgabe 8192 Tokens nur `thinking` (26350 Zeichen), `stopReason: length`, kein Text — das Modell denkt bei langem Prompt trotz `/no_think`. Claude-Findings aus Lauf 1 uebernommen (gleicher Umfang)
+- **Lauf 3 — Code 14:** `/no_think` zusaetzlich als letzte Prompt-Zeile — gleiches Bild (Eingabe 27101, Ausgabe 8192 nur `thinking`). Vermutung widerlegt, Aenderung zurueckgenommen
+- **Lauf 4 — Code 0 (Erfolgsweg), Wegwerf-Commit:** temporaeres Repo mit `teilen.py` (zwei eingebaute Fehler) und Mini-Plan, danach geloescht. `CODE 0 2 Befunde · {modell} · 3 s`: leere Liste → ZeroDivisionError (Plan verlangt 0.0) und Off-by-One in `letzte` — beide decken sich mit den vorher notierten Claude-Befunden (Abgleich `beide`, 0 nur dort). Kopfzeile: `**Zweit-Pruefer:** {modell} (intern) · 2 Befunde · 0 nur dort`
+- Abweichung vom Output der Schritt-Beschreibung: Ausfall-Zeile mit Code 12/14 statt `zeitgrenze_s: 5` belegt (Code 13 schon in 1.4); Erfolgsweg am Wegwerf-Commit statt am Feature selbst
+- **Groessen-Befund fuer Phase 4:** mit diesem Modell faellt der Zweit-Pruefer bei Reviews ueber eine ganze Phase im Kit aus (Denken frisst das Ausgabe-Limit), bei kleinen Diffs liefert er in Sekunden
+
 ---
 
 ## Umsetzung
@@ -311,4 +321,5 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ## Lektion-Kandidaten
 
 - „Prompts an externe Agent-CLIs unter Windows nie als Kommandozeilen-Argument übergeben, sondern als Datei (`@datei`) — Argumente verlieren Umlaute über die Codepage" (vorgemerkt 2026-12-15)
+- „Denkende Modelle ignorieren `/no_think` bei langem Prompt (gemessen: 27K Eingabe → 8,2K nur Nachdenken) — Prüfgegenstand für solche Modelle klein schneiden, Erfolg nie nur an einer Mini-Probe belegen" (vorgemerkt 2026-12-15)
 - „Einem fremden Agenten keine Lese-Werkzeuge ohne Pfadgrenze geben — die Deny-Regeln des Kits gelten für ihn nicht; der Prompt trägt den Prüfgegenstand vollständig" (vorgemerkt 2026-12-15)

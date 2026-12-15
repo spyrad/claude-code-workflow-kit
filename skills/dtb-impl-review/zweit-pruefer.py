@@ -34,7 +34,7 @@ import time
 
 MIN_VERSION = (1, 10)
 UNTER_ZEITGRENZE_S = 30
-FENSTER_ANTEIL = 0.6
+FENSTER_ANTEIL = 0.75  # Probe 2026-12-15: 49.2K Fenster minus 8.2K Ausgabe = 83 %; 75 % laesst Puffer
 BYTES_JE_TOKEN = 3
 MAX_BEFUNDE = 15
 MAX_FELD = 300
@@ -134,11 +134,11 @@ def config_lesen(pfad):
         if not m:
             continue
         wert = m.group(2)
-        if not wert.startswith(("'", '"')):
-            wert = re.sub(r"\s+#.*$", "", wert)
-        wert = wert.strip()
-        if len(wert) >= 2 and wert[0] == wert[-1] and wert[0] in "'\"":
-            wert = wert[1:-1]
+        gequotet = re.match(r"^([\"'])(.*?)\1\s*(?:#.*)?$", wert)  # Kommentar hinter dem Wert erlaubt
+        if gequotet:
+            wert = gequotet.group(2)
+        else:
+            wert = re.sub(r"\s+#.*$", "", wert).strip()
         werte[m.group(1)] = None if wert in ("", "null", "~") else wert
     return werte if im_block else None
 
@@ -269,6 +269,32 @@ def lies(pfad):
             return f.read()
     except OSError:
         raise Abbruch(2, "Datei nicht lesbar: {}".format(os.path.basename(pfad)))
+
+
+def plan_schritte(plan, sha_angaben):
+    """Nur die `### Schritte` der Phasen, deren `## Progress`-Zeilen eine der SHAs tragen.
+
+    Wie die Sub-Agenten in dtb:impl-review (Schritt 4: Schritte-Texte statt ganzem Plan) — haelt den
+    Prompt im Fenster. Ohne Treffer oder ohne diese Gliederung: der ganze Plan.
+    """
+    gesucht = [a.rsplit("@", 1)[-1].lower() for a in sha_angaben]
+    phasen = set()
+    for zeile in plan.splitlines():
+        m = re.match(r"^- \[[xX]\] (\d+)\.\d+\b.*`([^`]+)`\s*$", zeile)
+        if not m:
+            continue
+        sha = m.group(2).rsplit("@", 1)[-1].lower()
+        if any(sha.startswith(g) or g.startswith(sha) for g in gesucht):
+            phasen.add(m.group(1))
+    teile = []
+    for nummer in sorted(phasen, key=int):
+        abschnitt = re.search(r"^## Phase " + nummer + r"\b[^\n]*\n(.*?)(?=^## |\Z)", plan, re.M | re.S)
+        if not abschnitt:
+            continue
+        schritte = re.search(r"^### Schritte[^\n]*\n(.*?)(?=^### |\Z)", abschnitt.group(1), re.M | re.S)
+        if schritte:
+            teile.append("Phase {}:\n{}".format(nummer, schritte.group(1).strip()))
+    return "\n\n".join(teile) if teile else plan
 
 
 def prompt_impl(praefix, plan, regeln, diff):
@@ -549,7 +575,8 @@ def main(argv=None):
             diff = diff_bauen(root, args.sha)
             if not diff.strip():
                 raise Abbruch(2, "kein pruefbarer Diff (nur Artefakte oder Geheimnisse)")
-            prompt = prompt_impl(cfg["praefix"], plan, lektionen_lesen(args.lessons_datei, LEKTIONEN_IMPL), diff)
+            prompt = prompt_impl(cfg["praefix"], plan_schritte(plan, args.sha),
+                                 lektionen_lesen(args.lessons_datei, LEKTIONEN_IMPL), diff)
             kopf, befunde = pruefen(args, cfg, prompt, ("BEFUND",))
         else:
             if not args.spec_datei:

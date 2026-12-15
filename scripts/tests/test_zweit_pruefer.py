@@ -188,6 +188,13 @@ class Plan(Basis):
         self.assertEqual(regeln, ["- Regel alle mit | Pipe", "- Regel plan"])
         self.assertFalse(os.path.exists(p["prompt_pfad"]))
 
+    def test_wert_in_anfuehrungszeichen_mit_kommentar(self):
+        # Impl-Review 2026-12-15 (F1): Kommentar hinter einem Wert in Anfuehrungszeichen
+        self.config(modell='"probe/probe-modell"  # Pi-Modell', praefix='"/no_think"  # optionaler Vorsatz')
+        code, _ = self.plan_lauf()
+        self.assertEqual(code, 0)
+        self.assertTrue(self.protokoll_lesen()["prompt"].startswith("/no_think\nDu bist"))
+
     def test_backticks_bleiben_ganz(self):
         # Probe 2026-12-15: ein schliessender Backtick am Zeilenende wurde abgeschnitten
         text = "\n".join([
@@ -306,6 +313,24 @@ class Impl(Basis):
             self.assertNotIn(verboten, prompt)
         regeln = [z for z in prompt.splitlines() if z.startswith("- Regel")]
         self.assertEqual(regeln, ["- Regel impl", "- Regel alias", "- Regel alle mit | Pipe"])
+
+    def test_plan_nur_schritte_der_phase(self):
+        # Probe 2026-12-15: der ganze Plan sprengte das Fenster — nur die Schritte der Phasen mit SHA
+        self.schreibe("plan.md", "\n".join([
+            "# Plan", "## Phase 1: Eins", "### Ziel", "ZIELTEXT", "### Schritte", "SCHRITT-EINS",
+            "### Checkpoint-Kriterien", "KRITERIUM", "## Phase 2: Zwei", "### Schritte", "SCHRITT-ZWEI",
+            "## Progress", "- [x] 1.1 Eins — `{}`".format(self.sha), "- [ ] 2.1 Zwei",
+            "## Probe-Belege", "BELEGTEXT", ""]))
+        code, _ = self.impl_lauf(self.sha, FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        plan = prompt.split("== PLAN ==\n", 1)[1].split("\n== LEKTIONEN", 1)[0]
+        self.assertEqual(plan, "Phase 1:\nSCHRITT-EINS")
+
+    def test_plan_ohne_gliederung_ganz(self):
+        code, _ = self.impl_lauf(self.sha, FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        self.assertIn("== PLAN ==\n# Plan\nSchritt 1.1: Zähler bauen\n", self.protokoll_lesen()["prompt"])
 
     def test_repo_praefix(self):
         code, _ = self.impl_lauf(".@" + self.sha)
