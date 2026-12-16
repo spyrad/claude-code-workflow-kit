@@ -74,6 +74,9 @@ class Basis(unittest.TestCase):
             if k.startswith("FAKE_PI_"):
                 del self.env[k]
         self.env["FAKE_PI_PROTOKOLL"] = self.protokoll
+        self.temp = os.path.join(self.root, "temp")  # Rohausgaben verschwinden mit dem Testordner
+        os.mkdir(self.temp)
+        self.env.update(TEMP=self.temp, TMP=self.temp, TMPDIR=self.temp)
         self.config(aktiv="true")
         self.schreibe("lessons.md", LESSONS)
         self.schreibe("plan.md", "# Plan\nSchritt 1.1: Zähler bauen\n")
@@ -145,7 +148,7 @@ class Einstufung(Basis):
         self.assertFalse(os.path.exists(self.protokoll))
 
     def test_freigeben(self):
-        self.assertEqual(self.lauf("einstufung", "--freigeben"),
+        self.assertEqual(self.lauf("einstufung", "--freigeben", "probe"),
                          (0, ["CODE 0 extern-freigegeben probe/probe-modell"]))
         self.assertEqual(self.lauf("einstufung"), (0, ["CODE 0 extern-freigegeben probe/probe-modell"]))
         with open(self.lokal, encoding="utf-8") as f:
@@ -171,7 +174,7 @@ class Einstufung(Basis):
                  "--lokal", self.lokal] + list(args), capture_output=True, text=True, env=self.env)
             return aus.stdout.split()[2]
 
-        self.assertEqual(stand(projekte[0], "--freigeben"), "extern-freigegeben")
+        self.assertEqual(stand(projekte[0], "--freigeben", "probe"), "extern-freigegeben")
         with open(self.lokal, encoding="utf-8") as f:
             schluessel = list(json.load(f)["freigaben"])
         self.assertEqual(schluessel, [os.path.normcase(os.path.realpath(os.path.join(projekte[0], ".git")))])
@@ -180,6 +183,12 @@ class Einstufung(Basis):
         self.assertEqual(stand(os.path.join(projekte[0], "unter")), "extern-freigegeben")
         self.assertEqual(stand(os.path.join(self.root, "a-wt")), "extern-freigegeben")
         self.assertEqual(stand(projekte[1]), "extern-offen")
+
+    def test_freigabe_nur_fuer_gezeigten_anbieter(self):
+        # End-Review 2026-12-16 (F6): das Ja galt dem Anbieter, der beim zweiten Aufruf in der Config stand
+        self.assertEqual(self.lauf("einstufung", "--freigeben", "anderer"),
+                         (2, ["CODE 2 Freigabe passt nicht: gezeigt anderer, Config nennt probe"]))
+        self.assertFalse(os.path.exists(self.lokal))
 
     def test_explizite_config_fehlt(self):
         # Impl-Review 2026-12-15 (F18): nur der Standardpfad darf fehlen
@@ -190,12 +199,30 @@ class Einstufung(Basis):
         os.remove(os.path.join(self.root, "workflow.config.yaml"))
         self.assertEqual(self.lauf("einstufung"), (0, ["CODE 0 aus"]))
 
+    def test_lokale_datei_mit_bom(self):
+        # End-Review 2026-12-16 (U1): PowerShell 5.1 schreibt UTF-8 mit BOM
+        os.makedirs(os.path.dirname(self.lokal), exist_ok=True)
+        with open(self.lokal, "w", encoding="utf-8-sig") as f:
+            json.dump({"intern_anbieter": ["probe"]}, f)
+        self.assertEqual(self.lauf("einstufung"), (0, ["CODE 0 intern probe/probe-modell"]))
+
+    def test_lokale_datei_kaputt_wird_gemeldet(self):
+        # End-Review 2026-12-16 (U1): galt still als leer → interner Anbieter als extern gemeldet
+        for inhalt in ('{"intern_anbieter": ["probe",', '["probe"]'):
+            self.schreibe("lokal/dtb-zweit-pruefer.json", inhalt)
+            self.assertEqual(self.lauf("einstufung"), (2, ["CODE 2 lokale Einstufungsdatei unlesbar"]))
+
+    def test_leerer_wert_mit_kommentar(self):
+        # End-Review 2026-12-16 (K10)
+        self.config(modell="  # noch offen")
+        self.assertEqual(self.lauf("einstufung"), (2, ["CODE 2 zweit_pruefer.aktiv ohne modell"]))
+
     def test_freigeben_kaputte_datei_bleibt(self):
         # Impl-Review 2026-12-15 (F8): kaputte lokale Datei wird nicht ueberschrieben
         os.makedirs(os.path.dirname(self.lokal), exist_ok=True)
         with open(self.lokal, "w", encoding="utf-8") as f:
             f.write('{"intern_anbieter": ["probe",')
-        self.assertEqual(self.lauf("einstufung", "--freigeben"),
+        self.assertEqual(self.lauf("einstufung", "--freigeben", "probe"),
                          (2, ["CODE 2 lokale Einstufungsdatei unlesbar"]))
         with open(self.lokal, encoding="utf-8") as f:
             self.assertEqual(f.read(), '{"intern_anbieter": ["probe",')
@@ -238,6 +265,29 @@ class Plan(Basis):
         self.assertEqual(regeln, ["- Regel alle mit | Pipe", "- Regel plan", "- Regel sieben Zellen"])
         self.assertFalse(os.path.exists(p["prompt_pfad"]))
 
+    def test_pi_laeuft_ausserhalb_des_projekts(self):
+        # End-Review 2026-12-16 (F3): Pi startete im geprueften Repo (Projektpfad im System-Prompt,
+        # .pi/SYSTEM.md aus dem Repo in vertrauten Projekten)
+        orte = os.path.join(self.root, "orte.txt")
+        code, _ = self.plan_lauf(FAKE_PI_ORTE=orte)
+        self.assertEqual(code, 0)
+        with open(orte, encoding="utf-8") as f:
+            gesehen = [os.path.realpath(z) for z in f.read().splitlines()]
+        self.assertEqual(len(gesehen), 4)  # --version, auth check, --list-models, -p
+        self.assertEqual(len(set(gesehen)), 1)
+        p = self.protokoll_lesen()
+        self.assertEqual(gesehen[0], os.path.realpath(os.path.dirname(p["prompt_pfad"])))
+        self.assertEqual(os.path.dirname(gesehen[0]), os.path.realpath(self.temp))
+        self.assertFalse(os.path.exists(gesehen[0]))
+        self.assertIn("--no-approve", p["args"])
+
+    def test_geheimnis_im_inhalt_stoppt(self):
+        # End-Review 2026-12-16 (F1): auch Plan, Spec und Lektionen werden geprueft
+        self.schreibe("spec.md", "Ziel\n" + "gh" + "p_" + "a" * 36 + "\n")
+        self.assertEqual(self.plan_lauf(),
+                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: GitHub-Token"]))
+        self.assertFalse(os.path.exists(self.protokoll))
+
     def test_wert_in_anfuehrungszeichen_mit_kommentar(self):
         # Impl-Review 2026-12-15 (F1): Kommentar hinter einem Wert in Anfuehrungszeichen
         self.config(modell='"probe/probe-modell"  # Pi-Modell', praefix='"/no_think"  # optionaler Vorsatz')
@@ -270,6 +320,32 @@ class Plan(Basis):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], ["EMPFEHLUNG | Schritt 1.1 | a | b"])
+
+    def test_andere_zeilenformen_und_unlesbare(self):
+        # End-Review 2026-12-16 (F8): nummerierte und Tabellen-Zeilen fielen ohne Meldung weg
+        text = "\n".join([
+            "1. EMPFEHLUNG | Schritt 1.1 | a",
+            "2) **EMPFEHLUNG** | Schritt 1.2 | b",
+            "| EMPFEHLUNG | Schritt 1.3 | c |",
+            "| --- | --- | --- |",
+            "BEDENKEN | Schritt 1.4 | hoch",
+            "Meine Empfehlung ist, alles so zu lassen.",
+        ])
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertRegex(zeilen[0], r"^CODE 0 3 Befunde · probe/probe-modell · \d+ s · 1 unlesbar$")
+        self.assertEqual(zeilen[1:], ["EMPFEHLUNG | Schritt 1.1 | a", "EMPFEHLUNG | Schritt 1.2 | b",
+                                      "EMPFEHLUNG | Schritt 1.3 | c"])
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT="KEINE BEFUNDE\nBEDENKEN | Schritt 1.4 | hoch")
+        self.assertEqual((code, len(zeilen)), (0, 1))
+        self.assertRegex(zeilen[0], r"^CODE 0 0 Befunde · .* · 1 unlesbar$")
+
+    def test_benutzerordner_wird_ersetzt(self):
+        # End-Review 2026-12-16 (K4): Kurzgruende landen in der versionierten review.md
+        heim = os.path.expanduser("~")
+        code, zeilen = self.plan_lauf(FAKE_PI_AUTH="1", FAKE_PI_AUTH_TEXT="fehlt: " + os.path.join(heim, "x", "auth"))
+        self.assertEqual((code, zeilen), (11, ["CODE 11 probe/probe-modell nicht bereit (fehlt: {})".format(
+            os.path.join("~", "x", "auth"))]))
 
     def test_nur_zu_kurze_zeilen_unlesbar(self):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT="BEDENKEN | Schritt 1.1 | hoch")
@@ -340,28 +416,70 @@ class Plan(Basis):
         time.sleep(1)
         self.assertFalse(lebt(pid), "Kindprozess lebt nach der Zeitgrenze weiter")
 
+    @unittest.skipUnless(os.name == "nt", "taskkill gibt es nur unter Windows")
+    def test_13_taskkill_nicht_aus_arbeitsverzeichnis(self):
+        # End-Review 2026-12-16 (F5): CreateProcess sucht im aktuellen Verzeichnis vor System32
+        # die Variable schaltet diese Suche ab und ist in manchen Umgebungen gesetzt (z.B. Claude Code)
+        for k in list(self.env):
+            if k.lower() == "nodefaultcurrentdirectoryinexepath":
+                del self.env[k]
+        self.schreibe("taskkill.exe", "kein Programm")
+        self.config(zeitgrenze="3")
+        kind = os.path.join(self.root, "kind.pid")
+        code, _ = self.plan_lauf(FAKE_PI_MODUS="schlaf", FAKE_PI_KIND=kind, cwd=self.root)
+        self.assertEqual(code, 13)
+        with open(kind) as f:
+            pid = int(f.read())
+        time.sleep(1)
+        try:
+            self.assertFalse(lebt(pid), "Kindprozess lebt: taskkill kam aus dem Arbeitsverzeichnis")
+        finally:
+            if lebt(pid):
+                subprocess.run([os.path.join(os.environ["SystemRoot"], "System32", "taskkill.exe"),
+                                "/F", "/PID", str(pid)], capture_output=True)
+
+    def test_15_fehlergrund(self):
+        # End-Review 2026-12-16 (U5)
+        code, zeilen = self.plan_lauf(FAKE_PI_MODUS="fehler")
+        self.assertEqual(code, 15)
+        self.assertRegex(zeilen[0], r"^CODE 15 Abbruchgrund error: 429 von \[url\] zu viele Anfragen — ")
+
     def test_14_ausgabe_limit(self):
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="length")
         self.assertEqual(code, 14)
-        self.assertRegex(zeilen[0], r"^CODE 14 Ausgabe-Limit erreicht — Rohausgabe: .+\.jsonl$")
-        self.assertTrue(os.path.exists(zeilen[0].split("Rohausgabe: ", 1)[1]))
+        # End-Review 2026-12-16 (K4): nur der Dateiname — der Temp-Pfad traegt den Benutzernamen
+        self.assertRegex(zeilen[0], r"^CODE 14 Ausgabe-Limit erreicht — Rohausgabe im Temp-Ordner: [^/\\]+\.jsonl$")
+        self.assertTrue(os.path.exists(os.path.join(self.temp, zeilen[0].rsplit(": ", 1)[1])))
+
+    def test_alte_reste_werden_entfernt(self):
+        # End-Review 2026-12-16 (K11): nur eigene Reste, nur aelter als 7 Tage
+        alt, jung = time.time() - 8 * 86400, time.time() - 6 * 86400
+        for name, zeit in (("dtb-zweit-pruefer-roh-alt.jsonl", alt), ("dtb-zweit-pruefer-roh-jung.jsonl", jung),
+                           ("fremd-alt.jsonl", alt)):
+            os.utime(self.schreibe("temp/" + name, "x"), (zeit, zeit))
+        self.schreibe("temp/dtb-zweit-pruefer-rest/prompt.md", "x")
+        os.utime(os.path.join(self.temp, "dtb-zweit-pruefer-rest"), (alt, alt))
+        code, zeilen = self.plan_lauf(FAKE_PI_MODUS="length")
+        self.assertEqual(code, 14)
+        self.assertEqual(sorted(os.listdir(self.temp)), sorted([
+            "dtb-zweit-pruefer-roh-jung.jsonl", "fremd-alt.jsonl", zeilen[0].rsplit(": ", 1)[1]]))
 
     def test_15_unlesbar(self):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT="Alles prima, nichts zu sagen.")
         self.assertEqual(code, 15)
-        self.assertRegex(zeilen[0], r"^CODE 15 Antwort ohne lesbare Befundzeile — Rohausgabe: ")
+        self.assertRegex(zeilen[0], r"^CODE 15 Antwort ohne lesbare Befundzeile — Rohausgabe im Temp-Ordner: ")
 
     def test_15_exit_geschwaerzt(self):
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="leer")
         self.assertEqual(code, 15)
-        self.assertRegex(zeilen[0], r"^CODE 15 keine Antwort \(Exit 1\): boom bei \[url\] auf \[ip\] — Rohausgabe: ")
+        self.assertRegex(zeilen[0], r"^CODE 15 keine Antwort \(Exit 1\): boom bei \[url\] auf \[ip\] — Rohausgabe im Temp-Ordner: ")
         self.assertNotIn("example.ch", zeilen[0])
 
     def test_15_exit_trotz_antwort(self):
         # Impl-Review 2026-12-15 (F3): Werkzeug-Exit != 0 trotz lesbarer Antwort
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="ok-exit1")
         self.assertEqual(code, 15)
-        self.assertRegex(zeilen[0], r"^CODE 15 Werkzeug-Exit 1: Absturz nach der Antwort — Rohausgabe: ")
+        self.assertRegex(zeilen[0], r"^CODE 15 Werkzeug-Exit 1: Absturz nach der Antwort — Rohausgabe im Temp-Ordner: ")
 
     def test_16_vor_14(self):
         # Impl-Review 2026-12-15 (F17): fremdes Modell im Ausgabe-Limit ist eine Modell-Abweichung
@@ -376,10 +494,17 @@ class Plan(Basis):
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], ["BEDENKEN | settings.local.json:3 | mittel | ruft [host]. und [host] auf"])
 
+    def test_schwaerzen_laesst_aufrufe(self):
+        # End-Review 2026-12-16 (U6): Code-Bezeichner mit Host-Endung
+        text = "BEDENKEN | a.py:3 | mittel | threading.local() fehlt, Ziel db.intern.local"
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["BEDENKEN | a.py:3 | mittel | threading.local() fehlt, Ziel [host]"])
+
     def test_16_modell_abweichung(self):
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="fremd")
         self.assertEqual(code, 16)
-        self.assertRegex(zeilen[0], r"^CODE 16 Modell-Abweichung: geantwortet hat anderer/fremd-modell — Rohausgabe: ")
+        self.assertRegex(zeilen[0], r"^CODE 16 Modell-Abweichung: geantwortet hat anderer/fremd-modell — Rohausgabe im Temp-Ordner: ")
 
 
 class Impl(Basis):
@@ -406,6 +531,57 @@ class Impl(Basis):
         for s in sha:
             args += ["--sha", s]
         return self.lauf(*args, **env)
+
+    def commit(self, root, betreff):
+        g = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run(g + ["add", "-A", "-f"], check=True, capture_output=True)
+        subprocess.run(g + ["commit", "-q", "-m", betreff], check=True, capture_output=True)
+        return subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_geheimnis_in_geloeschter_zeile_stoppt(self):
+        # End-Review 2026-12-16 (F1): der Diff traegt auch entfernte Zeilen
+        self.schreibe("src/client.py", 'KEY = "' + "sk-" + "ant-" + "b" * 24 + '"\n')
+        self.commit(self.root, "fest")
+        self.schreibe("src/client.py", 'KEY = os.environ["KEY"]\n')
+        sha = self.commit(self.root, "entfernt")
+        self.assertEqual(self.impl_lauf(sha),
+                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: Anthropic-Schluessel"]))
+        self.assertFalse(os.path.exists(self.protokoll))
+
+    def test_diff_ohne_textconv(self):
+        # End-Review 2026-12-16 (F2): textconv (z.B. git-crypt) lieferte Klartext
+        subprocess.run(["git", "-C", self.root, "config", "diff.geheim.textconv",
+                        "sed s/CHIFFRE/KLARTEXT/"], check=True)
+        subprocess.run(["git", "-C", self.root, "config", "color.ui", "always"], check=True)
+        self.schreibe(".gitattributes", "*.enc.yaml diff=geheim\n")
+        self.schreibe("prod.enc.yaml", "CHIFFRE 1\n")
+        code, _ = self.impl_lauf(self.commit(self.root, "enc"), FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        self.assertIn("\n+CHIFFRE 1\n", prompt)
+        self.assertNotIn("KLARTEXT", prompt)
+        self.assertNotIn("\x1b[", prompt)
+
+    def test_freigabe_je_repo(self):
+        # End-Review 2026-12-16 (K2): die Freigabe fuer --root deckte auch andere Repos aus --sha
+        os.remove(self.lokal)
+        fremd = os.path.join(self.root, "fremd-repo")
+        subprocess.run(["git", "init", "-q", fremd], check=True)
+        self.schreibe("fremd-repo/a.py", "FREMD = 1\n")
+        sha = self.commit(fremd, "fremd")
+        config = os.path.join(self.root, "workflow.config.yaml")
+        self.assertEqual(self.lauf("einstufung", "--freigeben", "probe")[0], 0)
+        for angabe in ("fremd-repo@" + sha, fremd + "@" + sha):
+            self.assertEqual(self.impl_lauf(self.sha, angabe),
+                             (2, ["CODE 2 keine Freigabe fuer probe im Repo fremd-repo"]))
+        self.assertFalse(os.path.exists(self.protokoll))
+        aus = subprocess.run([sys.executable, "-I", "-B", PROG, "einstufung", "--root", fremd, "--config", config,
+                              "--lokal", self.lokal, "--freigeben", "probe"], capture_output=True, env=self.env)
+        self.assertEqual(aus.returncode, 0)
+        code, _ = self.impl_lauf(self.sha, "fremd-repo@" + sha, FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        self.assertIn("FREMD = 1", self.protokoll_lesen()["prompt"])
 
     def test_diff_ausschluesse_und_lektionen(self):
         self.config(praefix='"/no_think"')
@@ -468,6 +644,25 @@ class Impl(Basis):
         plan = prompt.split("== PLAN ==\n", 1)[1].split("\n== LEKTIONEN", 1)[0]
         self.assertEqual(plan, "Phase 1:\nSCHRITT-EINS")
 
+    def test_plan_schritte_verliert_keine_phase(self):
+        # End-Review 2026-12-16 (K5): SHA nicht am Zeilenende, Ueberschrift im Codeblock
+        def plan(progress):
+            return "\n".join([
+                "# Plan", "## Phase 1: Eins", "### Schritte", "SCHRITT-EINS-A", "```", "## Phase 9: Beispiel",
+                "### Schritte", "```", "SCHRITT-EINS-B", "### Deliverables", "LIEFERUNG", "## Phase 2: Zwei",
+                "### Schritte", "SCHRITT-ZWEI", "## Progress"] + progress + [""])
+
+        def gesendet():
+            self.assertEqual(self.impl_lauf(self.sha, FAKE_PI_TEXT="KEINE BEFUNDE")[0], 0)
+            return self.protokoll_lesen()["prompt"].split("== PLAN ==\n", 1)[1].split("\n== LEKTIONEN", 1)[0]
+
+        self.schreibe("plan.md", plan(["- [x] 1.1 Eins — `{}` (Nacharbeit `x.py`)".format(self.sha)]))
+        self.assertEqual(gesendet(), "Phase 1:\nSCHRITT-EINS-A\n```\n## Phase 9: Beispiel\n### Schritte\n```\nSCHRITT-EINS-B")
+        # SHA ohne Phase mit Schritten → ganzer Plan statt still weniger
+        for progress in (["- [x] 3.1 Drei — `{}`".format(self.sha)], ["- [x] 1.1 Eins — `abcdef1`"]):
+            self.schreibe("plan.md", plan(progress))
+            self.assertIn("SCHRITT-ZWEI", gesendet())
+
     def test_plan_ohne_gliederung_ganz(self):
         code, _ = self.impl_lauf(self.sha, FAKE_PI_TEXT="KEINE BEFUNDE")
         self.assertEqual(code, 0)
@@ -476,6 +671,35 @@ class Impl(Basis):
     def test_repo_praefix(self):
         code, _ = self.impl_lauf(".@" + self.sha)
         self.assertEqual(code, 0)
+
+    def test_doppelstrich_trennt_nicht(self):
+        # End-Review 2026-12-16 (F4): `||` in der Beobachtung verschob die Felder
+        text = "\n".join(["BEFUND | a.js:3 | hoch | if (a || b) ist falsch | && verwenden",
+                          "BEFUND|a.js:4|mittel|x||y pruefen|z | w"])
+        code, zeilen = self.impl_lauf(self.sha, FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["BEFUND | a.js:3 | hoch | if (a || b) ist falsch | && verwenden",
+                                      "BEFUND | a.js:4 | mittel | x||y pruefen | z | w"])
+
+    def test_umbenennung(self):
+        # End-Review 2026-12-16 (F7): Umbenennungen kamen als ganze neue Datei, der alte Name ungeprueft
+        self.schreibe("alt/lang.py", "".join("zeile_{} = 1\n".format(i) for i in range(60)))
+        self.schreibe("secrets.yaml", "".join("GEHEIMWERT_{}: 1\n".format(i) for i in range(60)))
+        self.commit(self.root, "vorher")
+        os.makedirs(os.path.join(self.root, "neu"))
+        os.replace(os.path.join(self.root, "alt", "lang.py"), os.path.join(self.root, "neu", "lang.py"))
+        os.replace(os.path.join(self.root, "secrets.yaml"), os.path.join(self.root, "app.yaml"))
+        with open(os.path.join(self.root, "neu", "lang.py"), "a", encoding="utf-8", newline="\n") as f:
+            f.write("zeile_neu = 1\n")
+        # auch wenn Git Umbenennungen nicht von selbst erkennt
+        subprocess.run(["git", "-C", self.root, "config", "diff.renames", "false"], check=True)
+        code, _ = self.impl_lauf(self.commit(self.root, "umbenannt"), FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        plus = [z for z in prompt.splitlines() if z.startswith("+zeile_")]
+        self.assertEqual(plus, ["+zeile_neu = 1"])
+        self.assertIn("rename from alt/lang.py", prompt)
+        self.assertNotIn("GEHEIMWERT_", prompt)
 
     def test_sha_ungueltig(self):
         self.assertEqual(self.impl_lauf("nicht;sha"), (2, ["CODE 2 SHA ungueltig: nicht;sha"]))

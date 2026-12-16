@@ -255,6 +255,7 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 | Wirkung fremder Befunde | eigene Achse mit Verdikt · ohne | ohne; S = Schwere, I = Mittel | Spec: kein automatisches Uebernehmen |
 | Abgleich | Code · Hauptkontext-Urteil | Hauptkontext, Zweifel → „nur {Modell}" | legt nur eine Marke fest, keine Entscheidung (L118 geprueft) |
 | Code 12 typisch | abbrechen · abschliessen mit `phase N`-Hinweis | abschliessen, Hinweis in der Ausfall-Zeile | impl-review kennt `phase N` bereits |
+| Rohausgabe bei Code 13 | Teilausgabe sichern · keine | keine (End-Review 2026-12-16, U3) | nach der Zeitgrenze gibt es keine Antwort, nur Code ueber das Projekt im Temp |
 | Probe-Commits | Feature-Zweig · Wegwerf-Zweig | Wegwerf-Zweig, nie gemergt | eingebauter Fehler darf nicht ins oeffentliche Repo |
 
 ---
@@ -276,8 +277,8 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - [x] 3.1 plan-review — `5962cae`
 - [x] 3.2 Doku — `5962cae`
 - [x] 3.3 Lint/Tests/Kopplungen — `5962cae`
-- [x] 4.1 Skill-Laeufe
-- [x] 4.2 Groessen-Befund
+- [x] 4.1 Skill-Laeufe — `b35a26a`
+- [x] 4.2 Groessen-Befund — `b35a26a`
 
 ---
 
@@ -298,7 +299,7 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 **2.4 Mechanismus-Probe (2026-12-15)** — impl-review gegen Phase 1 (`166dd20`), Schalter voruebergehend an (internes Modell, `/no_think`, `zeitgrenze_s: 300`), danach `workflow.config.yaml` zurueckgesetzt (`git diff` leer)
 - **Lauf 1 — Code 12:** `Pruefgegenstand zu gross (107962 Bytes, Fenster 49200 Tokens)` — ganzer Plan 25,7 KB + 114 Lektionen 22,6 KB + Diff 58,8 KB. Belegt: Start im Hintergrund, Einsammeln per Benachrichtigung, Ausfall-Zeile genau einmal, Claude-Report vollstaendig (Drift + Craft, 23 Findings, `review.md` gespeichert). Zeugen: node-Prozesse 14/14, Pi-Sitzungsordner 6/6, `git status` nur die erwarteten Dateien
 - Fund daraus: ohne Ergebnis haetten alle Claude-Findings die Marke „nur Claude" getragen → Satz in Schritt 7 (ohne Ergebnis kein Abgleich, keine Marke)
-- **Abweichung (Nutzer: anpassen):** Prompt traegt nur die `### Schritte` der geprueften Phasen statt des ganzen Plans (`plan_schritte`, 25,7 → 5,4 KB); Groessen-Schwelle 75 % statt 2/3 aus Phase 4.2 vorgezogen (Fenster 49,2K minus Ausgabe 8,2K = 83 %); Craft-Finding F1 (Wert in Anfuehrungszeichen mit Kommentar) behoben. Selbsttest 65 OK
+- **Abweichung (Nutzer: anpassen):** Prompt traegt nur die `### Schritte` der geprueften Phasen statt des ganzen Plans (`plan_schritte`, 25,7 → 5,4 KB); Groessen-Schwelle 75 % statt 60 % aus Phase 4.2 vorgezogen (Fenster 49,2K minus Ausgabe 8,2K = 83 %); Craft-Finding F1 (Wert in Anfuehrungszeichen mit Kommentar) behoben. Selbsttest 65 OK
 - **Lauf 2 — Code 14:** Prompt im Fenster (Eingabe 27100 Tokens; gemessen 3,2 Bytes je Token, Schaetzung Bytes/3 leicht vorsichtig), aber Ausgabe 8192 Tokens nur `thinking` (26350 Zeichen), `stopReason: length`, kein Text — das Modell denkt bei langem Prompt trotz `/no_think`. Claude-Findings aus Lauf 1 uebernommen (gleicher Umfang)
 - **Lauf 3 — Code 14:** `/no_think` zusaetzlich als letzte Prompt-Zeile — gleiches Bild (Eingabe 27101, Ausgabe 8192 nur `thinking`). Vermutung widerlegt, Aenderung zurueckgenommen
 - **Lauf 4 — Code 0 (Erfolgsweg), Wegwerf-Commit:** temporaeres Repo mit `teilen.py` (zwei eingebaute Fehler) und Mini-Plan, danach geloescht. `CODE 0 2 Befunde · {modell} · 3 s`: leere Liste → ZeroDivisionError (Plan verlangt 0.0) und Off-by-One in `letzte` — beide decken sich mit den vorher notierten Claude-Befunden (Abgleich `beide`, 0 nur dort). Kopfzeile: `**Zweit-Pruefer:** {modell} (intern) · 2 Befunde · 0 nur dort`
@@ -327,8 +328,21 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - **Korrektur zu 2.4:** ganze Phasen gehen meistens; Ausfall erst ab rund 27'000 Tokens Eingabe. Code 12 ist nicht typisch, der Engpass ist das Ausgabe-Limit (Code 14). Feature wird wie vorab festgelegt abgeschlossen
 - Schwelle 75 % bleibt: sie schuetzt nur das Eingabefenster und sagt Code 14 nicht voraus. Die Lektionen sind mit 23 KB bis zur Haelfte des Prompts
 - **Befund-Qualitaet bei echter Groesse (neu gegenueber 1.4):** impl — alle 4 Befunde am Code widerlegt (2-mal „hoch"). plan — mindestens 3 von 9 Bedenken falsch (Code 11 fehle in der Liste; 60 % stuenden in der Spec; `run_in_background` sei ein Herdr-Werkzeug), ein Punkt deckt sich mit allen Rollen
+- **Qualitaets-Gate erneut gestellt (End-Review 2026-12-16, Mensch):** Feature behalten, Schalter bleibt aus; einschalten erst nach einer Probe des Modells an echten Commits (Hinweis am Schalter in `workflow.config.yaml` und in der project-init-Vorlage). Das Urteil aus 1.4 beruhte auf einer Mini-Probe und gilt nicht fuer echte Groessen
 
-**Offene Funde aus Phase 4 (fuer Triage, nicht behoben):**
+**End-Review-Nachlauf (2026-12-16, K12)** — korrigiertes Programm, internes Modell, Config ausserhalb des Repos; Schritt 3b je Phase, Abgleich mit den Claude-Findings des End-Reviews von Hand nach Schritt 7 (kein vollstaendiger zweiter Skill-Lauf):
+
+| Gegenstand | Prompt-Bytes | Anteil | Ergebnis |
+|---|---|---|---|
+| Phase 2 (`dff29ed`) | 47'932 | 32 % | Code 0, 4 Befunde, 22 s — 1-mal `beide` (SHA am Zeilenende, K5), 3-mal `nur {Modell}`, alle 3 am Text widerlegt |
+| Phase 3 (`5962cae`) | 50'214 | 34 % | Code 0, 1 Befund, 11 s — `nur {Modell}`, widerlegt (entfernte README-Zeile als aktuell gelesen) |
+| Phase 4 (`b35a26a`) | 29'017 | 20 % | Code 14 (Eingabe 8'534, Ausgabe 8'192 Tokens, nur Nachdenken) |
+
+- Marken `beide` und `nur {Modell}` belegt; `nicht verortbar` kam nicht vor und bleibt ohne Beleg, ebenso der POSIX-Pfad (CI nach dem Push)
+- **Korrektur zu 4.2:** Code 14 tritt auch bei kleinen Prompts auf (hier 8'534 Tokens Eingabe) — die Prompt-Groesse allein sagt den Ausfall nicht voraus
+- Qualitaet bestaetigt das Gate-Urteil: 4 von 5 Befunden falsch
+
+**Offene Funde aus Phase 4** — am 2026-12-16 im End-Review triagiert, Entscheide in `review.md` unter K1–K12 (gleiche Reihenfolge):
 1. Sammelliste (impl-review Schritt 9) belegt fremde Befunde auf Fix vor und zeigt die Marke nicht (Lauf 1 und 2 unabhaengig)
 2. Freigabe gilt fuer `--root`, `--sha` nimmt auch andere Repos an (Architekt, Betriebs-Waechter)
 3. Kontrollpunkt nennt nicht alles, was hinausgeht: Lektionen fehlen, ein Ja in plan-review gilt auch fuer Code (Lauf 3)

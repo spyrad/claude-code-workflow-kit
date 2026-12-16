@@ -7,7 +7,7 @@ nur mit dem Pruefgegenstand im Prompt. Das Programm liest den Config-Block `zwei
 das antwortende Modell und meldet genau ein Ergebnis.
 
 Aufruf:
-  zweit-pruefer.py einstufung --root R [--config C] [--freigeben]
+  zweit-pruefer.py einstufung --root R [--config C] [--freigeben ANBIETER]
   zweit-pruefer.py impl --root R --plan-datei P --sha {repo-pfad}@{sha} [...] --lessons-datei L
   zweit-pruefer.py plan --root R --plan-datei P --spec-datei S --lessons-datei L
 
@@ -20,8 +20,8 @@ Kopplungs-Hinweis: Programmpfad, Unterbefehle und Codes werden in dtb:impl-revie
 dtb:plan-review (Schritt 3a) genannt; ARTEFAKTE spiegelt dtb:impl-review Schritt 2 Punkt 5;
 LEKTIONEN_IMPL spiegelt den Filter aus dtb:impl-review Schritt 3 (Legacy-Alias code-review),
 LEKTIONEN_PLAN den aus dtb:plan-review Schritt 2b. Gegen-Hinweise stehen in beiden Skills.
-GEHEIMNISSE und finde_programm spiegeln dtb-commit-and-push/git-pruefung.py (RED_FLAG_NAMEN,
-finde_programm) — dort ohne Gegen-Hinweis, weil git-pruefung.py der Kanon ist.
+GEHEIMNISSE, INHALT_MUSTER und finde_programm spiegeln dtb-commit-and-push/git-pruefung.py
+(RED_FLAG_NAMEN, INHALT_MUSTER, finde_programm) — dort ohne Gegen-Hinweis, weil git-pruefung.py der Kanon ist.
 Aenderung hier → beide Skills mitziehen und per Grep zaehlen.
 """
 import argparse
@@ -29,6 +29,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -41,6 +42,8 @@ FENSTER_ANTEIL = 0.75  # Probe 2026-12-15: 49.2K Fenster minus 8.2K Ausgabe = 83
 BYTES_JE_TOKEN = 3
 MAX_BEFUNDE = 15
 MAX_FELD = 300
+TEMP_PRAEFIX = "dtb-zweit-pruefer-"
+TEMP_TAGE = 7  # eigene Reste im Temp-Ordner, danach entfernt
 FELDER = {"BEFUND": 5, "BEDENKEN": 4, "EMPFEHLUNG": 3}  # Feldzahl je Art; ein `|` im letzten Feld bleibt drin
 MODELL_MUSTER = re.compile(r"^[A-Za-z0-9._:-]+/[A-Za-z0-9._:/-]+$")
 
@@ -61,13 +64,23 @@ GEHEIMNISSE = (
     "*.p12", "*.pfx", "*.keystore", ".npmrc",
     "**/secrets/**",
 )
+# Geheimnisse im Inhalt (Spiegel: INHALT_MUSTER in git-pruefung.py) — gegen den ganzen Prompt geprueft:
+# Plan, Spec, Lektionen und der Diff samt entfernter Zeilen. Ein Treffer → kein Aufruf.
+INHALT_MUSTER = {
+    "privater Schluessel": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "Anthropic-Schluessel": r"sk-ant-[A-Za-z0-9_\-]{20,}",
+    "GitHub-Token": r"ghp_[A-Za-z0-9]{36}",
+    "GitHub-PAT": r"github_pat_[A-Za-z0-9_]{22,}",
+    "AWS-Zugangsschluessel": r"AKIA[0-9A-Z]{16}",
+    "Slack-Token": r"xox[bp]-[A-Za-z0-9\-]{10,}",
+}
 LEKTIONEN_IMPL = ("impl-review", "code-review", "alle")
 LEKTIONEN_PLAN = ("plan-review", "alle")
 
 URL_MUSTER = re.compile(r"https?://\S+")
 IP_MUSTER = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
 HOST_MUSTER = re.compile(
-    r"\b(?:[A-Za-z0-9-]+\.)+(?:ch|com|net|org|de|io|cn|local|internal|lan|corp)(?![\w-]|\.[\w-])(?::\d+)?\b"
+    r"\b(?:[A-Za-z0-9-]+\.)+(?:ch|com|net|org|de|io|cn|local|internal|lan|corp)(?![\w-]|\.[\w-]|\()(?::\d+)?\b"
 )
 
 
@@ -130,7 +143,17 @@ def geheim(pfad, muster_liste=GEHEIMNISSE):
     return any(fnmatch.fnmatchcase(name, m.lower()) for m in namen) or ausgeschlossen(pfad, pfade)
 
 
+def inhalt_pruefen(text):
+    for name, muster in INHALT_MUSTER.items():
+        if re.search(muster, text):
+            raise Abbruch(2, "moegliches Geheimnis im Pruefgegenstand: " + name)  # nie den Wert nennen
+
+
 def schwaerzen(text):
+    heim = os.path.expanduser("~")
+    if len(heim) > 3:  # Kurzgruende landen in der versionierten review.md — ohne Benutzernamen
+        for form in (heim.replace("\\", "\\\\"), heim, heim.replace("\\", "/")):
+            text = re.sub(re.escape(form), "~", text, flags=re.I)
     text = URL_MUSTER.sub("[url]", text)
     text = IP_MUSTER.sub("[ip]", text)
     return HOST_MUSTER.sub("[host]", text)
@@ -173,7 +196,7 @@ def config_lesen(pfad, pflicht=False):
         if gequotet:
             wert = gequotet.group(2)
         else:
-            wert = re.sub(r"\s+#.*$", "", wert).strip()
+            wert = re.sub(r"(?:^|\s+)#.*$", "", wert).strip()
         werte[m.group(1)] = None if wert in ("", "null", "~") else wert
     return werte if im_block else None
 
@@ -220,18 +243,24 @@ def projekt_schluessel(root):
 
 
 def lokal_lesen(pfad):
-    try:
-        with open(pfad, encoding="utf-8") as f:
-            daten = json.load(f)
-        return daten if isinstance(daten, dict) else {}
-    except (OSError, ValueError):
+    """Fehlt die Datei → leer. Unlesbar → Abbruch: sonst gaelte ein interner Anbieter still als
+    extern, und freigeben ueberschriebe die Datei samt intern_anbieter."""
+    if not os.path.exists(pfad):
         return {}
+    try:
+        with open(pfad, encoding="utf-8-sig") as f:  # -sig: PowerShell 5.1 schreibt ein BOM
+            daten = json.load(f)
+    except (OSError, ValueError):
+        daten = None
+    if not isinstance(daten, dict):
+        raise Abbruch(2, "lokale Einstufungsdatei unlesbar")
+    return daten
 
 
 def einstufen(cfg, root, lokal_pfad):
     daten = lokal_lesen(lokal_pfad)
-    intern = [a for a in daten.get("intern_anbieter", []) if isinstance(a, str)]
-    if cfg["anbieter"] in intern:
+    intern = daten.get("intern_anbieter")
+    if isinstance(intern, list) and cfg["anbieter"] in intern:
         return "intern"
     freigaben = daten.get("freigaben", {})
     if isinstance(freigaben, dict) and freigaben.get(projekt_schluessel(root)) == cfg["anbieter"]:
@@ -240,16 +269,7 @@ def einstufen(cfg, root, lokal_pfad):
 
 
 def freigeben(cfg, root, lokal_pfad):
-    # ohne Rueckfall lesen: eine kaputte Datei wuerde sonst samt intern_anbieter ueberschrieben
-    daten = {}
-    if os.path.exists(lokal_pfad):
-        try:
-            with open(lokal_pfad, encoding="utf-8") as f:
-                daten = json.load(f)
-        except (OSError, ValueError):
-            raise Abbruch(2, "lokale Einstufungsdatei unlesbar")
-        if not isinstance(daten, dict):
-            raise Abbruch(2, "lokale Einstufungsdatei unlesbar")
+    daten = lokal_lesen(lokal_pfad)
     freigaben = daten.get("freigaben")
     if not isinstance(freigaben, dict):
         freigaben = {}
@@ -300,25 +320,43 @@ def git(repo, *args):
     return aus.stdout.decode("utf-8", errors="replace")
 
 
+def sha_teilen(root, angabe):
+    """`{repo-pfad}@{sha}` → (absoluter Repo-Pfad, SHA); ohne Pfad gilt --root."""
+    if "@" not in angabe:
+        return root, angabe
+    repo, sha = angabe.rsplit("@", 1)
+    return os.path.abspath(os.path.join(root, repo)), sha
+
+
+def datei_gruppen(roh):
+    """`--name-status -z` → je Datei die Liste ihrer Namen (bei Umbenennung/Kopie alter und neuer)."""
+    felder = iter([f.strip("\n") for f in roh.split("\0") if f.strip("\n")])
+    gruppen = []
+    for status in felder:
+        anzahl = 2 if re.match(r"^[RC]\d+$", status) else 1
+        gruppen.append([next(felder) for _ in range(anzahl)])
+    return gruppen
+
+
 def diff_bauen(root, sha_angaben, artefakte=ARTEFAKTE, geheimnisse=GEHEIMNISSE):
     teile = []
     for angabe in sha_angaben:
-        if "@" in angabe:
-            repo, sha = angabe.rsplit("@", 1)
-            repo = repo if os.path.isabs(repo) else os.path.join(root, repo)
-        else:
-            repo, sha = root, angabe
+        repo, sha = sha_teilen(root, angabe)
         if not re.match(r"^[0-9a-fA-F]{4,40}$", sha):
             raise Abbruch(2, "SHA ungueltig: {}".format(sha))
         # -z und core.quotePath=false: Nicht-ASCII-Pfade kommen roh, nicht in Anfuehrungszeichen
-        liste = git(repo, "-c", "core.quotePath=false", "show", "--format=", "--name-only", "-z", sha)
-        dateien = [d.strip("\n") for d in liste.split("\0") if d.strip("\n")]
-        behalten = [d for d in dateien if not ausgeschlossen(d, artefakte) and not geheim(d, geheimnisse)]
+        liste = git(repo, "-c", "core.quotePath=false", "show", "--format=", "--name-status", "-M", "-z", sha)
+        # ein Name ausgeschlossen (auch der alte einer Umbenennung) → ganze Datei raus
+        behalten = [name for namen in datei_gruppen(liste)
+                    if not any(ausgeschlossen(n, artefakte) or geheim(n, geheimnisse) for n in namen)
+                    for name in namen]
         if not behalten:
             continue
         # --literal-pathspecs: `*`, `[` oder `:` im Dateinamen sind kein Suchmuster
+        # --no-textconv: sonst liefert ein Umwandlungs-Filter (z.B. git-crypt) den Klartext
         teile.append(git(repo, "-c", "core.quotePath=false", "--literal-pathspecs", "show",
-                         "--format=commit %h %s", "--patch", sha, "--", *behalten))
+                         "--no-textconv", "--no-ext-diff", "--no-color",
+                         "-M", "--format=commit %h %s", "--patch", sha, "--", *behalten))
     return "\n".join(teile)
 
 
@@ -330,30 +368,46 @@ def lies(pfad):
         raise Abbruch(2, "Datei nicht lesbar: {}".format(os.path.basename(pfad)))
 
 
+def ohne_codebloecke(text):
+    """Inhalt von Codebloecken durch Leerzeichen ersetzt — gleiche Laenge, gleiche Positionen."""
+    zeilen = []
+    im_block = False
+    for zeile in text.split("\n"):
+        grenze = re.match(r"^\s*(```|~~~)", zeile)
+        zeilen.append(" " * len(zeile) if im_block or grenze else zeile)
+        if grenze:
+            im_block = not im_block
+    return "\n".join(zeilen)
+
+
 def plan_schritte(plan, sha_angaben):
     """Nur die `### Schritte` der Phasen, deren `## Progress`-Zeilen eine der SHAs tragen.
 
     Wie die Sub-Agenten in dtb:impl-review (Schritt 4: Schritte-Texte statt ganzem Plan) — haelt den
-    Prompt im Fenster. Ohne Treffer oder ohne diese Gliederung: der ganze Plan.
+    Prompt im Fenster. Fehlt auch nur zu einer SHA die Phase mit Schritten: der ganze Plan, nie still
+    weniger.
     """
-    gesucht = [a.rsplit("@", 1)[-1].lower() for a in sha_angaben]
+    maske = ohne_codebloecke(plan)  # Gliederung suchen, Text aus `plan` an denselben Positionen nehmen
     phasen = set()
-    for zeile in plan.splitlines():
-        m = re.match(r"^- \[[xX]\] (\d+)\.\d+\b.*`([^`]+)`\s*$", zeile)
-        if not m:
-            continue
-        sha = m.group(2).rsplit("@", 1)[-1].lower()
-        if any(sha.startswith(g) or g.startswith(sha) for g in gesucht):
-            phasen.add(m.group(1))
+    for angabe in sha_angaben:
+        gesucht = angabe.rsplit("@", 1)[-1].lower()
+        treffer = set()
+        for m in re.finditer(r"^- \[[xX]\] (\d+)\.\d+\b(.*)$", maske, re.M):
+            for sha in re.findall(r"`(?:[^`]*@)?([0-9a-fA-F]{4,40})`", m.group(2)):
+                if sha.lower().startswith(gesucht) or gesucht.startswith(sha.lower()):
+                    treffer.add(m.group(1))
+        if not treffer:
+            return plan
+        phasen |= treffer
     teile = []
     for nummer in sorted(phasen, key=int):
-        abschnitt = re.search(r"^## Phase " + nummer + r"\b[^\n]*\n(.*?)(?=^## |\Z)", plan, re.M | re.S)
-        if not abschnitt:
-            continue
-        schritte = re.search(r"^### Schritte[^\n]*\n(.*?)(?=^### |\Z)", abschnitt.group(1), re.M | re.S)
-        if schritte:
-            teile.append("Phase {}:\n{}".format(nummer, schritte.group(1).strip()))
-    return "\n\n".join(teile) if teile else plan
+        abschnitt = re.search(r"^## Phase " + nummer + r"\b[^\n]*\n(.*?)(?=^## |\Z)", maske, re.M | re.S)
+        schritte = abschnitt and re.compile(r"^### Schritte[^\n]*\n(.*?)(?=^### |\Z)", re.M | re.S).search(
+            maske, abschnitt.start(1), abschnitt.end(1))
+        if not schritte:
+            return plan
+        teile.append("Phase {}:\n{}".format(nummer, plan[schritte.start(1):schritte.end(1)].strip()))
+    return "\n\n".join(teile)
 
 
 def prompt_impl(praefix, plan, regeln, diff):
@@ -416,8 +470,8 @@ def pi_befehl(arg):
     return [pfad]
 
 
-def starten(befehl):
-    kw = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "stdin": subprocess.DEVNULL}
+def starten(befehl, ordner):
+    kw = {"cwd": ordner, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "stdin": subprocess.DEVNULL}
     if os.name == "nt":
         kw["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
     else:
@@ -428,7 +482,9 @@ def starten(befehl):
 def baum_beenden(proz):
     try:
         if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proz.pid)],
+            # absoluter Pfad: CreateProcess suchte sonst zuerst im geprueften Repo
+            taskkill = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "taskkill.exe")
+            subprocess.run([taskkill, "/T", "/F", "/PID", str(proz.pid)],
                            capture_output=True, timeout=UNTER_ZEITGRENZE_S)
         else:
             os.killpg(proz.pid, signal.SIGKILL)
@@ -444,9 +500,9 @@ def baum_beenden(proz):
         pass
 
 
-def ausfuehren(befehl, zeitgrenze, grund_zeitgrenze):
+def ausfuehren(befehl, ordner, zeitgrenze, grund_zeitgrenze):
     try:
-        proz = starten(befehl)
+        proz = starten(befehl, ordner)
     except OSError:
         raise Abbruch(10, "Pi nicht startbar")
     try:
@@ -457,8 +513,8 @@ def ausfuehren(befehl, zeitgrenze, grund_zeitgrenze):
     return proz.returncode, aus.decode("utf-8", errors="replace"), err.decode("utf-8", errors="replace")
 
 
-def version_pruefen(pi):
-    code, aus, _ = ausfuehren(pi + ["--version"], UNTER_ZEITGRENZE_S, "Zeitgrenze bei pi --version")
+def version_pruefen(pi, ordner):
+    code, aus, _ = ausfuehren(pi + ["--version"], ordner, UNTER_ZEITGRENZE_S, "Zeitgrenze bei pi --version")
     m = re.search(r"(\d+)\.(\d+)", aus)
     if code != 0 or not m:
         raise Abbruch(10, "Pi-Version nicht lesbar")
@@ -466,16 +522,16 @@ def version_pruefen(pi):
         raise Abbruch(10, "Pi zu alt ({}.{}, noetig {}.{})".format(m.group(1), m.group(2), *MIN_VERSION))
 
 
-def anmeldung_pruefen(pi, modell):
-    code, aus, _ = ausfuehren(pi + ["auth", "check", "--model", modell], UNTER_ZEITGRENZE_S,
+def anmeldung_pruefen(pi, ordner, modell):
+    code, aus, _ = ausfuehren(pi + ["auth", "check", "--model", modell], ordner, UNTER_ZEITGRENZE_S,
                               "Zeitgrenze bei pi auth check")
     if code != 0:
         grund = kuerzen(schwaerzen(aus.strip() or "Exit {}".format(code)), 160)
         raise Abbruch(11, "{} nicht bereit ({})".format(modell, grund))
 
 
-def fenster_lesen(pi, cfg):
-    code, aus, _ = ausfuehren(pi + ["--list-models", cfg["modell_id"]], UNTER_ZEITGRENZE_S,
+def fenster_lesen(pi, ordner, cfg):
+    code, aus, _ = ausfuehren(pi + ["--list-models", cfg["modell_id"]], ordner, UNTER_ZEITGRENZE_S,
                               "Zeitgrenze bei pi --list-models")
     if code != 0:
         raise Abbruch(12, "Kontextfenster nicht ermittelbar")
@@ -511,13 +567,14 @@ def antwort_auswerten(code, aus, err, cfg):
     if letzte.get("stopReason") == "length":
         raise Abbruch(14, "Ausgabe-Limit erreicht")
     if letzte.get("stopReason") not in ("stop", None):
-        raise Abbruch(15, "Abbruchgrund {}".format(letzte.get("stopReason")))
+        grund = kuerzen(schwaerzen(str(letzte.get("errorMessage") or "ohne Angabe")), 160)
+        raise Abbruch(15, "Abbruchgrund {}: {}".format(letzte.get("stopReason"), grund))
     teile = [c.get("text", "") for c in letzte.get("content", []) if isinstance(c, dict) and c.get("type") == "text"]
     return "\n".join(teile)
 
 
-# Art am Zeilenanfang, davor erlaubt: Leerraum, Aufzaehlungszeichen, Markdown-Auszeichnung
-ART_MUSTER = re.compile(r"^[\s\-•*`]*(BEFUND|BEDENKEN|EMPFEHLUNG)\b[`*]*\s*(\|.*)$", re.I)
+# Art am Zeilenanfang, davor erlaubt: Leerraum, Aufzaehlungszeichen, Nummer, Tabellenstrich, Markdown-Auszeichnung
+ART_MUSTER = re.compile(r"^[\s\-•*`|]*(?:\d+[.)])?[\s*`|]*(BEFUND|BEDENKEN|EMPFEHLUNG)\b[`*]*\s*(\|.*)$", re.I)
 KEINE_MUSTER = re.compile(r"^[\s\-•*`]*KEINE BEFUNDE\b", re.I)
 
 
@@ -525,6 +582,7 @@ def befunde_lesen(text, arten):
     befunde = []
     gesehen = set()
     keine = False
+    unlesbar = 0  # Zeilen mit bekannter Art, aber fehlenden Feldern — gemeldet, nie still verworfen
     for zeile in text.splitlines():
         if KEINE_MUSTER.match(zeile):
             keine = True
@@ -534,11 +592,15 @@ def befunde_lesen(text, arten):
             continue
         kopf = m.group(1).upper()
         rest = re.sub(r"\*+$", "", m.group(2).rstrip()).rstrip()
+        if zeile.lstrip().startswith("|") and rest.endswith("|"):
+            rest = rest[:-1].rstrip()  # Tabellenzeile: schliessender Strich ist kein Feld
         if rest.count("`") % 2 and rest.endswith("`"):
             rest = rest[:-1]  # ungepaarter Schluss-Backtick (Zeile war ganz umschlossen)
         n = FELDER[kopf]
-        felder = [kopf] + [kuerzen(schwaerzen(f.strip())) for f in rest[1:].split("|", n - 2)]
+        felder = [kopf] + [kuerzen(schwaerzen(f.strip()))
+                           for f in re.split(r"(?<!\|)\|(?!\|)", rest[1:], maxsplit=n - 2)]  # `||` trennt nie
         if len(felder) < n or not all(felder[1:]):
+            unlesbar += 1
             continue
         norm = " | ".join(felder)
         if norm in gesehen:
@@ -547,48 +609,69 @@ def befunde_lesen(text, arten):
         befunde.append(norm)
     if not befunde and not keine:
         raise Abbruch(15, "Antwort ohne lesbare Befundzeile")
-    return befunde[:MAX_BEFUNDE], max(0, len(befunde) - MAX_BEFUNDE)
+    return befunde[:MAX_BEFUNDE], max(0, len(befunde) - MAX_BEFUNDE), unlesbar
+
+
+def reste_entfernen():
+    grenze = time.time() - TEMP_TAGE * 86400
+    temp = tempfile.gettempdir()
+    for name in os.listdir(temp):
+        pfad = os.path.join(temp, name)
+        try:
+            if not name.startswith(TEMP_PRAEFIX) or os.path.getmtime(pfad) >= grenze:
+                continue
+            if os.path.isdir(pfad):
+                shutil.rmtree(pfad, ignore_errors=True)
+            else:
+                os.remove(pfad)
+        except OSError:
+            pass
 
 
 def roh_sichern(inhalt):
-    fd, pfad = tempfile.mkstemp(prefix="dtb-zweit-pruefer-roh-", suffix=".jsonl")
+    reste_entfernen()
+    fd, pfad = tempfile.mkstemp(prefix=TEMP_PRAEFIX + "roh-", suffix=".jsonl")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(inhalt)
     return pfad
 
 
 def pruefen(pi_arg, cfg, prompt, arten):
+    inhalt_pruefen(prompt)
     pi = pi_befehl(pi_arg)
-    version_pruefen(pi)
-    anmeldung_pruefen(pi, cfg["modell"])
-    fenster = fenster_lesen(pi, cfg)
-    daten = prompt.encode("utf-8")
-    if len(daten) / BYTES_JE_TOKEN > fenster * FENSTER_ANTEIL:
-        raise Abbruch(12, "Pruefgegenstand zu gross ({} Bytes, Fenster {} Tokens)".format(len(daten), fenster))
-    fd, prompt_pfad = tempfile.mkstemp(prefix="dtb-zweit-pruefer-", suffix=".md")
+    # Eigener leerer Ordner als Arbeitsverzeichnis aller Pi-Aufrufe: im geprueften Repo stuende der
+    # Projektpfad im System-Prompt, und vertraute Projekte lieferten eigene .pi/SYSTEM.md-Anweisungen
+    ordner = tempfile.mkdtemp(prefix=TEMP_PRAEFIX)
     try:
-        with os.fdopen(fd, "wb") as f:
+        version_pruefen(pi, ordner)
+        anmeldung_pruefen(pi, ordner, cfg["modell"])
+        fenster = fenster_lesen(pi, ordner, cfg)
+        daten = prompt.encode("utf-8")
+        if len(daten) / BYTES_JE_TOKEN > fenster * FENSTER_ANTEIL:
+            raise Abbruch(12, "Pruefgegenstand zu gross ({} Bytes, Fenster {} Tokens)".format(len(daten), fenster))
+        prompt_pfad = os.path.join(ordner, "prompt.md")
+        with open(prompt_pfad, "wb") as f:
             f.write(daten)
         start = time.monotonic()
         aufruf = pi + ["-p", "--mode", "json", "--model", cfg["modell"], "--no-tools", "--no-session",
-                       "--no-skills", "--no-extensions", "--no-context-files", "@" + prompt_pfad]
-        code, aus, err = ausfuehren(aufruf, cfg["zeitgrenze"],
+                       "--no-skills", "--no-extensions", "--no-context-files", "--no-approve", "@" + prompt_pfad]
+        code, aus, err = ausfuehren(aufruf, ordner, cfg["zeitgrenze"],
                                     "Zeitgrenze {} s erreicht".format(cfg["zeitgrenze"]))
         try:
             text = antwort_auswerten(code, aus, err, cfg)
-            befunde, rest = befunde_lesen(text, arten)
+            befunde, rest, unlesbar = befunde_lesen(text, arten)
         except Abbruch as fehler:
-            fehler.grund += " — Rohausgabe: " + roh_sichern(aus + "\n--- stderr ---\n" + err)
+            fehler.grund += " — Rohausgabe im Temp-Ordner: " + os.path.basename(
+                roh_sichern(aus + "\n--- stderr ---\n" + err))  # ohne Pfad: er traegt den Benutzernamen
             raise
         dauer = int(round(time.monotonic() - start))
     finally:
-        try:
-            os.remove(prompt_pfad)
-        except OSError:
-            pass
+        shutil.rmtree(ordner, ignore_errors=True)
     kopf = "{} Befunde · {} · {} s".format(len(befunde), cfg["modell"], dauer)
     if rest:
         kopf += " · {} weitere gekappt".format(rest)
+    if unlesbar:
+        kopf += " · {} unlesbar".format(unlesbar)
     return kopf, befunde
 
 
@@ -605,7 +688,7 @@ def parser_bauen():
     p.add_argument("--root", required=True)
     p.add_argument("--config")
     p.add_argument("--lokal", default=os.path.expanduser("~/.claude/dtb-zweit-pruefer.json"))
-    p.add_argument("--freigeben", action="store_true")
+    p.add_argument("--freigeben", metavar="ANBIETER")  # der im Kontrollpunkt gezeigte Anbieter
     p.add_argument("--plan-datei")
     p.add_argument("--spec-datei")
     p.add_argument("--lessons-datei")
@@ -632,6 +715,9 @@ def main(argv=None):
             if cfg is None:
                 print("CODE 0 aus")
                 return 0
+            if args.freigeben and args.freigeben != cfg["anbieter"]:
+                raise Abbruch(2, "Freigabe passt nicht: gezeigt {}, Config nennt {}".format(
+                    args.freigeben, cfg["anbieter"]))
             stufe = einstufen(cfg, root, args.lokal)
             if args.freigeben and stufe == "extern-offen":
                 freigeben(cfg, root, args.lokal)
@@ -648,6 +734,10 @@ def main(argv=None):
         if args.modus == "impl":
             if not args.sha:
                 raise Abbruch(2, "Aufruffehler: mindestens ein --sha noetig")
+            for repo in dict.fromkeys(sha_teilen(root, a)[0] for a in args.sha):
+                if einstufen(cfg, repo, args.lokal) == "extern-offen":  # Freigabe je Repo, nicht nur --root
+                    raise Abbruch(2, "keine Freigabe fuer {} im Repo {}".format(
+                        cfg["anbieter"], os.path.basename(repo)))
             diff = diff_bauen(root, args.sha)
             if not diff.strip():
                 raise Abbruch(2, "kein pruefbarer Diff (nur Artefakte oder Geheimnisse)")

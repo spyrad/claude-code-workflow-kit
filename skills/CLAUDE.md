@@ -483,7 +483,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F53 | `workflow-checkpoint` `#### Kontrollpunkt` — „mitnehmen?" je Root mit fremden Aenderungen (I) | Optionsfrage | Mensch | — | Absicht ueber fremde Arbeit, legt den Commit-Umfang fest |
 | F54 | `commit-and-push` Schritt 6 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
 | F55 | `commit-and-push` Schritt 6 — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
-| F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Projekt | Knopf | Mensch | — | Code und Plan verlassen das Haus; Default extern, nie aus dem Repo |
+| F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Repo | Knopf | Mensch | — | Code, Plan, Spec und Lektionen verlassen das Haus; Default extern, nie aus dem Repo |
 
 **Summen:** Code 20 · Modell 6 · Mensch 30
 

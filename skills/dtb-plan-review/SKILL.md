@@ -175,6 +175,10 @@ das antwortende Modell und meldet genau eine Zeile `CODE {n} {kurzgrund}`, bei C
 Zeilen `BEDENKEN | …` und `EMPFEHLUNG | …`. Er ist keine Rolle: kein Verdikt, keine Runde, kein
 Platz in der Rollen-Tabelle.
 
+Fehlt `features/{slug}/spec.md` → 1.–3. entfallen, niemand wird nach einer Freigabe gefragt (der
+Zweit-Pruefer prueft den Plan gegen die Spec); im Kopfblock steht die Ausfall-Zeile (3d) mit
+Kurzgrund `keine Spec vorhanden`.
+
 1. **Einstufung** (`zweit-pruefer.py einstufung`) — eigener Bash-Block (eigene Shell, die
    Aufloesung wiederholt sich in jedem Block mit Absicht):
 
@@ -192,17 +196,19 @@ Platz in der Rollen-Tabelle.
    - `CODE 0 intern {modell}` oder `CODE 0 extern-freigegeben {modell}` → Einstufung merken
      (`intern` bzw. `extern`), Start im Dispatch (3.)
    - `CODE 0 extern-offen {modell}` → **Kontrollpunkt** (2.)
-   - `CODE 0 aus` → wie Schalter aus: still ohne Zweit-Pruefer weiter
+   - `CODE 0 aus` trotz Schalter an → kein Start; Ausfall-Zeile (3d) mit Kurzgrund
+     `Config vom Programm als aus gelesen`
    - jede andere Ausgabe (Code ≠ 0, `PYTHON-FEHLT`, `PROGRAMM-FEHLT`, keine lesbare `CODE`-Zeile,
      auch eine Ablehnung des Aufrufs) → kein Start; im Kopfblock erscheint die Ausfall-Zeile (3d)
-   - Fehlt `features/{slug}/spec.md` → kein Start (der Zweit-Pruefer prueft den Plan gegen die
-     Spec), Ausfall-Zeile mit Kurzgrund `keine Spec vorhanden`
-2. **Kontrollpunkt (nur bei `extern-offen`, einmal je Projekt)** — als Knopf
+2. **Kontrollpunkt (nur bei `extern-offen`, einmal je Repo)** — als Knopf
    (`AskUserQuestion`), ohne Vorschlag, die Entscheidung liegt beim Menschen:
-   „Plan und Spec gehen an {anbieter} (extern). Freigeben? (ja / nein)" — Optionen
+   „Code, Plan, Spec und Lektionen dieses Projekts gehen an {anbieter} (extern) — auch bei kuenftigen
+   Laeufen von impl-review und plan-review. Unter Windows ist dein Benutzername im Temp-Pfad sichtbar.
+   Freigeben? (ja / nein)" — Optionen
    **ja — fuer dieses Projekt freigeben** · **nein — ohne Zweit-Pruefer**.
-   - **ja** → derselbe Bash-Block wie in 1., letzte Zeile mit `--freigeben`
-     (`"$PY" -I "$PROG" einstufung --root . --freigeben`). Die Freigabe landet in der lokalen,
+   - **ja** → derselbe Bash-Block wie in 1., letzte Zeile mit `--freigeben` und dem
+     gezeigten Anbieter (`"$PY" -I "$PROG" einstufung --root . --freigeben '{anbieter}'`) — nennt die
+     Config inzwischen einen anderen, wird nichts freigegeben. Die Freigabe landet in der lokalen,
      unversionierten Datei `~/.claude/dtb-zweit-pruefer.json`, nie im Repo. Ausgabe
      `CODE 0 extern-freigegeben {modell}` → Start im Dispatch; jede andere → wie die letzte
      Ausgabe-Zeile in 1.
@@ -220,9 +226,12 @@ Platz in der Rollen-Tabelle.
    PROG="$HOME/.claude/skills/dtb-impl-review/zweit-pruefer.py"
    [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-impl-review/zweit-pruefer.py"; }
    [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-   "$PY" -I "$PROG" plan --root . --plan-datei "{config.paths.workflows}/features/{slug}/plan.md" --spec-datei "{config.paths.workflows}/features/{slug}/spec.md" --lessons-datei "{config.paths.rules}/lessons.md"
+   "$PY" -I "$PROG" plan --root . --plan-datei '{config.paths.workflows}/features/{slug}/plan.md' --spec-datei '{config.paths.workflows}/features/{slug}/spec.md' --lessons-datei '{config.paths.rules}/lessons.md'
    ```
 
+   Werte aus der Config immer in **einfachen** Anfuehrungszeichen einsetzen (sonst fuehrte die Shell
+   `$(…)` daraus aus); enthaelt ein Wert selbst ein `'` → kein Start, Ausfall-Zeile mit Kurzgrund
+   `Pfad mit Anfuehrungszeichen`.
    Lektionen wie in Schritt 2b (Fallback `dtb-project/project-rules/lessons.md`); fehlt die
    Datei, laeuft das Programm ohne Lektionen.
 
@@ -352,7 +361,8 @@ markierten Vorlagenzeilen im Output-Format:
   Rollen, nach der festen Regel in Schritt 4.
 - **Kopfzeile** im Kopfblock:
   `🌐 Zweit-Pruefer: {anbieter/modell} ({intern|extern}) · {N} Bedenken · {K} Empfehlungen · {M} nur dort`
-  (M = Empfehlungen mit Herkunft nur `({Modell})`).
+  (M = Empfehlungen mit Herkunft nur `({Modell})`); nennt die `CODE`-Zeile `{X} weitere gekappt`
+  oder `{U} unlesbar`, haengt beides unveraendert dahinter.
 - **Ausfall:** Jeder Code ≠ 0 und jede Bash-Rueckgabe ohne lesbare `CODE`-Zeile (auch eine
   Ablehnung des Aufrufs, z.B. durch den Auto-Modus) erzeugt genau eine Zeile
   `⚠ Zweit-Pruefer ohne Ergebnis: {kurzgrund}` — Kurzgrund woertlich aus der `CODE`-Zeile bzw.
@@ -406,7 +416,8 @@ Abhaengig vom Gesamt-Verdikt:
   `→ Verdikt {REVISE|RETHINK}: direkt in die Finding-Runde` und es geht sofort weiter: die
   Empfehlungen einzeln vorschlagen, der Mensch nimmt je Empfehlung an, aendert ab oder lehnt
   ab. **Die Finding-Entscheidungen selbst bleiben einzeln beim Menschen** (sie legen Scope fest);
-  Ablehnen oder Vertagen ist jederzeit moeglich und fuehrt in Schritt 6 zu „Findings offen".
+  Ablehnen oder Vertagen ist jederzeit moeglich und fuehrt in Schritt 6 zu „Findings offen"
+  (bei Schalter an ausgenommen: Empfehlungen mit Herkunft nur `({Modell})`, siehe 3d).
 - **SOUND → Frage bleibt:** „Moechtest du Anpassungen am Implementierungsplan vornehmen?
   (Ja/Nein)" — ohne WARN ist sie eine echte Wahl.
 
@@ -444,6 +455,8 @@ Vertagung oder Ablehnung ergeben `Entwurf (… Findings offen)`. Grund (asymmetr
 `Reviewed` schaltet in `dtb:workflow-next` „Start ausstehend" frei — ein zu frueh gesetztes
 `Reviewed` schickt jemanden mit bekannten, unbehobenen Schwaechen in die Umsetzung; der
 umgekehrte Fehler kostet nur einen weiteren, billigen Review-Lauf.
+Bei Schalter an zaehlen abgelehnte oder vertagte Empfehlungen mit Herkunft nur `({Modell})` nicht als
+offene Findings (3d) — die Matrix selbst bleibt unveraendert.
 
 ### 6.2 Zielzeile finden und schreiben (Randfaelle)
 

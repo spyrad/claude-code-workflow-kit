@@ -79,6 +79,12 @@ und NICHT weiterarbeiten, bis der Nutzer die Escape-Hatch bestaetigt:
 
 Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (kein Review ohne Plan).
 
+### 1d. Offene Triage zuerst (Resume)
+
+Existiert `features/{slug}/review.md` mit Zeilen `^Decision: PENDING` → zuerst die **Weiter-Triage**
+dieser Findings anbieten (Schritt 9), bevor ein frisches Review laeuft — und damit vor jedem Versand
+an den Zweit-Pruefer (Schritt 3b). Der gespeicherte Stand ersetzt den frueheren Chat-Marker-Resume.
+
 ## Schritt 2: Scope-Aufloesung + Diff-Scope aus Progress-SHAs
 
 Der Review-Gegenstand wird **exakt aus den Commit-SHAs** der `## Progress`-Sektion bestimmt —
@@ -156,23 +162,33 @@ PROG="$HOME/.claude/skills/dtb-impl-review/zweit-pruefer.py"
 ```
 
 Reihenfolge wie bei `dtb:commit-and-push`: zuerst die installierte Kopie, die Fassung unter
-`skills/` nur als Rueckfall im Kit-Repo selbst. Auswertung der Ausgabe:
+`skills/` nur als Rueckfall im Kit-Repo selbst.
+
+**Mehrere Repos:** Die Freigabe gilt je Repo. Stammen SHAs aus Schritt 2 aus weiteren Repos, denselben
+Block je weiterem Repo einmal ausfuehren, letzte Zeile mit
+`einstufung --root '{repo.path}' --config workflow.config.yaml`; auch `--freigeben` (2.) dann mit
+diesen beiden Angaben. Ohne Freigabe fuer jedes beteiligte Repo startet der Zweit-Pruefer nicht.
+Auswertung der Ausgabe:
 
 - `CODE 0 intern {modell}` oder `CODE 0 extern-freigegeben {modell}` → Einstufung merken
   (`intern` bzw. `extern`), weiter mit 3.
 - `CODE 0 extern-offen {modell}` → **Kontrollpunkt** (2.).
-- `CODE 0 aus` → wie Schalter aus: still weiter mit Schritt 4.
+- `CODE 0 aus` trotz Schalter an → kein Start; in Schritt 7 die Ausfall-Zeile mit dem Kurzgrund
+  `Config vom Programm als aus gelesen`.
 - jede andere Ausgabe (Code ≠ 0, `PYTHON-FEHLT`, `PROGRAMM-FEHLT`, keine lesbare `CODE`-Zeile,
   auch eine Ablehnung des Aufrufs) → kein Start; in Schritt 7 erscheint die Ausfall-Zeile mit dem
   Kurzgrund bzw. dem Ausgabewort.
 
-**2. Kontrollpunkt (nur bei `extern-offen`, einmal je Projekt)** — als Knopf
+**2. Kontrollpunkt (nur bei `extern-offen`, einmal je Repo, bei mehreren mit dem Repo-Namen)** — als Knopf
 (`AskUserQuestion`), ohne Vorschlag, die Entscheidung liegt beim Menschen:
-„Code und Plan gehen an {anbieter} (extern). Freigeben? (ja / nein)" — Optionen
+„Code, Plan, Spec und Lektionen dieses Projekts gehen an {anbieter} (extern) — auch bei kuenftigen
+Laeufen von impl-review und plan-review. Unter Windows ist dein Benutzername im Temp-Pfad sichtbar.
+Freigeben? (ja / nein)" — Optionen
 **ja — fuer dieses Projekt freigeben** · **nein — ohne Zweit-Pruefer**.
 
-- **ja** → derselbe Bash-Block wie in 1., letzte Zeile mit `--freigeben`
-  (`"$PY" -I "$PROG" einstufung --root . --freigeben`). Die Freigabe landet in der lokalen,
+- **ja** → derselbe Bash-Block wie in 1., letzte Zeile mit `--freigeben` und dem
+  gezeigten Anbieter (`"$PY" -I "$PROG" einstufung --root . --freigeben '{anbieter}'`) — nennt die
+  Config inzwischen einen anderen, wird nichts freigegeben. Die Freigabe landet in der lokalen,
   unversionierten Datei `~/.claude/dtb-zweit-pruefer.json`, nie im Repo. Ausgabe
   `CODE 0 extern-freigegeben {modell}` → weiter mit 3; jede andere → wie die letzte Zeile in 1.
 - **nein** → genau eine Zeile `→ Zweit-Pruefer nicht gestartet (keine Freigabe)`, weiter mit
@@ -188,9 +204,12 @@ PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; 
 PROG="$HOME/.claude/skills/dtb-impl-review/zweit-pruefer.py"
 [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-impl-review/zweit-pruefer.py"; }
 [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-"$PY" -I "$PROG" impl --root . --plan-datei "{config.paths.workflows}/features/{slug}/plan.md" --lessons-datei "{config.paths.rules}/lessons.md" --sha "{repo.path}@{sha}" …
+"$PY" -I "$PROG" impl --root . --plan-datei '{config.paths.workflows}/features/{slug}/plan.md' --lessons-datei '{config.paths.rules}/lessons.md' --sha '{repo.path}@{sha}' …
 ```
 
+- Werte aus der Config immer in **einfachen** Anfuehrungszeichen einsetzen (sonst fuehrte die Shell
+  `$(…)` daraus aus); enthaelt ein Wert selbst ein `'` → kein Start, Ausfall-Zeile mit Kurzgrund
+  `Pfad mit Anfuehrungszeichen`.
 - `--sha` je SHA aus Schritt 2 einmal, mit dem Pfad des Repos aus `config.repos` (bei `phase N`
   nur die SHAs dieser Phase). Lektionen wie in Schritt 3 (Fallback
   `dtb-project/project-rules/lessons.md`); fehlt die Datei, laeuft das Programm ohne Lektionen.
@@ -375,13 +394,15 @@ markierten Vorlagenzeilen unten:
   Claude-Findings und tragen die ersten IDs. Der Claude-Cap 10 bleibt unveraendert.
 - **Kopfzeile** unter `Gesamt-Verdikt`:
   `**Zweit-Pruefer:** {anbieter/modell} ({intern|extern}) · {N} Befunde · {M} nur dort`
-  (N = Befundzeilen, M = Findings mit `nur {Modell}`).
+  (N = Befundzeilen, M = Findings mit `nur {Modell}`); nennt die `CODE`-Zeile `{K} weitere gekappt`
+  oder `{U} unlesbar`, haengt beides unveraendert dahinter.
 - **Ausfall:** Jeder Code ≠ 0 und jede Bash-Rueckgabe ohne lesbare `CODE`-Zeile (auch eine
   Ablehnung des Aufrufs, z.B. durch den Auto-Modus) erzeugt genau eine Zeile
   `⚠ Zweit-Pruefer ohne Ergebnis: {kurzgrund}` — Kurzgrund woertlich aus der `CODE`-Zeile bzw.
   das Ausgabewort oder der Ablehnungsgrund; kein Verzweigen nach Code. Steht die Einstufung
   fest, steht davor die Kopfzeile mit `ohne Ergebnis` statt der Zahlen (das Ziel bleibt sichtbar).
-  Bei Code 12 zusaetzlich `→ kleiner pruefen: /dtb:impl-review {slug} phase N`. Das Claude-Review
+  Bei Code 12 und 14 zusaetzlich `→ kleiner pruefen: /dtb:impl-review {slug} phase N` — nur wenn
+  dieser Lauf ohne `phase N` gestartet war. Das Claude-Review
   laeuft in jedem Fall vollstaendig; ohne Ergebnis gibt es keinen Abgleich, die Findings tragen
   dann keine Marke.
 - **Nein im Kontrollpunkt** (Schritt 3b) → statt der Kopfzeile die Zeile von dort.
@@ -407,7 +428,7 @@ markierten Vorlagenzeilen unten:
 
 {nur bei Schalter an: zuerst die fremden Findings, Severity vor Impact, Cap 5}
 
-**F1 · [S:{Hoch|Mittel|Niedrig} × I:{Hoch|Mittel|Niedrig}] · {Achse} · {Herkunft}{nur bei Schalter an: · Zweit-Pruefer: {beide|nur Claude|nur {Modell}|nicht verortbar}}**
+**F1 · [S:{Hoch|Mittel|Niedrig} × I:{Hoch|Mittel|Niedrig}] · {Achse} · {Herkunft}{nur bei Schalter an und mit Ergebnis: · Zweit-Pruefer: {beide|nur Claude|nur {Modell}|nicht verortbar}}**
 {Datei}:{Zeile} — {Beobachtung}
 → Fix: {konkreter Vorschlag} {— Tradeoff/Empfehlung nur bei zwei Optionen}
 
@@ -421,6 +442,8 @@ markierten Vorlagenzeilen unten:
 ## Schritt 8: review.md-Persistenz + PENDING-Schutz
 
 **0 Findings** → **keine Datei** schreiben, nur das Konsolen-Verdikt (APPROVED) zeigen. Fertig.
+Bei Schalter an stehen die Zweit-Pruefer-Zeilen aus Schritt 7 (Kopf-, Ausfall- bzw.
+Kontrollpunkt-Zeile) auch hier — wohin gesendet wurde, bleibt in jedem Lauf sichtbar.
 Bei Schalter an zaehlen Claude- und fremde Findings zusammen: eine Datei entsteht, sobald eines
 vorliegt.
 
@@ -432,7 +455,7 @@ vorliegt.
 # Review-Snapshot: {slug}
 Scope: {Dateiliste-Kurzform} · Geprueft bis: `{SHA}` · Datum: YYYY-MM-DD
 Gesamt-Verdikt: {…}
-{nur bei Schalter an: Zweit-Pruefer: {anbieter/modell} ({intern|extern}) · {N} Befunde · {M} nur dort — bzw. die Ausfall- oder Kontrollpunkt-Zeile aus Schritt 7}
+{nur bei Schalter an: dieselben Zweit-Pruefer-Zeilen wie im Report (Schritt 7): Kopfzeile, bei Ausfall zusaetzlich die Ausfall-Zeile, nach „nein" nur die Kontrollpunkt-Zeile}
 
 ## Verdikt-Achsen
 
@@ -444,12 +467,12 @@ Gesamt-Verdikt: {…}
 ### F1 — {Achse} — [S:… × I:…]
 {Datei}:{Zeile} — {Beobachtung}
 Fix: {Vorschlag}
-{nur bei Schalter an: Zweit-Pruefer: {beide|nur Claude|nur {Modell}|nicht verortbar}}
+{nur bei Schalter an und mit Ergebnis: Zweit-Pruefer: {beide|nur Claude|nur {Modell}|nicht verortbar}}
 Decision: PENDING
 ```
 
 Jedes Finding traegt `Decision: PENDING` (spaeter `FIXED` / `SKIPPED` / `LESSON` durch die Triage).
-Bei Schalter an traegt jedes Finding zusaetzlich seine Zeile `Zweit-Pruefer:` — so ueberlebt die
+Bei Schalter an und mit Ergebnis traegt jedes Finding zusaetzlich seine Zeile `Zweit-Pruefer:` — so ueberlebt die
 Marke den Snapshot und eine Triage in neuer Session.
 
 **Ueberschreib-Schutz:** Existiert `review.md` bereits mit `Decision: PENDING`-Eintraegen →
@@ -459,9 +482,7 @@ Marke den Snapshot und eine Triage in neuer Session.
   Triage-Stand. Ueberschreiben / Erst Triage fortsetzen / Abbrechen?
 ```
 
-**Resume:** Wird der Skill aufgerufen und `review.md` existiert mit offenen PENDING-Findings,
-biete zuerst die **Weiter-Triage** dieser Findings an (Schritt 9), bevor ein frisches Review
-laeuft — der gespeicherte Stand ersetzt den frueheren Chat-Marker-Resume.
+**Resume:** steht in Schritt 1d (vor Review und Versand).
 
 ## Schritt 9: Triage-Loop + Lektion-Anschluss
 
@@ -498,9 +519,20 @@ vorbelegt — dann EINE `AskUserQuestion`:
  …
 ```
 
-- **Alle uebernehmen (Vorschlag)** → jeden Fix anwenden, je Finding `Decision: FIXED`
+Bei Schalter an stehen fremde Findings (Marke `nur {Modell}` oder `nicht verortbar`, auch beim
+Resume aus dem Snapshot) in derselben Liste als eigene Gruppe **am Ende**, vorbelegt auf **Skip**,
+die Marke in der Zeile — nie automatisch uebernommen:
+
+```
+Nur vom Zweit-Pruefer — ohne Zutun Skip:
+ 7. F{n} [S:{…}] [{nur {Modell} | nicht verortbar}] {Befund}
+        → {Fix}
+```
+
+- **Alle uebernehmen (Vorschlag)** → jeden Fix anwenden, je Finding `Decision: FIXED`; die
+  Zweit-Pruefer-Gruppe bleibt dabei auf `SKIPPED`
 - **Nummern streichen** → danach Freitext, z.B. `3, 7` (gestrichen = `SKIPPED`) oder `7 Lektion`
-  (→ wie Option 4 oben); die uebrigen wie „Alle uebernehmen"
+  (→ wie Option 4 oben); `7 Fix` nimmt ein fremdes Finding dazu; die uebrigen wie „Alle uebernehmen"
 - **Einzeln durchgehen** → Durchgang 1 fuer jedes Sammel-Finding
 
 **Nie ohne sichtbare Liste:** kein Fix wird angewendet, der nicht vorher in Durchgang 1 als
