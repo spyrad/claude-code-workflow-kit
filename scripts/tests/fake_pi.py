@@ -3,8 +3,9 @@
 Gesteuert ueber Umgebungsvariablen:
   FAKE_PI_VERSION   Ausgabe von --version (Default 1.10.0)
   FAKE_PI_AUTH      Exit-Code von `auth check` (Default 0)
+  FAKE_PI_AUTH_TEXT Ausgabe von `auth check` statt ready/not_ready
   FAKE_PI_CONTEXT   Spalte context in --list-models (Default 49.2K; "fehlt" = keine Zeile)
-  FAKE_PI_MODUS     ok | length | fremd | leer | schlaf (Default ok)
+  FAKE_PI_MODUS     ok | ok-exit1 | length | fremd | fremd-length | leer | schlaf (Default ok)
   FAKE_PI_TEXT      Antworttext im Modus ok
   FAKE_PI_PROTOKOLL Datei: erhaltene Argumente, Prompt-Pfad und Prompt-Inhalt als JSON
   FAKE_PI_KIND      Datei: PID des Kindprozesses im Modus schlaf
@@ -31,7 +32,7 @@ def main(args):
         return 0
     if args[:2] == ["auth", "check"]:
         code = int(os.environ.get("FAKE_PI_AUTH", "0"))
-        print({0: "ready", 1: "not_ready"}.get(code, "invalid"))
+        print(os.environ.get("FAKE_PI_AUTH_TEXT") or {0: "ready", 1: "not_ready"}.get(code, "invalid"))
         return code
     if args[:1] == ["--list-models"]:
         print("provider  model         context  max-out  thinking  images")
@@ -53,6 +54,12 @@ def main(args):
             print(turn_end(ANBIETER, MODELL, "stop", os.environ.get("FAKE_PI_TEXT", "KEINE BEFUNDE")))
         elif modus == "length":
             print(turn_end(ANBIETER, MODELL, "length", ""))
+        elif modus == "ok-exit1":
+            print(turn_end(ANBIETER, MODELL, "stop", "KEINE BEFUNDE"))
+            sys.stderr.write("Absturz nach der Antwort\n")
+            return 1
+        elif modus == "fremd-length":
+            print(turn_end("anderer", "fremd-modell", "length", ""))
         elif modus == "fremd":
             print(turn_end("anderer", "fremd-modell", "stop", "KEINE BEFUNDE"))
         elif modus == "leer":

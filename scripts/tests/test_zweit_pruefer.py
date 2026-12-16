@@ -48,6 +48,7 @@ LESSONS = """# Lektionen
 | 3 | 2026-01-01 | c | p | Regel alle mit \\| Pipe | alle |
 | 4 | 2026-01-01 | c | p | Regel plan | plan-review |
 | 5 | 2026-01-01 | c | p | Regel fremd | worker |
+| 6 | 2026-01-01 | c | p mit | Pipe | Regel sieben Zellen | alle |
 """
 
 
@@ -97,19 +98,19 @@ class Basis(unittest.TestCase):
         with open(self.lokal, "w", encoding="utf-8") as f:
             json.dump({"intern_anbieter": ["probe"]}, f)
 
-    def lauf(self, *args, **env):
+    def lauf(self, *args, pi=PI, cwd=None, **env):
         e = dict(self.env)
         e.update(env)
-        aus = subprocess.run(
-            [sys.executable, "-I", "-B", PROG] + list(args) + ["--root", self.root, "--lokal", self.lokal,
-                                                                 "--pi-befehl", PI],
-            capture_output=True, env=e, timeout=120)
+        befehl = [sys.executable, "-I", "-B", PROG] + list(args) + ["--root", self.root, "--lokal", self.lokal]
+        if pi is not None:
+            befehl += ["--pi-befehl", pi]
+        aus = subprocess.run(befehl, capture_output=True, env=e, cwd=cwd, timeout=120)
         return aus.returncode, aus.stdout.decode("utf-8").splitlines()
 
-    def plan_lauf(self, **env):
+    def plan_lauf(self, pi=PI, cwd=None, **env):
         return self.lauf("plan", "--plan-datei", os.path.join(self.root, "plan.md"),
                          "--spec-datei", os.path.join(self.root, "spec.md"),
-                         "--lessons-datei", os.path.join(self.root, "lessons.md"), **env)
+                         "--lessons-datei", os.path.join(self.root, "lessons.md"), pi=pi, cwd=cwd, **env)
 
     def protokoll_lesen(self):
         with open(self.protokoll, encoding="utf-8") as f:
@@ -150,6 +151,25 @@ class Einstufung(Basis):
         with open(self.lokal, encoding="utf-8") as f:
             self.assertEqual(list(json.load(f)["freigaben"].values()), ["probe"])
 
+    def test_explizite_config_fehlt(self):
+        # Impl-Review 2026-12-15 (F18): nur der Standardpfad darf fehlen
+        self.assertEqual(self.lauf("einstufung", "--config", os.path.join(self.root, "gibt-es-nicht.yaml")),
+                         (2, ["CODE 2 Config nicht lesbar: gibt-es-nicht.yaml"]))
+
+    def test_standard_config_fehlt_aus(self):
+        os.remove(os.path.join(self.root, "workflow.config.yaml"))
+        self.assertEqual(self.lauf("einstufung"), (0, ["CODE 0 aus"]))
+
+    def test_freigeben_kaputte_datei_bleibt(self):
+        # Impl-Review 2026-12-15 (F8): kaputte lokale Datei wird nicht ueberschrieben
+        os.makedirs(os.path.dirname(self.lokal), exist_ok=True)
+        with open(self.lokal, "w", encoding="utf-8") as f:
+            f.write('{"intern_anbieter": ["probe",')
+        self.assertEqual(self.lauf("einstufung", "--freigeben"),
+                         (2, ["CODE 2 lokale Einstufungsdatei unlesbar"]))
+        with open(self.lokal, encoding="utf-8") as f:
+            self.assertEqual(f.read(), '{"intern_anbieter": ["probe",')
+
 
 class Plan(Basis):
     def setUp(self):
@@ -185,7 +205,7 @@ class Plan(Basis):
         self.assertTrue(p["prompt"].startswith("/no_think\n"))
         self.assertIn("Ziel: zählen", p["prompt"])
         regeln = [z for z in p["prompt"].splitlines() if z.startswith("- Regel")]
-        self.assertEqual(regeln, ["- Regel alle mit | Pipe", "- Regel plan"])
+        self.assertEqual(regeln, ["- Regel alle mit | Pipe", "- Regel plan", "- Regel sieben Zellen"])
         self.assertFalse(os.path.exists(p["prompt_pfad"]))
 
     def test_wert_in_anfuehrungszeichen_mit_kommentar(self):
@@ -200,13 +220,45 @@ class Plan(Basis):
         text = "\n".join([
             "BEDENKEN | Schritt 1.1 | mittel | Fix: `range(1, n + 1)`",
             "`EMPFEHLUNG | Schritt 1.2 | Grenze n = 0 testen`",
+            "`EMPFEHLUNG` | Schritt 1.3 | `range(n)` pruefen`",
         ])
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], [
             "BEDENKEN | Schritt 1.1 | mittel | Fix: `range(1, n + 1)`",
             "EMPFEHLUNG | Schritt 1.2 | Grenze n = 0 testen",
+            "EMPFEHLUNG | Schritt 1.3 | `range(n)` pruefen",
         ])
+
+    def test_feldzahl_je_art(self):
+        # Impl-Review 2026-12-15 (F7): ein `|` im letzten Feld bleibt drin, zu kurze Zeilen fallen weg
+        text = "\n".join([
+            "EMPFEHLUNG | Schritt 1.1 | a | b",
+            "BEDENKEN | Schritt 1.1 | hoch",
+            "EMPFEHLUNG | Schritt 1.2 |",
+        ])
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["EMPFEHLUNG | Schritt 1.1 | a | b"])
+
+    def test_nur_zu_kurze_zeilen_unlesbar(self):
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT="BEDENKEN | Schritt 1.1 | hoch")
+        self.assertEqual(code, 15)
+        self.assertRegex(zeilen[0], r"^CODE 15 Antwort ohne lesbare Befundzeile — ")
+
+    def test_interner_fehler_mit_code_zeile(self):
+        # Impl-Review 2026-12-15 (F5): unerwartete Ausnahme → CODE 15 statt Traceback
+        with open(os.path.join(self.root, "lessons.md"), "wb") as f:
+            f.write(b"| 1 | x | y | z | Regel \xff | alle |\n")
+        self.assertEqual(self.plan_lauf(), (15, ["CODE 15 interner Fehler: UnicodeDecodeError"]))
+
+    def test_pi_nicht_aus_arbeitsverzeichnis(self):
+        # Impl-Review 2026-12-15 (F2): ein pi im geprueften Repo zaehlt nicht
+        for name in ("pi", "pi.cmd", "pi.bat", "pi.exe"):
+            pfad = self.schreibe(name, "@echo off\necho 1.10.0\n")
+            os.chmod(pfad, 0o755)
+        self.assertEqual(self.plan_lauf(pi=None, cwd=self.root, PATH=os.path.dirname(sys.executable)),
+                         (10, ["CODE 10 Pi nicht gefunden"]))
 
     def test_keine_befunde(self):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT="KEINE BEFUNDE")
@@ -215,16 +267,14 @@ class Plan(Basis):
         self.assertRegex(zeilen[0], r"^CODE 0 0 Befunde · ")
 
     def test_10_nicht_startbar(self):
-        code, zeilen = self.lauf("plan", "--plan-datei", "x", "--lessons-datei", "y")
-        self.assertEqual(code, 2)  # Aufruffehler vor dem Start: Datei fehlt
-        e = dict(self.env)
-        aus = subprocess.run([sys.executable, "-I", "-B", PROG, "plan", "--root", self.root, "--lokal", self.lokal,
-                              "--plan-datei", os.path.join(self.root, "plan.md"),
-                              "--spec-datei", os.path.join(self.root, "spec.md"),
-                              "--lessons-datei", os.path.join(self.root, "lessons.md"),
-                              "--pi-befehl", json.dumps([os.path.join(self.root, "gibt-es-nicht")])],
-                             capture_output=True, env=e, timeout=60)
-        self.assertEqual(aus.stdout.decode("utf-8").splitlines(), ["CODE 10 Pi nicht startbar"])
+        self.assertEqual(self.plan_lauf(pi=json.dumps([os.path.join(self.root, "gibt-es-nicht")])),
+                         (10, ["CODE 10 Pi nicht startbar"]))
+
+    def test_2_plan_datei_fehlt(self):
+        self.assertEqual(self.lauf("plan", "--plan-datei", os.path.join(self.root, "fehlt.md"),
+                                   "--spec-datei", os.path.join(self.root, "spec.md"),
+                                   "--lessons-datei", os.path.join(self.root, "lessons.md")),
+                         (2, ["CODE 2 Datei nicht lesbar: fehlt.md"]))
 
     def test_10_zu_alt(self):
         self.assertEqual(self.plan_lauf(FAKE_PI_VERSION="1.9.3"), (10, ["CODE 10 Pi zu alt (1.9, noetig 1.10)"]))
@@ -232,6 +282,12 @@ class Plan(Basis):
     def test_11_nicht_angemeldet(self):
         self.assertEqual(self.plan_lauf(FAKE_PI_AUTH="1"),
                          (11, ["CODE 11 probe/probe-modell nicht bereit (not_ready)"]))
+
+    def test_11_grund_einzeilig_geschwaerzt(self):
+        # Impl-Review 2026-12-15 (F9)
+        code, zeilen = self.plan_lauf(FAKE_PI_AUTH="1", FAKE_PI_AUTH_TEXT="not_ready\nsiehe https://login.example.ch/x")
+        self.assertEqual((code, zeilen),
+                         (11, ["CODE 11 probe/probe-modell nicht bereit (not_ready siehe [url])"]))
 
     def test_12_zu_gross(self):
         self.schreibe("plan.md", "y" * 5000)
@@ -271,6 +327,25 @@ class Plan(Basis):
         self.assertRegex(zeilen[0], r"^CODE 15 keine Antwort \(Exit 1\): boom bei \[url\] auf \[ip\] — Rohausgabe: ")
         self.assertNotIn("example.ch", zeilen[0])
 
+    def test_15_exit_trotz_antwort(self):
+        # Impl-Review 2026-12-15 (F3): Werkzeug-Exit != 0 trotz lesbarer Antwort
+        code, zeilen = self.plan_lauf(FAKE_PI_MODUS="ok-exit1")
+        self.assertEqual(code, 15)
+        self.assertRegex(zeilen[0], r"^CODE 15 Werkzeug-Exit 1: Absturz nach der Antwort — Rohausgabe: ")
+
+    def test_16_vor_14(self):
+        # Impl-Review 2026-12-15 (F17): fremdes Modell im Ausgabe-Limit ist eine Modell-Abweichung
+        code, zeilen = self.plan_lauf(FAKE_PI_MODUS="fremd-length")
+        self.assertEqual(code, 16)
+        self.assertRegex(zeilen[0], r"^CODE 16 Modell-Abweichung: geantwortet hat anderer/fremd-modell — ")
+
+    def test_schwaerzen_laesst_dateinamen(self):
+        # Impl-Review 2026-12-15 (F16): Dateinamen mit Host-Endung bleiben verortbar
+        text = "BEDENKEN | settings.local.json:3 | mittel | ruft intern.example.ch. und api.example.com:8443 auf"
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["BEDENKEN | settings.local.json:3 | mittel | ruft [host]. und [host] auf"])
+
     def test_16_modell_abweichung(self):
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="fremd")
         self.assertEqual(code, 16)
@@ -303,16 +378,52 @@ class Impl(Basis):
         return self.lauf(*args, **env)
 
     def test_diff_ausschluesse_und_lektionen(self):
+        self.config(praefix='"/no_think"')
         text = "BEFUND | src/zaehler.py:2 | hoch | range(n + 1) zaehlt einen zu viel | range(n)"
         code, zeilen = self.impl_lauf(self.sha, FAKE_PI_TEXT=text)
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], [text])
         prompt = self.protokoll_lesen()["prompt"]
+        self.assertTrue(prompt.startswith("/no_think\nDu bist"))
         self.assertIn("range(n + 1))  # Zähler", prompt)
         for verboten in ("GEHEIM=streng", "KEYMATERIAL", "ARTEFAKTZEILE"):
             self.assertNotIn(verboten, prompt)
         regeln = [z for z in prompt.splitlines() if z.startswith("- Regel")]
-        self.assertEqual(regeln, ["- Regel impl", "- Regel alias", "- Regel alle mit | Pipe"])
+        self.assertEqual(regeln, ["- Regel impl", "- Regel alias", "- Regel alle mit | Pipe",
+                                  "- Regel sieben Zellen"])
+
+    def test_geheimnisse_wie_red_flag_namen(self):
+        # Impl-Review 2026-12-15 (F4): Spiegel von RED_FLAG_NAMEN, ohne Gross-/Kleinschreibung
+        g = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        geheim = {"conf/Credentials.json": "G1", "id_rsa": "G2", ".npmrc": "G3", "x/SECRETS.yaml": "G4",
+                  "a/secrets/token.txt": "G5", "k/store.KEYSTORE": "G6", "c/zert.P12": "G7"}
+        for pfad, inhalt in geheim.items():
+            self.schreibe(pfad, "GEHEIMWERT_{}\n".format(inhalt))
+        self.schreibe("src/offen.py", "OFFENER_WERT = 1\n")
+        subprocess.run(g + ["add", "-A", "-f"], check=True)
+        subprocess.run(g + ["commit", "-q", "-m", "geheim"], check=True)
+        sha = subprocess.run(["git", "-C", self.root, "rev-parse", "--short", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        code, _ = self.impl_lauf(sha, FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        self.assertIn("OFFENER_WERT = 1", prompt)
+        self.assertNotIn("GEHEIMWERT_", prompt)
+
+    def test_nicht_ascii_pfad(self):
+        # Impl-Review 2026-12-15 (F6): Nicht-ASCII-Pfade fielen still aus dem Diff
+        g = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        self.schreibe("src/größe.py", "GROESSENINHALT = 1\n")
+        self.schreibe("geheimnis-ü/.env", "GEHEIM_UMLAUT=1\n")
+        subprocess.run(g + ["add", "-A", "-f"], check=True)
+        subprocess.run(g + ["commit", "-q", "-m", "umlaut"], check=True)
+        sha = subprocess.run(["git", "-C", self.root, "rev-parse", "--short", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        code, _ = self.impl_lauf(sha, FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        self.assertIn("GROESSENINHALT = 1", prompt)
+        self.assertNotIn("GEHEIM_UMLAUT", prompt)
 
     def test_plan_nur_schritte_der_phase(self):
         # Probe 2026-12-15: der ganze Plan sprengte das Fenster — nur die Schritte der Phasen mit SHA

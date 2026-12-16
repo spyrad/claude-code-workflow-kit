@@ -273,9 +273,9 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - [x] 2.2 impl-review Report — `dff29ed`
 - [x] 2.3 impl-review Snapshot/Triage — `dff29ed`
 - [x] 2.4 Mechanismus-Probe — `dff29ed`
-- [x] 3.1 plan-review
-- [x] 3.2 Doku
-- [x] 3.3 Lint/Tests/Kopplungen
+- [x] 3.1 plan-review — `5962cae`
+- [x] 3.2 Doku — `5962cae`
+- [x] 3.3 Lint/Tests/Kopplungen — `5962cae`
 - [ ] 4.1 Skill-Laeufe
 - [ ] 4.2 Groessen-Befund
 
@@ -293,6 +293,7 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - Pi-Sitzungsordner 14 Dateien vor/nach allen Laeufen; `git status --short` vor/nach unveraendert (nur die Dateien der Umsetzung)
 - Fund unterwegs: Befundzeilen verloren einen schliessenden Backtick am Zeilenende → im Programm behoben, Selbsttest `test_backticks_bleiben_ganz`
 - Selbsttest lokal (Windows, taskkill-Pfad): 62 Tests OK. CI (POSIX-Pfad): offen bis zum Push
+- **Qualitaets-Gate (manuell, 2026-12-15):** Rauschen tragbar — kein Rauschbefund in drei Laeufen; Mensch „passt — Phasen-Commit" (nachgetragen in der Triage, Impl-Review F10)
 
 **2.4 Mechanismus-Probe (2026-12-15)** — impl-review gegen Phase 1 (`166dd20`), Schalter voruebergehend an (internes Modell, `/no_think`, `zeitgrenze_s: 300`), danach `workflow.config.yaml` zurueckgesetzt (`git diff` leer)
 - **Lauf 1 — Code 12:** `Pruefgegenstand zu gross (107962 Bytes, Fenster 49200 Tokens)` — ganzer Plan 25,7 KB + 114 Lektionen 22,6 KB + Diff 58,8 KB. Belegt: Start im Hintergrund, Einsammeln per Benachrichtigung, Ausfall-Zeile genau einmal, Claude-Report vollstaendig (Drift + Craft, 23 Findings, `review.md` gespeichert). Zeugen: node-Prozesse 14/14, Pi-Sitzungsordner 6/6, `git status` nur die erwarteten Dateien
