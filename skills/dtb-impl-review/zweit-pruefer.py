@@ -207,11 +207,13 @@ def projekt_schluessel(root):
         return os.path.normcase(os.path.abspath(root))
     try:
         aus = subprocess.run(
-            [git_pfad, "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-            capture_output=True, text=True, timeout=UNTER_ZEITGRENZE_S, stdin=subprocess.DEVNULL,
+            # ohne --path-format: Git < 2.31 gibt die Option als Text zurueck und meldet Exit 0
+            [git_pfad, "-C", root, "rev-parse", "--git-common-dir"],
+            capture_output=True, encoding="utf-8", errors="replace", timeout=UNTER_ZEITGRENZE_S, stdin=subprocess.DEVNULL,
         )
-        if aus.returncode == 0 and aus.stdout.strip():
-            return os.path.normcase(os.path.normpath(aus.stdout.strip()))
+        gemeinsam = os.path.realpath(os.path.join(root, aus.stdout.strip()))
+        if aus.returncode == 0 and aus.stdout.strip() and os.path.isdir(gemeinsam):
+            return os.path.normcase(gemeinsam)
     except (OSError, subprocess.SubprocessError):
         pass
     return os.path.normcase(os.path.abspath(root))

@@ -151,6 +151,36 @@ class Einstufung(Basis):
         with open(self.lokal, encoding="utf-8") as f:
             self.assertEqual(list(json.load(f)["freigaben"].values()), ["probe"])
 
+    def test_freigabe_gilt_nur_fuer_dieses_projekt(self):
+        # Probe 4.1 (2026-12-16): Git < 2.31 gibt --path-format als Text zurueck, der Schluessel
+        # war dadurch in jedem Projekt gleich
+        def git(*args):
+            subprocess.run(["git"] + list(args), check=True, capture_output=True)
+
+        projekte = [os.path.join(self.root, n) for n in ("a", "b")]
+        for p in projekte:
+            git("init", "-q", p)
+            git("-C", p, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                "commit", "-q", "--allow-empty", "-m", "x")
+        git("-C", projekte[0], "worktree", "add", "-q", os.path.join(self.root, "a-wt"))
+        config = os.path.join(self.root, "workflow.config.yaml")
+
+        def stand(root, *args):
+            aus = subprocess.run(
+                [sys.executable, "-I", PROG, "einstufung", "--root", root, "--config", config,
+                 "--lokal", self.lokal] + list(args), capture_output=True, text=True, env=self.env)
+            return aus.stdout.split()[2]
+
+        self.assertEqual(stand(projekte[0], "--freigeben"), "extern-freigegeben")
+        with open(self.lokal, encoding="utf-8") as f:
+            schluessel = list(json.load(f)["freigaben"])
+        self.assertEqual(schluessel, [os.path.normcase(os.path.realpath(os.path.join(projekte[0], ".git")))])
+        os.mkdir(os.path.join(projekte[0], "unter"))
+        self.assertEqual(stand(projekte[0]), "extern-freigegeben")
+        self.assertEqual(stand(os.path.join(projekte[0], "unter")), "extern-freigegeben")
+        self.assertEqual(stand(os.path.join(self.root, "a-wt")), "extern-freigegeben")
+        self.assertEqual(stand(projekte[1]), "extern-offen")
+
     def test_explizite_config_fehlt(self):
         # Impl-Review 2026-12-15 (F18): nur der Standardpfad darf fehlen
         self.assertEqual(self.lauf("einstufung", "--config", os.path.join(self.root, "gibt-es-nicht.yaml")),

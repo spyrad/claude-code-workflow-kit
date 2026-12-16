@@ -276,8 +276,8 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - [x] 3.1 plan-review — `5962cae`
 - [x] 3.2 Doku — `5962cae`
 - [x] 3.3 Lint/Tests/Kopplungen — `5962cae`
-- [ ] 4.1 Skill-Laeufe
-- [ ] 4.2 Groessen-Befund
+- [x] 4.1 Skill-Laeufe
+- [x] 4.2 Groessen-Befund
 
 ---
 
@@ -305,6 +305,43 @@ Spec-Kriterien 1, 4, 5, 6 belegt — Dogfooding statt Probe-Ordner.
 - Abweichung vom Output der Schritt-Beschreibung: Ausfall-Zeile mit Code 12/14 statt `zeitgrenze_s: 5` belegt (Code 13 schon in 1.4); Erfolgsweg am Wegwerf-Commit statt am Feature selbst
 - **Groessen-Befund fuer Phase 4:** mit diesem Modell faellt der Zweit-Pruefer bei Reviews ueber eine ganze Phase im Kit aus (Denken frisst das Ausgabe-Limit), bei kleinen Diffs liefert er in Sekunden
 
+**4.1 Skill-Laeufe (2026-12-16)** — in Wegwerf-Klonen im Scratchpad (Stand `c4868a9`) statt mit Umbau und Ruecknahme im Worktree: `review.md` und `workflow.config.yaml` hier blieben unberuehrt. Laeufe 1–3: je ein frischer Agent ohne Kenntnis der Erwartung, impl-review `phase 2`, Pruefungen 4–6 selbst statt per Sub-Agent
+- **Lauf 1 (2026-12-16) — ohne Block:** kein Programm-Aufruf, keine Zweit-Pruefer-Zeile in Report und `review.md`, Report vollstaendig (9 Findings)
+- **Lauf 2 (2026-12-16) — Schalter aus:** wie Lauf 1 (9 Findings)
+- **Lauf 3 (2026-12-16) — nicht angemeldet:** externer Anbieter nach „ja" des Menschen befristet freigegeben (nur dieser Klon) → `CODE 11 … nicht bereit (not_ready)`, Kopfzeile `(extern) · ohne Ergebnis`, genau eine Ausfall-Zeile, keine Marken, Report vollstaendig (8 Findings). Nichts gesendet (Abbruch vor dem Pruefaufruf)
+- **Lauf 4 (2026-12-16) — Anbieter nicht in `intern_anbieter`:** `CODE 0 extern-offen`, Kontrollpunkt als Knopf gestellt, Antwort „nein" → kein Start, Zeile `→ Zweit-Pruefer nicht gestartet (keine Freigabe)`. Nur der Kontrollpunkt gelaufen, kein voller Report
+- **Lauf 5 (2026-12-16) — plan-review gegen diesen Plan, internes Modell:** 4/4 Rollen isoliert, Zweit-Pruefer in derselben Nachricht gestartet: `CODE 0 15 Befunde · 20 s · 3 weitere gekappt` (9 Bedenken, 6 Empfehlungen). Schwelle 60 gegen 75 % → Herkunft `(Architekt, Pragmatiker, Senior Dev, Betriebs-Waechter, {Modell})`, fuenf nur `({Modell})`. Kopfzeile: `🌐 Zweit-Pruefer: {modell} (intern) · 9 Bedenken · 6 Empfehlungen · 5 nur dort`. Gesamt-Verdikt **REVISE** allein aus den Rollen (8 WARN, 0 FAIL). Finding-Runde und Statusfeld nicht ausgefuehrt (Probe)
+- **Fehler gefunden und behoben:** die Freigabe galt fuer jedes Projekt des Rechners. Git < 2.31 gibt `--path-format=absolute` als Text zurueck und meldet Exit 0, der Schluessel war ueberall gleich. Jetzt ohne diese Option, aufgeloest per `realpath`, nur wenn der Ordner existiert; Selbsttest `test_freigabe_gilt_nur_fuer_dieses_projekt` (vorher rot; zwei Repos, Unterordner, Worktree). Selbsttest 80 OK
+- Zeugen: lokale Einstufungsdatei nach den Laeufen byte-gleich zur Sicherung; Pi-Sitzungsordner 6/6
+
+**4.2 Groessen-Befund (2026-12-16)** — internes Modell, Fenster 49'200 Tokens, `/no_think`; Anteil nach der Schaetzung des Programms (Bytes / 3)
+
+| Gegenstand | Prompt-Bytes | Anteil | Ergebnis |
+|---|---|---|---|
+| impl Phase 2 | 47'932 | 32 % | Code 0, 2 Befunde, 28 s |
+| impl Phase 3 | 50'214 | 34 % | Code 0, 0 Befunde, 16 s |
+| plan dieser Plan | 57'095 | 39 % | Code 0, zweimal (23 s, 20 s) |
+| impl Triage-Commit | 84'538 | 57 % | Code 0, 2 Befunde, 29 s |
+| impl Phase 1 | 88'145 | 60 % | Code 14 (Eingabe 27'275, Ausgabe 8'192 Tokens) |
+
+- **Korrektur zu 2.4:** ganze Phasen gehen meistens; Ausfall erst ab rund 27'000 Tokens Eingabe. Code 12 ist nicht typisch, der Engpass ist das Ausgabe-Limit (Code 14). Feature wird wie vorab festgelegt abgeschlossen
+- Schwelle 75 % bleibt: sie schuetzt nur das Eingabefenster und sagt Code 14 nicht voraus. Die Lektionen sind mit 23 KB bis zur Haelfte des Prompts
+- **Befund-Qualitaet bei echter Groesse (neu gegenueber 1.4):** impl — alle 4 Befunde am Code widerlegt (2-mal „hoch"). plan — mindestens 3 von 9 Bedenken falsch (Code 11 fehle in der Liste; 60 % stuenden in der Spec; `run_in_background` sei ein Herdr-Werkzeug), ein Punkt deckt sich mit allen Rollen
+
+**Offene Funde aus Phase 4 (fuer Triage, nicht behoben):**
+1. Sammelliste (impl-review Schritt 9) belegt fremde Befunde auf Fix vor und zeigt die Marke nicht (Lauf 1 und 2 unabhaengig)
+2. Freigabe gilt fuer `--root`, `--sha` nimmt auch andere Repos an (Architekt, Betriebs-Waechter)
+3. Kontrollpunkt nennt nicht alles, was hinausgeht: Lektionen fehlen, ein Ja in plan-review gilt auch fuer Code (Lauf 3)
+4. Kurzgrund mit absolutem Temp-Pfad (Benutzername) gelangt in die versionierte `review.md` (Lauf 1, 2, 3)
+5. `plan_schritte` verliert Phasen still: SHA nicht am Zeilenende, Ueberschrift im Codeblock (Lauf 1, 2, 3)
+6. Resume-Pruefung steht erst in Schritt 8, der Versand in Schritt 3b liegt davor (Lauf 2, 3)
+7. `CODE 0 aus` trotz Schalter an faellt ohne Meldezeile aus (Lauf 1)
+8. Hinweis `phase N` auch, wenn schon mit `phase N` gelaufen; bei Code 14 kein Hinweis (Lauf 1, 2, alle Rollen)
+9. Schritt 7 und 8 widersprechen sich bei Ausfall (Marken, Kopfzeile „bzw."); gekappte Befunde fehlen in der Kopfzeile (Lauf 1, 2, 3)
+10. Config: leerer Wert mit Kommentar wird als Wert gelesen (Lauf 1)
+11. Rohausgaben bleiben unbegrenzt im Temp, auch vom Selbsttest (Betriebs-Waechter)
+12. Ohne Beleg: Marken `nur {Modell}` und `nicht verortbar` im Skill-Lauf, POSIX-Pfad (CI nach dem Push)
+
 ---
 
 ## Umsetzung
@@ -324,3 +361,5 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 - „Prompts an externe Agent-CLIs unter Windows nie als Kommandozeilen-Argument übergeben, sondern als Datei (`@datei`) — Argumente verlieren Umlaute über die Codepage" (vorgemerkt 2026-12-15)
 - „Denkende Modelle ignorieren `/no_think` bei langem Prompt (gemessen: 27K Eingabe → 8,2K nur Nachdenken) — Prüfgegenstand für solche Modelle klein schneiden, Erfolg nie nur an einer Mini-Probe belegen" (vorgemerkt 2026-12-15)
 - „Einem fremden Agenten keine Lese-Werkzeuge ohne Pfadgrenze geben — die Deny-Regeln des Kits gelten für ihn nicht; der Prompt trägt den Prüfgegenstand vollständig" (vorgemerkt 2026-12-15)
+- „Liefert ein Werkzeug trotz unbekannter Option Exit 0, ist der Rückgabewert kein Beleg: Git vor 2.31 gibt `--path-format` als Text zurück — Schlüssel aus Werkzeug-Ausgaben im Selbsttest auf ihren Wert prüfen, nicht nur auf ihre Existenz" (vorgemerkt 2026-12-16)
+- „Befund-Qualität eines Prüf-Modells an echten Gegenständen messen, nicht an einer Mini-Probe mit eingebautem Fehler (Mini-Probe: alles richtig, echte Commits: 0 von 4 richtig)" (vorgemerkt 2026-12-16)
