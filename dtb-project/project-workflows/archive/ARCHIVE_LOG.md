@@ -147,3 +147,5 @@
 | 2026-12-11 | Feature | frage-stellen-inventur | features/frage-stellen-inventur/ | Abgenommen 2026-12-04 (Kanon „Drei Klassen je Frage-Stelle“ F1–F52, impl-review 10× FIXED) |
 | 2026-12-11 | Idee | #199 "Checkpoint committet eigene Pfade automatisch, Push per Opt-in je Repo" | INBOX.md | Ausgearbeitet → archive/checkpoint-auto-commit/ |
 | 2026-12-11 | Feature | checkpoint-auto-commit | features/checkpoint-auto-commit/ | Abgenommen 2026-12-11 (Beleg: Läufe A/B auf `ca36ff5` automatisch wiederholt, beide grün; impl-review F1–F10 FIXED, Sicherheitsprüfung, Probe-Suite 75/75) |
+| 2026-12-18 | Idee | #248 "Reviews durch eine fremde Modellfamilie (nicht Claude)" | INBOX.md | Ausgearbeitet → archive/review-fremde-modellfamilie/ |
+| 2026-12-18 | Feature | review-fremde-modellfamilie | features/review-fremde-modellfamilie/ | Abgenommen 2026-12-18 (Beleg: Branch-Prüfung 107 Tests, Lint 0, Diff ohne Zugangsdaten; CI unter Linux grün 50314275597; Schalter `zweit_pruefer.aktiv` bleibt aus) |

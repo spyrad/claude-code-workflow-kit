@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-15
 **Ziel:** `dtb:impl-review` und `dtb:plan-review` holen auf Wunsch je Projekt das Urteil eines Modells aus einer anderen Familie als Claude ein und zeigen, was nur dieser Prüfer sieht.
 **Prioritaet:** Mittel
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

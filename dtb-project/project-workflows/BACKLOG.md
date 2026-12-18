@@ -12,7 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 248 | Reviews durch eine fremde Modellfamilie | Abgenommen | — | `features/review-fremde-modellfamilie/spec.md` | Optionaler Zweit-Prüfer aus einer anderen Modellfamilie (Pi, ohne Werkzeuge) für `impl-review` und `plan-review`, Schalter standardmäßig aus |
 
 ---
 

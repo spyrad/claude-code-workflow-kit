@@ -9,7 +9,6 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| Reviews durch eine fremde Modellfamilie (#248) | Abgenommen | 13/13 | /dtb:archive |
 
 Kein aktives Feature.
 
