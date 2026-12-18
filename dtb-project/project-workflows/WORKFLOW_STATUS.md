@@ -20,13 +20,12 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-18 S1: #248 (Zweit-Prüfer aus fremder Modellfamilie) abgenommen und in master, Schalter bleibt aus; 8 Commits ungepusht → Push, CI, `/dtb:kit-sync sync`, Arbeitsplatz t38 abbauen |
+| **Notizen** | 2026-12-18 S2: #248 gepusht (`e45f370`), CI grün (107 Tests unter Linux), kit-sync 4 übernommen; offen: Arbeitsplatz t38 abbauen, `/dtb:archive` |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **#248 pushen und Linux-Testlauf belegen** — Kontext: 8 Commits auf master ungepusht (bis `99c4cbb`); CI läuft erst nach dem Push; danach `/dtb:kit-sync sync` (impl-review, plan-review, project-init, zweit-pruefer.py) (seit 2026-12-18)
 - [ ] **Arbeitsplatz #248 abbauen** — Kontext: Tab t38 schließen, `git worktree remove` `.dtb-worktrees/pane-review-fremde-modellfamilie`, Branch `feature/review-fremde-modellfamilie` löschen (seit 2026-12-18)
 - [ ] **#248 archivieren** — Kontext: abgenommen 2026-12-18 → `/dtb:archive` (seit 2026-12-18)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
@@ -82,4 +81,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 143 ungesichtet → /dtb:idea-triage
+**Becken:** 144 ungesichtet → /dtb:idea-triage
