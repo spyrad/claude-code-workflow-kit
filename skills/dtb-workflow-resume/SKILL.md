@@ -120,8 +120,8 @@ hc get "{terminal-id}" >/dev/null 2>&1 && echo ERREICHBAR || echo NICHT-ERREICHB
 - **Rueckweg-Zeile** (mit der geprueften bzw. neu genannten Adresse als `{orchestrator}`
   eingesetzt; `{handoff-datei}` = `dtb-handoff.md` im selben Git-Verwaltungsordner wie die
   Notiz — der Ordner aus der `NOTIZ`- bzw. Pfad-Zeile des Blocks oben):
-  `hc send {orchestrator} "$(cat '{handoff-datei}')"`
-  Darunter eine Zeile: `Exit 9 = beim Orchestrator steht ein Dialog offen → 30 s warten, wiederholen (hoechstens drei Wiederholungen = vier Versuche), nie --force · jeder andere Fehler: nicht wiederholen, aufhoeren und dem Menschen sagen — die Datei bleibt liegen`
+  `M="$(cat '{handoff-datei}')"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi`
+  Darunter eine Zeile: `Zeile woertlich in EINEM Bash-Aufruf ausfuehren (Exit 9 = beim Orchestrator steht ein Dialog offen → 30 s warten, hoechstens vier Versuche; nie --force) · bei jedem SEND-FEHLT (auch „leer") aufhoeren und dem Menschen sagen — die Datei bleibt liegen`
 
 > **Kopplungs-Hinweis (Herdr-Kanon):** Kommandos von `hc`/`herdr-app` leben sonst nur in
 > `dtb:worker` (`### Pane-Auftrag` / `### Pane-Ausfuehrung`). Dieser Schritt ist dort als

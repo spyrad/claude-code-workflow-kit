@@ -248,17 +248,16 @@ Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/SKILL.md` (Sektion
 „### Hand-off-Block") — den Skill NICHT aufrufen, nur das Format lesen. Schreibe den Block
 WOERTLICH und VOLLSTAENDIG (inklusive Kopfzeile „WORKTREE-HANDOFF (dtb) — …") zuerst in
 die Datei {handoff-datei} und schicke ihn dann aus dieser Datei an den Orchestrator:
-hc send {orchestrator} "$(cat '{handoff-datei}')"
+M="$(cat '{handoff-datei}')"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
 Nichts paraphrasieren — die Kopfzeile ist der einzige Erkennungsanker der Empfangsseite.
-Endet der Befehl mit Exit 9 (beim Orchestrator steht ein Dialog offen), warte 30 Sekunden
-und wiederhole ihn — hoechstens drei Wiederholungen, also vier Versuche insgesamt; NIE
---force. Kommt er dann nicht an, hoere auf —
-die Datei bleibt liegen, der Orchestrator liest sie.
-Jeder andere Fehler (nicht Exit 9): NICHT wiederholen — aufhoeren; die Datei bleibt liegen.
+Fuehre die Zeile WOERTLICH in EINEM Bash-Aufruf aus (Exit 9 = beim Orchestrator steht ein
+Dialog offen: 30 Sekunden warten, hoechstens vier Versuche; NIE --force). Jedes
+`SEND-FEHLT` (auch `SEND-FEHLT leer`) heisst: hoere auf — die Datei bleibt liegen, der
+Orchestrator liest sie; nicht von Hand wiederholen.
 
 Hoerst du OHNE Hand-off auf (Frage, Fehler, Deckelung erreicht), schicke stattdessen genau
-eine Zeile, mit derselben Wiederholungs-Regel:
-hc send {orchestrator} "WORKER-MELDUNG (dtb) — {slug}: {ein Satz, was los ist}"
+eine Zeile, mit derselben Zeile (nur die Nachricht ersetzt), wieder in EINEM Bash-Aufruf:
+M="WORKER-MELDUNG (dtb) — {slug}: {ein Satz, was los ist}"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
 ```
 
 Der Block ersetzt im Pane-Modus den `worker-report.md` vollstaendig (er landet via

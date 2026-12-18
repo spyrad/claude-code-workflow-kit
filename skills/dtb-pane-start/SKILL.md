@@ -331,14 +331,12 @@ Rueckweg (am Ende der Arbeit, nicht vorher): `/dtb:workflow-checkpoint` aufrufen
 WORKTREE-HANDOFF-Block. Diesen Block WOERTLICH und VOLLSTAENDIG (inklusive Kopfzeile
 „WORKTREE-HANDOFF (dtb) — …") zuerst in die Datei {handoff-datei} schreiben und dann aus
 dieser Datei an den Orchestrator schicken:
-hc send {orchestrator} "$(cat '{handoff-datei}')"
+M="$(cat '{handoff-datei}')"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
 Nichts paraphrasieren — die Kopfzeile ist der einzige Erkennungsanker der Empfangsseite.
-Endet der Befehl mit Exit 9 (beim Orchestrator steht ein Dialog offen), 30 Sekunden warten
-und wiederholen — hoechstens drei Wiederholungen, also vier Versuche insgesamt; NIE
---force. Kommt er dann nicht an, dem Menschen
-sagen — die Datei bleibt liegen, der Orchestrator liest sie auf „Stand?".
-Jeder andere Fehler (nicht Exit 9): NICHT wiederholen — aufhoeren und dem Menschen sagen;
-die Datei bleibt liegen.
+Die Zeile WOERTLICH in EINEM Bash-Aufruf ausfuehren (Exit 9 = beim Orchestrator steht ein
+Dialog offen: 30 Sekunden warten, hoechstens vier Versuche; NIE --force). Bei jedem
+`SEND-FEHLT` (auch `SEND-FEHLT leer`) nicht von Hand wiederholen, dem Menschen sagen —
+die Datei bleibt liegen, der Orchestrator liest sie auf „Stand?".
 ```
 
 **Regeln zur Vorlage:**
