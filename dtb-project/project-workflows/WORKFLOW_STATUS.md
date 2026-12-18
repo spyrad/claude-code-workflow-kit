@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-14
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-14.md`
+**Letztes Update:** 2026-12-18
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-18.md`
 
 ---
 
@@ -9,6 +9,7 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
+| Reviews durch eine fremde Modellfamilie (#248) | Abgenommen | 13/13 | /dtb:archive |
 
 Kein aktives Feature.
 
@@ -19,20 +20,23 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-14 S2: nächstes Vorhaben #248 (Reviews durch eine fremde Modellfamilie) → `/dtb:feature-discover 248`; #231 um drei Eval-Punkte aus dem Ponytail-Artikel ergänzt; Becken #249 (Craft-Linse Ponytail-Leiter); kit-sync 54/54 synchron |
+| **Notizen** | 2026-12-18 S1: #248 (Zweit-Prüfer aus fremder Modellfamilie) abgenommen und in master, Schalter bleibt aus; 8 Commits ungepusht → Push, CI, `/dtb:kit-sync sync`, Arbeitsplatz t38 abbauen |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **#248 per `/dtb:feature-discover 248` starten** — Kontext: Voll-Schiene; zuerst klären, ob Pi z.ai (GLM) direkt ansprechen kann; Schalter je Projekt, standardmäßig aus (seit 2026-12-14)
-- [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #199 14 859 B, Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10)
-- [ ] **lessons.md über dem Soft-Limit** — Kontext: 83 KB nach L168, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10)
+- [ ] **#248 pushen und Linux-Testlauf belegen** — Kontext: 8 Commits auf master ungepusht (bis `99c4cbb`); CI läuft erst nach dem Push; danach `/dtb:kit-sync sync` (impl-review, plan-review, project-init, zweit-pruefer.py) (seit 2026-12-18)
+- [ ] **Arbeitsplatz #248 abbauen** — Kontext: Tab t38 schließen, `git worktree remove` `.dtb-worktrees/pane-review-fremde-modellfamilie`, Branch `feature/review-fremde-modellfamilie` löschen (seit 2026-12-18)
+- [ ] **#248 archivieren** — Kontext: abgenommen 2026-12-18 → `/dtb:archive` (seit 2026-12-18)
+- [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
+- [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #248 15 087 B (Becken #250), Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10) ⏳
+- [ ] **lessons.md über dem Soft-Limit** — Kontext: 86 KB nach L174, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04) ⏳
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
 - [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `archive/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04) ⏳
 - [ ] **frage-stellen-inventur: 6 Review-Findings unter dem Cap + spec.md nennt 41 statt 52 Stellen** — Kontext: Liste im Session-Log 2026-12-04 (F31-Zitat, F36 vs. Becken #205, #231 überzeichnet, F12/„drei Knöpfe", F11/F19 ohne Schlüssel, #242 Becken #220/#140 doppelt) (seit 2026-12-04) ⏳
-- [ ] **/dtb:idea-review für INBOX #232–#238, #242–#244 und #247–#248** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239, #247–#248 aus mega.dev #99/#102 (2026-12-14); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #236 (hc-send-Wiederholung als Bash-Block) und #237 (Laufzeile) eher Aufgaben (seit 2026-12-01) ⏳
+- [ ] **/dtb:idea-review für INBOX #232–#238, #242–#244 und #247** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239, #247 aus mega.dev #99 (2026-12-14; #248 umgesetzt 2026-12-18); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #236 (hc-send-Wiederholung als Bash-Block) und #237 (Laufzeile) eher Aufgaben (seit 2026-12-01) ⏳
 - [ ] **#215: 4 Nits unter dem Cap aus impl-review** — Kontext: general-purpose statt Explore begründen, Form des Lektionen-Slots, Warte-Regel harness-neutral, Begriffe Agent/Rolle/Subagent; optional erneutes `/dtb:impl-review` (seit 2026-11-27) ⏳
 - [ ] **#215: offene Runde-4-Fragen aus plan-review** — Kontext: Subagent-Typ `Plan` statt `general-purpose`? Zahl der Läufe in der 🤖-Zeile zeigen? (seit 2026-11-27) ⏳
 - [ ] **#215: Rückfall-Pfade „Agent-Werkzeug fehlt“ und „Rückgabe unbrauchbar“ beobachten** — Kontext: im Probelauf nicht herbeiführbar, ungeprüft; nächster echter `/dtb:plan-review`-Lauf (seit 2026-11-27) ⏳
@@ -60,11 +64,11 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-18 | #248 review-fremde-modellfamilie per Pane umgesetzt, abgenommen, gemergt | Zweit-Prüfer `zweit-pruefer.py` (Klasse A) in impl-review/plan-review, Schalter aus; 3 Review-Runden, 107 Tests; L169–L174, #250 | `2026-12/2026-12-18.md` |
 | 2026-12-14 | Ideen-Rangliste, #231-Nachtrag, claude-code-tts aktualisiert | idea-rank über 38 Ideen; #231 um Vergleichsgruppe/Abschottung/Auslöse-Fälle ergänzt; Becken #249; kit-sync 54/54 | `2026-12/2026-12-14.md` |
 | 2026-12-14 | INBOX #247/#248 aus mega.dev #99/#102 übernommen | Pflege im festen Takt; Reviews durch fremde Modellfamilie (Abgrenzung #182, `plan-review-subagenten`); L168 | `2026-12/2026-12-14.md` |
 | 2026-12-11 | #199 checkpoint-auto-commit abgenommen | impl-review 10× FIXED, Sicherheitsprüfung (Schwärzung, Zielbindung), Probe-Suite 75/75, Läufe A/B grün; L167, #246 | `2026-12/2026-12-11.md` |
 | 2026-12-10 | #199 checkpoint-auto-commit per Pane umgesetzt, gemergt, kit-sync-Nachweis | Checkpoint committet eigene Pfade selbst, Prüfprogramm `git-pruefung.py` (Klasse A), Push nur per Opt-in; impl-review 10× FIXED; 12/12 Kriterien ok; L164–L166 | `2026-12/2026-12-10.md` |
-| 2026-12-04 | #239 frage-stellen-inventur per Pane umgesetzt, abgenommen, gemergt | Kanon „Drei Klassen je Frage-Stelle" mit F1–F52 (Code 20 / Modell 6 / Mensch 26), INBOX #242–#244; impl-review 10× FIXED; L160–L163, #241 | `2026-12/2026-12-04.md` |
 
 ---
 
@@ -78,4 +82,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 142 ungesichtet → /dtb:idea-triage
+**Becken:** 143 ungesichtet → /dtb:idea-triage

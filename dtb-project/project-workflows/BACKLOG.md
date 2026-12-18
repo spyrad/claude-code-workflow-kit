@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-11 (#199 checkpoint-auto-commit abgenommen)
+**Letzte Aktualisierung:** 2026-12-18 (#248 review-fremde-modellfamilie abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 248 | Reviews durch eine fremde Modellfamilie | Abgenommen | — | `features/review-fremde-modellfamilie/spec.md` | Optionaler Zweit-Prüfer aus einer anderen Modellfamilie (Pi, ohne Werkzeuge) für `impl-review` und `plan-review`, Schalter standardmäßig aus |
 
 ---
 
