@@ -45,6 +45,7 @@ MAX_FELD = 300
 TEMP_PRAEFIX = "dtb-zweit-pruefer-"
 TEMP_TAGE = 7  # eigene Reste im Temp-Ordner, danach entfernt
 FELDER = {"BEFUND": 5, "BEDENKEN": 4, "EMPFEHLUNG": 3}  # Feldzahl je Art; ein `|` im letzten Feld bleibt drin
+SCHWEREN = ("hoch", "mittel", "niedrig")
 MODELL_MUSTER = re.compile(r"^[A-Za-z0-9._:-]+/[A-Za-z0-9._:/-]+$")
 
 # Workflow-Artefakte (Spiegel: dtb:impl-review Schritt 2 Punkt 5) — nie Pruefgegenstand
@@ -143,17 +144,33 @@ def geheim(pfad, muster_liste=GEHEIMNISSE):
     return any(fnmatch.fnmatchcase(name, m.lower()) for m in namen) or ausgeschlossen(pfad, pfade)
 
 
-def inhalt_pruefen(text):
+def inhalt_pruefen(prompt):
     for name, muster in INHALT_MUSTER.items():
-        if re.search(muster, text):
-            raise Abbruch(2, "moegliches Geheimnis im Pruefgegenstand: " + name)  # nie den Wert nennen
+        m = re.search(muster, prompt)
+        if m:  # Fundort nennen, nie den Wert
+            abschnitte = re.findall(r"^== (PLAN|SPEC|LEKTIONEN|DIFF)\b", prompt[:m.start()], re.M)
+            raise Abbruch(2, "moegliches Geheimnis im Pruefgegenstand: {} (Abschnitt {})".format(
+                name, abschnitte[-1] if abschnitte else "Vorsatz"))
+
+
+def ohne_benutzerordner(text):
+    """Benutzerordner → `~`: Ausgaben landen in der versionierten review.md."""
+    heim = os.path.expanduser("~").rstrip("\\/")
+    if len(heim) < 4:
+        return text
+    formen = [heim.replace("\\", "\\\\"), heim, heim.replace("\\", "/"),
+              re.sub(r"^([A-Za-z]):", lambda m: "/" + m.group(1), heim.replace("\\", "/"))]  # Git-Bash: /c/Users/…
+    # einteiliger Ordner (/root): nicht mitten in einem Repo-Pfad wie src/root/a.py ersetzen
+    davor = r"(?<![\w.-])" if heim.count("/") == 1 and "\\" not in heim else ""
+    for form in formen:
+        text = re.sub(davor + re.escape(form) + r"(?!\w)", "~", text, flags=re.I)
+    return text
 
 
 def schwaerzen(text):
-    heim = os.path.expanduser("~")
-    if len(heim) > 3:  # Kurzgruende landen in der versionierten review.md — ohne Benutzernamen
-        for form in (heim.replace("\\", "\\\\"), heim, heim.replace("\\", "/")):
-            text = re.sub(re.escape(form), "~", text, flags=re.I)
+    text = ohne_benutzerordner(text)
+    for muster in INHALT_MUSTER.values():
+        text = re.sub(muster, "[geheim]", text)
     text = URL_MUSTER.sub("[url]", text)
     text = IP_MUSTER.sub("[ip]", text)
     return HOST_MUSTER.sub("[host]", text)
@@ -316,7 +333,7 @@ def git(repo, *args):
     )
     if aus.returncode != 0:
         befehl = next((a for a in args if not a.startswith("-") and "=" not in a), "?")
-        raise Abbruch(2, "git {} fehlgeschlagen in {}".format(befehl, repo))
+        raise Abbruch(2, "git {} fehlgeschlagen in {}".format(befehl, os.path.basename(repo)))
     return aus.stdout.decode("utf-8", errors="replace")
 
 
@@ -354,8 +371,9 @@ def diff_bauen(root, sha_angaben, artefakte=ARTEFAKTE, geheimnisse=GEHEIMNISSE):
             continue
         # --literal-pathspecs: `*`, `[` oder `:` im Dateinamen sind kein Suchmuster
         # --no-textconv: sonst liefert ein Umwandlungs-Filter (z.B. git-crypt) den Klartext
+        # --submodule=short: sonst geht Submodul-Inhalt an Namensfilter und Freigabe vorbei
         teile.append(git(repo, "-c", "core.quotePath=false", "--literal-pathspecs", "show",
-                         "--no-textconv", "--no-ext-diff", "--no-color",
+                         "--no-textconv", "--no-ext-diff", "--no-color", "--submodule=short",
                          "-M", "--format=commit %h %s", "--patch", sha, "--", *behalten))
     return "\n".join(teile)
 
@@ -371,12 +389,16 @@ def lies(pfad):
 def ohne_codebloecke(text):
     """Inhalt von Codebloecken durch Leerzeichen ersetzt — gleiche Laenge, gleiche Positionen."""
     zeilen = []
-    im_block = False
+    zaun = None  # oeffnender Zaun; schliesst nur mit gleichem Zeichen und mindestens gleicher Laenge
     for zeile in text.split("\n"):
-        grenze = re.match(r"^\s*(```|~~~)", zeile)
-        zeilen.append(" " * len(zeile) if im_block or grenze else zeile)
-        if grenze:
-            im_block = not im_block
+        m = re.match(r"^\s*(`{3,}|~{3,})(.*)$", zeile)
+        zeilen.append(" " * len(zeile) if zaun or m else zeile)
+        if not m:
+            continue
+        if zaun is None:
+            zaun = m.group(1)
+        elif m.group(1)[0] == zaun[0] and len(m.group(1)) >= len(zaun) and not m.group(2).strip():
+            zaun = None
     return "\n".join(zeilen)
 
 
@@ -574,39 +596,59 @@ def antwort_auswerten(code, aus, err, cfg):
 
 
 # Art am Zeilenanfang, davor erlaubt: Leerraum, Aufzaehlungszeichen, Nummer, Tabellenstrich, Markdown-Auszeichnung
-ART_MUSTER = re.compile(r"^[\s\-•*`|]*(?:\d+[.)])?[\s*`|]*(BEFUND|BEDENKEN|EMPFEHLUNG)\b[`*]*\s*(\|.*)$", re.I)
+VORSPANN = r"^[\s\-•*`|]*(?:\d+[.)])?[\s*`|]*(BEFUND|BEDENKEN|EMPFEHLUNG)\b"
+ART_MUSTER = re.compile(VORSPANN + r"[`*]*\s*(\|.*)$", re.I)
+ART_ZEILE = re.compile(VORSPANN + r".*\|", re.I)  # gemeint als Befundzeile: uebernehmen oder zaehlen
 KEINE_MUSTER = re.compile(r"^[\s\-•*`]*KEINE BEFUNDE\b", re.I)
+
+
+def felder_teilen(rest, n):
+    """`| a | b | c` → n Felder; weitere Striche bleiben im letzten Feld, zu wenige Striche → [].
+
+    Striche in `Code` und `||` trennen nie. Zuerst zaehlen nur freistehende Striche (`string|null`
+    bleibt ganz), erst wenn die nicht reichen, auch Striche ohne Leerzeichen."""
+    maske = rest if rest.count("`") % 2 else re.sub(r"`[^`]*`", lambda m: "x" * len(m.group()), rest)
+    for muster in (r"(?<!\S)\|(?!\S)", r"(?<!\|)\|(?!\|)"):
+        grenzen = [m.start() for m in re.finditer(muster, maske)][:n]
+        if len(grenzen) == n:
+            return [rest[a + 1:b].strip() for a, b in zip(grenzen, grenzen[1:] + [len(rest)])]
+    return []
+
+
+def zeile_lesen(zeile, arten):
+    """Befundzeile → normalisierte Zeile, None wenn sie nicht der Vorlage entspricht."""
+    m = ART_MUSTER.match(zeile.strip())
+    if not m or m.group(1).upper() not in arten:
+        return None
+    kopf = m.group(1).upper()
+    rest = re.sub(r"\*+$", "", m.group(2).rstrip()).rstrip()
+    if zeile.lstrip().startswith("|") and rest.endswith("|"):
+        rest = rest[:-1].rstrip()  # Tabellenzeile: schliessender Strich ist kein Feld
+    if rest.count("`") % 2 and rest.endswith("`"):
+        rest = rest[:-1]  # ungepaarter Schluss-Backtick (Zeile war ganz umschlossen)
+    felder = felder_teilen(rest, FELDER[kopf] - 1)
+    if not felder or not all(felder):
+        return None
+    if kopf != "EMPFEHLUNG":  # Feld 2 ist die Schwere — faengt Tabellenkoepfe und verschobene Felder ab
+        felder[1] = felder[1].strip("*_` ").lower()
+        if felder[1] not in SCHWEREN:
+            return None
+    return " | ".join([kopf] + [kuerzen(schwaerzen(f)) for f in felder])
 
 
 def befunde_lesen(text, arten):
     befunde = []
-    gesehen = set()
     keine = False
-    unlesbar = 0  # Zeilen mit bekannter Art, aber fehlenden Feldern — gemeldet, nie still verworfen
+    unlesbar = 0  # als Befundzeile gemeint, aber nicht lesbar — gemeldet, nie still verworfen
     for zeile in text.splitlines():
         if KEINE_MUSTER.match(zeile):
             keine = True
-            continue
-        m = ART_MUSTER.match(zeile.strip())
-        if not m or m.group(1).upper() not in arten:
-            continue
-        kopf = m.group(1).upper()
-        rest = re.sub(r"\*+$", "", m.group(2).rstrip()).rstrip()
-        if zeile.lstrip().startswith("|") and rest.endswith("|"):
-            rest = rest[:-1].rstrip()  # Tabellenzeile: schliessender Strich ist kein Feld
-        if rest.count("`") % 2 and rest.endswith("`"):
-            rest = rest[:-1]  # ungepaarter Schluss-Backtick (Zeile war ganz umschlossen)
-        n = FELDER[kopf]
-        felder = [kopf] + [kuerzen(schwaerzen(f.strip()))
-                           for f in re.split(r"(?<!\|)\|(?!\|)", rest[1:], maxsplit=n - 2)]  # `||` trennt nie
-        if len(felder) < n or not all(felder[1:]):
-            unlesbar += 1
-            continue
-        norm = " | ".join(felder)
-        if norm in gesehen:
-            continue
-        gesehen.add(norm)
-        befunde.append(norm)
+        elif ART_ZEILE.match(zeile):
+            befund = zeile_lesen(zeile, arten)
+            if befund is None:
+                unlesbar += 1
+            elif befund not in befunde:
+                befunde.append(befund)
     if not befunde and not keine:
         raise Abbruch(15, "Antwort ohne lesbare Befundzeile")
     return befunde[:MAX_BEFUNDE], max(0, len(befunde) - MAX_BEFUNDE), unlesbar
@@ -615,7 +657,11 @@ def befunde_lesen(text, arten):
 def reste_entfernen():
     grenze = time.time() - TEMP_TAGE * 86400
     temp = tempfile.gettempdir()
-    for name in os.listdir(temp):
+    try:
+        namen = os.listdir(temp)
+    except OSError:
+        return  # Aufraeumen ist Beiwerk, nie ein Ausfallgrund
+    for name in namen:
         pfad = os.path.join(temp, name)
         try:
             if not name.startswith(TEMP_PRAEFIX) or os.path.getmtime(pfad) >= grenze:
@@ -629,7 +675,6 @@ def reste_entfernen():
 
 
 def roh_sichern(inhalt):
-    reste_entfernen()
     fd, pfad = tempfile.mkstemp(prefix=TEMP_PRAEFIX + "roh-", suffix=".jsonl")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(inhalt)
@@ -637,6 +682,7 @@ def roh_sichern(inhalt):
 
 
 def pruefen(pi_arg, cfg, prompt, arten):
+    reste_entfernen()
     inhalt_pruefen(prompt)
     pi = pi_befehl(pi_arg)
     # Eigener leerer Ordner als Arbeitsverzeichnis aller Pi-Aufrufe: im geprueften Repo stuende der
@@ -755,7 +801,7 @@ def main(argv=None):
             print(b)
         return 0
     except Abbruch as fehler:
-        print("CODE {} {}".format(fehler.code, fehler.grund))
+        print("CODE {} {}".format(fehler.code, ohne_benutzerordner(fehler.grund)))
         return fehler.code
     except Exception as fehler:  # nie ein Traceback ohne CODE-Zeile
         print("CODE 15 interner Fehler: {}".format(type(fehler).__name__))

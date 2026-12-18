@@ -244,7 +244,7 @@ class Plan(Basis):
         ])
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
         self.assertEqual(code, 0)
-        self.assertRegex(zeilen[0], r"^CODE 0 3 Befunde · probe/probe-modell · \d+ s$")
+        self.assertRegex(zeilen[0], r"^CODE 0 3 Befunde · probe/probe-modell · \d+ s · 1 unlesbar$")
         self.assertEqual(zeilen[1:], [
             "EMPFEHLUNG | Schritt 1.1 | Zähler testen",
             "BEDENKEN | Schritt 1.1 | hoch | Endpunkt [url] im Plan",
@@ -285,7 +285,7 @@ class Plan(Basis):
         # End-Review 2026-12-16 (F1): auch Plan, Spec und Lektionen werden geprueft
         self.schreibe("spec.md", "Ziel\n" + "gh" + "p_" + "a" * 36 + "\n")
         self.assertEqual(self.plan_lauf(),
-                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: GitHub-Token"]))
+                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: GitHub-Token (Abschnitt SPEC)"]))
         self.assertFalse(os.path.exists(self.protokoll))
 
     def test_wert_in_anfuehrungszeichen_mit_kommentar(self):
@@ -339,6 +339,35 @@ class Plan(Basis):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT="KEINE BEFUNDE\nBEDENKEN | Schritt 1.4 | hoch")
         self.assertEqual((code, len(zeilen)), (0, 1))
         self.assertRegex(zeilen[0], r"^CODE 0 0 Befunde · .* · 1 unlesbar$")
+
+    def test_tabelle_mit_kopfzeile_ist_kein_befund(self):
+        # Folgelauf 2026-12-16 (F5): die Kopfzeile zaehlte als Befund, die echten Zeilen fielen weg
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT="\n".join([
+            "| BEDENKEN | Abschnitt | Schwere | Bedenken |", "| --- | --- | --- | --- |",
+            "| Schritt 1.1 | hoch | echt |"]))
+        self.assertEqual(code, 15)
+        self.assertRegex(zeilen[0], r"^CODE 15 Antwort ohne lesbare Befundzeile — ")
+
+    def test_schwere_und_verworfene_zeilen(self):
+        # Folgelauf 2026-12-16 (F5): jede Zeile mit Artwort wird uebernommen oder gezaehlt
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT="\n".join([
+            "BEDENKEN | Schritt 1.1 | **Hoch** | a", "BEDENKEN | Schritt 1.2 | schlimm | b",
+            "BEDENKEN 3 | Schritt 1.3 | hoch | c", "Bedenken: keine weiteren."]))
+        self.assertEqual(code, 0)
+        self.assertRegex(zeilen[0], r"^CODE 0 1 Befunde · .* · 2 unlesbar$")
+        self.assertEqual(zeilen[1:], ["BEDENKEN | Schritt 1.1 | hoch | a"])
+
+    def test_geheimnis_in_meldung_geschwaerzt(self):
+        # Folgelauf 2026-12-16 (F9)
+        code, zeilen = self.plan_lauf(FAKE_PI_AUTH="1", FAKE_PI_AUTH_TEXT="ungueltig: " + "sk-" + "ant-" + "c" * 24)
+        self.assertEqual((code, zeilen), (11, ["CODE 11 probe/probe-modell nicht bereit (ungueltig: [geheim])"]))
+
+    def test_kurzer_benutzerordner_nur_als_ganzer_pfad(self):
+        # Folgelauf 2026-12-16 (U2): HOME=/root machte aus src/root/a.py ein src~/a.py
+        code, zeilen = self.plan_lauf(HOME="/root", USERPROFILE="/root",
+                                      FAKE_PI_TEXT="BEDENKEN | src/root/a.py:3 | hoch | liest /root/x und (/root)")
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["BEDENKEN | src/root/a.py:3 | hoch | liest ~/x und (~)"])
 
     def test_benutzerordner_wird_ersetzt(self):
         # End-Review 2026-12-16 (K4): Kurzgruende landen in der versionierten review.md
@@ -459,10 +488,9 @@ class Plan(Basis):
             os.utime(self.schreibe("temp/" + name, "x"), (zeit, zeit))
         self.schreibe("temp/dtb-zweit-pruefer-rest/prompt.md", "x")
         os.utime(os.path.join(self.temp, "dtb-zweit-pruefer-rest"), (alt, alt))
-        code, zeilen = self.plan_lauf(FAKE_PI_MODUS="length")
-        self.assertEqual(code, 14)
-        self.assertEqual(sorted(os.listdir(self.temp)), sorted([
-            "dtb-zweit-pruefer-roh-jung.jsonl", "fremd-alt.jsonl", zeilen[0].rsplit(": ", 1)[1]]))
+        # Folgelauf 2026-12-16 (F6): auch nach einem Lauf ohne Ausfall
+        self.assertEqual(self.plan_lauf()[0], 0)
+        self.assertEqual(sorted(os.listdir(self.temp)), ["dtb-zweit-pruefer-roh-jung.jsonl", "fremd-alt.jsonl"])
 
     def test_15_unlesbar(self):
         code, zeilen = self.plan_lauf(FAKE_PI_TEXT="Alles prima, nichts zu sagen.")
@@ -546,7 +574,7 @@ class Impl(Basis):
         self.schreibe("src/client.py", 'KEY = os.environ["KEY"]\n')
         sha = self.commit(self.root, "entfernt")
         self.assertEqual(self.impl_lauf(sha),
-                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: Anthropic-Schluessel"]))
+                         (2, ["CODE 2 moegliches Geheimnis im Pruefgegenstand: Anthropic-Schluessel (Abschnitt DIFF)"]))
         self.assertFalse(os.path.exists(self.protokoll))
 
     def test_diff_ohne_textconv(self):
@@ -658,6 +686,10 @@ class Impl(Basis):
 
         self.schreibe("plan.md", plan(["- [x] 1.1 Eins — `{}` (Nacharbeit `x.py`)".format(self.sha)]))
         self.assertEqual(gesendet(), "Phase 1:\nSCHRITT-EINS-A\n```\n## Phase 9: Beispiel\n### Schritte\n```\nSCHRITT-EINS-B")
+        # Folgelauf 2026-12-16 (U1): Dreier-Zaun in einem Vierer-Zaun
+        self.schreibe("plan.md", plan(["- [x] 1.1 Eins — `{}`".format(self.sha)]).replace(
+            "```\n## Phase 9", "````markdown\n```\n## Phase 9").replace("### Schritte\n```\n", "### Schritte\n```\n````\n"))
+        self.assertTrue(gesendet().endswith("### Schritte\n```\n````\nSCHRITT-EINS-B"))
         # SHA ohne Phase mit Schritten → ganzer Plan statt still weniger
         for progress in (["- [x] 3.1 Drei — `{}`".format(self.sha)], ["- [x] 1.1 Eins — `abcdef1`"]):
             self.schreibe("plan.md", plan(progress))
@@ -680,6 +712,45 @@ class Impl(Basis):
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], ["BEFUND | a.js:3 | hoch | if (a || b) ist falsch | && verwenden",
                                       "BEFUND | a.js:4 | mittel | x||y pruefen | z | w"])
+
+    def test_einzelner_strich_in_der_beobachtung(self):
+        # Folgelauf 2026-12-16 (F3): Union-Typen und Pipes verschoben die Felder
+        erwartet = ["BEFUND | a.py:3 | hoch | Typ `int | None` fehlt | ergaenzen",
+                    "BEFUND | a.ts:3 | hoch | string|null fehlt | pruefen",
+                    "BEFUND | a.py:4 | niedrig | ein ` allein | weg | damit"]
+        code, zeilen = self.impl_lauf(self.sha, FAKE_PI_TEXT="\n".join(
+            erwartet + ["BEFUND | a.py:5 | hoch | ohne Fix `x | y`"]))
+        self.assertEqual(code, 0)
+        self.assertRegex(zeilen[0], r" · 1 unlesbar$")
+        self.assertEqual(zeilen[1:], erwartet)
+
+    def test_unbekannte_sha_ohne_pfad(self):
+        # Folgelauf 2026-12-16 (F1): der Grund trug den absoluten Repo-Pfad mit Benutzername
+        self.assertEqual(self.impl_lauf("deadbee1"),
+                         (2, ["CODE 2 git show fehlgeschlagen in " + os.path.basename(self.root)]))
+
+    def test_benutzerordner_in_jedem_grund(self):
+        # Folgelauf 2026-12-16 (F1): zentral beim Drucken, nicht je Meldung
+        heim = os.path.expanduser("~")
+        for form in (heim, heim.replace("\\", "/")):
+            self.assertEqual(self.lauf("einstufung", form + "/x"),
+                             (2, ["CODE 2 Aufruffehler: unrecognized arguments: ~/x"]))
+
+    def test_submodul_inhalt_bleibt_draussen(self):
+        # Folgelauf 2026-12-16 (F2): diff.submodule=diff sendete den Inhalt an Filter und Freigabe vorbei
+        teil = os.path.join(self.root, "teil")
+        subprocess.run(["git", "init", "-q", teil], check=True)
+        self.schreibe("teil/.env", "A=1\n")
+        self.commit(teil, "a")
+        self.commit(self.root, "submodul")
+        self.schreibe("teil/.env", "A=SUBGEHEIM\n")
+        self.commit(teil, "b")
+        subprocess.run(["git", "-C", self.root, "config", "diff.submodule", "diff"], check=True)
+        code, _ = self.impl_lauf(self.commit(self.root, "heben"), FAKE_PI_TEXT="KEINE BEFUNDE")
+        self.assertEqual(code, 0)
+        prompt = self.protokoll_lesen()["prompt"]
+        self.assertIn("+Subproject commit", prompt)
+        self.assertNotIn("SUBGEHEIM", prompt)
 
     def test_umbenennung(self):
         # End-Review 2026-12-16 (F7): Umbenennungen kamen als ganze neue Datei, der alte Name ungeprueft

@@ -177,7 +177,9 @@ Platz in der Rollen-Tabelle.
 
 Fehlt `features/{slug}/spec.md` → 1.–3. entfallen, niemand wird nach einer Freigabe gefragt (der
 Zweit-Pruefer prueft den Plan gegen die Spec); im Kopfblock steht die Ausfall-Zeile (3d) mit
-Kurzgrund `keine Spec vorhanden`.
+Kurzgrund `keine Spec vorhanden`. Ebenso: enthaelt ein Pfad aus der Config (`config.paths.…`) ein `'` → kein Start, keine
+Einstufung und keine Frage nach einer Freigabe; Ausfall-Zeile mit Kurzgrund
+`Pfad mit Anfuehrungszeichen`.
 
 1. **Einstufung** (`zweit-pruefer.py einstufung`) — eigener Bash-Block (eigene Shell, die
    Aufloesung wiederholt sich in jedem Block mit Absicht):
@@ -230,8 +232,7 @@ Kurzgrund `keine Spec vorhanden`.
    ```
 
    Werte aus der Config immer in **einfachen** Anfuehrungszeichen einsetzen (sonst fuehrte die Shell
-   `$(…)` daraus aus); enthaelt ein Wert selbst ein `'` → kein Start, Ausfall-Zeile mit Kurzgrund
-   `Pfad mit Anfuehrungszeichen`.
+   `$(…)` daraus aus; Werte mit `'` sind oben ausgeschlossen).
    Lektionen wie in Schritt 2b (Fallback `dtb-project/project-rules/lessons.md`); fehlt die
    Datei, laeuft das Programm ohne Lektionen.
 
@@ -364,7 +365,8 @@ markierten Vorlagenzeilen im Output-Format:
   (M = Empfehlungen mit Herkunft nur `({Modell})`); nennt die `CODE`-Zeile `{X} weitere gekappt`
   oder `{U} unlesbar`, haengt beides unveraendert dahinter.
 - **Ausfall:** Jeder Code ≠ 0 und jede Bash-Rueckgabe ohne lesbare `CODE`-Zeile (auch eine
-  Ablehnung des Aufrufs, z.B. durch den Auto-Modus) erzeugt genau eine Zeile
+  Ablehnung des Aufrufs, z.B. durch den Auto-Modus), dazu jeder in Schritt 3a genannte feste
+  Kurzgrund (z.B. `Config vom Programm als aus gelesen`), erzeugt genau eine Zeile
   `⚠ Zweit-Pruefer ohne Ergebnis: {kurzgrund}` — Kurzgrund woertlich aus der `CODE`-Zeile bzw.
   das Ausgabewort oder der Ablehnungsgrund; kein Verzweigen nach Code. Steht die Einstufung
   fest, steht davor die Kopfzeile mit `ohne Ergebnis` statt der Zahlen (das Ziel bleibt sichtbar).

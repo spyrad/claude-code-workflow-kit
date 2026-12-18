@@ -356,7 +356,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3 | **Knopf**, Vorschlag = nur geplantes Set |
 | 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur | **Knopf**, Vorschlag = abgeleitete Message |
 | 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando |
-| 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | Einzel-Findings (`S:Hoch`, FAIL-Achse oder zwei Fix-Optionen) einzeln; Rest als **Sammelliste**; Achsen-Verdikte stehen im Snapshot (Resume) |
+| 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | Einzel-Findings (`S:Hoch`, FAIL-Achse oder zwei Fix-Optionen) einzeln; Rest als **Sammelliste**, fremde Zweit-Pruefer-Findings darin als eigene Gruppe, vorbelegt auf Skip, nie ohne Frage uebernommen; Achsen-Verdikte stehen im Snapshot (Resume) |
 | 14 | `feature-discover` Schritt 2 · `impl-plan` 2b — Scan-Liste | „Stimmt das so?" | **Textzeile** |
 | 15 | `feature-start` Abschluss (Feature) | „Bereit? Starte …" | seit 2026-11-10 entfallen — Feature-Weg fuehrt direkt in `implement` (feature-start nur noch Bug/Aufgabe, siehe E) |
 | 16 | `impl-plan` · `debug-plan` — Lektion-Kandidat | ja/nein | **Stille Anzeige** (Vormerk-Zeile), siehe C |
@@ -456,7 +456,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
 | F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
 | F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion | Freitext-Frage | Code | fester Default „Ja" als Anzeige-Zeile; „Pflicht-Rueckfrage" in `impl-review` geaendert | eine Lektion ersetzt keinen Fix |
-| F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur) |
+| F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur) |
 | F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage | Mensch | — | zweites Tor |
 | F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl | Code | Abschluss-Skript vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
 | F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf durch den Menschen gilt als Zustimmung zu Buendel 1; Abgrenzungskriterium („verteilten Code") dafuer geaendert (INBOX #238) | das Ja zur Verteilung ist der Aufruf |

@@ -149,6 +149,10 @@ das Modell mit Zeitgrenze auf, prueft das antwortende Modell und meldet genau ei
 `CODE {n} {kurzgrund}`, bei Code 0 gefolgt von den Befundzeilen.
 Die Schritte 4–6 laufen unveraendert daneben.
 
+**Vorab:** enthaelt ein Pfad aus der Config (`config.paths.…`, `repo.path`) ein `'` → kein Start, keine
+Einstufung und keine Frage nach einer Freigabe; Ausfall-Zeile mit Kurzgrund
+`Pfad mit Anfuehrungszeichen`.
+
 **1. Einstufung** (`zweit-pruefer.py einstufung`) — eigener Bash-Block (eigene Shell, die Aufloesung wiederholt sich in jedem
 Block mit Absicht):
 
@@ -183,7 +187,7 @@ Auswertung der Ausgabe:
 (`AskUserQuestion`), ohne Vorschlag, die Entscheidung liegt beim Menschen:
 „Code, Plan, Spec und Lektionen dieses Projekts gehen an {anbieter} (extern) — auch bei kuenftigen
 Laeufen von impl-review und plan-review. Unter Windows ist dein Benutzername im Temp-Pfad sichtbar.
-Freigeben? (ja / nein)" — Optionen
+Freigeben? (ja / nein)" — bei mehreren Repos `Repo {name}: ` voranstellen — Optionen
 **ja — fuer dieses Projekt freigeben** · **nein — ohne Zweit-Pruefer**.
 
 - **ja** → derselbe Bash-Block wie in 1., letzte Zeile mit `--freigeben` und dem
@@ -208,8 +212,7 @@ PROG="$HOME/.claude/skills/dtb-impl-review/zweit-pruefer.py"
 ```
 
 - Werte aus der Config immer in **einfachen** Anfuehrungszeichen einsetzen (sonst fuehrte die Shell
-  `$(…)` daraus aus); enthaelt ein Wert selbst ein `'` → kein Start, Ausfall-Zeile mit Kurzgrund
-  `Pfad mit Anfuehrungszeichen`.
+  `$(…)` daraus aus; Werte mit `'` sind oben unter „Vorab" ausgeschlossen).
 - `--sha` je SHA aus Schritt 2 einmal, mit dem Pfad des Repos aus `config.repos` (bei `phase N`
   nur die SHAs dieser Phase). Lektionen wie in Schritt 3 (Fallback
   `dtb-project/project-rules/lessons.md`); fehlt die Datei, laeuft das Programm ohne Lektionen.
@@ -397,7 +400,8 @@ markierten Vorlagenzeilen unten:
   (N = Befundzeilen, M = Findings mit `nur {Modell}`); nennt die `CODE`-Zeile `{K} weitere gekappt`
   oder `{U} unlesbar`, haengt beides unveraendert dahinter.
 - **Ausfall:** Jeder Code ≠ 0 und jede Bash-Rueckgabe ohne lesbare `CODE`-Zeile (auch eine
-  Ablehnung des Aufrufs, z.B. durch den Auto-Modus) erzeugt genau eine Zeile
+  Ablehnung des Aufrufs, z.B. durch den Auto-Modus), dazu jeder in Schritt 3b genannte feste
+  Kurzgrund (z.B. `Config vom Programm als aus gelesen`), erzeugt genau eine Zeile
   `⚠ Zweit-Pruefer ohne Ergebnis: {kurzgrund}` — Kurzgrund woertlich aus der `CODE`-Zeile bzw.
   das Ausgabewort oder der Ablehnungsgrund; kein Verzweigen nach Code. Steht die Einstufung
   fest, steht davor die Kopfzeile mit `ohne Ergebnis` statt der Zahlen (das Ziel bleibt sichtbar).
@@ -510,7 +514,7 @@ und das traegt es nur, wenn der Hauptkontext den Befund beim Abgleich (Schritt 7
 
 **Durchgang 2 — Sammel-Findings als EINE Liste** (entfaellt, wenn es keine gibt). Alle
 nummeriert, je Zeile ID, Severity, Befund (1 Zeile) und geplanter Fix (1 Zeile), alle auf Fix
-vorbelegt — dann EINE `AskUserQuestion`:
+vorbelegt — ausser fremden Findings (Gruppe unten) — dann EINE `AskUserQuestion`:
 
 ```
 {K} weitere Findings — alle werden wie vorgeschlagen gefixt:
@@ -519,9 +523,10 @@ vorbelegt — dann EINE `AskUserQuestion`:
  …
 ```
 
-Bei Schalter an stehen fremde Findings (Marke `nur {Modell}` oder `nicht verortbar`, auch beim
-Resume aus dem Snapshot) in derselben Liste als eigene Gruppe **am Ende**, vorbelegt auf **Skip**,
-die Marke in der Zeile — nie automatisch uebernommen:
+**Fremde Sammel-Findings** — erkennbar an der Marke `nur {Modell}` oder `nicht verortbar`, auch im
+Snapshot und unabhaengig davon, wie der Schalter gerade steht — zaehlen nicht in {K}. Sie stehen in
+derselben Liste als eigene Gruppe **am Ende**, vorbelegt auf **Skip**, die Marke in der Zeile — nie
+automatisch uebernommen. Ohne solche Findings entfaellt die Gruppe still:
 
 ```
 Nur vom Zweit-Pruefer — ohne Zutun Skip:
@@ -533,6 +538,8 @@ Nur vom Zweit-Pruefer — ohne Zutun Skip:
   Zweit-Pruefer-Gruppe bleibt dabei auf `SKIPPED`
 - **Nummern streichen** → danach Freitext, z.B. `3, 7` (gestrichen = `SKIPPED`) oder `7 Lektion`
   (→ wie Option 4 oben); `7 Fix` nimmt ein fremdes Finding dazu; die uebrigen wie „Alle uebernehmen"
+- Gibt es **nur** fremde Sammel-Findings, entfaellt die erste Gruppe samt ihrer Kopfzeile, und die
+  ersten beiden Optionen heissen **Alle ueberspringen (Vorschlag)** · **Nummern dazunehmen**
 - **Einzeln durchgehen** → Durchgang 1 fuer jedes Sammel-Finding
 
 **Nie ohne sichtbare Liste:** kein Fix wird angewendet, der nicht vorher in Durchgang 1 als

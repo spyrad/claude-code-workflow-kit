@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-Heute prüfen `dtb:plan-review` und `dtb:impl-review` mit derselben Modellfamilie, die geplant bzw. umgesetzt hat — gleiche blinde Flecken, eigene Fehler werden eher durchgewunken. Künftig kann ein Projekt einen Zweit-Prüfer aus einer fremden Modellfamilie zuschalten: er prüft denselben Gegenstand parallel, seine Befunde erscheinen neben denen von Claude, und was nur er findet, steht sichtbar oben. Der Schalter ist standardmäßig aus; ob Code und Plan das Haus verlassen, legt jeder Rechner lokal fest (nie das Repo), jeder Lauf zeigt es an, und ein externer Anbieter braucht je Projekt einmal die Freigabe des Menschen.
+Heute prüfen `dtb:plan-review` und `dtb:impl-review` mit derselben Modellfamilie, die geplant bzw. umgesetzt hat — gleiche blinde Flecken, eigene Fehler werden eher durchgewunken. Künftig kann ein Projekt einen Zweit-Prüfer aus einer fremden Modellfamilie zuschalten: er prüft denselben Gegenstand parallel, seine Befunde erscheinen neben denen von Claude, und was nur er findet, steht sichtbar oben. Der Schalter ist standardmäßig aus; ob Code und Plan das Haus verlassen, legt jeder Rechner lokal fest (nie das Repo), jeder Lauf zeigt es an, und ein externer Anbieter braucht je Repo einmal die Freigabe des Menschen.
 
 ---
 
@@ -17,7 +17,7 @@ Heute prüfen `dtb:plan-review` und `dtb:impl-review` mit derselben Modellfamili
 
 ### Enthalten
 - Ein gemeinsamer Config-Block je Projekt für beide Skills: an/aus (Standard aus), Modell, optionaler modellspezifischer Prompt-Vorsatz, Zeitgrenze
-- Einstufung „intern"/„extern" lokal je Rechner, nicht im Repo: nur eingetragene interne Anbieter gelten als intern, alles andere als extern; ein externer Anbieter braucht je Projekt einmal die Freigabe des Menschen
+- Einstufung „intern"/„extern" lokal je Rechner, nicht im Repo: nur eingetragene interne Anbieter gelten als intern, alles andere als extern; ein externer Anbieter braucht je Repo einmal die Freigabe des Menschen
 - `dtb:impl-review`: Zweit-Prüfer läuft parallel zu den drei Claude-Prüfern, mit demselben Prüfgegenstand (Diff-Scope, Plan-Schritte, Lektionen); keine längere Gesamtdauer als heute als Ziel
 - Der Zweit-Prüfer ist ein kurzlebiger, Aufruf des Zweit-Prüfer-Werkzeugs ohne jeden Datei- oder Werkzeugzugriff <!-- Lint-Override: Pi ist in der Discovery als Traeger festgelegt und per Testlauf belegt; Name nur hier --> Pi: kein eigenes Fenster, nichts zu schließen, keine Sitzungsdatei; er sieht nur, was im Prompt steht (Geheimnis-Dateien sind aus dem Prüfgegenstand ausgenommen)
 - Jeder Befund im Report trägt eine Marke: „beide" / „nur Claude" / „nur {Modell}"; „nur {Modell}" steht sichtbar oben; Befunde mit nicht existierender Fundstelle tragen „nicht verortbar"
@@ -40,7 +40,7 @@ Heute prüfen `dtb:plan-review` und `dtb:impl-review` mit derselben Modellfamili
 
 | Risiko | Wahrscheinlichkeit | Impact | Mitigation |
 |--------|-------------------|--------|------------|
-| Code eines Kunden- oder privaten Projekts geht unbemerkt an einen externen Anbieter | Mittel | Hoch | Schalter standardmäßig aus; Einstufung lokal, Default extern; Freigabe je Projekt; Modell wird ausdrücklich gesetzt und gegen die Antwort geprüft |
+| Code eines Kunden- oder privaten Projekts geht unbemerkt an einen externen Anbieter | Mittel | Hoch | Schalter standardmäßig aus; Einstufung lokal, Default extern; Freigabe je Repo; Modell wird ausdrücklich gesetzt und gegen die Antwort geprüft |
 | Fremder Prüfer liest mehr als den Prüfgegenstand (Geheimnisse) oder folgt eingeschleusten Anweisungen | Mittel | Hoch | kein Datei- oder Werkzeugzugriff; Geheimnis-Dateien aus dem Prüfgegenstand ausgenommen; Antworttext gekürzt, Adressen geschwärzt, als Daten behandelt |
 | Denkendes Modell verbraucht sein Ausgabe-Limit, bevor es antwortet (Testlauf: 2 von 2 ohne Vorsatz) | Hoch | Mittel | Optionaler Prompt-Vorsatz je Modell in der Config; Abbruch wegen Ausgabe-Limit wird erkannt und als „ohne Ergebnis" gemeldet |
 | Fremde Befunde sind schwächer als die von Claude und erzeugen Rauschen | Mittel | Mittel | Marke statt Verschmelzung, Triage beim Menschen; Qualität vor einer Default-Empfehlung an einem Gegenstand mit bekanntem Fehler messen |
@@ -71,7 +71,7 @@ Heute prüfen `dtb:plan-review` und `dtb:impl-review` mit derselben Modellfamili
 - [ ] Mit Schalter an liefert `dtb:impl-review` einen Report, in dem jeder Befund eine Marke trägt und die „nur {Modell}"-Befunde oben stehen
 - [ ] Der Zweit-Prüfer ändert keine Datei und hinterlässt keine Sitzung (belegt per Probe)
 - [ ] Jeder Ausfall erzeugt genau eine Meldezeile und lässt das Claude-Review vollständig durchlaufen (einzelne Ausfallarten per Selbsttest, die Meldezeile per Skill-Probe)
-- [ ] Ein externer Anbieter startet erst nach der Freigabe des Menschen für dieses Projekt
+- [ ] Ein externer Anbieter startet erst nach der Freigabe des Menschen für jedes beteiligte Repo
 - [ ] Bei einem extern eingestuften Anbieter steht die Ziel-Zeile in jedem Lauf sichtbar im Report
 - [ ] `dtb:plan-review` zeigt die Empfehlungen des Zweit-Prüfers markiert neben denen der Rollen, ohne dass das Gesamt-Verdikt sich von selbst ändert
 - [ ] Gegen einen Diff mit bekanntem, eingebautem Fehler ist festgehalten, ob der Zweit-Prüfer ihn findet
