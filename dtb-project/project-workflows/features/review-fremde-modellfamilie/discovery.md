@@ -27,7 +27,7 @@
 
 - Pi 1.10.0 installiert; `~/.pi/agent/settings.json` nennt `defaultProvider: zai-coding-cn`, `defaultModel: glm-5.3`.
 - `pi auth check --provider zai-coding-cn` → `not_ready` (keine Anmeldung); `pi --list-models glm` → keine Treffer.
-- `pi auth check --provider kons` → `ready`: Qwen3.6-35B-A3B auf einem USB-internen Server (models.json) — Code verlaesst das Haus nicht.
+- `pi auth check` fuer das interne Modell → `ready`: internes Modell (Qwen3.6-35B-A3B, Eintrag in models.json) — Code verlaesst das Haus nicht.
 - `pi -p` (Print-Modus) arbeitet nicht-interaktiv und endet — Aufruf per Bash ohne Herdr-Pane moeglich.
 
 ---
@@ -52,7 +52,7 @@
 - Jeder Befund im Report traegt eine Marke: „beide" / „nur Claude" / „nur {Modell}". „nur {Modell}" ist der eigentliche Mehrwert und steht sichtbar oben. Triage danach wie heute.
 - Uebernommene Muster: Config-Block analog `plan_review.modelle`, F-Befund-Format aus `review.md`, sichtbare Zeile, welches Modell geprueft hat.
 
-**Testlauf 2026-12-14** (`kons/Qwen3.6-35B-A3B`, Pruefling `scripts/lint-skills.py`):
+**Testlauf 2026-12-14** (internes Modell Qwen3.6-35B-A3B, Pruefling `scripts/lint-skills.py`):
 - Mit `/no_think` im Prompt: 13 s, 3 Befunde im verlangten Format, Exit 0, keine Sitzungsdatei, keine Repo-Aenderung, nur ein `read`-Aufruf.
 - Ohne `/no_think`: zweimal nach 39 s abgebrochen — Denkphase verbraucht das Ausgabe-Limit (8192 Tokens, `stopReason: length`); `--thinking off/low` ignoriert der Server.
 - Umlaute im Prompt-Argument kommen verstuemmelt an (Windows-Codepage) → Prompt als Datei uebergeben.

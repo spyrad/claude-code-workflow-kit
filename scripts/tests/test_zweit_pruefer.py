@@ -529,6 +529,13 @@ class Plan(Basis):
         self.assertEqual(code, 0)
         self.assertEqual(zeilen[1:], ["BEDENKEN | a.py:3 | mittel | threading.local() fehlt, Ziel [host]"])
 
+    def test_schwaerzen_host_vor_klammer(self):
+        # Nachtrag 2026-12-18: nur .local/.internal vor "(" gelten als Aufruf
+        text = "BEDENKEN | a.py:3 | mittel | db.example.ch(443) und os.internal() pruefen"
+        code, zeilen = self.plan_lauf(FAKE_PI_TEXT=text)
+        self.assertEqual(code, 0)
+        self.assertEqual(zeilen[1:], ["BEDENKEN | a.py:3 | mittel | [host](443) und os.internal() pruefen"])
+
     def test_16_modell_abweichung(self):
         code, zeilen = self.plan_lauf(FAKE_PI_MODUS="fremd")
         self.assertEqual(code, 16)

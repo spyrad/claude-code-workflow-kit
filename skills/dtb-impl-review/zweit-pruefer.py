@@ -81,7 +81,7 @@ LEKTIONEN_PLAN = ("plan-review", "alle")
 URL_MUSTER = re.compile(r"https?://\S+")
 IP_MUSTER = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
 HOST_MUSTER = re.compile(
-    r"\b(?:[A-Za-z0-9-]+\.)+(?:ch|com|net|org|de|io|cn|local|internal|lan|corp)(?![\w-]|\.[\w-]|\()(?::\d+)?\b"
+    r"\b(?:[A-Za-z0-9-]+\.)+(?:ch|com|net|org|de|io|cn|local|internal|lan|corp)(?![\w-]|\.[\w-]|(?:(?<=\.local)|(?<=\.internal))\()(?::\d+)?\b"
 )
 
 
