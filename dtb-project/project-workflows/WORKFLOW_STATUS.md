@@ -19,14 +19,12 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-18 S2: #248 gepusht (`e45f370`), CI grün (107 Tests unter Linux), kit-sync 4 übernommen; offen: Arbeitsplatz t38 abbauen, `/dtb:archive` |
+| **Notizen** | 2026-12-18 S3: #248 abgeschlossen — Arbeitsplatz abgebaut, archiviert (`aedfb16`), gepusht; Restpunkte als offene Aufgabe |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **Arbeitsplatz #248 abbauen** — Kontext: Tab t38 schließen, `git worktree remove` `.dtb-worktrees/pane-review-fremde-modellfamilie`, Branch `feature/review-fremde-modellfamilie` löschen (seit 2026-12-18)
-- [ ] **#248 archivieren** — Kontext: abgenommen 2026-12-18 → `/dtb:archive` (seit 2026-12-18)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #248 15 087 B (Becken #250), Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10) ⏳
 - [ ] **lessons.md über dem Soft-Limit** — Kontext: 86 KB nach L174, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10) ⏳
@@ -80,4 +78,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 144 ungesichtet → /dtb:idea-triage
+**Becken:** 145 ungesichtet → /dtb:idea-triage
