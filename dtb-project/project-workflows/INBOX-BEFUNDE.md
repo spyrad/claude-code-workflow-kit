@@ -22,6 +22,7 @@ bleibt bei der Befoerderung erhalten (Session-Logs referenzieren Nummern).
 
 | # | Datum | Befund | Sichtung |
 |---|-------|--------|----------|
+| 258 | 2026-12-21 | **L96 nennt den veralteten Befehl `herdr agent prompt` statt `hc send`** (Voranalyse `dtb:lesson-curate` 2026-12-21) — zweiter Fall für den fehlenden Korrekturweg teilweise veralteter Lektionen aus #169; der Kern von L96 (der Orchestrator fährt mehrstufige Pane-Abnahmen selbst, der Mensch entscheidet nur) gilt weiter | |
 | 257 | 2026-12-21 | **`dtb:archive` Schritt 4b: `git mv` scheitert an einem ungetrackten Change-Ordner** mit „source directory is empty“ (2026-12-21, nachträglich angelegte Aufgabe `hc-send-sende-zeile`, vor dem Archivieren nie committet) — vorher `git ls-files` prüfen und bei ungetracktem Ordner den Dateisystem-Move nehmen | |
 | 256 | 2026-12-21 | **Abschluss-Weg für eine ohne Change-Ordner umgesetzte Idee festschreiben** (DERIVED_STATE_RULES §8, `dtb:idea-review`): nachträglich `features/{slug}/task.md` mit abgehakten Schritten und dem Commit als Beleg anlegen, INBOX-Zeile auf `Ausgearbeitet` mit Link, dann `/dtb:archive` — so am 2026-12-21 für #236 (Limen-Umsetzung, `archive/hc-send-sende-zeile/`) entschieden; die Alternative „Zeile streichen + Archiv-Log ohne Change“ kennt kein Skill | |
 | 255 | 2026-12-20 | **`dtb:worker` Pane-Auftrag: Satz „schicke stattdessen genau eine Zeile, mit derselben Zeile (nur die Nachricht ersetzt)" umformulieren** — liest sich holprig seit #236, z. B. „schicke stattdessen eine Kurzmeldung mit derselben Sende-Zeile" | |

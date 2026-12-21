@@ -19,7 +19,7 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-21: #236 nachträglich als Aufgabe erfasst und archiviert (`archive/hc-send-sende-zeile/`), Limen-Reste (Zweig, Ubuntu) aufgeräumt; L179, Becken #256/#257 |
+| **Notizen** | 2026-12-21 S2: `/dtb:lesson-curate` — L86/L104/L121 ausgemustert, lessons.md 87 KB, `schwelle_kb` auf 100; Becken #258 |
 
 ---
 
@@ -27,7 +27,6 @@ Kein aktives Feature.
 
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #248 15 087 B (Becken #250), Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10) ⏳
-- [ ] **lessons.md über dem Soft-Limit** — Kontext: 88 KB nach L179, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04) ⏳
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
 - [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `archive/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04) ⏳
@@ -52,7 +51,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) und 2026-12-10 (#199) nur „Ende", kein Wechsel (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 150 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 151 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -60,9 +59,9 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-21 | Lektionen kuratiert (150 geprüft) | 3 ausgemustert (L86, L104, L121), 3 vom Menschen behalten, 2 zurückgestellt; 87 KB, `schwelle_kb` 100; #258 | `2026-12/2026-12-21.md` |
 | 2026-12-21 | #236 abgeschlossen und archiviert, Limen-Reste aufgeräumt | nachträgliche Aufgabe `hc-send-sende-zeile` (Beleg `db101e8`, Limen-Aufträge daneben), Zweig `limen/236` und Ubuntu-Reste gelöscht; L179, #256/#257 | `2026-12/2026-12-21.md` |
 | 2026-12-20 | #236 per Limen-Versuch umgesetzt (mega.dev #104) | Limen-Job baut, `limen continue` behebt 2 Prüfbefunde, Abholen per git bundle, Übernahme als ein Commit; L177/L178, #253–#255 | `2026-12/2026-12-20.md` |
-| 2026-12-18 | #248 review-fremde-modellfamilie per Pane umgesetzt, abgenommen, gemergt | Zweit-Prüfer `zweit-pruefer.py` (Klasse A) in impl-review/plan-review, Schalter aus; 3 Review-Runden, 107 Tests; L169–L174, #250 | `2026-12/2026-12-18.md` |
 
 ---
 
@@ -76,4 +75,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 150 ungesichtet → /dtb:idea-triage
+**Becken:** 151 ungesichtet → /dtb:idea-triage
