@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-20
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-20.md`
+**Letztes Update:** 2026-12-21
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-21.md`
 
 ---
 
@@ -19,23 +19,20 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | 2026-12-20: #236 per Limen-Versuch (mega.dev #104) umgesetzt und als `db101e8` auf master übernommen — noch nicht gepusht, kein kit-sync; L177/L178, Becken #253–#255 |
+| **Notizen** | 2026-12-21: #236 nachträglich als Aufgabe erfasst und archiviert (`archive/hc-send-sende-zeile/`), Limen-Reste (Zweig, Ubuntu) aufgeräumt; L179, Becken #256/#257 |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **master pushen, danach `/dtb:kit-sync`** — Kontext: `db101e8` (#236, drei Skills) liegt nur lokal; kit-sync holt von GitHub (seit 2026-12-20)
-- [ ] **INBOX #236 abschließen** — Kontext: umgesetzt in `db101e8` ohne Change-Ordner; INBOX kennt nur Offen/In Arbeit/Ausgearbeitet (mit Link)/Verworfen — Status-Weg klären (seit 2026-12-20)
-- [ ] **Limen-Versuch aufräumen** — Kontext: lokaler Branch `limen/236`; in Ubuntu `~/kit-limen` (Setup-Commit `10929de`), `~/kit-236.bundle`, Auftragsdateien `~/kit-limen-236-*.md` (seit 2026-12-20)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #248 15 087 B (Becken #250), Ziel 14 336 B, Grenze von Check 6 15 360 B (seit 2026-12-10) ⏳
-- [ ] **lessons.md über dem Soft-Limit** — Kontext: 88 KB nach L178, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10) ⏳
+- [ ] **lessons.md über dem Soft-Limit** — Kontext: 88 KB nach L179, Limit 80 KB → `/dtb:lesson-curate` (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232 — Nachtrag zu #232 oder Teil (0) von #243; Vorschlag Orchestrator: Nachtrag zu #232 (seit 2026-12-04) ⏳
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
 - [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `archive/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04) ⏳
 - [ ] **frage-stellen-inventur: 6 Review-Findings unter dem Cap + spec.md nennt 41 statt 52 Stellen** — Kontext: Liste im Session-Log 2026-12-04 (F31-Zitat, F36 vs. Becken #205, #231 überzeichnet, F12/„drei Knöpfe", F11/F19 ohne Schlüssel, #242 Becken #220/#140 doppelt) (seit 2026-12-04) ⏳
-- [ ] **/dtb:idea-review für INBOX #232–#238, #242–#244 und #247** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239, #247 aus mega.dev #99 (2026-12-14; #248 umgesetzt 2026-12-18, #236 umgesetzt 2026-12-20); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #237 (Laufzeile) eher Aufgabe (seit 2026-12-01) ⏳
+- [ ] **/dtb:idea-review für INBOX #232–#238, #242–#244 und #247** — Kontext: #232–#238 aus mega.dev #85–#91, #242–#244 aus der Inventur zu #239, #247 aus mega.dev #99 (2026-12-14; #248 umgesetzt 2026-12-18, #236 umgesetzt 2026-12-20 und archiviert 2026-12-21); Einstufung Task / Fast-Track / Voll-Schiene macht Damian; #237 (Laufzeile) eher Aufgabe (seit 2026-12-01) ⏳
 - [ ] **#215: 4 Nits unter dem Cap aus impl-review** — Kontext: general-purpose statt Explore begründen, Form des Lektionen-Slots, Warte-Regel harness-neutral, Begriffe Agent/Rolle/Subagent; optional erneutes `/dtb:impl-review` (seit 2026-11-27) ⏳
 - [ ] **#215: offene Runde-4-Fragen aus plan-review** — Kontext: Subagent-Typ `Plan` statt `general-purpose`? Zahl der Läufe in der 🤖-Zeile zeigen? (seit 2026-11-27) ⏳
 - [ ] **#215: Rückfall-Pfade „Agent-Werkzeug fehlt“ und „Rückgabe unbrauchbar“ beobachten** — Kontext: im Probelauf nicht herbeiführbar, ungeprüft; nächster echter `/dtb:plan-review`-Lauf (seit 2026-11-27) ⏳
@@ -55,7 +52,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) und 2026-12-10 (#199) nur „Ende", kein Wechsel (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 142 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 150 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -63,9 +60,9 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-21 | #236 abgeschlossen und archiviert, Limen-Reste aufgeräumt | nachträgliche Aufgabe `hc-send-sende-zeile` (Beleg `db101e8`, Limen-Aufträge daneben), Zweig `limen/236` und Ubuntu-Reste gelöscht; L179, #256/#257 | `2026-12/2026-12-21.md` |
 | 2026-12-20 | #236 per Limen-Versuch umgesetzt (mega.dev #104) | Limen-Job baut, `limen continue` behebt 2 Prüfbefunde, Abholen per git bundle, Übernahme als ein Commit; L177/L178, #253–#255 | `2026-12/2026-12-20.md` |
 | 2026-12-18 | #248 review-fremde-modellfamilie per Pane umgesetzt, abgenommen, gemergt | Zweit-Prüfer `zweit-pruefer.py` (Klasse A) in impl-review/plan-review, Schalter aus; 3 Review-Runden, 107 Tests; L169–L174, #250 | `2026-12/2026-12-18.md` |
-| 2026-12-14 | Ideen-Rangliste, #231-Nachtrag, claude-code-tts aktualisiert | idea-rank über 38 Ideen; #231 um Vergleichsgruppe/Abschottung/Auslöse-Fälle ergänzt; Becken #249; kit-sync 54/54 | `2026-12/2026-12-14.md` |
 
 ---
 
@@ -79,4 +76,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 148 ungesichtet → /dtb:idea-triage
+**Becken:** 150 ungesichtet → /dtb:idea-triage

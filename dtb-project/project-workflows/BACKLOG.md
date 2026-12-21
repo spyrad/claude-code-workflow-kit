@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-18 (#248 review-fremde-modellfamilie abgenommen)
+**Letzte Aktualisierung:** 2026-12-21 (#236 hc-send-sende-zeile nachträglich als Aufgabe erfasst)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
