@@ -131,7 +131,12 @@ Jedes `plan.md` enthaelt eine `## Progress`-Sektion (erzeugt von `dtb:impl-plan`
 3. **Flip-Bedingung (Verifikations-Gate):** Eine Checkbox darf erst geflippt werden, wenn der
    Schritt umgesetzt ist UND kein **Automated**-Checkpoint-Kriterium seiner Phase verletzt ist
    (rotes Kriterium → erst fixen, dann abhaken). Kriterien, die erst spaetere Schritte der
-   Phase liefern, gelten als ausstehend, nicht verletzt. Checkpoint-Kriterien einer Phase sind
+   Phase liefern, gelten als ausstehend, nicht verletzt. Massstab ist das erwartete Ergebnis,
+   nicht der Exit-Code allein. **Nicht ausfuehrbar** ist ein Kriterium nur, wenn der Grund
+   nachweislich in der Umgebung liegt (Werkzeug, Zugang oder Konfiguration fehlt, `test_command`
+   leer) — ein Absturz durch eigenen Code ist rot, im Zweifel gilt rot. Nicht ausfuehrbar ist
+   weder gruen noch ausstehend noch verletzt: der Flip bleibt erlaubt, das Kriterium wandert mit
+   Grund zu den manuellen Pruefungen des Phasen-Endes. Checkpoint-Kriterien einer Phase sind
    unterteilt in **Automated** (mechanisch pruefbar: Kommando, Grep, Datei-Existenz) und
    **Manual** (menschliches Urteil, am Phasen-Ende bestaetigt — Ritual in `dtb:implement`).
    Fehlen Kriterien oder sind sie ungeteilt (Alt-Plan): alle als Manual behandeln —

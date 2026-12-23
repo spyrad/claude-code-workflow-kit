@@ -160,7 +160,7 @@ Verwende folgende Struktur:
 ### Checkpoint-Kriterien
 
 #### Automated
-- [ ] [Mechanisch pruefbares Kriterium: Kommando, Grep, Datei-Existenz]
+- [ ] [Mechanisch pruefbares Kriterium] — `[Pruefkommando]` → [erwartetes Ergebnis]
 
 #### Manual
 - [ ] [Menschliches Urteil, wird am Phasen-Ende bestaetigt — Unterueberschrift weglassen, wenn nichts manuell zu pruefen ist]
@@ -178,7 +178,7 @@ Verwende folgende Struktur:
 ## Progress
 
 > Single Source of Truth fuer den Umsetzungsstand (Regeln: `project-rules/DERIVED_STATE_RULES.md`).
-> Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
+> Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
 - [ ] 1.1 [Kurzname]
@@ -241,7 +241,9 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
    - Jede Phase braucht ein klares Ziel, Schritte mit Dateibezug, und Checkpoint-Kriterien
    - **Checkpoint-Kriterien (Automated/Manual, Pflicht):** Jede Phase braucht MINDESTENS ein
      `#### Automated`-Kriterium — mechanisch pruefbar (Kommando, Grep, Datei-Existenz), keine
-     Prosa-Kriterien („Code ist sauber" ist keins). `#### Manual` nur fuer echte menschliche
+     Prosa-Kriterien („Code ist sauber" ist keins). Jedes Automated-Kriterium nennt sein
+     Pruefkommando und das erwartete Ergebnis; laesst sich keins angeben, ist es ein
+     Manual-Kriterium. Alt-Plaene ohne Pruefkommando bleiben gueltig. `#### Manual` nur fuer echte menschliche
      Urteile (UX-Eindruck, fachliche Abnahme); gibt es keine, die Unterueberschrift weglassen.
      Diese Kriterien speisen das Verifikations-Gate (§2 Flip-Bedingung, Ritual in `dtb:implement`)
    - Technische Entscheidungen: Optionen auflisten, Entscheidung kann "Offen" sein

@@ -143,10 +143,22 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
 1. **Implementiere max. 3 Schritte** aus dem Plan (in Plan-Reihenfolge; Phasengrenzen
    respektieren — der Block endet spaetestens am Phasen-Ende)
 2. **Nach jedem umgesetzten Schritt — Flip-Bedingung pruefen (§2 Regel 3):**
-   Kein Automated-Kriterium der Phase darf durch den Stand **verletzt** sein. Verletzt =
-   pruefbar und rot bezogen auf die bereits umgesetzten Schritte; Kriterien, die erst
-   spaetere Schritte der Phase liefern, gelten als **ausstehend**, nicht verletzt.
-   Rot → erst fixen, dann abhaken.
+   Kein Automated-Kriterium der Phase darf durch den Stand **verletzt** sein. Massstab ist das
+   erwartete Ergebnis des Kriteriums, nicht der Exit-Code allein (`grep -c` mit Soll 0 endet mit
+   Exit 1 und ist trotzdem gruen). Scheitert schon der Aufruf (falscher Pfad, falscher
+   Programmname), zuerst den Aufruf korrigieren und die Korrektur im Ergebnis nennen — der Plan
+   bleibt unveraendert. Dann einstufen:
+   - **gruen** — gelaufen, erwartetes Ergebnis erreicht
+   - **verletzt (rot)** — gelaufen und Ergebnis verfehlt, bezogen auf die bereits umgesetzten
+     Schritte; ebenso ein Absturz durch eigenen Code (z.B. Importfehler) und alles, was ein
+     umgesetzter Schritt haette liefern sollen. Erst fixen, dann abhaken
+   - **ausstehend** — liefert erst ein spaeterer Schritt **der Phase**; blockiert den Flip nicht.
+     Am Phasen-Ende ist nichts mehr ausstehend: ein dann unerfuelltes Kriterium ist rot
+   - **nicht ausfuehrbar** — der Grund liegt nachweislich in der Umgebung (Werkzeug, Zugang
+     oder Konfiguration fehlt, `test_command` leer). Weder gruen noch ausstehend; der Flip bleibt
+     erlaubt. Beim ersten Auftreten in der Phase genau eine Zeile zeigen, auch wenn ein anderes
+     Kriterium den Flip sperrt: `⚠ nicht ausfuehrbar: {Kriterium} ({Grund})`.
+     Im Zweifel gilt rot
 3. **Checkbox flippen — OHNE SHA:** genau eine Zeile `- [ ] N.M …` → `- [x] N.M …`
    (Edit). Die SHA kommt erst beim Phasen-Ende-Ritual (Schritt 4). Eine geflippte Zeile
    ohne SHA ist mid-phase ein gueltiger Zwischenzustand (§2 Regel 4)
@@ -185,19 +197,27 @@ Sobald alle Schritte einer Phase geflippt sind, laeuft dieses Ritual — **immer
 nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 
 1. **Automated-Kriterien pruefen:** Jedes `#### Automated`-Kriterium der Phase tatsaechlich
-   ausfuehren (Kommando, Grep, Datei-Check) und das Ergebnis zeigen. Rot → fixen, dann erneut
-   pruefen — NICHT weiter zu 2. (Alt-Plan-Fallback aus Schritt 2: alle Kriterien sind Manual →
-   dieser Punkt entfaellt, alles wandert in Punkt 2)
+   ausfuehren (Kommando, Grep, Datei-Check) und das Ergebnis zeigen, eingestuft nach Schritt 3
+   Punkt 2. Rot → fixen, dann erneut pruefen — NICHT weiter zu 2. Mid-phase als
+   nicht ausfuehrbar gemeldete Kriterien hier erneut versuchen; bleiben sie es, wandern sie mit
+   Grund in Punkt 2 und werden nie als gruen gelistet. (Alt-Plan-Fallback aus Schritt 2: alle
+   Kriterien sind Manual → dieser Punkt entfaellt, alles wandert in Punkt 2)
 2. **Manuelles Bestaetigungs-Gate:** Die `#### Manual`-Kriterien der Phase auflisten und auf
    explizite Bestaetigung des Nutzers warten. Genau EINE Bestaetigung pro Phase (schlank —
    nicht pro Schritt, keine Buendelung ueber Phasen). Ohne Bestaetigung kein Commit:
    ```
-   Phase {N} umgesetzt — Automated-Kriterien gruen:
-   - {Kriterium: Ergebnis}
+   Phase {N} umgesetzt — {G} von {A} Automated-Kriterien gruen:
+   - {gruenes Kriterium: Ergebnis}
 
-   Manuelle Pruefungen laut Plan:
-   - [ ] {Manual-Kriterium}
+   Manuelle Pruefungen:
+   - [ ] ⚠ nicht ausfuehrbar: {Automated-Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
+   - [ ] {Manual-Kriterium laut Plan}
    ```
+   Die ⚠-Zeilen stehen oben und nur, wenn es solche Kriterien gibt (ohne Manual-Kriterien im
+   Plan besteht die Liste nur aus ihnen); die Verschiebung ist reine Anzeige, `plan.md` bleibt
+   unveraendert. Bei A = 0 (Alt-Plan) lautet die Kopfzeile
+   `Phase {N} umgesetzt — keine Automated-Kriterien, alles manuell:`. Der Knopf deckt die
+   ⚠-Zeilen mit ab — keine eigene Rueckfrage.
    Danach als **Knopf** (`AskUserQuestion`, blockierend — eine Freitext-Bestaetigung ohne
    Default wurde real uebersehen und liess den Lauf still versanden):
    **passt — Phasen-Commit** · **passt — Commit, dann Stopp** (Ritual vollstaendig, danach
@@ -215,10 +235,14 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    oder `git add .`
 5. **Leerer Diff?** `git diff --cached --quiet` → Exit 0 heisst: nichts zu committen
    (reine Doku-/Verifikations-Phase). Melden: `Phase {N} ohne Commit-Diff — Zeilen bleiben
-   SHA-los (§2 Regel 4)`, Ritual bei Punkt 9 fortsetzen
+   SHA-los (§2 Regel 4)`, Ritual bei Punkt 9 fortsetzen. Gab es ⚠-Zeilen in Punkt 2, sie hier
+   im Chat ausgeben, je Kriterium
+   `Nicht ausfuehrbar: {Kriterium} ({Grund}) — vom Menschen bestaetigt → ins Session-Log via /dtb:workflow-checkpoint`
 6. **Commit-Message vorschlagen:** Repo-Stil aus `git log --oneline -5` ableiten; Default
    Conventional Commits: `<type>({slug}): <Phasen-Titel> (p{N})` mit kurzem Body
-   (beruehrte Dateien, Kernaenderung). Message vollstaendig im Chat zeigen, dann als **Knopf**
+   (beruehrte Dateien, Kernaenderung). Gab es ⚠-Zeilen in Punkt 2, gehoert je Kriterium eine
+   Pflichtzeile in den Body — auch nach „Message aendern" wieder anhaengen, falls sie fehlt:
+   `Nicht ausfuehrbar: {Kriterium} ({Grund}) — vom Menschen bestaetigt`. Message vollstaendig im Chat zeigen, dann als **Knopf**
    (`AskUserQuestion`): **Commit mit dieser Message (Vorschlag)** · **Message aendern**
    (Nutzer nennt Subject/Body → geaenderte Message vollstaendig zeigen und den Knopf erneut
    stellen — nie ungesehen committen) · **Abbrechen** (siehe unten)
@@ -292,6 +316,8 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
   auch wenn der Nutzer „mach alle Phasen" sagt, stoppt jede Phase am Gate
 - **Gate nie leer:** Fehlen (geteilte) Kriterien → alle als Manual (Alt-Plan-Fallback);
   das Ritual laeuft trotzdem
+- **Nicht ausfuehrbar ist nie gruen:** Was nicht laufen konnte, geht mit Grund an den Menschen
+  und steht danach im Phasen-Commit (Schritt 3 Punkt 2, Ritual Punkte 1, 2, 5, 6)
 - **Nur `## Progress` mutieren** — Plan-Bloecke sind read-only (Abweichungen → Mismatch-Block)
 - **Abgrenzung:** Routine-Commits ausserhalb des Phasen-Rituals sind nicht Aufgabe dieses
   Skills (INBOX #21 `dtb:commit-and-push`); der Feature-End-Review ist `/dtb:impl-review`
