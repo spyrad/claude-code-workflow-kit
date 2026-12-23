@@ -20,7 +20,8 @@ There are no build steps; the only runtime dependency of the distributed parts i
 `skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push` and the checkpoint commit;
 without it both fall back to a hint, never to an unchecked commit) and for the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI;
-internal providers are set per machine in `~/.claude/dtb-zweit-pruefer.json`, never in the repo). The kit repo
+internal providers are set per machine in `~/.claude/dtb-zweit-pruefer.json`, never in the repo) and
+`skills/dtb-kit-sync/git-sperren.py`. The kit repo
 itself carries one check: `python scripts/lint-skills.py` lints the frontmatter of
 `skills/dtb-*/SKILL.md` against the rules in `skills/CLAUDE.md` (needs PyYAML; call it without
 `-I`, which hides the user site-packages), its self-test is
@@ -35,7 +36,7 @@ file in `~/.claude/dtb-lock.json` (three-point drift detection repo ↔ lock ↔
 this repo on GitHub). Seeds (`settings.json`, `DERIVED_STATE_RULES.md`) are
 copied per project by `dtb:project-init` and never updated or counted as drift; `kit-sync check`
 only reports, read-only, when the working project's `DERIVED_STATE_RULES.md` differs from the kit
-version (seed hint — `settings.json` is project-owned and not compared). `dtb:project-init` writes
+version or Git-Sperren are missing (`settings.json` is never compared as a whole or written). `dtb:project-init` writes
 its CLAUDE.md block in target projects between `<!-- BEGIN dtb -->…<!-- END dtb -->` sentinel
 markers (idempotent updates, user text untouched).
 

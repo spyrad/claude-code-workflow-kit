@@ -782,8 +782,10 @@ A lock file `~/.claude/dtb-lock.json` records source, ref, and a content hash pe
   pattern, no registration needed; probe suites stay in the change folder, never under `skills/`
 - **Class B (`mode: seed`, copied once, never counted as drift):** `frameworks/` templates,
   `settings.json`, `DERIVED_STATE_RULES.md` (distributed per project by `dtb:project-init`).
-  Exception, read-only: `kit-sync check` reports a working project's `DERIVED_STATE_RULES.md`
-  that differs from the kit version as a seed hint (check step 6) — never updates it
+  Two exceptions, both read-only (check step 6): `kit-sync check` reports a working project's
+  `DERIVED_STATE_RULES.md` that differs from the kit version as a seed hint — never updates it —
+  and reports missing Git-Sperren (`git-sperren.py`, project plus user settings); `settings.json`
+  is never compared as a whole and never written
 - Personas are not part of the kit (removed 2026-07-23) — they live in the separate
   `oma-personas` repository; the kit carries only inline distillates (see root `CLAUDE.md`)
 

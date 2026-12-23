@@ -227,12 +227,12 @@ entfernt der Nutzer selbst. Nach der Verteilung zusätzlich `/dtb:kit-sync sync`
 > Abhaken gemaess Flip-Bedingung §2 (Automated-Kriterien der Phase gruen); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Regeln in den Seed eintragen
-- [x] 1.2 Praxisprobe im Wegwerf-Repo
-- [x] 1.3 Skill-Texte und Beschreibungen nachziehen
-- [ ] 2.1 Prüfprogramm und Aufruf in kit-sync check
-- [ ] 2.2 Report-Zeile und Schlusszeile
-- [ ] 2.3 Ausnahme dokumentieren
+- [x] 1.1 Regeln in den Seed eintragen — `b0f879d`
+- [x] 1.2 Praxisprobe im Wegwerf-Repo — `b0f879d`
+- [x] 1.3 Skill-Texte und Beschreibungen nachziehen — `b0f879d`
+- [x] 2.1 Prüfprogramm und Aufruf in kit-sync check
+- [x] 2.2 Report-Zeile und Schlusszeile
+- [x] 2.3 Ausnahme dokumentieren
 
 ---
 
