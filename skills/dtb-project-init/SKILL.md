@@ -394,7 +394,15 @@ fi
 ```
 
 **Schritt C — Seed 2: `settings.json`** → `.claude/settings.json` (Permissions inkl.
-Deny-Liste für `.env`/`secrets/**`, aktivierte Plugins, `effortLevel`):
+Deny-Liste für `.env`/`secrets/**`, Git-Sperren, aktivierte Plugins, `effortLevel`):
+
+> **Git-Sperren:** Force-Push, `--no-verify`, `--amend` und `reset --hard` sind gesperrt, ein direkter
+> `git push` fragt nach — je für Bash und PowerShell, mit und ohne `git -C {pfad}`. Der Push über
+> `git-pruefung.py` löst diese Rückfrage nicht aus. Sie sind keine Sicherheitsgrenze, denn sie prüfen nur den
+> Befehlstext. **Nicht erfasst:** `git -c …`, voller Programmpfad, `sh -c '…'` und `-n` hinter anderen
+> Optionen von `git commit`. **Nur Rückfrage statt Sperre:** `git push -uf`, Force per `+refspec` und
+> `git push --no-verify`. **Fehltreffer:** Auch eine Commit-Nachricht, die einen gesperrten Schalter
+> oder (bei `git -C`) das Wort „push" enthält, löst sie aus.
 
 > ⚠ **Existierende Datei niemals überschreiben.** Anders als die Regel-Datei ist
 > `.claude/settings.json` im Zielprojekt oft **schon vorhanden und projekteigen** (permissions,

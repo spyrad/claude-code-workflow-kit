@@ -917,7 +917,9 @@ sich fuer Schritt 6.
    `` ` ``, `$` und `\` entfernen — sonst bricht oder deutet die Shell die Zeile. Keine
    Message-Datei: Claude Code stuft den Git-Verwaltungsordner als sensibel ein, ein Schreiben dorthin
    fragt nach oder wird gesperrt (Probelauf 2026-12-09) — der Checkpoint waere nicht mehr ohne
-   Rueckfrage. Kein heredoc (L38).
+   Rueckfrage. Kein heredoc (L38). Kurzthema und Mitnehmen-Message ohne das Wort „push" und ohne
+   Git-Schalter (z.B. `--amend`) formulieren: Die Git-Sperren in den Settings pruefen den ganzen
+   Befehlstext samt Nachricht und fragen sonst nach oder blockieren den Commit.
 
    **6a. Fehlschlag (beide Commits):** Commit-Exit ≠ 0 (z.B. ein `pre-commit`-Hook) →
    `⚠ Commit gescheitert ({Root}): {erste Fehlerzeile}`. Kein Wiederholungsversuch, nie
