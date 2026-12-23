@@ -224,6 +224,8 @@ an (`skills/dtb-worker/SKILL.md`), also ohne Branch. Dann
 
 Die Felder bilden 1:1 auf das Session-Log-Format ab (Teil 1): Erledigt → Implementiert,
 Dateien → Dateien, Entscheidungen → Kontext, Offene Punkte → Naechste Schritte.
+Zeilen `Nicht ausfuehrbar: …` aus dem Verlauf (`dtb:implement`, Phase ohne Commit-Diff) woertlich
+unter `Entscheidungen:` eintragen.
 `skills/CLAUDE.md` (Orchestrator-Muster) verweist hierher — Format nur hier pflegen.
 
 ### Uebergabe-Notiz (Format — die eine Quelle)
@@ -597,6 +599,8 @@ Ohne Hand-off-Block: normal aus dem Chat-Verlauf (unten).
 - Welche Entscheidungen wurden getroffen?
 - Was sind naechste Schritte?
 - Gibt es Blocker?
+- Stehen dort Zeilen `Nicht ausfuehrbar: …` (`dtb:implement`, Phase ohne Commit-Diff)? → woertlich
+  nach **Kontext** im Session-Log uebernehmen, sie sind der einzige Beleg
 
 **Aus Git (alle config.repos pruefen):**
 ```bash

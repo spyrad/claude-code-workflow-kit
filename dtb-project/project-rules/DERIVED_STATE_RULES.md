@@ -133,9 +133,12 @@ Jedes `plan.md` enthaelt eine `## Progress`-Sektion (erzeugt von `dtb:impl-plan`
    (rotes Kriterium → erst fixen, dann abhaken). Kriterien, die erst spaetere Schritte der
    Phase liefern, gelten als ausstehend, nicht verletzt. Massstab ist das erwartete Ergebnis,
    nicht der Exit-Code allein. **Nicht ausfuehrbar** ist ein Kriterium nur, wenn der Grund
-   nachweislich in der Umgebung liegt (Werkzeug, Zugang oder Konfiguration fehlt, `test_command`
-   leer) — ein Absturz durch eigenen Code ist rot, im Zweifel gilt rot. Nicht ausfuehrbar ist
-   weder gruen noch ausstehend noch verletzt: der Flip bleibt erlaubt, das Kriterium wandert mit
+   nachweislich in der Umgebung liegt (Werkzeug, Zugangsdaten oder Konfiguration fehlen,
+   `test_command` leer) und das Kommando deshalb gar nicht laufen kann — ein Absturz durch
+   eigenen Code ist rot, im Zweifel gilt rot. Laeuft es an und scheitert an der Umgebung, bleibt
+   es rot, bis der Mensch es akzeptiert; dann laeuft es wie nicht ausfuehrbar weiter
+   (Mismatch-Dialog in `dtb:implement` — dort steht die operative Kopie dieser Einstufung,
+   Aenderungen beidseitig mitziehen). Nicht ausfuehrbar ist weder gruen noch ausstehend noch verletzt: der Flip bleibt erlaubt, das Kriterium wandert mit
    Grund zu den manuellen Pruefungen des Phasen-Endes. Checkpoint-Kriterien einer Phase sind
    unterteilt in **Automated** (mechanisch pruefbar: Kommando, Grep, Datei-Existenz) und
    **Manual** (menschliches Urteil, am Phasen-Ende bestaetigt — Ritual in `dtb:implement`).

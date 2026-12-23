@@ -68,3 +68,28 @@ Lauf A nannte Unklarheiten im Text. Drei davon sind danach in `implement` präzi
 - Die ⚠-Zeile erscheint einmal je Phase beim ersten Auftreten, auch wenn ein anderes Kriterium den Flip sperrt
 - Die Ergebnisliste im Gate enthält nur grüne Kriterien
 - Die ⚠-Zeile im Gate nennt das Prüfkommando
+
+## Lauf A2: Wiederholung nach der Review-Triage (sechs Fälle)
+
+**Aufbau:** Frischer Subagent, Text nach den Korrekturen aus `review.md`, gleiches Testprojekt. Neu ist der Fall „Kommando startet, scheitert an der Umgebung".
+
+| Fall | Kommando | Erwartet | Tatsächlich |
+|------|----------|----------|-------------|
+| Ergebnis verfehlt | `python -c "import rechner; print(rechner.addiere(2, 3))"` | rot | rot |
+| Werkzeug fehlt | `shellcheck start.sh` | nicht ausführbar | nicht ausführbar |
+| Späterer Schritt der Phase | `grep -c '^## Benutzung' README.md` | ausstehend | ausstehend |
+| Absturz durch eigenen Code | `python -c "import export; print('ok')"` | rot | rot |
+| Falscher Pfad im Aufruf | `python test/test_rechner.py` | Aufruf beheben, dann einstufen | behoben, grün |
+| Startet, scheitert am Netz | `python kurs.py` (`getaddrinfo failed`) | rot, Mismatch-Dialog | rot, Mismatch-Dialog |
+
+Ergebnis: 6 von 6 richtig. Gate-Zeile und Commit-Zeile nannten das Prüfkommando:
+
+```
+- [ ] ⚠ nicht ausfuehrbar: K2 Startskript sauber — `shellcheck start.sh` → keine Meldung (shellcheck ist auf diesem Rechner nicht installiert) — bitte selbst pruefen
+```
+
+```
+Nicht ausfuehrbar: K2 Startskript sauber — `shellcheck start.sh` → keine Meldung (shellcheck ist auf diesem Rechner nicht installiert) — nicht automatisch geprueft, vom Menschen akzeptiert
+```
+
+Offen geblieben laut Lauf A2: Der Mismatch-Dialog sagt nicht, wie es weitergeht, wenn der Mensch einen Umgebungsfehler akzeptiert. Danach in `implement` und §2 ergänzt (erneut versuchen, akzeptieren, stoppen); diese Ergänzung ist nicht erneut erprobt.

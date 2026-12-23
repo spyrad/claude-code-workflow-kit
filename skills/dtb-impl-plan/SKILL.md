@@ -242,9 +242,11 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
    - **Checkpoint-Kriterien (Automated/Manual, Pflicht):** Jede Phase braucht MINDESTENS ein
      `#### Automated`-Kriterium — mechanisch pruefbar (Kommando, Grep, Datei-Existenz), keine
      Prosa-Kriterien („Code ist sauber" ist keins). Jedes Automated-Kriterium nennt sein
-     Pruefkommando und das erwartete Ergebnis; laesst sich keins angeben, ist es ein
-     Manual-Kriterium. Alt-Plaene ohne Pruefkommando bleiben gueltig. `#### Manual` nur fuer echte menschliche
-     Urteile (UX-Eindruck, fachliche Abnahme); gibt es keine, die Unterueberschrift weglassen.
+     Pruefkommando und das erwartete Ergebnis; das Werkzeug muss im Projekt verfuegbar sein,
+     sonst ein anderes Kommando waehlen. `#### Manual` nur fuer echte menschliche Urteile
+     (UX-Eindruck, fachliche Abnahme) und fuer Pruefungen, zu denen sich kein Kommando angeben
+     laesst; gibt es keine, die Unterueberschrift weglassen. Alt-Plaene ohne Pruefkommando
+     bleiben gueltig.
      Diese Kriterien speisen das Verifikations-Gate (§2 Flip-Bedingung, Ritual in `dtb:implement`)
    - Technische Entscheidungen: Optionen auflisten, Entscheidung kann "Offen" sein
    - **3x3-Blockung:** Nummeriere Schritte fortlaufend pro Phase (1.1, 1.2, 1.3, 1.4 ...) und setze nach jedem 3. Schritt einen `> 3x3-Block`-Hinweis. Jeder Schritt soll ein konkretes, testbares Ergebnis liefern.

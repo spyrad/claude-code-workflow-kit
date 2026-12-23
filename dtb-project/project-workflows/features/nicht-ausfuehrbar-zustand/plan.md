@@ -113,10 +113,10 @@ Bestätigt am 2026-12-23 per Sammelvorlage bzw. in der Finding-Runde des plan-re
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Kanon in §2 Regel 3
-- [x] 1.2 implement: dritter Ausgang
-- [x] 1.3 impl-plan: Prüfkommando-Pflicht
-- [x] 1.4 Probe (fünf Fälle, Kurzlauf impl-plan)
+- [x] 1.1 Kanon in §2 Regel 3 — `b7ee322`
+- [x] 1.2 implement: dritter Ausgang — `b7ee322`
+- [x] 1.3 impl-plan: Prüfkommando-Pflicht — `b7ee322`
+- [x] 1.4 Probe (fünf Fälle, Kurzlauf impl-plan) — `b7ee322`
 
 ---
 

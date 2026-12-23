@@ -147,18 +147,27 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    erwartete Ergebnis des Kriteriums, nicht der Exit-Code allein (`grep -c` mit Soll 0 endet mit
    Exit 1 und ist trotzdem gruen). Scheitert schon der Aufruf (falscher Pfad, falscher
    Programmname), zuerst den Aufruf korrigieren und die Korrektur im Ergebnis nennen — der Plan
-   bleibt unveraendert. Dann einstufen:
+   bleibt unveraendert. Erlaubt ist nur Pfad oder Programmname, nie Pruefinhalt oder Soll (auch
+   kein engerer Filter); alles andere ist ein Mismatch (unten). Dann einstufen:
    - **gruen** — gelaufen, erwartetes Ergebnis erreicht
    - **verletzt (rot)** — gelaufen und Ergebnis verfehlt, bezogen auf die bereits umgesetzten
      Schritte; ebenso ein Absturz durch eigenen Code (z.B. Importfehler) und alles, was ein
-     umgesetzter Schritt haette liefern sollen. Erst fixen, dann abhaken
+     umgesetzter Schritt haette liefern sollen. Erst fixen, dann abhaken. Laeuft das Kommando
+     an und scheitert nachweislich an der Umgebung (Netz, Dateisperre, Virenscanner), bleibt es
+     rot → Mismatch-Dialog (unten) mit den Optionen **erneut versuchen** · **akzeptieren** ·
+     **stoppen**. Akzeptiert der Mensch, laeuft das Kriterium ab da wie nicht ausfuehrbar weiter
+     (⚠-Zeile mit Grund, manuelle Liste, Pflichtzeile im Commit), nie als gruen
    - **ausstehend** — liefert erst ein spaeterer Schritt **der Phase**; blockiert den Flip nicht.
      Am Phasen-Ende ist nichts mehr ausstehend: ein dann unerfuelltes Kriterium ist rot
-   - **nicht ausfuehrbar** — der Grund liegt nachweislich in der Umgebung (Werkzeug, Zugang
-     oder Konfiguration fehlt, `test_command` leer). Weder gruen noch ausstehend; der Flip bleibt
-     erlaubt. Beim ersten Auftreten in der Phase genau eine Zeile zeigen, auch wenn ein anderes
-     Kriterium den Flip sperrt: `⚠ nicht ausfuehrbar: {Kriterium} ({Grund})`.
-     Im Zweifel gilt rot
+   - **nicht ausfuehrbar** — das Kommando kann gar nicht laufen, der Grund liegt nachweislich in
+     der Umgebung (Werkzeug, Zugangsdaten oder Konfiguration fehlen, `test_command` leer). Weder
+     gruen noch ausstehend noch verletzt; der Flip bleibt erlaubt. Beim ersten Auftreten in der
+     Phase genau eine Zeile zeigen, auch wenn ein anderes Kriterium den Flip sperrt:
+     `⚠ nicht ausfuehrbar: {Kriterium} ({Grund})`. Im Zweifel gilt rot
+
+   > **Wartungs-Hinweis (Kopplung):** Operative Kopie von `DERIVED_STATE_RULES.md` §2 Regel 3 —
+   > die Regel-Datei ist ein Seed und erreicht Bestandsprojekte nicht. Aenderung an der Einstufung
+   > hier → dort mitziehen, und umgekehrt (Suchanker: „nicht ausfuehrbar").
 3. **Checkbox flippen — OHNE SHA:** genau eine Zeile `- [ ] N.M …` → `- [x] N.M …`
    (Edit). Die SHA kommt erst beim Phasen-Ende-Ritual (Schritt 4). Eine geflippte Zeile
    ohne SHA ist mid-phase ein gueltiger Zwischenzustand (§2 Regel 4)
@@ -237,12 +246,15 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    (reine Doku-/Verifikations-Phase). Melden: `Phase {N} ohne Commit-Diff — Zeilen bleiben
    SHA-los (§2 Regel 4)`, Ritual bei Punkt 9 fortsetzen. Gab es ⚠-Zeilen in Punkt 2, sie hier
    im Chat ausgeben, je Kriterium
-   `Nicht ausfuehrbar: {Kriterium} ({Grund}) — vom Menschen bestaetigt → ins Session-Log via /dtb:workflow-checkpoint`
+   `Nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — nicht automatisch geprueft, vom Menschen akzeptiert → ins Session-Log via /dtb:workflow-checkpoint`
 6. **Commit-Message vorschlagen:** Repo-Stil aus `git log --oneline -5` ableiten; Default
    Conventional Commits: `<type>({slug}): <Phasen-Titel> (p{N})` mit kurzem Body
-   (beruehrte Dateien, Kernaenderung). Gab es ⚠-Zeilen in Punkt 2, gehoert je Kriterium eine
-   Pflichtzeile in den Body — auch nach „Message aendern" wieder anhaengen, falls sie fehlt:
-   `Nicht ausfuehrbar: {Kriterium} ({Grund}) — vom Menschen bestaetigt`. Message vollstaendig im Chat zeigen, dann als **Knopf**
+   (beruehrte Dateien, Kernaenderung).
+   - **Pflichtzeile bei ⚠-Zeilen in Punkt 2**, je Kriterium eine im Body — auch nach
+     „Message aendern" wieder anhaengen, falls sie fehlt:
+     `Nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — nicht automatisch geprueft, vom Menschen akzeptiert`
+
+   Message vollstaendig im Chat zeigen, dann als **Knopf**
    (`AskUserQuestion`): **Commit mit dieser Message (Vorschlag)** · **Message aendern**
    (Nutzer nennt Subject/Body → geaenderte Message vollstaendig zeigen und den Knopf erneut
    stellen — nie ungesehen committen) · **Abbrechen** (siehe unten)
@@ -317,7 +329,8 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 - **Gate nie leer:** Fehlen (geteilte) Kriterien → alle als Manual (Alt-Plan-Fallback);
   das Ritual laeuft trotzdem
 - **Nicht ausfuehrbar ist nie gruen:** Was nicht laufen konnte, geht mit Grund an den Menschen
-  und steht danach im Phasen-Commit (Schritt 3 Punkt 2, Ritual Punkte 1, 2, 5, 6)
+  und steht danach im Phasen-Commit, bei leerem Diff im Chat (Schritt 3 Punkt 2, Ritual
+  Punkte 1, 2, 5, 6). Verschoben wird nur die Anzeige, `plan.md` bleibt unveraendert
 - **Nur `## Progress` mutieren** — Plan-Bloecke sind read-only (Abweichungen → Mismatch-Block)
 - **Abgrenzung:** Routine-Commits ausserhalb des Phasen-Rituals sind nicht Aufgabe dieses
   Skills (INBOX #21 `dtb:commit-and-push`); der Feature-End-Review ist `/dtb:impl-review`
