@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-21 (#236 hc-send-sende-zeile nachträglich als Aufgabe erfasst)
+**Letzte Aktualisierung:** 2026-12-23 (#232 nicht-ausfuehrbar-zustand aufgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 232 | Dritter Zustand „nicht ausführbar“ für Automated-Kriterien | Fertig zum Testen | Mittel | `features/nicht-ausfuehrbar-zustand/spec.md` | Ein Häkchen heißt „geprüft“, nie „konnte nicht prüfen“ |
 
 ---
 
