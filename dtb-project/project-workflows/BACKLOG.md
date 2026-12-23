@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-23 (#232 nicht-ausfuehrbar-zustand aufgenommen)
+**Letzte Aktualisierung:** 2026-12-23 (#229 git-sperren-settings aufgenommen, #232 abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,8 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 232 | Dritter Zustand „nicht ausführbar“ für Automated-Kriterien | Fertig zum Testen | Mittel | `features/nicht-ausfuehrbar-zustand/spec.md` | Ein Häkchen heißt „geprüft“, nie „konnte nicht prüfen“ |
+| 232 | Dritter Zustand „nicht ausführbar“ für Automated-Kriterien | Abgenommen | Mittel | `features/nicht-ausfuehrbar-zustand/spec.md` | Ein Häkchen heißt „geprüft“, nie „konnte nicht prüfen“ |
+| 229 | Git-Sperren im Settings-Seed | Fertig zum Testen | Hoch | `features/git-sperren-settings/spec.md` | Force-Push, `--no-verify`, `--amend` und `reset --hard` sperrt der Harness, ein direkter Push fragt nach |
 
 ---
 
