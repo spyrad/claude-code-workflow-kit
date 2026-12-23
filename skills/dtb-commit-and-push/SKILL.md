@@ -177,6 +177,11 @@ Ablauf pro Root mit Code `10` oder `13`:
   `main`/`master`.
 - **Hook schlaegt fehl** → nicht mit `--no-verify` umgehen: Fehler zeigen, Ursache fixen
   (z. B. Lint), einen **NEUEN** Commit machen (kein `--amend` — der vorige entstand nicht).
+- Die Git-Sperren im Settings-Seed setzen dieselben Verbote in Claude Code durch, soweit das
+  Projekt sie traegt — sie ersetzen diese Regeln nicht. Trifft die Sperre den Befehl selbst:
+  nie umformulieren (`git -c`, `sh -c`, Skript), sondern dem Menschen melden. Trifft sie nur die
+  Commit-Nachricht: Nachricht im selben Bash-Aufruf in eine `mktemp`-Datei schreiben (ausserhalb
+  des Repos, nie unter `.git/`) und `git -C {root} commit -F` nutzen.
 - **Shell-agnostisch**, mehrzeilige Message:
   - Bash-heredoc:
     ```bash

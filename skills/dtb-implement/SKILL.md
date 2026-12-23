@@ -270,7 +270,12 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    in reinen PowerShell-Kontexten stattdessen Here-String (`git commit -m @'…'@`,
    schliessendes `'@` auf Spalte 0). Dieselben harten Regeln sind in
    `dtb:commit-and-push` Schritt 5 dupliziert (kein Import-Mechanismus) — bei Aenderung
-   hier dort mitziehen (Kopplungs-Hinweis steht dort)
+   hier dort mitziehen (Kopplungs-Hinweis steht dort).
+   Die Git-Sperren im Settings-Seed setzen dieselben Verbote in Claude Code durch, soweit das
+   Projekt sie traegt — sie ersetzen diese Regeln nicht. Trifft die Sperre den Befehl selbst:
+   nie umformulieren (`git -c`, `sh -c`, Skript), sondern dem Menschen melden. Trifft sie nur die
+   Commit-Nachricht: Nachricht im selben Bash-Aufruf in eine `mktemp`-Datei schreiben (ausserhalb
+   des Repos, nie unter `.git/`) und `git commit -F` nutzen (bei Multi-Repo mit `-C {repo.path}`).
 8. **Kurz-SHA lesen:** `git rev-parse --short HEAD`
 9. **SHA-Rueckschreibung:** In JEDE waehrend der Phase geflippte Progress-Zeile die SHA
    nachtragen: `- [x] N.M Kurzname` → `` - [x] N.M Kurzname — `SHA` ``.

@@ -709,8 +709,10 @@ Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt · 5 ja":
 
 **Message der Mitnehmen-Zeile** wie `dtb:commit-and-push` Schritt 4 Punkt 2: Stil aus
 `git -C {Root} log --oneline -5` (Sprache, Conventional-Commits-Praefix), Titel imperativ, knapp,
-ohne Punkt — abgeleitet aus den fremden Pfaden und dem Chat-Verlauf. `{Root}` als Ordnername, bei
-nur einem Root genuegt `.`.
+ohne Punkt — abgeleitet aus den fremden Pfaden und dem Chat-Verlauf. Ohne das Wort „push" und ohne
+Git-Schalter (z.B. `--amend`): Die Git-Sperren in den Settings pruefen den ganzen Befehlstext samt
+Nachricht und fragen sonst nach oder blockieren den Commit — das gilt schon hier, weil die Message
+mit der Antwort feststeht. `{Root}` als Ordnername, bei nur einem Root genuegt `.`.
 
 **Antwortregeln** — jede Zeile wird mit `ja`/`nein` beantwortet:
 - **Duplikat-Zeile:** `ja` → nicht erfassen, Meldung `übersprungen — ähnlich {Fundstelle}`; `nein` →
@@ -921,7 +923,8 @@ sich fuer Schritt 6.
    `` ` ``, `$` und `\` entfernen — sonst bricht oder deutet die Shell die Zeile. Keine
    Message-Datei: Claude Code stuft den Git-Verwaltungsordner als sensibel ein, ein Schreiben dorthin
    fragt nach oder wird gesperrt (Probelauf 2026-12-09) — der Checkpoint waere nicht mehr ohne
-   Rueckfrage. Kein heredoc (L38).
+   Rueckfrage. Kein heredoc (L38). Auch das Kurzthema ohne das Wort „push" und ohne Git-Schalter
+   formulieren (Git-Sperren — Grund und Regel fuer die Mitnehmen-Message: Kontrollpunkt in Schritt 1).
 
    **6a. Fehlschlag (beide Commits):** Commit-Exit ≠ 0 (z.B. ein `pre-commit`-Hook) →
    `⚠ Commit gescheitert ({Root}): {erste Fehlerzeile}`. Kein Wiederholungsversuch, nie

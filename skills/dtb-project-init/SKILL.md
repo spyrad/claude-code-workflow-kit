@@ -319,7 +319,8 @@ Kopie im Projekt-Root wird von keinem Skill gelesen und veraltet still.
 Klasse-B-Seeds sind projektlokal und werden **nicht** vom globalen Drift-Check erfasst;
 `dtb:kit-sync` kopiert sie ausdrücklich NICHT (dort Abschnitt „Artefakt-Klassen": `settings.json`
 und `DERIVED_STATE_RULES.md` je als Klasse B „projektlokal (via project-init)"; für die
-Regel-Datei meldet `kit-sync check` nur einen read-only Seed-Hinweis) — sie sind Sache dieses Skills. **Alle** Seeds der Klasse verteilen, nicht nur den erstbesten:
+Regel-Datei meldet `kit-sync check` nur einen read-only Seed-Hinweis, `settings.json` vergleicht es
+nie als Ganzes und schreibt sie nie — dort meldet es nur fehlende Git-Sperren) — sie sind Sache dieses Skills. **Alle** Seeds der Klasse verteilen, nicht nur den erstbesten:
 
 | Seed | Quelle im Kit-Repo | Ziel im Projekt | Bei bereits vorhandener Datei |
 |------|--------------------|-----------------|-------------------------------|
@@ -394,7 +395,16 @@ fi
 ```
 
 **Schritt C — Seed 2: `settings.json`** → `.claude/settings.json` (Permissions inkl.
-Deny-Liste für `.env`/`secrets/**`, aktivierte Plugins, `effortLevel`):
+Deny-Liste für `.env`/`secrets/**`, Git-Sperren, aktivierte Plugins, `effortLevel`):
+
+> **Git-Sperren:** Force-Push, `--no-verify`, `--amend` und `reset --hard` sind gesperrt, ein direkter
+> `git push` fragt nach — je für Bash und PowerShell, mit und ohne `git -C {pfad}`. Der Push über
+> `git-pruefung.py` löst diese Rückfrage nicht aus. Sie sind keine Sicherheitsgrenze, denn sie prüfen nur den
+> Befehlstext. **Nicht erfasst, u. a.:** globale Optionen ausser `-C` vor dem Unterbefehl (`git -c …`,
+> `git --no-pager …`), abgekürzte Schalter (`--amen`, `--har`), voller Programmpfad, `sh -c '…'` und
+> `-n` hinter anderen Optionen von `git commit`. **Nur Rückfrage statt Sperre:** `git push -uf`, Force per `+refspec` und
+> `git push --no-verify`. **Fehltreffer:** Auch eine Commit-Nachricht, die einen gesperrten Schalter
+> oder (bei `git -C`) das Wort „push" enthält, löst sie aus, ebenso `git -C {pfad} stash push`.
 
 > ⚠ **Existierende Datei niemals überschreiben.** Anders als die Regel-Datei ist
 > `.claude/settings.json` im Zielprojekt oft **schon vorhanden und projekteigen** (permissions,

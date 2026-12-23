@@ -127,7 +127,7 @@ skills/                # Skill definitions (primary — auto-detected by Claude 
 agents/                # Reusable agent role definitions (work on code artifacts)
 commands/              # Slash-command definitions (workflow shortcuts — none shipped currently)
 workflow.config.yaml   # Project-specific config (template — filled by /dtb:project-init)
-settings.json          # Claude Code project settings
+settings.json          # Claude Code project settings (seed: read rules, Git-Sperren)
 CLAUDE.md              # Project instructions for Claude Code
 ```
 

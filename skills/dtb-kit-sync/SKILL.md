@@ -6,7 +6,8 @@ description: >-
   reconciles drift between the kit repo (GitHub) and installed copies under
   ~/.claude using a lock file with content hashes (modes: check/sync/install);
   check also reports, read-only, whether the working project's
-  DERIVED_STATE_RULES.md seed differs from the kit version.
+  DERIVED_STATE_RULES.md seed differs from the kit version and whether
+  Git-Sperren are missing from the project and user settings.
 disable-model-invocation: true
 argument-hint: "[check|sync|install]"
 allowed-tools: Read, Write, Glob, Grep, Bash
@@ -14,7 +15,7 @@ pipeline:
   stage: monitoring
   after: null
   next: null
-  consumes: [dtb-lock.json, workflow.config.yaml, project-rules/DERIVED_STATE_RULES.md]
+  consumes: [dtb-lock.json, workflow.config.yaml, project-rules/DERIVED_STATE_RULES.md, .claude/settings.json, ~/.claude/settings.json]
   produces: [dtb-lock.json]
 ---
 
@@ -26,9 +27,11 @@ Drei Modi: `check` (read-only Drift-Report), `sync` (kontrollierter Abgleich),
 
 > **Ebenen-Trennung:** kit-sync arbeitet auf der **Maschinen-Ebene** (einmal pro Rechner,
 > plus bei Kit-Updates). Projekt-Scaffolding (Ordner, Vorlagen, Regel-Datei, CLAUDE.md)
-> ist Sache von `dtb:project-init` — kit-sync schreibt NIE in Zielprojekt-Dateien. Einzige
-> Lese-Ausnahme: `check` liest `workflow.config.yaml` des Arbeitsprojekts und vergleicht
-> dessen Regel-Datei mit der Kit-Fassung (Seed-Hinweis, check Schritt 6) — es meldet nur.
+> ist Sache von `dtb:project-init` — kit-sync schreibt NIE in Zielprojekt-Dateien. Zwei
+> Lese-Ausnahmen, beide in check Schritt 6, beide melden nur: `check` liest
+> `workflow.config.yaml` des Arbeitsprojekts und vergleicht dessen Regel-Datei mit der
+> Kit-Fassung (Seed-Hinweis), und es prueft `.claude/settings.json` des Arbeitsprojekts
+> zusammen mit `~/.claude/settings.json` auf fehlende Git-Sperren.
 
 > **Determinismus-Regel:** Alle Vergleiche laufen ueber die festen Kommando-Sequenzen
 > in diesem Dokument. Nicht improvisieren, keine alternativen Hash- oder Diff-Methoden.
@@ -80,7 +83,7 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 | A | `agents/*.md` | `~/.claude/agents/*.md` | synced | ja |
 | A | `commands/dtb-*.md` | `~/.claude/commands/dtb-*.md` | synced | ja |
 | A | `output-styles/dtb-*.md` | `~/.claude/output-styles/dtb-*.md` | synced | ja |
-| B | `settings.json` | projektlokal (via project-init) | seed | nein — nie als Drift melden, auch kein Seed-Hinweis (projekteigen, Abweichung ist Normalfall) |
+| B | `settings.json` | projektlokal (via project-init) | seed | nein — nie als Drift melden, nie als Ganzes verglichen, nie geschrieben (projekteigen, Abweichung ist Normalfall); `check` meldet nur fehlende **Git-Sperren** (Schritt 6) |
 | B | `dtb-project/project-rules/DERIVED_STATE_RULES.md` | projektlokal (via project-init) | seed | nein — nie als Drift melden; `check` meldet eine Abweichung im Arbeitsprojekt als **Seed-Hinweis** (Schritt 6) |
 
 `skills/dtb-*/*.py` sind Hilfsprogramme, die ein Skill zur Laufzeit aufruft (z.B.
@@ -175,7 +178,8 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    Projekt mit altem Seed laeuft dann still auf veralteten Regeln (Feldbeleg 2026-11-03:
    vier Monate Rueckstand bei „53 synchron"). Deshalb vergleicht `check` die Regel-Datei
    des **Arbeitsverzeichnisses** (= Projekt-Root, von dem aus kit-sync gestartet wurde) mit
-   der Kit-Fassung. `settings.json` wird bewusst NICHT verglichen (projekteigen). Fester
+   der Kit-Fassung. `settings.json` wird nicht als Ganzes verglichen (projekteigen) — dort
+   meldet `check` nur fehlende Git-Sperren (zweiter Block unten). Fester
    Block — eigene Shell, `{SRC}` durch den Quellpfad aus Referenz 3 ersetzen (frischer
    Klon bzw. `localPath` beim Offline-Fallback):
 
@@ -213,7 +217,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    |---------|-----------|-----------------------------------|
    | `KIT-REPO` | Arbeitsverzeichnis ist das Kit-Repo (oder ein Worktree davon) — die Regel-Datei ist hier die Quelle | eine Zeile „Kit-Repo", kein Vergleich, keine Abhilfe |
    | `NICHT-GEPRUEFT` | keine `workflow.config.yaml` bzw. keine Regel-Datei am aufgeloesten Pfad (`paths.rules`, Fallback `dtb-project/project-rules`) | eine Zeile „nicht geprueft" mit Grund, kein Fehler |
-   | `AKTUELL` | Projekt-Seed = Kit-Fassung | Tabellenzeile „aktuell", Schlusszeile wie bisher |
+   | `AKTUELL` | Projekt-Seed = Kit-Fassung | Tabellenzeile „aktuell", Schlusszeile laut Report-Format |
    | `WEICHT-AB` | Projekt-Seed ≠ Kit-Fassung | Tabellenzeile mit Zeilenzahlen, Vergleichs- und Uebernahme-Befehl, gekoppelte Schlusszeile |
    | `WERKZEUG-FEHLSCHLAG` | Kit-Seite fehlt/leer oder eine Seite nicht einlesbar | eine Zeile „Seed-Vergleich fehlgeschlagen (Werkzeug-Fehlschlag, kein Datenbefund)" — nie als Abweichung werten, nie als „Alles synchron" |
 
@@ -224,6 +228,40 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    kit-sync schreibt den Seed NIE selbst — er gehoert dem Projekt. Die Seed-Ausgaenge zaehlen
    nicht in die Drift-Zahlen der Zusammenfassung, `sync` fuehrt nur die Schritte 1-5 aus und
    kennt den Seed-Hinweis nicht.
+
+   **Git-Sperren (read-only, kein Drift):** Der Settings-Seed traegt Sperren und Rueckfragen
+   fuer riskante Git-Befehle, erreicht aber nur neue Projekte. Deshalb prueft `check` zusaetzlich,
+   ob sie im Arbeitsprojekt oder in den Benutzer-Settings stehen. Der Block laeuft in **jedem**
+   Lauf, der Schritt 6 erreicht, auch bei `KIT-REPO` und `NICHT-GEPRUEFT` oben, und braucht keine
+   `workflow.config.yaml`. Eigene Shell — die Wiederholung von `SRC` ist Absicht; Python- und
+   Programmsuche wie in `dtb:commit-and-push`:
+
+   ```bash
+   SRC="{SRC}"
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo "WERKZEUG-FEHLSCHLAG: Python ab 3.7 fehlt"; exit 1; }
+   PROG="$HOME/.claude/skills/dtb-kit-sync/git-sperren.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-kit-sync/git-sperren.py"; }
+   [ -f "$PROG" ] || { echo "WERKZEUG-FEHLSCHLAG: Pruefprogramm git-sperren.py fehlt, /dtb:kit-sync sync installiert es"; exit 1; }
+   OUT=$("$PY" -I "$PROG" --soll "$SRC/settings.json" --projekt . --home "$HOME")
+   case "$OUT" in
+     GIT-SPERREN=*) echo "$OUT" ;;
+     WERKZEUG-FEHLSCHLAG*) echo "$OUT"; exit 1 ;;
+     *) echo "WERKZEUG-FEHLSCHLAG: git-sperren.py ohne Ergebnis"; exit 1 ;;
+   esac
+   ```
+
+   | Ausgabe | Bedeutung | Report (Git-Sperren-Zeile, Format unten) |
+   |---------|-----------|------------------------------------------|
+   | `GIT-SPERREN=VOLLSTAENDIG` | alle Git-Regeln der Kit-Fassung stehen im Projekt oder in den Benutzer-Settings | keine Zeile |
+   | `GIT-SPERREN=FEHLEN` + `fehlend={n}`, `gesamt={m}`, danach je fehlender Regel eine Zeile `deny={regel}` bzw. `ask={regel}` | {n} von {m} Regeln stehen in keiner der beiden Dateien | ⚠-Zeile mit Einfuegeliste, gekoppelte Schlusszeile |
+   | `WERKZEUG-FEHLSCHLAG: {grund}` | Python oder Programm fehlt, Kit-Seite ohne Git-Regeln, Settings-Datei nicht lesbar oder kein gueltiges JSON | ⚠-Zeile „nicht geprueft" — nie als „fehlen" werten, nie als „Alles synchron" |
+
+   Regeln des Vergleichs: eine Sperre zaehlt nur in `deny`, eine Rueckfrage in `ask` oder strenger
+   in `deny`, `allow` nie. `settings.local.json` wird nicht gelesen; stehen die Regeln nur dort,
+   erscheint ein Hinweis zu viel. Auch die Git-Sperren zaehlen nicht in die Drift-Zahlen, `sync`
+   kennt sie nicht, und kit-sync traegt sie NIE selbst ein — Settings gehoeren dem Projekt bzw.
+   dem Benutzer.
 7. **Report ausgeben** (Format fix), Scratch aufraeumen.
 
 ### Report-Format (fix)
@@ -243,11 +281,16 @@ Zusammenfassung: {N} synchron, {N} Update verfuegbar, {N} lokal geaendert,
 
 {Seed-Block — genau eine der Varianten unten}
 
+{Git-Sperren-Zeile — nur bei FEHLEN oder WERKZEUG-FEHLSCHLAG, Varianten unten}
+
 {Falls Abweichungen} → Abgleich: /dtb:kit-sync sync
-{Falls alles synchron UND Seed AKTUELL, KIT-REPO oder NICHT-GEPRUEFT} Alles synchron — keine Aktion noetig.
-{Falls alles synchron UND Seed WEICHT-AB} Kit-Kopien synchron — Seed weicht ab (siehe oben).
-{Falls alles synchron UND Seed WERKZEUG-FEHLSCHLAG} Kit-Kopien synchron — Seed-Vergleich fehlgeschlagen (siehe oben).
+{Falls alles synchron UND Seed AKTUELL, KIT-REPO oder NICHT-GEPRUEFT UND Git-Sperren VOLLSTAENDIG} Alles synchron — keine Aktion noetig.
+{Falls alles synchron, sonst} Kit-Kopien synchron — {Befunde} (siehe oben).
 ```
+
+`{Befunde}` nennt jeden zutreffenden Befund, mehrere durch `, ` getrennt, in dieser Reihenfolge:
+`Seed weicht ab` (Seed WEICHT-AB) · `Seed-Vergleich fehlgeschlagen` (Seed WERKZEUG-FEHLSCHLAG) ·
+`Git-Sperren fehlen` (FEHLEN) · `Git-Sperren nicht geprueft` (Git-Sperren WERKZEUG-FEHLSCHLAG).
 
 Synchrone Artefakte werden NUR gezaehlt, nie einzeln gelistet.
 
@@ -292,6 +335,30 @@ Seed im Arbeitsprojekt: nicht geprueft — {grund} im Arbeitsverzeichnis
 `WERKZEUG-FEHLSCHLAG`:
 ```
 Seed im Arbeitsprojekt: Seed-Vergleich fehlgeschlagen ({Meldung}) — Werkzeug-Fehlschlag, kein Datenbefund
+```
+
+**Git-Sperren-Zeile (aus Schritt 6, zweiter Block):**
+
+`FEHLEN` (`{n}`, `{m}` und die Regeln aus der Ausgabe; jede Regel woertlich, eine Liste ohne
+fehlende Regel entfaellt):
+```
+⚠ Git-Sperren: {n} von {m} fehlen — Claude Code haelt Force-Push, --no-verify, --amend, reset --hard und direkten Push hier nicht zuverlaessig auf.
+
+→ Von Hand eintragen, unter "permissions" jeweils oben in die Liste; bestehende Eintraege bleiben stehen. Ist die Liste neu oder leer, beim letzten Eintrag das Komma weglassen.
+  In "deny":
+    "{regel}",
+  In "ask":
+    "{regel}",
+→ Wohin:
+  1. Empfohlen: ~/.claude/settings.json — einmal je Rechner, gilt in allen Projekten, auch ohne Kit.
+     Folge: --amend, reset --hard und jeder Force-Push (auch --force-with-lease) sind fuer Claude ueberall gesperrt, kein Projekt kann das aufheben. Jeder direkte git push fragt ueberall nach; in unbeaufsichtigten Laeufen (claude -p, dontAsk) wird er abgelehnt.
+     Rueckweg: die Eintraege von Hand wieder entfernen.
+  2. Sonst: .claude/settings.json in diesem Projekt — gilt nur hier.
+```
+
+`WERKZEUG-FEHLSCHLAG`:
+```
+⚠ Git-Sperren nicht geprueft: {grund} (Werkzeug-Fehlschlag, kein Datenbefund)
 ```
 
 ---
@@ -381,10 +448,10 @@ Verifikation: /dtb:kit-sync check
 | 6 | Installierte Kopie geloescht | check: "fehlt"; sync bietet Neuinstallation an |
 | 7 | Konflikt (beide Seiten geaendert) | melden + einfache Wahl: Repo-Version uebernehmen / ueberspringen (kein Diff-Dialog) |
 | 8 | Zeilenenden LF vs. CRLF | durch Hashing-Methode (Referenz 2) kein Drift |
-| 9 | Seed-Artefakte veraendert | nie als Drift melden — Bestimmungszweck; nur `check` meldet eine abweichende Regel-Datei im Arbeitsprojekt als Seed-Hinweis (Schritt 6), `settings.json` nie |
+| 9 | Seed-Artefakte veraendert | nie als Drift melden — Bestimmungszweck; nur `check` meldet eine abweichende Regel-Datei im Arbeitsprojekt als Seed-Hinweis (Schritt 6); `settings.json` wird nie als Ganzes verglichen, dort meldet `check` nur fehlende Git-Sperren |
 | 10 | Lock korrupt (ungueltiges JSON) | wie "kein Lock" behandeln: Meldung + install (Adoption) anbieten. `check` bleibt dabei strikt read-only (nur melden); die Sicherung nach `dtb-lock.json.bak` (gleicher Ordner) erfolgt erst durch install/sync, unmittelbar bevor das Lock neu geschrieben wird |
-| 11 | Kein DTB-Projekt im Arbeitsverzeichnis (keine `workflow.config.yaml` bzw. keine Regel-Datei) | check: Seed-Block „nicht geprueft" mit Grund, kein Fehler; der Drift-Teil laeuft unveraendert |
-| 12 | check laeuft im Kit-Repo (oder einem Worktree davon) | Seed-Block „Kit-Repo — die Regel-Datei ist hier die Quelle", kein Vergleich (ein Vergleich gegen den gepushten Stand wuerde bei ungepushten Aenderungen faelschlich eine Uebernahme empfehlen) |
+| 11 | Kein DTB-Projekt im Arbeitsverzeichnis (keine `workflow.config.yaml` bzw. keine Regel-Datei) | check: Seed-Block „nicht geprueft" mit Grund, kein Fehler; der Drift-Teil und die Pruefung der Git-Sperren laufen unveraendert |
+| 12 | check laeuft im Kit-Repo (oder einem Worktree davon) | Seed-Block „Kit-Repo — die Regel-Datei ist hier die Quelle", kein Vergleich (ein Vergleich gegen den gepushten Stand wuerde bei ungepushten Aenderungen faelschlich eine Uebernahme empfehlen); die Git-Sperren werden auch hier geprueft |
 
 ---
 
