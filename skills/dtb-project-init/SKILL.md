@@ -400,10 +400,11 @@ Deny-Liste für `.env`/`secrets/**`, Git-Sperren, aktivierte Plugins, `effortLev
 > **Git-Sperren:** Force-Push, `--no-verify`, `--amend` und `reset --hard` sind gesperrt, ein direkter
 > `git push` fragt nach — je für Bash und PowerShell, mit und ohne `git -C {pfad}`. Der Push über
 > `git-pruefung.py` löst diese Rückfrage nicht aus. Sie sind keine Sicherheitsgrenze, denn sie prüfen nur den
-> Befehlstext. **Nicht erfasst:** `git -c …`, voller Programmpfad, `sh -c '…'` und `-n` hinter anderen
-> Optionen von `git commit`. **Nur Rückfrage statt Sperre:** `git push -uf`, Force per `+refspec` und
+> Befehlstext. **Nicht erfasst, u. a.:** globale Optionen ausser `-C` vor dem Unterbefehl (`git -c …`,
+> `git --no-pager …`), abgekürzte Schalter (`--amen`, `--har`), voller Programmpfad, `sh -c '…'` und
+> `-n` hinter anderen Optionen von `git commit`. **Nur Rückfrage statt Sperre:** `git push -uf`, Force per `+refspec` und
 > `git push --no-verify`. **Fehltreffer:** Auch eine Commit-Nachricht, die einen gesperrten Schalter
-> oder (bei `git -C`) das Wort „push" enthält, löst sie aus.
+> oder (bei `git -C`) das Wort „push" enthält, löst sie aus, ebenso `git -C {pfad} stash push`.
 
 > ⚠ **Existierende Datei niemals überschreiben.** Anders als die Regel-Datei ist
 > `.claude/settings.json` im Zielprojekt oft **schon vorhanden und projekteigen** (permissions,

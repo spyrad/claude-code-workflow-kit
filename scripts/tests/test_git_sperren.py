@@ -25,10 +25,7 @@ SEED = os.path.join(REPO, "settings.json")
 
 VOLL = "GIT-SPERREN=VOLLSTAENDIG\n"
 PUSH = "Bash(git push *)"
-
-
-def fehlen(n, gesamt):
-    return "GIT-SPERREN=FEHLEN\nfehlend={}\ngesamt={}\n".format(n, gesamt)
+RESET = "Bash(git reset *--hard*)"
 
 
 def abbild(wurzel):
@@ -54,7 +51,12 @@ class GitSperren(unittest.TestCase):
         with open(SEED, encoding="utf-8") as datei:
             self.seed = json.load(datei)
         rechte = self.seed["permissions"]
-        self.gesamt = sum("(git " in r for liste in ("deny", "ask") for r in rechte[liste])
+        self.git = {liste: sorted(r for r in rechte[liste] if "(git " in r) for liste in ("deny", "ask")}
+        self.alle = ["{}={}".format(liste, r) for liste in ("deny", "ask") for r in self.git[liste]]
+
+    def fehlen(self, *zeilen):
+        kopf = ["GIT-SPERREN=FEHLEN", "fehlend={}".format(len(zeilen)), "gesamt={}".format(len(self.alle))]
+        return "\n".join(kopf + list(zeilen)) + "\n"
 
     def schreibe(self, ordner, inhalt, name="settings.json"):
         ziel = os.path.join(ordner, ".claude")
@@ -80,9 +82,18 @@ class GitSperren(unittest.TestCase):
         aendern(daten["permissions"])
         return daten
 
+    def test_seed_hat_beide_werkzeuge_gleich(self):
+        self.assertGreaterEqual(len(self.alle), 34)
+        for liste, regeln in self.git.items():
+            muster = {
+                werkzeug: [r[len(werkzeug):] for r in regeln if r.startswith(werkzeug + "(")]
+                for werkzeug in ("Bash", "PowerShell")
+            }
+            self.assertEqual(muster["Bash"], muster["PowerShell"], liste)
+            self.assertEqual(len(muster["Bash"]) + len(muster["PowerShell"]), len(regeln), liste)
+
     def test_ohne_settings_fehlt_alles(self):
-        self.assertGreaterEqual(self.gesamt, 34)
-        self.pruefe(fehlen(self.gesamt, self.gesamt))
+        self.pruefe(self.fehlen(*self.alle))
 
     def test_seed_im_projekt(self):
         self.schreibe(self.projekt, self.seed)
@@ -99,8 +110,8 @@ class GitSperren(unittest.TestCase):
         self.pruefe(VOLL)
 
     def test_eine_sperre_entfernt(self):
-        self.schreibe(self.projekt, self.geaendert(lambda r: r["deny"].remove("Bash(git reset *--hard*)")))
-        self.pruefe(fehlen(1, self.gesamt))
+        self.schreibe(self.projekt, self.geaendert(lambda r: r["deny"].remove(RESET)))
+        self.pruefe(self.fehlen("deny=" + RESET))
 
     def test_push_nur_in_allow_zaehlt_nicht(self):
         def aendern(rechte):
@@ -108,7 +119,7 @@ class GitSperren(unittest.TestCase):
             rechte["allow"].append(PUSH)
 
         self.schreibe(self.projekt, self.geaendert(aendern))
-        self.pruefe(fehlen(1, self.gesamt))
+        self.pruefe(self.fehlen("ask=" + PUSH))
 
     def test_push_in_deny_ist_strenger(self):
         def aendern(rechte):
@@ -120,11 +131,11 @@ class GitSperren(unittest.TestCase):
 
     def test_sperre_nur_in_ask_zaehlt_nicht(self):
         def aendern(rechte):
-            rechte["deny"].remove("Bash(git reset *--hard*)")
-            rechte["ask"].append("Bash(git reset *--hard*)")
+            rechte["deny"].remove(RESET)
+            rechte["ask"].append(RESET)
 
         self.schreibe(self.projekt, self.geaendert(aendern))
-        self.pruefe(fehlen(1, self.gesamt))
+        self.pruefe(self.fehlen("deny=" + RESET))
 
     def test_doppelpunkt_schreibweise(self):
         def aendern(rechte):
@@ -135,7 +146,7 @@ class GitSperren(unittest.TestCase):
 
     def test_settings_local_zaehlt_nicht(self):
         self.schreibe(self.projekt, self.seed, name="settings.local.json")
-        self.pruefe(fehlen(self.gesamt, self.gesamt))
+        self.pruefe(self.fehlen(*self.alle))
 
     def test_bom_ist_kein_fehler(self):
         self.schreibe(self.projekt, "\ufeff" + json.dumps(self.seed))

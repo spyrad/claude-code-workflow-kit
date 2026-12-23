@@ -66,6 +66,8 @@ ob eine Regel, der Mensch auf eine Regel-Rückfrage hin oder der Klassifikator d
 
 - **Abweichung vom Aufbau:** Teil 1 lief im Modus `auto` statt `default`. Der Beleg gilt trotzdem, weil alle 19
   Ablehnungen als `permission-rule` vermerkt sind, nicht als Entscheidung des Klassifikators.
+- **Abweichung im Protokoll:** Bei den bejahten Rückfragen (Nr. 20–27, 31, 32) steht unter „Meldung im Wortlaut" die
+  Git-Ausgabe nach dem Ja, nicht der Text der Rückfrage. Dass eine Regel sie auslöste, belegt nur das Session-Protokoll.
 - `*` in der Mitte trifft auch leeren Text (Nr. 1, 8). Zusatzmuster sind nicht nötig.
 - `git push` und `git -C . push` ohne Argumente lösen die Rückfrage aus (Nr. 20, 22, 27).
 - Der Push aus dem Python-Skript läuft ohne Rückfrage durch (Nr. 29); der automatische Checkpoint-Push bleibt frei.

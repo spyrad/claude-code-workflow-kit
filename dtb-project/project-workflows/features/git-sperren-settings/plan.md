@@ -230,9 +230,9 @@ entfernt der Nutzer selbst. Nach der Verteilung zusätzlich `/dtb:kit-sync sync`
 - [x] 1.1 Regeln in den Seed eintragen — `b0f879d`
 - [x] 1.2 Praxisprobe im Wegwerf-Repo — `b0f879d`
 - [x] 1.3 Skill-Texte und Beschreibungen nachziehen — `b0f879d`
-- [x] 2.1 Prüfprogramm und Aufruf in kit-sync check
-- [x] 2.2 Report-Zeile und Schlusszeile
-- [x] 2.3 Ausnahme dokumentieren
+- [x] 2.1 Prüfprogramm und Aufruf in kit-sync check — `cf556ec`
+- [x] 2.2 Report-Zeile und Schlusszeile — `cf556ec`
+- [x] 2.3 Ausnahme dokumentieren — `cf556ec`
 
 ---
 

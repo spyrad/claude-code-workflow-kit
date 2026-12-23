@@ -217,7 +217,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    |---------|-----------|-----------------------------------|
    | `KIT-REPO` | Arbeitsverzeichnis ist das Kit-Repo (oder ein Worktree davon) — die Regel-Datei ist hier die Quelle | eine Zeile „Kit-Repo", kein Vergleich, keine Abhilfe |
    | `NICHT-GEPRUEFT` | keine `workflow.config.yaml` bzw. keine Regel-Datei am aufgeloesten Pfad (`paths.rules`, Fallback `dtb-project/project-rules`) | eine Zeile „nicht geprueft" mit Grund, kein Fehler |
-   | `AKTUELL` | Projekt-Seed = Kit-Fassung | Tabellenzeile „aktuell", Schlusszeile wie bisher |
+   | `AKTUELL` | Projekt-Seed = Kit-Fassung | Tabellenzeile „aktuell", Schlusszeile laut Report-Format |
    | `WEICHT-AB` | Projekt-Seed ≠ Kit-Fassung | Tabellenzeile mit Zeilenzahlen, Vergleichs- und Uebernahme-Befehl, gekoppelte Schlusszeile |
    | `WERKZEUG-FEHLSCHLAG` | Kit-Seite fehlt/leer oder eine Seite nicht einlesbar | eine Zeile „Seed-Vergleich fehlgeschlagen (Werkzeug-Fehlschlag, kein Datenbefund)" — nie als Abweichung werten, nie als „Alles synchron" |
 
@@ -231,16 +231,13 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
 
    **Git-Sperren (read-only, kein Drift):** Der Settings-Seed traegt Sperren und Rueckfragen
    fuer riskante Git-Befehle, erreicht aber nur neue Projekte. Deshalb prueft `check` zusaetzlich,
-   ob sie im Arbeitsprojekt oder in den Benutzer-Settings stehen. Der Block laeuft **immer**, auch
-   bei `KIT-REPO` und `NICHT-GEPRUEFT` oben, und braucht keine `workflow.config.yaml`. Eigene
-   Shell — die Wiederholung von `SRC` und `LP` ist Absicht; Python- und Programmsuche wie in
-   `dtb:commit-and-push`:
+   ob sie im Arbeitsprojekt oder in den Benutzer-Settings stehen. Der Block laeuft in **jedem**
+   Lauf, der Schritt 6 erreicht, auch bei `KIT-REPO` und `NICHT-GEPRUEFT` oben, und braucht keine
+   `workflow.config.yaml`. Eigene Shell — die Wiederholung von `SRC` ist Absicht; Python- und
+   Programmsuche wie in `dtb:commit-and-push`:
 
    ```bash
    SRC="{SRC}"
-   LOCK="$HOME/.claude/dtb-lock.json"
-   LP="$(grep -o '"localPath"[[:space:]]*:[[:space:]]*"[^"]*"' "$LOCK" 2>/dev/null | sed -E 's/.*"localPath"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/')"
-   [ -d "$LP" ] || LP=""
    PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
    [ -n "$PY" ] || { echo "WERKZEUG-FEHLSCHLAG: Python ab 3.7 fehlt"; exit 1; }
    PROG="$HOME/.claude/skills/dtb-kit-sync/git-sperren.py"
@@ -248,8 +245,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    [ -f "$PROG" ] || { echo "WERKZEUG-FEHLSCHLAG: Pruefprogramm git-sperren.py fehlt, /dtb:kit-sync sync installiert es"; exit 1; }
    OUT=$("$PY" -I "$PROG" --soll "$SRC/settings.json" --projekt . --home "$HOME")
    case "$OUT" in
-     GIT-SPERREN=FEHLEN*) printf '%s\n' "$OUT" "localpath=$LP" ;;
-     GIT-SPERREN=VOLLSTAENDIG) echo "$OUT" ;;
+     GIT-SPERREN=*) echo "$OUT" ;;
      WERKZEUG-FEHLSCHLAG*) echo "$OUT"; exit 1 ;;
      *) echo "WERKZEUG-FEHLSCHLAG: git-sperren.py ohne Ergebnis"; exit 1 ;;
    esac
@@ -258,7 +254,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    | Ausgabe | Bedeutung | Report (Git-Sperren-Zeile, Format unten) |
    |---------|-----------|------------------------------------------|
    | `GIT-SPERREN=VOLLSTAENDIG` | alle Git-Regeln der Kit-Fassung stehen im Projekt oder in den Benutzer-Settings | keine Zeile |
-   | `GIT-SPERREN=FEHLEN` + `fehlend={n}`, `gesamt={m}`, `localpath=…` | {n} von {m} Regeln stehen in keiner der beiden Dateien | ⚠-Zeile mit Abhilfe, gekoppelte Schlusszeile |
+   | `GIT-SPERREN=FEHLEN` + `fehlend={n}`, `gesamt={m}`, danach je fehlender Regel eine Zeile `deny={regel}` bzw. `ask={regel}` | {n} von {m} Regeln stehen in keiner der beiden Dateien | ⚠-Zeile mit Einfuegeliste, gekoppelte Schlusszeile |
    | `WERKZEUG-FEHLSCHLAG: {grund}` | Python oder Programm fehlt, Kit-Seite ohne Git-Regeln, Settings-Datei nicht lesbar oder kein gueltiges JSON | ⚠-Zeile „nicht geprueft" — nie als „fehlen" werten, nie als „Alles synchron" |
 
    Regeln des Vergleichs: eine Sperre zaehlt nur in `deny`, eine Rueckfrage in `ask` oder strenger
@@ -343,19 +339,22 @@ Seed im Arbeitsprojekt: Seed-Vergleich fehlgeschlagen ({Meldung}) — Werkzeug-F
 
 **Git-Sperren-Zeile (aus Schritt 6, zweiter Block):**
 
-`FEHLEN` (`{n}`, `{m}`, `{localpath}` aus der Ausgabe, `{COMMIT}` aus Referenz 3):
+`FEHLEN` (`{n}`, `{m}` und die Regeln aus der Ausgabe; jede Regel woertlich, eine Liste ohne
+fehlende Regel entfaellt):
 ```
 ⚠ Git-Sperren: {n} von {m} fehlen — Claude Code haelt Force-Push, --no-verify, --amend, reset --hard und direkten Push hier nicht zuverlaessig auf.
 
-→ Regeln anzeigen: git -C "{localpath}" fetch -q; git -C "{localpath}" show {COMMIT}:settings.json
-→ Von Hand eintragen: alle Zeilen, die mit Bash(git oder PowerShell(git beginnen — die aus "deny" nach "deny", die aus "ask" nach "ask", beide unter "permissions". Bestehende Eintraege bleiben stehen.
+→ Von Hand eintragen, unter "permissions" jeweils oben in die Liste; bestehende Eintraege bleiben stehen. Ist die Liste neu oder leer, beim letzten Eintrag das Komma weglassen.
+  In "deny":
+    "{regel}",
+  In "ask":
+    "{regel}",
+→ Wohin:
   1. Empfohlen: ~/.claude/settings.json — einmal je Rechner, gilt in allen Projekten, auch ohne Kit.
-     Folge: --amend, reset --hard und jeder Force-Push (auch --force-with-lease) sind fuer Claude ueberall gesperrt, kein Projekt kann das aufheben.
+     Folge: --amend, reset --hard und jeder Force-Push (auch --force-with-lease) sind fuer Claude ueberall gesperrt, kein Projekt kann das aufheben. Jeder direkte git push fragt ueberall nach; in unbeaufsichtigten Laeufen (claude -p, dontAsk) wird er abgelehnt.
      Rueckweg: die Eintraege von Hand wieder entfernen.
   2. Sonst: .claude/settings.json in diesem Projekt — gilt nur hier.
 ```
-Ohne nutzbaren `localPath` (Feld leer) steht statt des Anzeige-Befehls:
-`→ Regeln: settings.json in {source} @ {COMMIT}`
 
 `WERKZEUG-FEHLSCHLAG`:
 ```

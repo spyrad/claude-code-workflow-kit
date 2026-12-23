@@ -181,7 +181,7 @@ Ablauf pro Root mit Code `10` oder `13`:
   Projekt sie traegt — sie ersetzen diese Regeln nicht. Trifft die Sperre den Befehl selbst:
   nie umformulieren (`git -c`, `sh -c`, Skript), sondern dem Menschen melden. Trifft sie nur die
   Commit-Nachricht: Nachricht im selben Bash-Aufruf in eine `mktemp`-Datei schreiben (ausserhalb
-  des Repos, nie unter `.git/`) und `git commit -F` nutzen.
+  des Repos, nie unter `.git/`) und `git -C {root} commit -F` nutzen.
 - **Shell-agnostisch**, mehrzeilige Message:
   - Bash-heredoc:
     ```bash

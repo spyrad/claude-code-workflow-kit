@@ -21,7 +21,8 @@ Vergleich
 Ausgabe (stdout, ein Feld je Zeile)
 -----------------------------------
   GIT-SPERREN=VOLLSTAENDIG                          Exit 0
-  GIT-SPERREN=FEHLEN, fehlend={n}, gesamt={m}       Exit 0 (ein Befund, kein Fehler)
+  GIT-SPERREN=FEHLEN, fehlend={n}, gesamt={m},      Exit 0 (ein Befund, kein Fehler)
+    danach je fehlender Regel deny={regel} bzw. ask={regel}, je Liste sortiert
   WERKZEUG-FEHLSCHLAG: {grund}                      Exit 1 (kein Datenbefund)
 
 Kopplungs-Hinweis: Aufruf und Ausgabe stehen in skills/dtb-kit-sync/SKILL.md, check Schritt 6
@@ -79,10 +80,11 @@ def pruefe(soll_pfad, projekt, home):
         ist = lies_regeln(os.path.join(ordner, ".claude", "settings.json"), pflicht=False)
         deny |= ist["deny"]
         ask |= ist["ask"]
-    fehlend = len(soll["deny"] - deny) + len(soll["ask"] - ask - deny)
+    fehlend = ["deny=" + r for r in sorted(soll["deny"] - deny)]
+    fehlend += ["ask=" + r for r in sorted(soll["ask"] - ask - deny)]
     if not fehlend:
         return ["GIT-SPERREN=VOLLSTAENDIG"]
-    return ["GIT-SPERREN=FEHLEN", "fehlend={}".format(fehlend), "gesamt={}".format(gesamt)]
+    return ["GIT-SPERREN=FEHLEN", "fehlend={}".format(len(fehlend)), "gesamt={}".format(gesamt)] + fehlend
 
 
 def main():
