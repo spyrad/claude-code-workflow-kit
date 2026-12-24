@@ -25,7 +25,7 @@ Kein aktives Feature.
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen und archiviert; es fehlt Teil 3: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung (seit 2026-12-22)
+- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen und archiviert; es fehlt Teil 3, erfasst als INBOX #264: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung; `master` ist auf GitHub noch ungeschützt (geprüft 2026-12-24) (seit 2026-12-22)
 - [ ] **#229 Restpunkt: Rückfrage bei direktem `git push` mit den globalen Regeln** — Kontext: in der Praxisprobe mit Projekt-Settings belegt, mit der globalen `~/.claude/settings.json` noch nicht; beim nächsten direkten Push ansehen (Push über `git-pruefung.py` läuft, belegt 2026-12-24) (seit 2026-12-24)
 - [ ] **#232 Restpunkt** — Kontext: `archive/nicht-ausfuehrbar-zustand/discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
@@ -75,6 +75,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:workflow-next`
+**Naechster Befehl:** `/dtb:pane-start 264`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 154 ungesichtet → /dtb:idea-triage
