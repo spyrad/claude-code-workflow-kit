@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-23
 **Ziel:** Claude Code setzt die unverhandelbaren Git-Regeln des Kits selbst durch, nicht nur der Skill-Text.
 **Prioritaet:** Hoch
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

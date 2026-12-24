@@ -151,3 +151,7 @@
 | 2026-12-18 | Feature | review-fremde-modellfamilie | features/review-fremde-modellfamilie/ | Abgenommen 2026-12-18 (Beleg: Branch-Prüfung 107 Tests, Lint 0, Diff ohne Zugangsdaten; CI unter Linux grün 50314275597; Schalter `zweit_pruefer.aktiv` bleibt aus) |
 | 2026-12-21 | Idee | #236 "Wiederholung beim `hc send` des Pane-Workers als festen Bash-Block statt Satz" | INBOX.md | Ausgearbeitet → archive/hc-send-sende-zeile/ |
 | 2026-12-21 | Aufgabe | hc-send-sende-zeile | features/hc-send-sende-zeile/task.md | Erledigt 5/5 → Abgeschlossen (Beleg: `db101e8`, Lint 0, Selbsttest grün, Stub-Test 0/9/3/leer; umgesetzt per Limen-Versuch mega.dev #104 ohne Change-Ordner, Aufgabe nachträglich angelegt 2026-12-21) |
+| 2026-12-24 | Idee | #232 "Dritter Zustand „nicht ausführbar“ für Automated-Kriterien" | INBOX.md | Ausgearbeitet → archive/nicht-ausfuehrbar-zustand/ |
+| 2026-12-24 | Feature | nicht-ausfuehrbar-zustand | features/nicht-ausfuehrbar-zustand/ | Abgenommen 2026-12-23 (Beleg: Probe 6 von 6, 10 Review-Findings behoben) |
+| 2026-12-24 | Idee | #229 "Git-Sperren als deny/ask im Seed settings.json statt nur als Prosa" | INBOX.md | Ausgearbeitet → archive/git-sperren-settings/ |
+| 2026-12-24 | Feature | git-sperren-settings | features/git-sperren-settings/ | Abgenommen 2026-12-23 (Beleg: Praxisprobe 32 von 32, Hinweis im echten `kit-sync check`, Sperre im Wegwerf-Repo; 9 Review-Findings behoben) |
