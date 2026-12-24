@@ -155,3 +155,5 @@
 | 2026-12-24 | Feature | nicht-ausfuehrbar-zustand | features/nicht-ausfuehrbar-zustand/ | Abgenommen 2026-12-23 (Beleg: Probe 6 von 6, 10 Review-Findings behoben) |
 | 2026-12-24 | Idee | #229 "Git-Sperren als deny/ask im Seed settings.json statt nur als Prosa" | INBOX.md | Ausgearbeitet → archive/git-sperren-settings/ |
 | 2026-12-24 | Feature | git-sperren-settings | features/git-sperren-settings/ | Abgenommen 2026-12-23 (Beleg: Praxisprobe 32 von 32, Hinweis im echten `kit-sync check`, Sperre im Wegwerf-Repo; 9 Review-Findings behoben) |
+| 2026-12-24 | Idee | #264 "Kit-Umbau Etappe 1, Teil 3 (#259): Änderungen am Kit nur noch per Pull Request nach `master`" | INBOX.md | Ausgearbeitet → archive/kit-nur-per-pull-request/ |
+| 2026-12-24 | Feature | kit-nur-per-pull-request | features/kit-nur-per-pull-request/ | Abgenommen 2026-12-24 (Beleg: neue Texte verständlich, Sperren gesetzt, kein Handgriff auf GitHub nötig; Grün- und Rot-Test bestanden, 10 Review-Findings behoben) |
