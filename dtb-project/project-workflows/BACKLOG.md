@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-24 (#264 in Arbeit)
+**Letzte Aktualisierung:** 2026-12-24 (#264 abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 264 | Kit nur per Pull Request | In Arbeit | Hoch | `features/kit-nur-per-pull-request/spec.md` | Änderungen am Kit kommen nur per Pull Request mit grüner Prüfung nach `master` |
+| 264 | Kit nur per Pull Request | Abgenommen | Hoch | `features/kit-nur-per-pull-request/spec.md` | Änderungen am Kit kommen nur per Pull Request mit grüner Prüfung nach `master` |
 
 ---
 

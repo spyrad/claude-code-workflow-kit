@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-24
 **Ziel:** Auf `master` des Kits kommt nur, was die GitHub-Prüfung „Lint Skills“ bestanden hat.
 **Prioritaet:** Hoch
-**Status:** In Arbeit <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
