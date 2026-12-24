@@ -10,7 +10,7 @@
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
 | nicht-ausfuehrbar-zustand (#232) | Abgenommen | 4/4 | `/dtb:archive` |
-| git-sperren-settings (#229) | Fertig zum Testen | 6/6 | Abnahme über `/dtb:workflow-checkpoint` |
+| git-sperren-settings (#229) | Abgenommen | 6/6 | `/dtb:archive` |
 
 ---
 
@@ -25,9 +25,8 @@
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 abgenommen, #229 gemergt; es fehlt Teil 3: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung (seit 2026-12-22)
-- [ ] **#229 nachziehen: Push, `/dtb:kit-sync sync`, danach ein echter `/dtb:kit-sync check`** — Kontext: der Check zeigt den neuen Hinweis zu fehlenden Git-Sperren, daran hängt die Abnahme; Tab „3“ und Arbeitsordner erst nach Zustimmung abbauen, Tab nicht per Skript schließen (#261) (seit 2026-12-23)
-- [ ] **#229 entscheiden: Git-Regeln auch in die globale `~/.claude/settings.json`?** — Kontext: gilt dann in allen Projekten; jeder direkte `git push` fragt nach, unbeaufsichtigte Läufe werden dabei abgelehnt; Vorschlag der Pane-Session: ja; ohne ausdrückliches Ja nichts ändern (seit 2026-12-23)
+- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen; es fehlt Teil 3: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung (seit 2026-12-22)
+- [ ] **#229 nachziehen: Tab „3“, Arbeitsordner und Branch abbauen** — Kontext: Push, `/dtb:kit-sync sync` und `check` am 2026-12-23 gelaufen, #229 abgenommen; Abbau erst nach Zustimmung, Tab nicht per Skript schließen (#261) (seit 2026-12-23)
 - [ ] **#229 Restpunkt: Push über `git-pruefung.py` mit aktiven Git-Sperren** — Kontext: nur der gleichartige Fall über einen Python-Unterprozess ist erprobt; beim ersten echten Push mit den neuen Regeln ansehen (seit 2026-12-23)
 - [ ] **#232 Restpunkt** — Kontext: `discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
