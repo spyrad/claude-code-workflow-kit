@@ -72,3 +72,10 @@ nicht umgehen (`current_user_can_bypass: never`, siehe 3.2).
 
 Aufgeräumt: Vormerkung zurückgenommen, Pull Request #2 geschlossen, Branch auf GitHub und lokal gelöscht.
 `gh pr view 2 --json state,mergedAt` → `CLOSED`, `mergedAt` leer; `master` unverändert `dc4c272`. **Bestanden.**
+
+## 3.4 Belege hochladen und Sperren setzen (2026-12-24)
+
+- Belege: Branch `docs/kit-pr-abnahme`, Commit `fe61ece`, `git-pruefung.py pr --branch … --stand …` → `CODE 0 Pull Request #3 uebernommen, master lokal auf ca5ed14`; danach `git rev-list --left-right --count master...origin/master` → `0	0`
+- Sperren: sechs Regeln in Damians globalen Einstellungen (`gh pr merge *--admin*`, `gh api *rulesets*`, `gh repo edit*`, je Bash und PowerShell), in der Datei nachgeprüft
+- Bestätigt von Damian: Sperren gesetzt; nach dem Ja kein Handgriff auf GitHub nötig
+- Bekannte Lücke: Repo-Einstellungen lassen sich über `gh api` ohne „rulesets“ im Befehl weiter ändern; die Regel für `master` betrifft das nicht

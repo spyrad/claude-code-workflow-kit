@@ -293,7 +293,7 @@ Der Schutz ist aktiv, Grün kommt hinein, Rot bleibt draußen.
 - [x] 3.1 Ausliefern — `1038321`
 - [x] 3.2 Schutz einschalten und sofort prüfen
 - [x] 3.3 Grün- und Rot-Test
-- [ ] 3.4 Belege hochladen und Sperren setzen
+- [x] 3.4 Belege hochladen und Sperren setzen — `fe61ece`
 
 ---
 
