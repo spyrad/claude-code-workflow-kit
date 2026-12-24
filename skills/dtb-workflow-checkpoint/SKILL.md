@@ -939,7 +939,7 @@ sich fuer Schritt 6.
    ueber den Pull Request, und den startet der Mensch. Sonst je Root, in dem kein Commit gestoppt (⚠ aus
    Punkt 3.1/5) oder gescheitert (6a) ist:
    `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
-   nie `--ohne-sichtbarkeit` oder `--bestaetigt` (die Schalter gehoeren dem Handlauf von `commit-and-push`).
+   nie `--ohne-sichtbarkeit` oder `--bestaetigt` (die Schalter gehoeren `commit-and-push` und dem Abschluss von `dtb:worker`).
    `CODE 0` → Berichtszeile `✔ Push {kurzgrund}`; `CODE 30` → `↷ Push: nichts zu pushen`; jeder
    andere Code → `⚠ Push ({Root}): {kurzgrund}`. Das Programm pusht selbst, genau den geprueften Branch — nie ein
    eigener `git push`, nie `pull`/`rebase` als Ausweg

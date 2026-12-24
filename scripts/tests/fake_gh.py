@@ -9,10 +9,12 @@ Merge-Commit im Bare-Repo, danach verschwindet der Branch.
 Szenarien (zustand["szenario"]):
   gruen        nach dem Vormerken wird beim naechsten Ansehen uebernommen
   rot          Pflicht-Pruefung FAILURE
+  ueberholt    zwei Laeufe gleichen Namens, der aeltere rot, der neuere gruen; keine Uebernahme
   haengt       Pruefung laeuft ewig
   konflikt     mergeable CONFLICTING
   geschlossen  Pull Request wird ohne Uebernahme geschlossen
   ruecknahme   wie haengt, beim dritten Ansehen ist die Vormerkung zurueckgenommen
+  unmerklich   Vormerken gelingt, ist beim naechsten Ansehen aber schon zurueckgenommen
   sofort       uebernommen, bevor vorgemerkt werden konnte
   altes_rot    erstes Ansehen zeigt noch den vorigen Commit mit rotem Ergebnis, danach gruen
 """
@@ -135,7 +137,7 @@ def bearbeite(z, argv):
             raise Fehler("attrappe: nur --auto --merge")
         if wert(argv, "--match-head-commit") != ansicht(z, p)["headRefOid"]:
             raise Fehler("GraphQL: Head branch was modified. Review and try the merge again.")
-        p["autoMergeRequest"] = {"mergeMethod": "MERGE"}
+        p["autoMergeRequest"] = None if sz == "unmerklich" else {"mergeMethod": "MERGE"}
         return ""
     if argv[1] != "view":
         raise Fehler("attrappe: unbekannter Aufruf")
@@ -154,6 +156,9 @@ def bearbeite(z, argv):
     a = ansicht(z, p)
     if sz == "konflikt":
         a.update(mergeable="CONFLICTING", mergeStateStatus="DIRTY")
+    if sz == "ueberholt":
+        a["statusCheckRollup"] = [pruefung("lint", "FAILURE"),
+                                  pruefung("lint", "SUCCESS", "2026-12-24T09:00:00Z")]
     if sz == "rot":
         a["statusCheckRollup"] = [pruefung("lint", "SUCCESS"), pruefung("lint", "FAILURE")]
     return json.dumps(a)

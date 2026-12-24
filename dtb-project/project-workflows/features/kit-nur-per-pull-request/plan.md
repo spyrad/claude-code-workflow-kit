@@ -245,7 +245,7 @@ Der Schutz ist aktiv, Grün kommt hinein, Rot bleibt draußen.
 
 ### Rückweg
 - **Schutz stört:** Damian schaltet die Regel auf GitHub ab, `pull_request` in `workflow.config.yaml` auf `false`. Der bisherige `push` bleibt im Programm erhalten.
-- **Installiertes Programm defekt (Notweg):** nach Damians Ja die Repo-Fassung starten: `python -I skills/dtb-commit-and-push/git-pruefung.py pr --root . --branch {branch} --ohne-sichtbarkeit`. Ist auch sie defekt, von Hand durch Damian: `git push -u origin {branch}`, `gh pr create --base master --head {branch} --fill`, `gh pr merge {nr} --auto --merge`. Der Schutz bleibt in beiden Fällen aktiv.
+- **Installiertes Programm defekt (Notweg):** nach Damians Ja die Repo-Fassung starten: `python -I skills/dtb-commit-and-push/git-pruefung.py pr --root . --branch {branch} --stand {abgenommener-commit} --ohne-sichtbarkeit`. Ist auch sie defekt, von Hand durch Damian: `git push -u origin {branch}`, `gh pr create --base master --head {branch} --fill`, `gh pr merge {nr} --auto --merge`. Der Schutz bleibt in beiden Fällen aktiv.
 
 ### Restrisiken (bewusst hingenommen)
 - Ein Pull Request kann die Prüfung selbst entschärfen (`lint-skills.yml`, `scripts/`); ohne Zweit-Review fängt das nur die Abnahme durch Damian.

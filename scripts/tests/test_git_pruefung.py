@@ -410,8 +410,14 @@ class PullRequest(Basis):
             raise W["modul"].GhFehler(f"gh Exit {code}", [err.strip()])
         return aus
 
-    def pr(self, *args, warte=30, gh=None, schalter=None):
+    def pr(self, *args, warte=30, gh=None, schalter=None, stand=None):
+        """stand: abgenommener Commit; ohne Angabe die Spitze von --branch, False laesst ihn weg."""
         modul = W["modul"]
+        if "--branch" in args and stand is None:
+            stand = g(self.d, "for-each-ref", "--format=%(objectname)",
+                      "refs/heads/" + args[args.index("--branch") + 1]).stdout.strip()
+        if stand:
+            args += ("--stand", stand)
         echtes_git = modul.git
 
         def git(root, *a, **k):  # nie Force, in keinem Fall
@@ -452,9 +458,24 @@ class PullRequest(Basis):
 
     # --- direkter Push eines Arbeits-Branches (push --pull-request) ---
 
-    def push_direkt(self):
+    def push_direkt(self, gh=None):
         return prog("push", "--root", self.d, *self.schalter(), "--bestaetigt", "20",
-                    "--pull-request", konstanten={"gh": self.gh_attrappe})
+                    "--pull-request", konstanten={"gh": gh or self.gh_attrappe})
+
+    def test_direkter_push_ohne_antwort_von_github(self):
+        d, _ = self.github()
+        self.task()
+        g(d, "checkout", "-q", "task/x")
+        r = self.pruefe(43, self.push_direkt(self.scheitert("list", 1)(self.gh_attrappe)))
+        self.assertIn("GitHub nicht erreichbar", r.out)
+        self.nichts_hochgeladen()
+
+    def test_direkter_push_ohne_github_ziel(self):
+        d, bare = self.neues_repo()
+        vorher = sha(bare, "main")
+        self.commit(d)
+        self.pruefe(44, prog("push", "--root", d, "--ohne-sichtbarkeit", "--pull-request"))
+        self.assertEqual(sha(bare, "main"), vorher)
 
     def test_vorgemerkter_branch_wird_nicht_direkt_hochgeladen(self):
         d, bare = self.github("rot")
@@ -507,6 +528,48 @@ class PullRequest(Basis):
         self.pruefe(30, self.pr("--branch", "leer"))
         self.nichts_hochgeladen()
 
+    def test_commit_nach_der_abnahme_geht_nie_mit_hinein(self):
+        """Nach 42 derselbe Aufruf, der Tab hat inzwischen weiter committet."""
+        d, bare = self.github("haengt")
+        abgenommen = self.task()
+        self.pruefe(42, self.pr("--branch", "task/x", warte=0.3))
+        g(d, "checkout", "-q", "task/x")
+        self.commit(d, "y.txt", "nicht abgenommen\n")
+        g(d, "checkout", "-q", "main")
+        r = self.pruefe(48, self.pr("--branch", "task/x", stand=abgenommen))
+        self.assertIn("aendere y.txt", r.err)
+        self.assertEqual(sha(bare, "task/x"), abgenommen)
+        self.setze(szenario="gruen")  # nach neuer Abnahme: gleicher Pull Request
+        self.pruefe(0, self.pr("--branch", "task/x"))
+        self.assertEqual(len(self.prs()), 1)
+
+    def test_commit_nach_der_uebernahme_oeffnet_keinen_zweiten_pull_request(self):
+        d, bare = self.github()
+        abgenommen = self.task()
+        self.pruefe(0, self.pr("--branch", "task/x"))
+        g(d, "checkout", "-q", "task/x")
+        self.commit(d, "y.txt", "nicht abgenommen\n")
+        g(d, "checkout", "-q", "main")
+        self.pruefe(48, self.pr("--branch", "task/x", stand=abgenommen))
+        self.assertEqual(len(self.prs()), 1)
+        self.assertEqual(self.branches(), ["main"])
+
+    def test_arbeits_branch_verlangt_den_abgenommenen_commit(self):
+        d, _ = self.github()
+        self.task()
+        self.pruefe(2, self.pr("--branch", "task/x", stand=False))
+        self.pruefe(2, self.pr("--branch", "task/x", stand="task/x"))  # ein Name wandert mit
+        self.pruefe(2, self.pr("--branch", "task/x", stand="0" * 40))
+        self.pruefe(48, self.pr("--branch", "task/x", stand=self.fremder_commit()))
+        g(d, "checkout", "-q", "task/x")
+        self.pruefe(2, self.pr())  # auch ohne --branch, wenn er ausgecheckt ist
+        self.nichts_hochgeladen()
+
+    def fremder_commit(self):
+        """Ein Commit, der nicht in task/x steckt."""
+        baum = g(self.d, "rev-parse", "main^{tree}").stdout.strip()
+        return g(self.d, "commit-tree", baum, "-m", "fremd").stdout.strip()
+
     def test_ohne_lokalen_standard_branch_wird_nichts_hochgeladen(self):
         """Notizen sind dann nicht pruefbar: Stopp vor dem Hochladen, nie "keine Notizen"."""
         d, _ = self.github()
@@ -529,9 +592,10 @@ class PullRequest(Basis):
         d, bare = self.github()
         g(d, "branch", "-q", "leer")
         self.auf_github("c.txt", "fremd\n")
-        r = self.pruefe(30, self.pr("--branch", "leer"))
-        self.assertIn("lokal nachgezogen", r.out)
-        self.assertEqual(sha(d), sha(bare, "main"))
+        vorher = sha(d)
+        schreibe(d / "c.txt", "offen\n")  # verhinderte das Nachziehen: trotzdem nie 45
+        self.pruefe(30, self.pr("--branch", "leer"))
+        self.assertEqual(sha(d), vorher)
         self.assertEqual(self.prs(), [])
 
     def test_mit_gh_aus_dem_path(self):
@@ -654,13 +718,70 @@ class PullRequest(Basis):
         self.assertTrue((d / ".git" / "MERGE_HEAD").exists())
         self.nichts_hochgeladen()
 
+    def test_ruecknahme_zwischen_zwei_aufrufen_gilt_weiter(self):
+        """Der Stopp-Befehl erscheint erst am Ende von 42; der naechste Aufruf respektiert ihn."""
+        d, bare = self.github("haengt")
+        self.commit(d)
+        self.pruefe(42, self.pr(warte=0.3))
+        vorher = sha(bare, "upload/main")
+        prs = self.prs()
+        prs[0]["autoMergeRequest"] = None
+        self.setze(prs=prs)
+        self.commit(d, "c.txt", "mehr\n")
+        r = self.pruefe(46, self.pr())
+        self.assertIn("nicht vorgemerkt", r.out)
+        self.assertEqual(sha(bare, "upload/main"), vorher)
+        self.assertIsNone(self.prs()[0]["autoMergeRequest"])
+        self.setze(szenario="gruen")
+        self.pruefe(0, self.pr("--bestaetigt", "46"))
+        self.assertEqual(len(self.prs()), 1)
+
     def test_zurueckgenommene_vormerkung_wird_nicht_erneuert(self):
         d, _ = self.github("ruecknahme")
         self.commit(d)
         r = self.pruefe(46, self.pr())
-        self.assertIn("zurueckgenommen", r.out)
+        self.assertIn("nicht mehr vorgemerkt", r.out)
         self.assertIsNone(self.prs()[0]["autoMergeRequest"])
         self.assertEqual(self.protokoll().count("--match-head-commit"), 1)
+
+    def test_42_nennt_aelteres_rot(self):
+        d, _ = self.github("ueberholt")
+        self.commit(d)
+        r = self.pruefe(42, self.pr(warte=0.3))
+        self.assertIn("aelterer roter Lauf: lint (FAILURE) https://", r.err)
+
+    def test_sofort_zurueckgenommene_vormerkung_ist_nie_42(self):
+        d, _ = self.github("unmerklich")
+        self.commit(d)
+        r = self.pruefe(46, self.pr())
+        self.assertIn("nicht mehr vorgemerkt", r.out)
+        self.assertEqual(self.protokoll().count("--match-head-commit"), 1)
+
+    def test_fruehere_vormerkung_wird_bei_ausfall_und_konflikt_genannt(self):
+        d, _ = self.github("haengt")
+        self.commit(d)
+        self.pruefe(42, self.pr(warte=0.3))
+        self.commit(d, "c.txt", "mehr\n")
+        r = self.pruefe(42, self.pr(warte=0.3, gh=self.scheitert("view", 99)))
+        self.assertIn("--disable-auto", r.err)
+        self.assertIn("letzte Abfrage gescheitert", r.err)
+        listen = []
+
+        def zweite_suche_scheitert(echt):
+            def gh(*a):
+                if a[:2] == ("pr", "list"):
+                    listen.append(a)
+                    if len(listen) > 1:
+                        raise W["modul"].GhFehler("gh Exit 1", ["attrappe"])
+                return echt(*a)
+            return gh
+        self.commit(d, "e.txt", "noch mehr\n")
+        self.pruefe(42, self.pr(warte=0.3, gh=zweite_suche_scheitert))
+        self.assertGreater(len(listen), 1)
+        self.setze(szenario="konflikt")
+        self.commit(d, "f.txt", "und mehr\n")
+        r = self.pruefe(41, self.pr())
+        self.assertIn("--disable-auto", r.err)
 
     def test_altes_rotes_ergebnis_zaehlt_nicht(self):
         d, _ = self.github("altes_rot")
@@ -683,7 +804,7 @@ class PullRequest(Basis):
                   (None, 0)]
         for pruefungen, erwartet in faelle:
             with self.subTest(pruefungen):
-                self.assertEqual(len(rot({"statusCheckRollup": pruefungen}, {"lint"})), erwartet)
+                self.assertEqual(len(rot({"statusCheckRollup": pruefungen}, {"lint"})[0]), erwartet)
 
     def test_41_konflikt_vor_dem_hochladen(self):
         d, _ = self.github()

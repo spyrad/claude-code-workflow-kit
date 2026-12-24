@@ -425,7 +425,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   `kit-sync`, `commit-and-push`, `archive`). Alle uebrigen Skills gelten als noch nicht eingestuft
   — bekannte Frage-Stellen haben u. a. `feature-fast`, `task`, `bug-report`, `debug-plan`,
   `worker`, `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`;
-  `worker` steht nur mit dem Abschluss (`F31`, `F57`–`F59`) in der Tabelle. Ein Skill der Restmenge bekommt
+  `worker` steht nur mit dem Abschluss (`F31`, `F40`, `F54`, `F55`, `F57`–`F59`) in der Tabelle. Ein Skill der Restmenge bekommt
   seine Zeilen, wenn er das naechste Mal geaendert wird.
 
 | # | Skill · Stelle | Heute | Ziel | Bedingung | Grund |
@@ -469,7 +469,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F37 | `workflow-checkpoint` Schritt 1 — Kontrollpunkt (I) | Optionsfrage | Modell | Eval-Set belegt das Urteil; Kopplungsregel „Meldeform folgt Vergleichsschaerfe" geaendert | Dubletten- und Zuordnungs-Urteil |
 | F38 | `commit-and-push` Schritt 3 — Red-Flag-Treffer | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F39 | `commit-and-push` Schritt 4 — „Committen & pushen" | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und „Kein Commit ohne Bestaetigung" im Skill geaendert (INBOX #199) | Commit lokal umkehrbar, Push nicht — nur mit Opt-in (#199); immer der Vorschlag (Inventur). Mit `pull_request: true` fuehrt der Push auf den Standard-Branch ueber den Pull Request, die Frage bleibt (das Repo kann oeffentlich sein) |
-| F40 | `commit-and-push` Schritt 6 — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
+| F40 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F41 | `archive` Schritt 3 — „Alles archivieren?" | Optionsfrage | Code | Abnahme liegt vor; Regel „Immer bestaetigen" in `archive` geaendert (INBOX #238) | `git mv` umkehrbar |
 | F42 | `implement` Schritt 3 — Mismatch-Dialog (Z12) | Optionsfrage | Mensch | — | Plan weicht von der Realitaet ab |
 | F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Freitext-Frage | Mensch | — | Feedback zum Block |
@@ -483,12 +483,12 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F51 | `impl-review` Schritt 2 Punkt 4 — Review-Scope erfragen | Freitext-Frage | Mensch | — | Scope nicht ableitbar |
 | F52 | `workflow-checkpoint` Schritt 1 Empfangsseite — fehlende Hand-off-Pflichtfelder (I) | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F53 | `workflow-checkpoint` `#### Kontrollpunkt` — „mitnehmen?" je Root mit fremden Aenderungen (I) | Optionsfrage | Mensch | — | Absicht ueber fremde Arbeit, legt den Commit-Umfang fest |
-| F54 | `commit-and-push` Schritt 6 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
-| F55 | `commit-and-push` Schritt 6 — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
+| F54 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
+| F55 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
 | F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Repo | Knopf | Mensch | — | Code, Plan, Spec und Lektionen verlassen das Haus; Default extern, nie aus dem Repo |
 | F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
-| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
+| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
 
 **Summen:** Code 20 · Modell 6 · Mensch 33
 

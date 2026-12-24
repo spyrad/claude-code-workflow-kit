@@ -597,9 +597,10 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
      Haupt-Checkout inzwischen weitergelaufen ist (z.B. durch einen Checkpoint). Konflikt oder
      Ablehnung → anhalten und zeigen, der Mensch entscheidet (loesen oder
      `git merge --abort`), NIE `--force`/`--no-verify`
-   - **`true`:** ueber den Pull Request → `##### Uebernahme per Pull Request` unten. Das Ja zur
-     Diff-Abnahme ist zugleich die Zustimmung zum Hochladen, keine zweite Frage. Punkte 2–4
-     erst nach Code `0`; bis dahin bleiben Tab und Worktree stehen
+   - **`true`:** ueber den Pull Request → `##### Uebernahme per Pull Request` unten, immer mit
+     der Kennung des **abgenommenen Commits**. Das Ja zur Diff-Abnahme ist zugleich die
+     Zustimmung zum Hochladen, keine zweite Frage. Punkte 2–4 erst nach Code `0`; bis dahin
+     bleiben Tab und Worktree stehen
 2. **Klasse-A-Check:** Liegen im Diff Dateien der kit-sync-Klassen
    (`skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`, `agents/*.md`, `commands/dtb-*.md`,
    `output-styles/dtb-*.md`) → Hinweiszeile „Nachlauf: Commit → Push →
@@ -638,6 +639,13 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
 > **Kopplungs-Hinweis:** Programm, Aufloesungsblock und Codes gehoeren `dtb:commit-and-push`
 > (`git-pruefung.py`, Schritt 6) — Aenderung dort → hier mitziehen.
 
+**`{abgenommener-commit}`** ist der Commit, dessen Diff der Mensch abgenommen hat — nie einfach die
+aktuelle Spitze, der Tab kann inzwischen weiter committet haben. Die Kennung mit
+`git rev-parse {branch}` lesen, **bevor** der Diff gezeigt wird, den Diff genau bis dorthin zeigen und
+sie in der Abnahme-Frage nennen (so steht sie im Verlauf). Jede Wiederholung nutzt dieselbe Kennung, eine
+neue gibt es nur durch eine neue Abnahme. Ist sie nicht bekannt (z.B. Abnahme in einer frueheren
+Session) → Spitze und Diff zeigen und neu abnehmen lassen.
+
 In EINEM Bash-Aufruf aus dem Haupt-Checkout, **Zeitgrenze fest 600 Sekunden** (`timeout: 600000`);
 `--deploy-on-push` nur anhaengen, wenn `deploy_on_push: true` am Repo-Eintrag steht:
 
@@ -647,7 +655,7 @@ PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; 
 PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
 [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
 [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-"$PY" -I "$PROG" pr --root "{haupt-checkout}" --branch "{branch}" --ohne-sichtbarkeit
+"$PY" -I "$PROG" pr --root "{haupt-checkout}" --branch "{branch}" --stand "{abgenommener-commit}" --ohne-sichtbarkeit
 ```
 
 Das Programm laedt den Branch hoch, legt den Pull Request an oder verwendet den offenen weiter,
@@ -660,14 +668,15 @@ kein Merge von Hand. Sonst die Zeile `CODE {n} …` uebersetzen, nie die Ausgabe
 |------|-----------|
 | `0` | uebernommen und lokal nachgezogen → weiter mit Punkt 2 |
 | `30` | nichts zu uebernehmen: der Branch enthaelt nichts Eigenes → melden, kein Abbau ohne Nachsehen |
-| `40` Pruefung rot | Nichts ist uebernommen, die Vormerkung bleibt aber **aktiv**: Was jetzt in diesen Branch hochgeladen wird, uebernimmt GitHub bei Gruen. Deshalb committet der Tab nur lokal, hochgeladen wird allein durch diesen Aufruf. Name, Link und Stopp-Befehl zeigen, Grund per `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), danach erneut derselbe Aufruf — gleicher Pull Request. Aendert die Korrektur mehr als den Fehler, vorher neue Diff-Abnahme. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja `gh run rerun {run-id} -R {owner/repo} --failed`; derselbe Aufruf erst, wenn `gh run view {run-id} -R {owner/repo} --json attempt` eine hoehere Zahl zeigt als vor dem Neustart |
-| `41` Konflikt | anhalten und zeigen, der Mensch entscheidet; nichts selbst aufloesen |
-| `42` wartet noch | die Uebernahme bleibt vorgemerkt, der Tab laedt bis dahin nichts hoch; Link und Stopp-Befehl zeigen, spaeter derselbe Aufruf |
-| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | melden, kein Ausweichweg, spaeter derselbe Aufruf. Beginnt der Kurzgrund mit „GitHub nicht erreichbar", ist nichts hochgeladen; sonst liegt der Branch **schon auf GitHub**, evtl. mit offenem Pull Request — das so sagen, Link zeigen |
+| `40` Pruefung rot | Nichts ist uebernommen, die Vormerkung bleibt aber **aktiv**: Was jetzt in diesen Branch hochgeladen wird, uebernimmt GitHub bei Gruen. Deshalb committet der Tab nur lokal, hochgeladen wird allein durch diesen Aufruf. Name, Link und Stopp-Befehl zeigen, Grund per `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), dann den Diff der Korrektur zeigen; nach dem Ja derselbe Aufruf mit der neuen Kennung — gleicher Pull Request. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja in dieser Reihenfolge: Zahl aus `gh run view {run-id} -R {owner/repo} --json attempt` merken → `gh run rerun {run-id} -R {owner/repo} --failed` → dieselbe Abfrage, bis die Zahl hoeher ist → erst dann derselbe Aufruf |
+| `41` Konflikt | anhalten, Kurzgrund **und** stderr zeigen („Merge laeuft noch, von Hand abbrechen" steht nur im Kurzgrund), der Mensch entscheidet; nichts selbst aufloesen |
+| `42` wartet noch | die Uebernahme bleibt vorgemerkt, der Tab laedt bis dahin nichts hoch; Link und Stopp-Befehl zeigen, dazu `aelterer roter Lauf`, falls genannt (er kann der Grund fuers Warten sein); spaeter derselbe Aufruf |
+| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | melden, kein Ausweichweg, spaeter derselbe Aufruf. Beginnt der Kurzgrund mit „GitHub nicht erreichbar", ist **in diesem Aufruf** nichts hochgeladen; der Stand eines frueheren Aufrufs kann noch vorgemerkt oder schon uebernommen sein. Sonst liegt der Branch **schon auf GitHub**, evtl. mit offenem Pull Request — das so sagen, Link zeigen |
 | `44` Voraussetzung fehlt | Grund melden; Einstellungen auf GitHub aendert nur der Mensch |
-| `45` uebernommen, Haupt-Checkout nicht nachgezogen | Grund zeigen (z.B. offene Aenderungen); ist er behoben, derselbe Aufruf |
-| `46` gestoppt: Pull Request geschlossen oder Vormerkung zurueckgenommen, dieser Stand nicht uebernommen | melden mit Kurzgrund und Link, der Mensch klaert; derselbe Aufruf merkt wieder vor, deshalb nur nach seinem Ja |
+| `45` uebernommen, Haupt-Checkout nicht nachgezogen | Kurzgrund **und** stderr zeigen (z.B. offene Aenderungen); ist er behoben, derselbe Aufruf |
+| `46` gestoppt: Pull Request geschlossen oder mit einem anderen Stand uebernommen, Vormerkung zurueckgenommen oder offener Pull Request nicht vorgemerkt; dieser Stand nicht uebernommen | melden mit Kurzgrund und Link, der Mensch klaert; nur nach seinem Ja derselbe Aufruf mit `--bestaetigt 46`, das merkt wieder vor |
 | `47` Notizen noch nicht hochgeladen | der Branch enthaelt Commits des Haupt-Checkouts, die noch nicht auf GitHub sind → erst `/dtb:commit-and-push`, dann derselbe Aufruf |
+| `48` Branch steht nicht auf dem abgenommenen Commit | Nichts ist hochgeladen. Commits aus stderr und ihren Diff zeigen → neue Diff-Abnahme, danach derselbe Aufruf mit der neuen Kennung. Lehnt der Mensch ab, bleibt der Branch stehen |
 | `27` | kommt nur beim direkten Push von `dtb:commit-and-push` vor, hier nicht |
 | uebrige (`2`, `11`, `12`, `21`, `22`, `24`, `25`, `26`) | anhalten, Kurzgrund und stderr zeigen; Rueckfrage und Bestaetigung wie `dtb:commit-and-push` Schritt 6, wiederholt wird mit `pr`, nie mit eigenem `git push` |
 
