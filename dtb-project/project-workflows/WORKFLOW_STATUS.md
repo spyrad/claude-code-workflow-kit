@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| kit-nur-per-pull-request (#264) | Abgenommen | 16/16 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -75,6 +76,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 155 ungesichtet → /dtb:idea-triage

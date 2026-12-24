@@ -1,7 +1,7 @@
 """Attrappe fuer `gh` in test_git_pruefung.py: ein kleines GitHub ueber einem lokalen Bare-Repo.
 
 Antwortet nur auf die Aufrufe, die git-pruefung.py kennt, mit den Feldern und Werten aus
-features/kit-nur-per-pull-request/gh-probe.md (echtes gh 2.96.0, 2026-12-24). Laeuft als
+archive/kit-nur-per-pull-request/gh-probe.md (echtes gh 2.96.0, 2026-12-24). Laeuft als
 Programm (PATH-Attrappe) oder im selben Prozess ueber antwort(). Zustand und Protokoll liegen
 im Ordner GH_ZUSTAND: zustand.json, protokoll.jsonl. Uebernommen wird wirklich - als
 Merge-Commit im Bare-Repo, danach verschwindet der Branch.
