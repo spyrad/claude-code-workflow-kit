@@ -9,8 +9,7 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-
-Kein aktives Feature.
+| kit-nur-per-pull-request (#264) | In Arbeit | 12/16 | 3.1 Ausliefern |
 
 ---
 
@@ -19,17 +18,19 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259): Etappe 1 läuft seit 2026-12-23, damit gilt der Ausbau-Stopp bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md` |
+| **Notizen** | Kit-Umbau (#259): Etappe 1 läuft seit 2026-12-23, damit gilt der Ausbau-Stopp bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. #264: Schritte 3.1 und 3.2 sind erledigt, die Haken in `plan.md` kommen laut Plan erst mit den Belegen in 3.4 |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen und archiviert; es fehlt Teil 3, erfasst als INBOX #264: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung; `master` ist auf GitHub noch ungeschützt (geprüft 2026-12-24) (seit 2026-12-22)
-- [ ] **#229 Restpunkt: Rückfrage bei direktem `git push` mit den globalen Regeln** — Kontext: in der Praxisprobe mit Projekt-Settings belegt, mit der globalen `~/.claude/settings.json` noch nicht; beim nächsten direkten Push ansehen (Push über `git-pruefung.py` läuft, belegt 2026-12-24) (seit 2026-12-24)
+- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 archiviert; Teil 3 (#264) ist ausgeliefert, `master` ist seit 2026-12-24 auf GitHub geschützt (direkter Test abgelehnt); offen: Grün- und Rot-Test (3.3), Belege per Pull Request hochladen und Damians Sperren für `gh pr merge … --admin`, `gh api …rulesets…`, `gh repo edit` (3.4); Belege liegen uncommittet in `abnahme.md` und `ruleset-master.json` (seit 2026-12-22)
+- [ ] **#264: Arbeitsplatz abbauen** — Kontext: Worktree `pane-kit-nur-per-pull-request`, Branch `feature/kit-nur-per-pull-request` und Tab (Terminal t32) stehen noch; erst nach 3.4, falls der Tab eine Korrektur machen muss (seit 2026-12-24)
+- [ ] **#264: 3 Review-Kleinigkeiten unter dem Cap** — Kontext: fehlendes lokales `master` meldet Code 2 statt 44; rot zählen nur Pflicht-Prüfungen (Plan: jede); zwei Fehlertexte der Attrappe nicht in `gh-probe.md` belegt (seit 2026-12-24)
+- [ ] **#264: Testkopie `/tmp/dtb-kit-test-264` in WSL löschen** — Kontext: Ubuntu-24.04, von der Pane-Session angelegt, kann weg (seit 2026-12-24)
 - [ ] **#232 Restpunkt** — Kontext: `archive/nicht-ausfuehrbar-zustand/discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
-- [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #229 15 284 B, nur noch 76 B unter der Grenze von Check 6 (15 360 B); Ziel 14 336 B (Becken #250) (seit 2026-12-10) ⏳
+- [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #264 15 288 B, nur noch 72 B unter der Grenze von Check 6 (15 360 B); Ziel 14 336 B (Becken #250) (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232; #232 ist seit 2026-12-23 umgesetzt, ein Nachtrag dort geht nicht mehr — bleibt Teil (0) von #243 oder eigene Idee (seit 2026-12-04) ⏳
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
 - [ ] **Nachbar-Ideen #199/#238/#180/#232/#231: F-Zeilen als Pflege-Hinweis nachtragen?** — Kontext: Tabelle „Nachbar-Ideen und ihre Tabellenzeilen" in `archive/frage-stellen-inventur/inbox-entwuerfe.md`; Entscheidung beim Menschen (seit 2026-12-04) ⏳
@@ -75,6 +76,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:pane-start 264`
+**Naechster Befehl:** `/dtb:implement kit-nur-per-pull-request`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 154 ungesichtet → /dtb:idea-triage
