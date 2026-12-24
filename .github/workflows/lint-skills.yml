@@ -1,18 +1,23 @@
 name: Lint Skills
 
-# Prueft bei jedem Push und Pull Request die mechanischen Frontmatter-Regeln der
+# Prueft bei jedem Pull Request und jedem Push auf master die mechanischen Frontmatter-Regeln der
 # Kit-Skills (skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)"). Erst der Selbsttest
 # des Pruefskripts, dann der Lint ueber den Bestand: ein manipuliertes oder kaputtes
 # Skript faellt so schon an den roten Fixtures durch. Ein Fehler-Exit macht den Lauf
 # rot — keine Fehler-Unterdrueckung in diesem Workflow. Nur Leserechte, keine Secrets.
+# Branches laufen nur ueber den Pull Request: sonst gaebe es je Commit zwei Laeufe `lint`,
+# und nur der des Pull Requests prueft den zusammengefuehrten Stand.
 on:
   push:
+    branches: [master]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  # Der Job-Name `lint` ist auf GitHub die Pflicht-Pruefung fuer master - nicht umbenennen,
+  # sonst wartet jeder Pull Request vergeblich auf ihn.
   lint:
     runs-on: ubuntu-latest
     steps:

@@ -278,13 +278,13 @@ Der Schutz ist aktiv, Grün kommt hinein, Rot bleibt draußen.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [ ] 1.1 Probe mit echtem `gh`
-- [ ] 1.2 Prüfung `lint` eindeutig machen
-- [ ] 1.3 `push()` in Hilfsfunktionen zerlegen
-- [ ] 1.4 `pr` bis zur Vormerkung
-- [ ] 1.5 `pr` warten, nachziehen, wiederholen
-- [ ] 1.6 Ergebnis-Codes
-- [ ] 1.7 Tests für `pr`
+- [x] 1.1 Probe mit echtem `gh`
+- [x] 1.2 Prüfung `lint` eindeutig machen
+- [x] 1.3 `push()` in Hilfsfunktionen zerlegen
+- [x] 1.4 `pr` bis zur Vormerkung
+- [x] 1.5 `pr` warten, nachziehen, wiederholen
+- [x] 1.6 Ergebnis-Codes
+- [x] 1.7 Tests für `pr`
 - [ ] 2.1 Schalter `pull_request`
 - [ ] 2.2 `dtb:commit-and-push`
 - [ ] 2.3 Abschluss in `dtb:worker`

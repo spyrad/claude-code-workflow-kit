@@ -4,8 +4,8 @@ Eine Quelle fuer alle Stopps vor einem Commit bzw. Push. Das Programm entscheide
 deterministisch und meldet jeden Stopp-Grund ueber einen eigenen Exit-Code.
 
 Gegen-Hinweis (Kopplung): Dieses Programm gehoert `dtb:commit-and-push` und wird von
-`dtb:workflow-checkpoint` Schritt 5b mitgenutzt - Pfad, Unterbefehle und Exit-Codes nur
-mit beiden Seiten aendern.
+`dtb:workflow-checkpoint` Schritt 5b und `dtb:worker` („Abschluss") mitgenutzt - Pfad,
+Unterbefehle und Exit-Codes nur mit allen drei Seiten aendern.
 
 Aufruf
 ------
@@ -23,8 +23,8 @@ Aufruf
       Mehr als eine Push-URL (zweite pushurl/url) -> Code 24: gepusht wuerde an alle,
       geprueft waere nur eine.
       --ohne-sichtbarkeit: oeffentlich (23) und „kein GitHub-Ziel" (24) sind kein Stopp -
-      nur fuer einen vom Menschen aufgerufenen Push (dtb:commit-and-push); der Auto-Push des
-      Checkpoints setzt den Schalter nie. Auch mit Schalter bleibt Code 24, wenn die
+      nur fuer einen vom Menschen veranlassten Push (dtb:commit-and-push; dtb:worker nach der
+      Diff-Abnahme); der Auto-Push des Checkpoints setzt den Schalter nie. Auch mit Schalter bleibt Code 24, wenn die
       tatsaechliche Push-URL auf einen anderen Host oder ein anderes Repo zeigt als die
       eingetragene (insteadOf/pushInsteadOf - eine verdeckte Umleitung; https<->ssh auf
       dasselbe Repo ist keine) oder es mehrere Push-URLs gibt. Alle uebrigen Stopps gelten.
@@ -38,6 +38,18 @@ Aufruf
       `tatsaechlich:`-Zeile, die der Mensch bestaetigt hat. Gepusht wird nur, wenn das
       tatsaechliche Ziel genau dieses ist; sonst Code 24. Ein Ziel `<nicht lesbar>` ist nicht
       bestaetigbar.
+
+  python git-pruefung.py pr --root {root} [--branch {branch}] [--deploy-on-push]
+                            [--ohne-sichtbarkeit] [--bestaetigt 21|24|25]...
+                            [--bestaetigt-ziel {host/pfad}]
+      Der Weg ueber den Pull Request (Repos mit `pull_request: true`): Vorpruefungen wie
+      `push`, Voraussetzungen auf GitHub pruefen, hochladen, Pull Request anlegen oder
+      weiterverwenden, Uebernahme vormerken (Auto-Merge als Merge-Commit), hoechstens 300 s
+      warten, Standard-Branch lokal nachziehen. Ohne --branch: der ausgecheckte Branch. Der
+      Standard-Branch (laut GitHub) geht ueber `upload/{standard}`, jeder andere ueber seinen
+      eigenen Namen. Wiederholbar: nach 42 oder 45 holt ein zweiter Aufruf den Rest nach.
+      Nie --force, nie `gh pr merge --admin`, keine Aenderung an Regeln oder Einstellungen.
+      Ein fehlender Tracking-Branch ist hier kein Stopp. Bash-Zeitgrenze des Aufrufs: 600 s.
 
 Ausgabe
 -------
@@ -64,7 +76,21 @@ Exit-Codes
       Timeout 15 s)
   25  Live-Deploy (--deploy-on-push)
   26  Push aus anderem Grund abgelehnt
-  30  nichts zu pushen
+  30  nichts zu pushen (pr: auch nichts uebernommen und lokal nichts nachzuziehen)
+
+  Nur `pr` (dort heisst 0: uebernommen und lokal nachgezogen):
+  40  Pflicht-Pruefung rot - nichts uebernommen, Uebernahme bleibt vorgemerkt
+  41  Konflikt mit dem Standard-Branch (auch: offene Aenderungen verhindern das Einarbeiten)
+  42  wartet noch - Uebernahme bleibt vorgemerkt, spaeter erneut aufrufen
+  43  GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt
+  44  Voraussetzung fehlt (kein GitHub-Repo, Auto-Merge oder Merge-Commits aus, keine
+      Pflicht-Pruefung per Ruleset) - ohne Pflicht-Pruefung kaeme alles ungeprueft hinein
+  45  uebernommen, aber lokal nicht nachgezogen - Grund beheben, erneut aufrufen
+  46  Pull Request geschlossen, ohne diesen Stand zu uebernehmen
+  47  der Branch enthaelt Commits des lokalen Standard-Branches, die noch nicht auf GitHub
+      sind (Notizen) - erst diese hochladen
+  stderr nennt ab dem angelegten Pull Request Nummer und Link, bei 40 und 42 auch den Befehl,
+  der die Vormerkung zuruecknimmt.
 
 Unerwartete Fehler enden als Code 2 (Aufruffehler) mit Fehlertyp auf stderr - nie ohne
 CODE-Zeile.
@@ -82,6 +108,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.parse
 
 # ---------------------------------------------------------------------------
 # Muster (je eine benannte Liste - die eine Quelle fuer beide Skills)
@@ -110,6 +138,19 @@ INHALT_MUSTER = {
 
 GH_TIMEOUT_S = 15
 PUSH_TIMEOUT_S = 120
+FETCH_TIMEOUT_S = 60
+# pr: Warten auf die Uebernahme, Abstand der Abfragen und Grenze fuer den ganzen Lauf bis zum
+# Ende des Wartens - danach bleibt Zeit zum Nachziehen, bevor die Bash-Zeitgrenze (600 s) greift
+WARTE_S = 300
+TAKT_S = 10
+GESAMT_S = 480
+
+# Ergebnisse, die eine Pflicht-Pruefung rot machen (CheckRun.conclusion bzw. StatusContext.state);
+# alles andere ausser Erfolg gilt als noch offen
+ROT = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+
+PR_TEXT = ("Angelegt von `git-pruefung.py pr` aus dem DTB-Workflow-Kit. GitHub übernimmt diesen "
+           "Pull Request von selbst, sobald die Pflicht-Prüfung grün ist.")
 
 
 # ---------------------------------------------------------------------------
@@ -461,6 +502,37 @@ def umleitung(root, remote, bestaetigt_ziel=None):
                     [f"bestaetigt: {gezeigt}"] + [f"tatsaechlich: {anzeige(k)}" for k in falsch])
 
 
+class GhFehler(Exception):
+    def __init__(self, grund, details=None):
+        super().__init__(grund)
+        self.grund = grund
+        self.details = details or []
+
+
+def gh(*args):
+    """stdout eines gh-Aufrufs; jeder Fehlschlag wird zu GhFehler mit Kurzgrund."""
+    programm = finde_programm("gh")
+    if not programm:
+        raise GhFehler("gh fehlt")
+    env = dict(os.environ)
+    env["GH_PROMPT_DISABLED"] = "1"
+    for k in ("GH_HOST", "GH_REPO"):
+        env.pop(k, None)  # Host steht explizit im Argument
+    try:
+        g = subprocess.run(
+            [programm, *args], capture_output=True, encoding="utf-8", errors="replace",
+            env=env, stdin=subprocess.DEVNULL, timeout=GH_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        raise GhFehler(f"gh Timeout {GH_TIMEOUT_S} s")
+    except OSError as e:
+        raise GhFehler("gh nicht startbar", [str(e)])
+    if g.returncode != 0:
+        erste = (g.stderr.strip().splitlines() or [""])[0]
+        raise GhFehler(f"gh Exit {g.returncode}", [erste])
+    return g.stdout
+
+
 def sichtbarkeit(root, remote):
     """Geprueft wird nur die tatsaechliche Push-URL (`get-url --push`, insteadOf und
     pushInsteadOf angewandt) - nie die konfigurierte: deren Urteil darf ein anderes Ziel
@@ -473,28 +545,12 @@ def sichtbarkeit(root, remote):
         if url and lokaler_pfad(url):
             return
         raise Stopp(24, "Sichtbarkeit nicht ermittelbar (kein GitHub- oder lokales Ziel)")
-    gh = finde_programm("gh")
-    if not gh:
-        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (gh fehlt)")
-    env = dict(os.environ)
-    env["GH_PROMPT_DISABLED"] = "1"
-    for k in ("GH_HOST", "GH_REPO"):
-        env.pop(k, None)  # Host steht explizit im Argument
     try:
-        g = subprocess.run(
-            [gh, "repo", "view", f"github.com/{repo}", "--json", "visibility"],
-            capture_output=True, encoding="utf-8", errors="replace",
-            env=env, stdin=subprocess.DEVNULL, timeout=GH_TIMEOUT_S,
-        )
-    except subprocess.TimeoutExpired:
-        raise Stopp(24, f"Sichtbarkeit nicht ermittelbar (gh Timeout {GH_TIMEOUT_S} s)")
-    except OSError as e:
-        raise Stopp(24, "Sichtbarkeit nicht ermittelbar (gh nicht startbar)", [str(e)])
-    if g.returncode != 0:
-        erste = (g.stderr.strip().splitlines() or [""])[0]
-        raise Stopp(24, f"Sichtbarkeit nicht ermittelbar (gh Exit {g.returncode})", [erste])
+        antwort = gh("repo", "view", f"github.com/{repo}", "--json", "visibility")
+    except GhFehler as f:
+        raise Stopp(24, f"Sichtbarkeit nicht ermittelbar ({f.grund})", f.details)
     try:
-        wert = str(json.loads(g.stdout).get("visibility", "")).upper()
+        wert = str(json.loads(antwort).get("visibility", "")).upper()
     except (ValueError, AttributeError):
         wert = ""
     if wert == "PUBLIC":
@@ -513,15 +569,60 @@ def push_remote(root, branch):
     return "origin"
 
 
-def push(args):
-    root = git_root(pfad_aufloesen(args.root))
-    bestaetigt = set(args.bestaetigt or [])
-    if (24 in bestaetigt) != (args.bestaetigt_ziel is not None):
-        raise Stopp(2, "Aufruffehler", ["--bestaetigt 24 und --bestaetigt-ziel nur zusammen"])
-    sonderzustaende(root)
+def remotes_pruefen(root, bestaetigt):
     remotes = [z for z in git(root, "remote").stdout.split() if z]
     if remotes != ["origin"] and 21 not in bestaetigt:
         raise Stopp(21, "fremdes Remote", [f"Remotes: {', '.join(remotes) or '(keins)'}"])
+
+
+def ziel_pruefen(root, remote, args):
+    """Live-Deploy, dann Sichtbarkeit bzw. (--ohne-sichtbarkeit) nur die verdeckte Umleitung."""
+    if args.deploy_on_push and 25 not in set(args.bestaetigt or []):
+        raise Stopp(25, "Live-Deploy (deploy_on_push)")
+    if args.ohne_sichtbarkeit:
+        umleitung(root, remote, args.bestaetigt_ziel)
+    else:
+        sichtbarkeit(root, remote)
+
+
+def bestaetigung_pruefen(args):
+    bestaetigt = set(args.bestaetigt or [])
+    if (24 in bestaetigt) != (args.bestaetigt_ziel is not None):
+        raise Stopp(2, "Aufruffehler", ["--bestaetigt 24 und --bestaetigt-ziel nur zusammen"])
+    return bestaetigt
+
+
+def ssh_env(root):
+    """Kein Passphrasen-Prompt von ssh - ausser der Nutzer hat ssh selbst konfiguriert."""
+    if (os.environ.get("GIT_SSH_COMMAND") or os.environ.get("GIT_SSH")
+            or git(root, "config", "--get", "core.sshCommand").stdout.strip()):
+        return {}
+    return {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
+
+
+def hochladen(root, remote, quelle, ziel_branch, upstream_setzen=False):
+    """`git push` mit explizitem Refspec: genau der gepruefte Stand geht zum geprueften Ziel -
+    unabhaengig von push.default (bei `matching` schickte ein nacktes `git push` alle Branches
+    mit). Nie --force. Eine Ablehnung wird klassifiziert (22 oder 26)."""
+    try:
+        p = git(root, "push", *(["-u"] if upstream_setzen else []), remote,
+                f"{quelle}:refs/heads/{ziel_branch}", timeout=PUSH_TIMEOUT_S,
+                env_extra=ssh_env(root))
+    except subprocess.TimeoutExpired:
+        raise Stopp(26, f"Push abgelehnt (Timeout {PUSH_TIMEOUT_S} s)")
+    if p.returncode != 0:
+        aus = p.stderr
+        erste = [z for z in aus.splitlines() if z.strip()][:3]
+        if "non-fast-forward" in aus or "fetch first" in aus:
+            raise Stopp(22, "non-fast-forward", erste)
+        raise Stopp(26, "Push abgelehnt", erste)
+
+
+def push(args):
+    root = git_root(pfad_aufloesen(args.root))
+    bestaetigt = bestaetigung_pruefen(args)
+    sonderzustaende(root)
+    remotes_pruefen(root, bestaetigt)
     branch = git(root, "branch", "--show-current").stdout.strip()
     up = git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
     remote = push_remote(root, branch)
@@ -550,31 +651,8 @@ def push(args):
             raise Stopp(30, "nichts zu pushen")
     else:
         n = git(root, "rev-list", "--count", "HEAD", "--not", f"--remotes={remote}").stdout.strip() or "?"
-    if args.deploy_on_push and 25 not in bestaetigt:
-        raise Stopp(25, "Live-Deploy (deploy_on_push)")
-    if args.ohne_sichtbarkeit:
-        umleitung(root, remote, args.bestaetigt_ziel)
-    else:
-        sichtbarkeit(root, remote)
-    # Expliziter Refspec: genau der gepruefte Branch geht zum geprueften Ziel - unabhaengig
-    # von push.default (bei `matching` schickte ein nacktes `git push` alle Branches mit)
-    ziel_branch = ziel_name[len(remote) + 1:]
-    # kein Passphrasen-Prompt von ssh - ausser der Nutzer hat ssh selbst konfiguriert
-    ssh = {}
-    if not (os.environ.get("GIT_SSH_COMMAND") or os.environ.get("GIT_SSH")
-            or git(root, "config", "--get", "core.sshCommand").stdout.strip()):
-        ssh = {"GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
-    try:
-        p = git(root, "push", *(["-u"] if upstream_setzen else []), remote,
-                f"HEAD:refs/heads/{ziel_branch}", timeout=PUSH_TIMEOUT_S, env_extra=ssh)
-    except subprocess.TimeoutExpired:
-        raise Stopp(26, f"Push abgelehnt (Timeout {PUSH_TIMEOUT_S} s)")
-    if p.returncode != 0:
-        aus = p.stderr
-        erste = [z for z in aus.splitlines() if z.strip()][:3]
-        if "non-fast-forward" in aus or "fetch first" in aus:
-            raise Stopp(22, "non-fast-forward", erste)
-        raise Stopp(26, "Push abgelehnt", erste)
+    ziel_pruefen(root, remote, args)
+    hochladen(root, remote, "HEAD", ziel_name[len(remote) + 1:], upstream_setzen)
     sha = git(root, "rev-parse", "--short", "HEAD").stdout.strip()
     # Bereich statt nur HEAD: mitgeschickt werden alle lokal vorausliegenden Commits
     anzahl = f"{n} Commit" + ("" if n == "1" else "s")
@@ -583,6 +661,275 @@ def push(args):
 
 
 # ---------------------------------------------------------------------------
+# pr
+# ---------------------------------------------------------------------------
+
+def gh_json(*args):
+    aus = gh(*args)
+    try:
+        return json.loads(aus)
+    except ValueError:
+        raise GhFehler("Antwort nicht lesbar")
+
+
+def pr_repo(root, remote):
+    """Das GitHub-Repo, in dem der Pull Request entsteht: das tatsaechliche Push-Ziel. Ist es
+    kein GitHub-Repo, zaehlt das eingetragene - so weit kommt nur eine Umleitung, die der
+    Mensch mit --bestaetigt 24 fuer genau dieses Ziel bestaetigt hat (umleitung())."""
+    eff, roh = push_urls(root, remote)
+    for url in eff + roh:
+        repo = github_repo(url)
+        if repo:
+            return repo
+    raise Stopp(44, "Voraussetzung fehlt (Ziel ist kein GitHub-Repo)")
+
+
+def voraussetzungen(repo):
+    """(Standard-Branch, Namen der Pflicht-Pruefungen). Fail-closed: ohne Pflicht-Pruefung
+    uebernaehme `gh pr merge --auto` sofort und ungeprueft."""
+    info = gh_json("api", "--hostname", "github.com", f"repos/{repo}")
+    standard = info.get("default_branch")
+    if not standard:
+        raise GhFehler("Antwort ohne default_branch")
+    if info.get("allow_auto_merge") is not True:
+        raise Stopp(44, "Voraussetzung fehlt (Auto-Merge ist aus)", [f"Repo: {repo}"])
+    if info.get("allow_merge_commit") is not True:
+        raise Stopp(44, "Voraussetzung fehlt (Merge-Commits sind aus)", [f"Repo: {repo}"])
+    regeln = gh_json("api", "--hostname", "github.com",
+                     f"repos/{repo}/rules/branches/{urllib.parse.quote(standard, safe='')}")
+    pflicht = {c.get("context") for r in regeln if r.get("type") == "required_status_checks"
+               for c in (r.get("parameters") or {}).get("required_status_checks") or []}
+    pflicht.discard(None)
+    if not pflicht:
+        raise Stopp(44, f"Voraussetzung fehlt (keine Pflicht-Pruefung fuer {standard})",
+                    [f"Repo: {repo}"])
+    return standard, pflicht
+
+
+def abrufen(root, remote):
+    """`git fetch --prune`; None bei Erfolg, sonst die ersten Meldezeilen."""
+    try:
+        f = git(root, "fetch", "--prune", "--quiet", remote, timeout=FETCH_TIMEOUT_S,
+                env_extra=ssh_env(root))
+    except subprocess.TimeoutExpired:
+        return [f"git fetch: Timeout {FETCH_TIMEOUT_S} s"]
+    if f.returncode != 0:
+        return [z for z in f.stderr.splitlines() if z.strip()][:3] or ["git fetch gescheitert"]
+    return None
+
+
+def enthalten(root, vorfahr, ref):
+    return git(root, "merge-base", "--is-ancestor", vorfahr, ref).returncode == 0
+
+
+def commits(root, *args):
+    r = git(root, "rev-list", *args)
+    return r.stdout.split() if r.returncode == 0 else []
+
+
+def einarbeiten(root, ref):
+    """Merge von ref in den ausgecheckten Branch (Fast-Forward, wo moeglich). None bei Erfolg,
+    sonst (Grund, Details) - der Arbeitsbaum steht danach wieder wie vorher. Abgebrochen wird
+    nur der eigene Merge, nie einer, der schon lief."""
+    kopf = git_pfad(root, "MERGE_HEAD")
+    if os.path.exists(kopf):
+        return "Merge laeuft", []
+    m = git(root, "merge", "--ff", "--no-edit", "--no-autostash", ref)
+    if m.returncode == 0:
+        return None
+    if not os.path.exists(kopf):
+        return ("offene Aenderungen oder Merge abgelehnt",
+                [z for z in m.stderr.splitlines() if z.strip()][:6])
+    dateien = git(root, "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
+    git(root, "merge", "--abort")
+    return "Konflikt", [f"Konflikt: {d}" for d in dateien]
+
+
+def nachziehen(root, remote, standard):
+    """Lokalen Standard-Branch auf den uebernommenen Stand bringen. True, wenn es etwas zu holen
+    gab; jeder Hinderungsgrund ist Code 45 - uebernommen ist dann schon."""
+    def stopp(grund, details=()):
+        raise Stopp(45, f"uebernommen, lokal nicht nachgezogen ({grund})", list(details))
+    ref = f"{remote}/{standard}"
+    if enthalten(root, ref, f"refs/heads/{standard}"):
+        return False
+    if git(root, "branch", "--show-current").stdout.strip() != standard:
+        stopp(f"{standard} ist nicht ausgecheckt")
+    fehler = einarbeiten(root, ref)
+    if fehler:
+        stopp(*fehler)
+    return True
+
+
+PR_FELDER = ("number,url,state,isCrossRepository,baseRefName,headRefName,headRefOid,mergeable,"
+             "autoMergeRequest,statusCheckRollup")
+
+
+def pr_suchen(repo, kopf, standard, zustand):
+    """Pull Requests aus dem eigenen Repo (kein Fork) von kopf nach standard."""
+    treffer = gh_json("pr", "list", "-R", f"github.com/{repo}", "--head", kopf, "--base", standard,
+                      "--state", zustand, "--limit", "100", "--json", PR_FELDER)
+    return [p for p in treffer if p.get("isCrossRepository") is False
+            and p.get("baseRefName") == standard and p.get("headRefName") == kopf]
+
+
+def pr_holen(root, repo, kopf, standard, remote, sha):
+    """Nummer des offenen Pull Requests, sonst einen anlegen."""
+    offen = pr_suchen(repo, kopf, standard, "open")
+    if offen:
+        return offen[0]["number"]
+    titel = (git(root, "log", "-1", "--no-merges", "--format=%s", f"{remote}/{standard}..{sha}")
+             .stdout.strip() or git(root, "log", "-1", "--format=%s", sha).stdout.strip())
+    try:
+        aus = gh("pr", "create", "-R", f"github.com/{repo}", "--base", standard, "--head", kopf,
+                 "--title", titel[:200], "--body", PR_TEXT)
+        m = re.search(r"/pull/(\d+)", aus)
+        if m:
+            return int(m.group(1))
+        fehler = GhFehler("gh pr create: Antwort ohne Nummer")
+    except GhFehler as f:
+        fehler = f
+    # inzwischen angelegt oder schon uebernommen (gleicher Stand)? Sonst gilt der Fehler.
+    for p in pr_suchen(repo, kopf, standard, "all"):
+        if p.get("state") == "OPEN" or (p.get("state") == "MERGED" and p.get("headRefOid") == sha):
+            return p["number"]
+    raise fehler
+
+
+def rote_pruefungen(pr, pflicht):
+    """Rote Ergebnisse der Pflicht-Pruefungen. Mehrere Laeufe gleichen Namens: jeder rote
+    zaehlt. Eine rote Pruefung ohne Pflicht haelt GitHub nicht auf und zaehlt hier nicht."""
+    rot = []
+    for c in pr.get("statusCheckRollup") or []:
+        name = c.get("name") or c.get("context")
+        wert = (c.get("conclusion") or c.get("state") or "").upper()
+        if name in pflicht and wert in ROT:
+            rot.append(f"rot: {name} ({wert}) {c.get('detailsUrl') or c.get('targetUrl') or ''}".rstrip())
+    return rot
+
+
+def auf_uebernahme_warten(repo, nr, sha, pflicht, ende):
+    """Vormerken und warten, bis GitHub uebernommen hat. Einzelne gescheiterte Abfragen brechen
+    das Warten nicht ab; bewertet wird nur, was zum gepushten Commit gehoert."""
+    link = [f"Pull Request #{nr}: https://github.com/{repo}/pull/{nr}"]
+    ruecknahme = [f"Vormerkung zuruecknehmen: gh pr merge {nr} --disable-auto -R {repo}"]
+    vorgemerkt = False
+    while True:
+        fehler = None
+        try:
+            pr = gh_json("pr", "view", str(nr), "-R", f"github.com/{repo}", "--json", PR_FELDER)
+            if pr.get("state") == "MERGED":
+                return
+            if pr.get("state") == "CLOSED":
+                raise Stopp(46, f"Pull Request #{nr} ohne Uebernahme geschlossen", link)
+            if pr.get("headRefOid") == sha:  # sonst kennt GitHub den Push noch nicht
+                if pr.get("mergeable") == "CONFLICTING":
+                    raise Stopp(41, f"Konflikt in Pull Request #{nr}", link)
+                vorgemerkt = bool(pr.get("autoMergeRequest"))
+                if not vorgemerkt:
+                    gh("pr", "merge", str(nr), "-R", f"github.com/{repo}", "--auto", "--merge",
+                       "--match-head-commit", sha)
+                    vorgemerkt = True
+                rot = rote_pruefungen(pr, pflicht)
+                if rot:
+                    raise Stopp(40, f"Pruefung rot in Pull Request #{nr}", rot + link + ruecknahme)
+        except GhFehler as f:
+            fehler = f
+        if time.monotonic() + TAKT_S > ende:
+            break
+        time.sleep(TAKT_S)
+    if vorgemerkt:
+        raise Stopp(42, f"Pull Request #{nr} wartet noch, Uebernahme vorgemerkt", link + ruecknahme)
+    if fehler:
+        raise Stopp(43, f"Uebernahme von Pull Request #{nr} nicht vorgemerkt ({fehler.grund})",
+                    fehler.details + link)
+    raise Stopp(43, f"GitHub zeigt den hochgeladenen Stand in Pull Request #{nr} noch nicht", link)
+
+
+def pr(args):
+    beginn = time.monotonic()
+    root = git_root(pfad_aufloesen(args.root))
+    bestaetigt = bestaetigung_pruefen(args)
+    sonderzustaende(root)
+    remotes_pruefen(root, bestaetigt)
+    remote = "origin"
+    ausgecheckt = git(root, "branch", "--show-current").stdout.strip()
+    branch = args.branch or ausgecheckt
+    if git(root, "rev-parse", "--verify", "-q", f"refs/heads/{branch}").returncode != 0:
+        raise Stopp(2, "Aufruffehler", [f"kein lokaler Branch: {branch}"])
+    ziel_pruefen(root, remote, args)
+    try:
+        repo = pr_repo(root, remote)
+        standard, pflicht = voraussetzungen(repo)
+    except GhFehler as f:
+        raise Stopp(43, f"GitHub nicht erreichbar ({f.grund})", f.details)
+    ref = f"{remote}/{standard}"
+    fehler = abrufen(root, remote)
+    if fehler:
+        raise Stopp(43, "GitHub nicht erreichbar (git fetch)", fehler)
+    if git(root, "rev-parse", "--verify", "-q", f"refs/remotes/{ref}").returncode != 0:
+        raise Stopp(44, f"Voraussetzung fehlt ({ref} lokal nicht vorhanden)")
+    quelle = f"refs/heads/{branch}"
+    sha = git(root, "rev-parse", quelle).stdout.strip()
+
+    if enthalten(root, sha, ref):
+        # Schon auf GitHub: frueher uebernommen (zweiter Aufruf) oder nie etwas Eigenes gehabt.
+        # Ein per Merge-Commit uebernommener Stand liegt nie auf der Hauptlinie.
+        eigenes = branch != standard and sha not in commits(root, "--first-parent", ref)
+        geholt = nachziehen(root, remote, standard)
+        if not eigenes and not geholt:
+            raise Stopp(30, "nichts zu pushen")
+        return melde(0, fertig(root, standard, f"{branch} bereits uebernommen"
+                               if eigenes or branch == standard else "nichts hochzuladen"))
+
+    if branch == standard:
+        if ausgecheckt != standard:
+            raise Stopp(2, "Aufruffehler", [f"{standard} ist nicht ausgecheckt"])
+        if not enthalten(root, ref, quelle):
+            hindernis = einarbeiten(root, ref)
+            if hindernis:
+                raise Stopp(41, f"{ref} nicht einzuarbeiten ({hindernis[0]})", hindernis[1])
+            sha = git(root, "rev-parse", quelle).stdout.strip()
+        kopf = f"upload/{standard}"
+    else:
+        eigen = set(commits(root, sha, "--not", ref))
+        fremd = [c for c in commits(root, f"refs/heads/{standard}", "--not", ref) if c in eigen]
+        if fremd:
+            raise Stopp(47, f"{len(fremd)} Commit(s) aus {standard} noch nicht auf GitHub",
+                        [git(root, "log", "-1", "--format=%h %s", c).stdout.strip()
+                         for c in fremd[:10]])
+        kopf = branch
+    hochladen(root, remote, sha, kopf)
+    try:
+        nr = pr_holen(root, repo, kopf, standard, remote, sha)
+    except GhFehler as f:
+        raise Stopp(43, f"hochgeladen, aber kein Pull Request angelegt ({f.grund})", f.details)
+    auf_uebernahme_warten(repo, nr, sha, pflicht,
+                          min(time.monotonic() + WARTE_S, beginn + GESAMT_S))
+    link = f"Pull Request #{nr}: https://github.com/{repo}/pull/{nr}"
+    fehler = abrufen(root, remote)
+    if fehler:
+        raise Stopp(45, "uebernommen, lokal nicht nachgezogen (git fetch)", fehler + [link])
+    if not enthalten(root, sha, ref):
+        raise Stopp(46, f"Pull Request #{nr} uebernahm nicht diesen Stand", [link])
+    nachziehen(root, remote, standard)
+    return melde(0, fertig(root, standard, f"Pull Request #{nr} uebernommen"), [link])
+
+
+def fertig(root, standard, was):
+    kurz = git(root, "rev-parse", "--short", f"refs/heads/{standard}").stdout.strip()
+    return f"{was}, {standard} lokal auf {kurz}"
+
+
+# ---------------------------------------------------------------------------
+
+def schalter(p, codes):
+    p.add_argument("--root", required=True)
+    p.add_argument("--deploy-on-push", action="store_true")
+    p.add_argument("--ohne-sichtbarkeit", action="store_true")
+    p.add_argument("--bestaetigt", type=int, choices=codes, action="append")
+    p.add_argument("--bestaetigt-ziel")
+
 
 def main(argv=None):
     for strom in (sys.stdout, sys.stderr):
@@ -593,14 +940,13 @@ def main(argv=None):
     cc.add_argument("--root", required=True)
     cc.add_argument("--pfad", action="append")
     pu = sub.add_parser("push")
-    pu.add_argument("--root", required=True)
-    pu.add_argument("--deploy-on-push", action="store_true")
-    pu.add_argument("--ohne-sichtbarkeit", action="store_true")
-    pu.add_argument("--bestaetigt", type=int, choices=(20, 21, 24, 25), action="append")
-    pu.add_argument("--bestaetigt-ziel")
+    schalter(pu, (20, 21, 24, 25))
+    pr_ = sub.add_parser("pr")
+    schalter(pr_, (21, 24, 25))
+    pr_.add_argument("--branch")
     args = parser.parse_args(argv)
     try:
-        return commit_check(args) if args.befehl == "commit-check" else push(args)
+        return {"commit-check": commit_check, "push": push, "pr": pr}[args.befehl](args)
     except Stopp as s:
         return melde(s.code, s.grund, s.details)
     except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag beider Skills)
