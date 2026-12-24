@@ -627,7 +627,7 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
    benannter Tab). Meldet der Block `TAB-OFFEN (kein von dieser Session …)`, nichts
    schliessen und die Zeile dem Menschen zeigen.
 
-   Danach `git worktree remove {pfad}` + `git branch -d task/{slug}` — unter Windows ggf.
+   Danach `git worktree remove {pfad}` + `git branch -d {branch}` — unter Windows ggf.
    kurz warten (Datei-Lock des eben geschlossenen Tabs) und mit `git worktree prune`
    nachraeumen. Keine verwaisten Registrierungen zuruecklassen. Auftrags- und
    Hand-off-Datei (`dtb-auftrag.md`/`dtb-handoff.md`) liegen im Git-Verwaltungsordner und
@@ -660,14 +660,15 @@ kein Merge von Hand. Sonst die Zeile `CODE {n} …` uebersetzen, nie die Ausgabe
 |------|-----------|
 | `0` | uebernommen und lokal nachgezogen → weiter mit Punkt 2 |
 | `30` | nichts zu uebernehmen: der Branch enthaelt nichts Eigenes → melden, kein Abbau ohne Nachsehen |
-| `40` Pruefung rot | Nichts ist uebernommen. Name und Link zeigen, Grund per `gh run view {run-id} --log-failed` (Zahl hinter `/actions/runs/` im Link). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), danach erneut derselbe Aufruf — gleicher Pull Request. Aendert die Korrektur mehr als den Fehler, vorher neue Diff-Abnahme. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja `gh run rerun {run-id} --failed`, dann erneut |
+| `40` Pruefung rot | Nichts ist uebernommen, die Vormerkung bleibt aber **aktiv**: Was jetzt in diesen Branch hochgeladen wird, uebernimmt GitHub bei Gruen. Deshalb committet der Tab nur lokal, hochgeladen wird allein durch diesen Aufruf. Name, Link und Stopp-Befehl zeigen, Grund per `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), danach erneut derselbe Aufruf — gleicher Pull Request. Aendert die Korrektur mehr als den Fehler, vorher neue Diff-Abnahme. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja `gh run rerun {run-id} -R {owner/repo} --failed`; derselbe Aufruf erst, wenn `gh run view {run-id} -R {owner/repo} --json attempt` eine hoehere Zahl zeigt als vor dem Neustart |
 | `41` Konflikt | anhalten und zeigen, der Mensch entscheidet; nichts selbst aufloesen |
-| `42` wartet noch | die Uebernahme bleibt vorgemerkt; Link und Stopp-Befehl zeigen, spaeter derselbe Aufruf |
-| `43` GitHub nicht erreichbar oder nicht angemeldet | melden, der Branch bleibt lokal; kein Ausweichweg, spaeter derselbe Aufruf |
+| `42` wartet noch | die Uebernahme bleibt vorgemerkt, der Tab laedt bis dahin nichts hoch; Link und Stopp-Befehl zeigen, spaeter derselbe Aufruf |
+| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | melden, kein Ausweichweg, spaeter derselbe Aufruf. Beginnt der Kurzgrund mit „GitHub nicht erreichbar", ist nichts hochgeladen; sonst liegt der Branch **schon auf GitHub**, evtl. mit offenem Pull Request — das so sagen, Link zeigen |
 | `44` Voraussetzung fehlt | Grund melden; Einstellungen auf GitHub aendert nur der Mensch |
 | `45` uebernommen, Haupt-Checkout nicht nachgezogen | Grund zeigen (z.B. offene Aenderungen); ist er behoben, derselbe Aufruf |
-| `46` geschlossen, ohne diesen Stand zu uebernehmen | melden mit Link, der Mensch klaert |
+| `46` gestoppt: Pull Request geschlossen oder Vormerkung zurueckgenommen, dieser Stand nicht uebernommen | melden mit Kurzgrund und Link, der Mensch klaert; derselbe Aufruf merkt wieder vor, deshalb nur nach seinem Ja |
 | `47` Notizen noch nicht hochgeladen | der Branch enthaelt Commits des Haupt-Checkouts, die noch nicht auf GitHub sind → erst `/dtb:commit-and-push`, dann derselbe Aufruf |
+| `27` | kommt nur beim direkten Push von `dtb:commit-and-push` vor, hier nicht |
 | uebrige (`2`, `11`, `12`, `21`, `22`, `24`, `25`, `26`) | anhalten, Kurzgrund und stderr zeigen; Rueckfrage und Bestaetigung wie `dtb:commit-and-push` Schritt 6, wiederholt wird mit `pr`, nie mit eigenem `git push` |
 
 **Verbote:** nie `gh pr merge --admin`, nie Schutz oder Regeln auf GitHub aendern, nie

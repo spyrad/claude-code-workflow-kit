@@ -214,9 +214,11 @@ Standard-Branch ist ausgecheckt. Nur bei gesetztem Schalter abfragen, den Namen 
 git -C {root} ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2}'
 ```
 Keine Ausgabe → nicht raten und nicht pushen: `⚠ GitHub nicht erreichbar — alles bleibt lokal committet`.
-In jedem anderen Fall (Schalter fehlt oder `false`, oder ein anderer Branch) gilt der direkte Push.
-Ein Arbeits-Branch wird hier also nur hochgeladen, nie zur Uebernahme vorgemerkt — nicht abgenommene
-Arbeit kommt so nie auf den Standard-Branch; abgenommene uebernimmt `dtb:worker` („Abschluss").
+In jedem anderen Fall (Schalter fehlt oder `false`, oder ein anderer Branch) gilt der direkte Push —
+bei `pull_request: true` immer mit dem Zusatz `--pull-request`. Dieser Skill merkt einen Arbeits-Branch
+nie zur Uebernahme vor; hat ein frueherer Lauf von `dtb:worker` ihn vorgemerkt (Pruefung rot oder noch
+offen), stoppt das Programm mit Code 27, damit keine nicht abgenommene Arbeit auf den Standard-Branch
+kommt. Abgenommene Arbeit uebernimmt `dtb:worker` („Abschluss").
 
 **Direkter Push — das Programm pusht selbst** (Block aus „Pruefprogramm" oben):
 `push --root "{root}" --ohne-sichtbarkeit`, dazu `--deploy-on-push`, wenn `deploy_on_push: true`
@@ -240,6 +242,8 @@ Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads
 | `25` Live-Deploy (`deploy_on_push`) | rueckfragen („Push loest ein Live-Deploy aus — jetzt pushen?"). Nach `ja`: erneut `push … --bestaetigt 25` (bei vorher bestaetigtem 21 beide: `--bestaetigt 21 --bestaetigt 25`) — nie ein `git push` am Programm vorbei |
 | `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
 | `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |
+| `27` Branch ist zur Uebernahme vorgemerkt (nur mit `--pull-request`) | Nichts ist hochgeladen, der Commit bleibt lokal. Link zeigen und den Weg nennen: Diff-Abnahme, dann der Abschluss in `dtb:worker` aus der Hauptsession — er laedt den Stand in denselben Pull Request. Nur wenn der Mensch ohne Uebernahme hochladen will, nimmt **er** die Vormerkung zurueck (Befehl auf stderr), danach dieser Skill erneut |
+| `43` / `44` (nur mit `--pull-request`) | GitHub nicht erreichbar bzw. Ziel ist kein GitHub-Repo: nichts hochgeladen, Grund zeigen, kein Ausweichweg |
 
 ### Weg ueber den Pull Request (`pull_request: true`, Standard-Branch)
 
@@ -254,14 +258,14 @@ im Warten ab. Vorher eine Zeile: `→ Pull Request nach {standard}, Pruefung lae
 |------|-----------|
 | `0` | uebernommen und lokal nachgezogen — Kurzgrund in die Summary |
 | `30` | nichts hochzuladen und nichts nachzuziehen — Summary-Zeile, kein Fehler |
-| `40` Pruefung rot | Nichts ist uebernommen. Grund zeigen: Name und Link aus stderr, dazu `gh run view {run-id} --log-failed` (die Zahl hinter `/actions/runs/` im Link). Dann unterscheiden: **Inhalt falsch** → Behebung anbieten und auf `ja` warten; die Korrektur ist normale Arbeit ausserhalb dieses Skills, danach dieser Skill erneut — neuer Commit, derselbe Pull Request. **Infrastruktur gestoert** (z.B. `pip install` scheitert, Runner faellt aus) → `gh run rerun {run-id} --failed` anbieten, nach `ja` ausfuehren, dann erneut `pr`. Unklar → als Inhalt behandeln. Die Uebernahme bleibt vorgemerkt; den Befehl zum Zuruecknehmen aus stderr mit anzeigen |
+| `40` Pruefung rot | Nichts ist uebernommen. Grund zeigen: Name und Link aus stderr, dazu `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). Dann unterscheiden: **Inhalt falsch** → Behebung anbieten und auf `ja` warten; die Korrektur ist normale Arbeit ausserhalb dieses Skills, danach dieser Skill erneut — neuer Commit, derselbe Pull Request. **Infrastruktur gestoert** (z.B. `pip install` scheitert, Runner faellt aus) → `gh run rerun {run-id} -R {owner/repo} --failed` anbieten, nach `ja` ausfuehren; erneut `pr` erst, wenn `gh run view {run-id} -R {owner/repo} --json attempt` eine hoehere Zahl zeigt als vor dem Neustart — sonst zaehlt noch das alte Ergebnis. Unklar → als Inhalt behandeln. Die Uebernahme bleibt vorgemerkt; den Befehl zum Zuruecknehmen aus stderr mit anzeigen |
 | `41` Konflikt | anhalten, Dateien bzw. Grund aus stderr zeigen — **der Mensch entscheidet**, wie zusammengefuehrt wird. Nichts selbst aufloesen |
 | `42` wartet noch | Link und Stopp-Befehl aus stderr zeigen. Die Uebernahme bleibt vorgemerkt und laeuft auf GitHub weiter → spaeter erneut `/dtb:commit-and-push`, das zieht lokal nach |
-| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | Grund aus stderr zeigen; alles bleibt lokal committet, kein Ausweichweg. Nicht angemeldet → der Mensch tippt `! gh auth login`; sonst spaeter erneut aufrufen |
+| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | Grund aus stderr zeigen, kein Ausweichweg. Beginnt der Kurzgrund mit „GitHub nicht erreichbar", ist nichts hochgeladen und alles nur lokal committet. Sonst liegt der Stand **schon auf GitHub** (in `upload/{standard}`, evtl. mit offenem Pull Request) — das so sagen und den Link zeigen, falls stderr einen nennt. Nicht angemeldet → der Mensch tippt `! gh auth login`; sonst spaeter erneut aufrufen |
 | `44` Voraussetzung fehlt | Grund zeigen. Die Einstellung auf GitHub aendert der Mensch — oder er setzt `pull_request` auf `false` |
 | `45` uebernommen, lokal nicht nachgezogen | Grund aus stderr zeigen (z.B. offene Aenderungen); ist er behoben, spaeter erneut aufrufen |
-| `46` geschlossen, ohne diesen Stand zu uebernehmen | melden mit Link; der Mensch klaert, warum. Ein erneuter Aufruf legt einen neuen Pull Request an — nur nach seinem `ja` |
-| `47` Notizen noch nicht hochgeladen | betrifft nur `pr --branch` (`dtb:worker`); hier nicht zu erwarten → Commits aus stderr zeigen, melden |
+| `46` gestoppt: Pull Request geschlossen oder Vormerkung zurueckgenommen, dieser Stand nicht uebernommen | melden mit Kurzgrund und Link; der Mensch klaert, warum. Ein erneuter Aufruf merkt wieder vor (nach dem Schliessen in einem neuen Pull Request) — nur nach seinem `ja` |
+| `47` Notizen noch nicht hochgeladen | betrifft nur `pr --branch` (`dtb:worker`); hier nicht zu erwarten → Commits aus stderr zeigen; sie zuerst hochladen, indem dieser Skill auf dem Standard-Branch im Haupt-Checkout laeuft |
 | `22` `upload/{standard}` abgelehnt | Auf GitHub liegt dort ein Stand, der hier fehlt (z.B. von einem zweiten Rechner). `git -C {root} log --oneline HEAD..origin/upload/{standard}` zeigen, der Mensch entscheidet. **NIE** `--force` |
 | `2` / `11` / `12` / `21` / `24` / `25` / `26` | wie in der Tabelle oben bzw. Schritt 2; nach einem `ja` erneut `pr … --bestaetigt {n}` statt `push` |
 

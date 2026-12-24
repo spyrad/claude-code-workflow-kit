@@ -1,4 +1,4 @@
-"""git-pruefung.py - Commit- und Push-Pruefung fuer dtb:commit-and-push und dtb:workflow-checkpoint.
+"""git-pruefung.py - Commit- und Push-Pruefung fuer dtb:commit-and-push, dtb:workflow-checkpoint, dtb:worker.
 
 Eine Quelle fuer alle Stopps vor einem Commit bzw. Push. Das Programm entscheidet
 deterministisch und meldet jeden Stopp-Grund ueber einen eigenen Exit-Code.
@@ -16,6 +16,7 @@ Aufruf
 
   python git-pruefung.py push --root {root} [--deploy-on-push] [--ohne-sichtbarkeit]
                               [--bestaetigt 20|21|24|25]... [--bestaetigt-ziel {host/pfad}]
+                              [--pull-request]
       Remote-, Tracking-, Sichtbarkeits- und Deploy-Pruefung, danach
       `git push origin HEAD:refs/heads/{ziel}` - genau der gepruefte Branch, nie --force.
       Eine Ablehnung wird klassifiziert. Sichtbarkeit: nur die tatsaechliche Push-URL zaehlt;
@@ -38,6 +39,9 @@ Aufruf
       `tatsaechlich:`-Zeile, die der Mensch bestaetigt hat. Gepusht wird nur, wenn das
       tatsaechliche Ziel genau dieses ist; sonst Code 24. Ein Ziel `<nicht lesbar>` ist nicht
       bestaetigbar.
+      --pull-request (Repos mit `pull_request: true`): vor dem Hochladen auf GitHub nachsehen, ob
+      ein offener Pull Request dieses Branches zur Uebernahme vorgemerkt ist -> Code 27. Ein
+      Push braechte sonst nicht abgenommene Commits bei Gruen auf den Standard-Branch.
 
   python git-pruefung.py pr --root {root} [--branch {branch}] [--deploy-on-push]
                             [--ohne-sichtbarkeit] [--bestaetigt 21|24|25]...
@@ -76,9 +80,12 @@ Exit-Codes
       Timeout 15 s)
   25  Live-Deploy (--deploy-on-push)
   26  Push aus anderem Grund abgelehnt
-  30  nichts zu pushen (pr: auch nichts uebernommen und lokal nichts nachzuziehen)
+  27  Branch ist zur Uebernahme vorgemerkt (nur push --pull-request) - nichts hochgeladen
+  30  nichts zu pushen (pr: der Branch hat nichts Eigenes; beim Standard-Branch ist auch
+      lokal nichts nachzuziehen)
 
-  Nur `pr` (dort heisst 0: uebernommen und lokal nachgezogen):
+  Nur `pr` (dort heisst 0: uebernommen und lokal nachgezogen); 43 und 44 auch bei
+  `push --pull-request`:
   40  Pflicht-Pruefung rot - nichts uebernommen, Uebernahme bleibt vorgemerkt
   41  Konflikt mit dem Standard-Branch (auch: offene Aenderungen verhindern das Einarbeiten)
   42  wartet noch - Uebernahme bleibt vorgemerkt, spaeter erneut aufrufen
@@ -86,7 +93,8 @@ Exit-Codes
   44  Voraussetzung fehlt (kein GitHub-Repo, Auto-Merge oder Merge-Commits aus, keine
       Pflicht-Pruefung per Ruleset) - ohne Pflicht-Pruefung kaeme alles ungeprueft hinein
   45  uebernommen, aber lokal nicht nachgezogen - Grund beheben, erneut aufrufen
-  46  Pull Request geschlossen, ohne diesen Stand zu uebernehmen
+  46  gestoppt, dieser Stand ist nicht uebernommen: Pull Request geschlossen oder Vormerkung
+      waehrend des Wartens zurueckgenommen - ein neuer Aufruf merkt wieder vor
   47  der Branch enthaelt Commits des lokalen Standard-Branches, die noch nicht auf GitHub
       sind (Notizen) - erst diese hochladen
   stderr nennt ab dem angelegten Pull Request Nummer und Link, bei 40 und 42 auch den Befehl,
@@ -112,7 +120,7 @@ import time
 import urllib.parse
 
 # ---------------------------------------------------------------------------
-# Muster (je eine benannte Liste - die eine Quelle fuer beide Skills)
+# Muster (je eine benannte Liste - die eine Quelle fuer alle Skills)
 # ---------------------------------------------------------------------------
 
 # Red-Flags auf den Dateinamen (Basename, ohne Gross-/Kleinschreibung).
@@ -148,6 +156,8 @@ GESAMT_S = 480
 # Ergebnisse, die eine Pflicht-Pruefung rot machen (CheckRun.conclusion bzw. StatusContext.state);
 # alles andere ausser Erfolg gilt als noch offen
 ROT = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+# Noch ohne Ergebnis: laufende Pruefung (leer) bzw. offener Commit-Status.
+OFFEN = ("", "PENDING", "EXPECTED")
 
 PR_TEXT = ("Angelegt von `git-pruefung.py pr` aus dem DTB-Workflow-Kit. GitHub übernimmt diesen "
            "Pull Request von selbst, sobald die Pflicht-Prüfung grün ist.")
@@ -652,7 +662,10 @@ def push(args):
     else:
         n = git(root, "rev-list", "--count", "HEAD", "--not", f"--remotes={remote}").stdout.strip() or "?"
     ziel_pruefen(root, remote, args)
-    hochladen(root, remote, "HEAD", ziel_name[len(remote) + 1:], upstream_setzen)
+    kopf = ziel_name[len(remote) + 1:]
+    if args.pull_request:
+        nicht_vorgemerkt(root, remote, kopf)
+    hochladen(root, remote, "HEAD", kopf, upstream_setzen)
     sha = git(root, "rev-parse", "--short", "HEAD").stdout.strip()
     # Bereich statt nur HEAD: mitgeschickt werden alle lokal vorausliegenden Commits
     anzahl = f"{n} Commit" + ("" if n == "1" else "s")
@@ -684,13 +697,18 @@ def pr_repo(root, remote):
     raise Stopp(44, "Voraussetzung fehlt (Ziel ist kein GitHub-Repo)")
 
 
+def repo_angaben(repo):
+    info = gh_json("api", "--hostname", "github.com", f"repos/{repo}")
+    if not info.get("default_branch"):
+        raise GhFehler("Antwort ohne default_branch")
+    return info
+
+
 def voraussetzungen(repo):
     """(Standard-Branch, Namen der Pflicht-Pruefungen). Fail-closed: ohne Pflicht-Pruefung
     uebernaehme `gh pr merge --auto` sofort und ungeprueft."""
-    info = gh_json("api", "--hostname", "github.com", f"repos/{repo}")
-    standard = info.get("default_branch")
-    if not standard:
-        raise GhFehler("Antwort ohne default_branch")
+    info = repo_angaben(repo)
+    standard = info["default_branch"]
     if info.get("allow_auto_merge") is not True:
         raise Stopp(44, "Voraussetzung fehlt (Auto-Merge ist aus)", [f"Repo: {repo}"])
     if info.get("allow_merge_commit") is not True:
@@ -723,8 +741,13 @@ def enthalten(root, vorfahr, ref):
 
 
 def commits(root, *args):
+    """Commit-Liste. Ein gescheiterter Aufruf ist nie "keine Commits" - daran haengt der
+    Schutz vor ungewollt hochgeladenen Notizen (Code 47)."""
     r = git(root, "rev-list", *args)
-    return r.stdout.split() if r.returncode == 0 else []
+    if r.returncode != 0:
+        zeilen = [z for z in r.stderr.splitlines() if z.strip()]
+        raise Stopp(2, "Aufruffehler", ["git rev-list: " + (zeilen[0] if zeilen else "gescheitert")])
+    return r.stdout.split()
 
 
 def einarbeiten(root, ref):
@@ -741,8 +764,12 @@ def einarbeiten(root, ref):
         return ("offene Aenderungen oder Merge abgelehnt",
                 [z for z in m.stderr.splitlines() if z.strip()][:6])
     dateien = git(root, "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
-    git(root, "merge", "--abort")
-    return "Konflikt", [f"Konflikt: {d}" for d in dateien]
+    details = [f"Konflikt: {d}" for d in dateien] or [z for z in m.stderr.splitlines() if z.strip()][:6]
+    ab = git(root, "merge", "--abort")
+    if ab.returncode != 0:
+        return ("Merge laeuft noch, von Hand abbrechen: git merge --abort",
+                details + [z for z in ab.stderr.splitlines() if z.strip()][:3])
+    return ("Konflikt" if dateien else "Merge abgelehnt"), details
 
 
 def nachziehen(root, remote, standard):
@@ -773,6 +800,26 @@ def pr_suchen(repo, kopf, standard, zustand):
             and p.get("baseRefName") == standard and p.get("headRefName") == kopf]
 
 
+def ruecknahme(repo, nr):
+    return f"Vormerkung zuruecknehmen: gh pr merge {nr} --disable-auto -R {repo}"
+
+
+def nicht_vorgemerkt(root, remote, kopf):
+    """Code 27, wenn ein offener Pull Request von kopf zur Uebernahme vorgemerkt ist (nach 40
+    oder 42): GitHub uebernaehme den neuen Stand bei Gruen ohne weitere Abnahme."""
+    try:
+        repo = pr_repo(root, remote)
+        offen = pr_suchen(repo, kopf, repo_angaben(repo)["default_branch"], "open")
+    except GhFehler as f:
+        raise Stopp(43, f"GitHub nicht erreichbar ({f.grund})", f.details)
+    for p in offen:
+        if p.get("autoMergeRequest"):
+            nr = p["number"]
+            raise Stopp(27, f"Branch ist zur Uebernahme vorgemerkt (Pull Request #{nr})",
+                        [f"Pull Request #{nr}: https://github.com/{repo}/pull/{nr}",
+                         ruecknahme(repo, nr)])
+
+
 def pr_holen(root, repo, kopf, standard, remote, sha):
     """Nummer des offenen Pull Requests, sonst einen anlegen."""
     offen = pr_suchen(repo, kopf, standard, "open")
@@ -797,14 +844,23 @@ def pr_holen(root, repo, kopf, standard, remote, sha):
 
 
 def rote_pruefungen(pr, pflicht):
-    """Rote Ergebnisse der Pflicht-Pruefungen. Mehrere Laeufe gleichen Namens: jeder rote
-    zaehlt. Eine rote Pruefung ohne Pflicht haelt GitHub nicht auf und zaehlt hier nicht."""
-    rot = []
+    """Rote Ergebnisse der Pflicht-Pruefungen. Laeufe gleichen Namens stehen nebeneinander
+    (gh-probe.md): je Workflow und Name zaehlt der zuletzt gestartete, bei gleicher Startzeit
+    jeder rote; laeuft einer noch, ist das Ergebnis offen. Eine rote Pruefung ohne Pflicht
+    haelt GitHub nicht auf und zaehlt hier nicht."""
+    laeufe = {}
     for c in pr.get("statusCheckRollup") or []:
         name = c.get("name") or c.get("context")
-        wert = (c.get("conclusion") or c.get("state") or "").upper()
-        if name in pflicht and wert in ROT:
-            rot.append(f"rot: {name} ({wert}) {c.get('detailsUrl') or c.get('targetUrl') or ''}".rstrip())
+        if name in pflicht:
+            wert = (c.get("conclusion") or c.get("state") or "").upper()
+            laeufe.setdefault((c.get("workflowName"), name), []).append((c.get("startedAt") or "", wert, c))
+    rot = []
+    for (_, name), gruppe in laeufe.items():
+        if any(wert in OFFEN for _, wert, _ in gruppe):
+            continue
+        neueste = max(start for start, _, _ in gruppe)
+        rot += [f"rot: {name} ({wert}) {c.get('detailsUrl') or c.get('targetUrl') or ''}".rstrip()
+                for start, wert, c in gruppe if start == neueste and wert in ROT]
     return rot
 
 
@@ -812,8 +868,8 @@ def auf_uebernahme_warten(repo, nr, sha, pflicht, ende):
     """Vormerken und warten, bis GitHub uebernommen hat. Einzelne gescheiterte Abfragen brechen
     das Warten nicht ab; bewertet wird nur, was zum gepushten Commit gehoert."""
     link = [f"Pull Request #{nr}: https://github.com/{repo}/pull/{nr}"]
-    ruecknahme = [f"Vormerkung zuruecknehmen: gh pr merge {nr} --disable-auto -R {repo}"]
-    vorgemerkt = False
+    zurueck = [ruecknahme(repo, nr)]
+    vorgemerkt = gesehen = False  # hoechstens einmal je Aufruf vormerken
     while True:
         fehler = None
         try:
@@ -825,21 +881,24 @@ def auf_uebernahme_warten(repo, nr, sha, pflicht, ende):
             if pr.get("headRefOid") == sha:  # sonst kennt GitHub den Push noch nicht
                 if pr.get("mergeable") == "CONFLICTING":
                     raise Stopp(41, f"Konflikt in Pull Request #{nr}", link)
-                vorgemerkt = bool(pr.get("autoMergeRequest"))
-                if not vorgemerkt:
+                if pr.get("autoMergeRequest"):
+                    vorgemerkt = gesehen = True
+                elif gesehen:  # war vorgemerkt, jetzt nicht mehr: jemand hat gestoppt
+                    raise Stopp(46, f"Vormerkung von Pull Request #{nr} zurueckgenommen", link)
+                elif not vorgemerkt:
                     gh("pr", "merge", str(nr), "-R", f"github.com/{repo}", "--auto", "--merge",
                        "--match-head-commit", sha)
                     vorgemerkt = True
                 rot = rote_pruefungen(pr, pflicht)
                 if rot:
-                    raise Stopp(40, f"Pruefung rot in Pull Request #{nr}", rot + link + ruecknahme)
+                    raise Stopp(40, f"Pruefung rot in Pull Request #{nr}", rot + link + zurueck)
         except GhFehler as f:
             fehler = f
         if time.monotonic() + TAKT_S > ende:
             break
         time.sleep(TAKT_S)
     if vorgemerkt:
-        raise Stopp(42, f"Pull Request #{nr} wartet noch, Uebernahme vorgemerkt", link + ruecknahme)
+        raise Stopp(42, f"Pull Request #{nr} wartet noch, Uebernahme vorgemerkt", link + zurueck)
     if fehler:
         raise Stopp(43, f"Uebernahme von Pull Request #{nr} nicht vorgemerkt ({fehler.grund})",
                     fehler.details + link)
@@ -874,13 +933,19 @@ def pr(args):
 
     if enthalten(root, sha, ref):
         # Schon auf GitHub: frueher uebernommen (zweiter Aufruf) oder nie etwas Eigenes gehabt.
-        # Ein per Merge-Commit uebernommener Stand liegt nie auf der Hauptlinie.
-        eigenes = branch != standard and sha not in commits(root, "--first-parent", ref)
+        # 0 gibt in dtb:worker den Abbau frei, deshalb zaehlt fuer einen Arbeits-Branch nur ein
+        # uebernommener Pull Request mit genau diesem Stand - dass der Commit im
+        # Standard-Branch steckt, gilt auch fuer einen leeren Branch.
+        try:
+            eigenes = branch != standard and any(
+                p.get("state") == "MERGED" and p.get("headRefOid") == sha
+                for p in pr_suchen(repo, branch, standard, "all"))
+        except GhFehler as f:
+            raise Stopp(43, f"GitHub nicht erreichbar ({f.grund})", f.details)
         geholt = nachziehen(root, remote, standard)
-        if not eigenes and not geholt:
-            raise Stopp(30, "nichts zu pushen")
-        return melde(0, fertig(root, standard, f"{branch} bereits uebernommen"
-                               if eigenes or branch == standard else "nichts hochzuladen"))
+        if eigenes or (geholt and branch == standard):
+            return melde(0, fertig(root, standard, f"{branch} bereits uebernommen"))
+        raise Stopp(30, "nichts zu pushen" + (f", {standard} lokal nachgezogen" if geholt else ""))
 
     if branch == standard:
         if ausgecheckt != standard:
@@ -941,6 +1006,7 @@ def main(argv=None):
     cc.add_argument("--pfad", action="append")
     pu = sub.add_parser("push")
     schalter(pu, (20, 21, 24, 25))
+    pu.add_argument("--pull-request", action="store_true")
     pr_ = sub.add_parser("pr")
     schalter(pr_, (21, 24, 25))
     pr_.add_argument("--branch")
@@ -949,7 +1015,7 @@ def main(argv=None):
         return {"commit-check": commit_check, "push": push, "pr": pr}[args.befehl](args)
     except Stopp as s:
         return melde(s.code, s.grund, s.details)
-    except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag beider Skills)
+    except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag mit allen drei Skills)
         return melde(2, "Aufruffehler", [f"{type(e).__name__}: {e}"])
 
 

@@ -285,11 +285,11 @@ Der Schutz ist aktiv, Grün kommt hinein, Rot bleibt draußen.
 - [x] 1.5 `pr` warten, nachziehen, wiederholen — `d574d87`
 - [x] 1.6 Ergebnis-Codes — `d574d87`
 - [x] 1.7 Tests für `pr` — `d574d87`
-- [x] 2.1 Schalter `pull_request`
-- [x] 2.2 `dtb:commit-and-push`
-- [x] 2.3 Abschluss in `dtb:worker`
-- [x] 2.4 Checkpoint und kit-sync
-- [x] 2.5 Autoren-Doku
+- [x] 2.1 Schalter `pull_request` — `721840b`
+- [x] 2.2 `dtb:commit-and-push` — `721840b`
+- [x] 2.3 Abschluss in `dtb:worker` — `721840b`
+- [x] 2.4 Checkpoint und kit-sync — `721840b`
+- [x] 2.5 Autoren-Doku — `721840b`
 - [ ] 3.1 Ausliefern
 - [ ] 3.2 Schutz einschalten und sofort prüfen
 - [ ] 3.3 Grün- und Rot-Test

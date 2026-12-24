@@ -488,7 +488,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Repo | Knopf | Mensch | — | Code, Plan, Spec und Lektionen verlassen das Haus; Default extern, nie aus dem Repo |
 | F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
-| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — geschlossener Pull Request (Code 46), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt bzw. einzige Ausnahme vom Programm |
+| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
 
 **Summen:** Code 20 · Modell 6 · Mensch 33
 

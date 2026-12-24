@@ -47,6 +47,11 @@ Abgelesen mit `gh pr list`/`gh pr view --json …` an `cli/cli` und `home-assist
 | `statusCheckRollup[]` | `CheckRun` mit `name`, `workflowName`, `status`, `conclusion`, `detailsUrl`; belegt: `COMPLETED` mit `SUCCESS`, `FAILURE`, `SKIPPED`. Daneben `StatusContext` mit `state` statt `status`/`conclusion` |
 | `url` | `https://github.com/{repo}/pull/{nr}` |
 
+**Läufe gleichen Namens stehen nebeneinander** (nachgeprüft 2026-12-24 an je 25 Pull Requests von `cli/cli`,
+`home-assistant/core` und `vitejs/vite`): derselbe `workflowName` und `name` mehrfach, auch mit verschiedenem Ergebnis
+(`SKIPPED` und `SUCCESS`). Jeder `CheckRun` trug `startedAt`, auch `IN_PROGRESS` mit leerer `conclusion`. Das Programm
+wertet deshalb je Workflow und Name nur den zuletzt gestarteten Lauf.
+
 `statusCheckRollup` gehört zum Commit in `headRefOid`. Beide Felder müssen aus **derselben** Abfrage kommen, sonst
 lässt sich ein altes rotes Ergebnis nicht vom neuen Commit trennen.
 
@@ -62,6 +67,6 @@ Requests gleichen Namens kommen deshalb mit und müssen über `isCrossRepository
 
 - Ausgabe und Exit-Code von `gh pr create` und `gh pr merge --auto` im Erfolgsfall
 - Verhalten von `--auto`, wenn die Prüfung schon grün ist (Annahme laut Hilfetext: übernimmt sofort oder merkt vor)
-- Zwischenzustände laufender Prüfungen (`QUEUED`, `IN_PROGRESS`, leere `conclusion`); in den gelesenen Stichproben kam keiner vor. Das Programm wertet deshalb alles außer den bekannten roten Ergebnissen als „noch offen“
+- Zwischenzustand `QUEUED` (`IN_PROGRESS` mit leerer `conclusion` ist inzwischen belegt, siehe oben). Das Programm wertet deshalb alles außer den bekannten roten Ergebnissen als „noch offen“
 - Ob nach `gh run rerun --failed` das alte rote Ergebnis aus `statusCheckRollup` verschwindet
 - Ob die Regel das eigene Admin-Konto bindet

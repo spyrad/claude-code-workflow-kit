@@ -12,6 +12,7 @@ Szenarien (zustand["szenario"]):
   haengt       Pruefung laeuft ewig
   konflikt     mergeable CONFLICTING
   geschlossen  Pull Request wird ohne Uebernahme geschlossen
+  ruecknahme   wie haengt, beim dritten Ansehen ist die Vormerkung zurueckgenommen
   sofort       uebernommen, bevor vorgemerkt werden konnte
   altes_rot    erstes Ansehen zeigt noch den vorigen Commit mit rotem Ergebnis, danach gruen
 """
@@ -76,9 +77,9 @@ def uebernehmen(z, p):
     p.update(state="MERGED", headRefOid=sha, mergeable="UNKNOWN", autoMergeRequest=None)
 
 
-def pruefung(name, ergebnis):
+def pruefung(name, ergebnis, start="2026-12-24T08:00:00Z"):
     return {"__typename": "CheckRun", "name": name, "workflowName": "Lint Skills",
-            "status": "COMPLETED" if ergebnis else "IN_PROGRESS", "conclusion": ergebnis,
+            "status": "COMPLETED" if ergebnis else "IN_PROGRESS", "conclusion": ergebnis, "startedAt": start,
             "detailsUrl": f"https://github.com/{REPO}/actions/runs/1/job/1"}
 
 
@@ -142,6 +143,8 @@ def bearbeite(z, argv):
     if p["state"] == "OPEN":
         if sz == "geschlossen":
             p["state"] = "CLOSED"
+        elif sz == "ruecknahme" and p["gesehen"] == 3:
+            p["autoMergeRequest"] = None
         elif sz == "altes_rot" and p["gesehen"] == 1:
             alt = ansicht(z, p)
             return json.dumps({**alt, "headRefOid": "0" * 40,
