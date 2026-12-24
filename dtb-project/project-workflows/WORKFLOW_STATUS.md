@@ -25,6 +25,7 @@ Kein aktives Feature.
 
 ## Offene Aufgaben
 
+- [ ] **#265 als Bug aufnehmen** — Kontext: Skill-Befehle mit `$0` bis `$9` gehen beim Aufruf mit Argumenten kaputt; Vorschlag: vor Etappe 2 per `/dtb:bug-report`, vom Ausbau-Stopp ausgenommen (behindert die Arbeit); bis dahin `/dtb:commit-and-push` ohne Zusatztext aufrufen (seit 2026-12-24)
 - [ ] **#264: 3 Review-Kleinigkeiten unter dem Cap** — Kontext: fehlendes lokales `master` meldet Code 2 statt 44; rot zählen nur Pflicht-Prüfungen (Plan: jede); zwei Fehlertexte der Attrappe nicht in `gh-probe.md` belegt (seit 2026-12-24)
 - [ ] **#264: Testkopie `/tmp/dtb-kit-test-264` in WSL löschen** — Kontext: Ubuntu-24.04, von der Pane-Session angelegt, kann weg (seit 2026-12-24)
 - [ ] **#232 Restpunkt** — Kontext: `archive/nicht-ausfuehrbar-zustand/discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
@@ -53,7 +54,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) 2026-12-10 (#199) und 2026-12-23 (#232) nur „Ende"; 2026-12-23 (#229) erster echter „Wechsel" mit späterem „Ende", offene Punkte kamen als Momentaufnahme an, 2026-12-24 (#264) ebenso; A3 weiter offen (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 155 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 156 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -61,10 +62,9 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
-| 2026-12-24 | #264 Kit nur per Pull Request abgenommen (Kit-Umbau Etappe 1 abgeschlossen) | `master` auf GitHub geschützt, Grün- und Rot-Test bestanden, sechs Sperren für `gh` global gesetzt; L184–L186, #265 | `2026-12/2026-12-24.md` |
+| 2026-12-24 | #264 Kit nur per Pull Request abgenommen und archiviert (Kit-Umbau Etappe 1 abgeschlossen) | `master` auf GitHub geschützt, Grün- und Rot-Test bestanden, sechs Sperren für `gh` global gesetzt; L184–L186, #265 | `2026-12/2026-12-24.md` |
 | 2026-12-24 | #229 und #232 archiviert (Kit-Umbau Etappe 1, Teile 1 und 2) | Git-Regeln gelten global auf diesem Rechner, Push über das Prüfprogramm läuft damit durch, Arbeitsplatz abgebaut; L183, #263 | `2026-12/2026-12-24.md` |
 | 2026-12-23 | #229 Git-Sperren im Settings-Seed gemergt | 34 Regeln (28 Sperren, 6 Rückfragen), Praxisprobe 32 von 32, `kit-sync check` meldet fehlende Regeln; 9 Review-Findings behoben; #232 abgenommen; L182, #261, #262 | `2026-12/2026-12-23.md` |
-| 2026-12-23 | #232 dritter Zustand „nicht ausführbar“ gemergt | nicht prüfbare Kriterien zählen nie als grün und gehen mit Grund an den Menschen; Probe 6 von 6, 10 Review-Findings behoben; L180/L181, #260 | `2026-12/2026-12-23.md` |
 
 ---
 
@@ -78,4 +78,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 155 ungesichtet → /dtb:idea-triage
+**Becken:** 156 ungesichtet → /dtb:idea-triage
