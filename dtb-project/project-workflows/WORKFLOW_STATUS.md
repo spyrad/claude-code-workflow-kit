@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-23
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-23.md`
+**Letztes Update:** 2026-12-24
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-24.md`
 
 ---
 
@@ -9,8 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| nicht-ausfuehrbar-zustand (#232) | Abgenommen | 4/4 | `/dtb:archive` |
-| git-sperren-settings (#229) | Abgenommen | 6/6 | `/dtb:archive` |
+
+Kein aktives Feature.
 
 ---
 
@@ -25,10 +25,9 @@
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen; es fehlt Teil 3: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung (seit 2026-12-22)
-- [ ] **#229 nachziehen: Tab „3“, Arbeitsordner und Branch abbauen** — Kontext: Push, `/dtb:kit-sync sync` und `check` am 2026-12-23 gelaufen, #229 abgenommen; Abbau erst nach Zustimmung, Tab nicht per Skript schließen (#261) (seit 2026-12-23)
-- [ ] **#229 Restpunkt: Push über `git-pruefung.py` mit aktiven Git-Sperren** — Kontext: nur der gleichartige Fall über einen Python-Unterprozess ist erprobt; beim ersten echten Push mit den neuen Regeln ansehen (seit 2026-12-23)
-- [ ] **#232 Restpunkt** — Kontext: `discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
+- [ ] **Kit-Umbau Etappe 1 abschließen** — Kontext: #232 und #229 abgenommen und archiviert; es fehlt Teil 3: Kit-Änderungen nur noch per Pull Request mit grüner Prüfung (seit 2026-12-22)
+- [ ] **#229 Restpunkt: Rückfrage bei direktem `git push` mit den globalen Regeln** — Kontext: in der Praxisprobe mit Projekt-Settings belegt, mit der globalen `~/.claude/settings.json` noch nicht; beim nächsten direkten Push ansehen (Push über `git-pruefung.py` läuft, belegt 2026-12-24) (seit 2026-12-24)
+- [ ] **#232 Restpunkt** — Kontext: `archive/nicht-ausfuehrbar-zustand/discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
 - [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #229 15 284 B, nur noch 76 B unter der Grenze von Check 6 (15 360 B); Ziel 14 336 B (Becken #250) (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232; #232 ist seit 2026-12-23 umgesetzt, ein Nachtrag dort geht nicht mehr — bleibt Teil (0) von #243 oder eigene Idee (seit 2026-12-04) ⏳
@@ -54,7 +53,7 @@
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) 2026-12-10 (#199) und 2026-12-23 (#232) nur „Ende"; 2026-12-23 (#229) erster echter „Wechsel" mit späterem „Ende", offene Punkte kamen als Momentaufnahme an; A3 weiter offen (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 153 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 154 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -62,10 +61,9 @@
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-24 | #229 und #232 archiviert (Kit-Umbau Etappe 1, Teile 1 und 2) | Git-Regeln gelten global auf diesem Rechner, Push über das Prüfprogramm läuft damit durch, Arbeitsplatz abgebaut; L183, #263 | `2026-12/2026-12-24.md` |
 | 2026-12-23 | #229 Git-Sperren im Settings-Seed gemergt | 34 Regeln (28 Sperren, 6 Rückfragen), Praxisprobe 32 von 32, `kit-sync check` meldet fehlende Regeln; 9 Review-Findings behoben; #232 abgenommen; L182, #261, #262 | `2026-12/2026-12-23.md` |
 | 2026-12-23 | #232 dritter Zustand „nicht ausführbar“ gemergt | nicht prüfbare Kriterien zählen nie als grün und gehen mit Grund an den Menschen; Probe 6 von 6, 10 Review-Findings behoben; L180/L181, #260 | `2026-12/2026-12-23.md` |
-| 2026-12-22 | Ideen aus mega.dev gebündelt | #254 (Limen) befördert und ergänzt, 18 Ideen gerankt, Kit-Umbau als #259 erfasst | `2026-12/2026-12-22.md` |
-| 2026-12-21 | Lektionen kuratiert (150 geprüft) | 3 ausgemustert (L86, L104, L121), 3 vom Menschen behalten, 2 zurückgestellt; 87 KB, `schwelle_kb` 100; #258 | `2026-12/2026-12-21.md` |
 
 ---
 
@@ -77,6 +75,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** — offen — (mit /dtb:workflow-next bestimmen)
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 153 ungesichtet → /dtb:idea-triage
+**Becken:** 154 ungesichtet → /dtb:idea-triage
