@@ -34,7 +34,8 @@ this section — required fields, `name` = directory, `Use when:` prefix, `after
 null, edge targets exist, counter-edges, `stage` in the enum, description length, and `Bash` in
 `allowed-tools` whenever the body has a ```` ```bash ```` block or a worktree guard anchor
 (`## Worktree-Guard`, `**Teil-Guard (Worktree):**`). CI (`.github/workflows/lint-skills.yml`) runs
-it with its self-test on every push and pull request. **Counter-edges are a rule:** every `next`
+it with its self-test on pull requests and on pushes to `master`; the job name `lint` is the
+required check on GitHub and must not be renamed. **Counter-edges are a rule:** every `next`
 entry needs the matching `after` entry in the target skill and vice versa; a deliberately one-way
 edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
@@ -368,7 +369,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | F | `idea-triage` Schritt 5 — Vorschlaege der Vorsortierung | eine Frage je Befund | **Sammelliste** (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`); Einzelfaelle (`Unklar`, Verwerfen unter `hoch` oder ohne pruefbaren Ort, Dublette eines Funds oder Nachtrag an einen Fund im selben Lauf, ohne Vorschlag) einzeln in Schritt 6; gestrichen = einzeln, nie verworfen |
 | G | `workflow-checkpoint` Sende-Seite (verlinkter Worktree) — Weiche Wechsel/Ende · `workflow-resume` Schritt 2a — Orchestrator-Adresse | — (neu) | **Textzeile**, Vorschlag abgeleitet (Checkliste des Changes vollstaendig und keine Zeile `^Decision: PENDING` in `review.md` → Ende, sonst Wechsel; Fehlwahl kostet nur einen erneuten Checkpoint) — benannte Abweichung von der Textzeilen-Form: Antwort nur `„Wechsel"`/`„Ende"`, KEIN `weiter = uebernehmen` (Abnahme 2026-10-22: „weiter" wurde als „Arbeit geht weiter" gelesen und landete in „Ende"); fehlende bzw. nicht erreichbare Adresse → **Textzeile** `weiter = ohne (Block manuell tragen)` |
 | H | `lesson-curate` Schritt 4/5 — Ausmusterungs-Vorschlaege der Voranalyse | — (neu) | **Sammelliste** wie F (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`), nur Sicherheit `hoch` mit pruefbarem Ort; Einzelfaelle (`mittel`, ohne Ort, Ketten/Kreise bei `doppelt`) einzeln mit Knopf `Ausmustern` / `Behalten` (bei `doppelt` zusaetzlich `Die andere ausmustern`); gestrichen = einzeln, nie ausgemustert; unklare Antwort → behalten |
-| I | `workflow-checkpoint` Schritt 5b/6 — Commit nach dem Checkpoint · Schritt 0 — Verlustfunde · Schritt 1 „⏳ Alter" und `#### Kontrollpunkt (eine Rueckfrage-Runde)` | Commit: vom Modell ungefragt angeboten (in keinem Skill verlangt), 2026-11-03 bis 2026-12-09 **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` · drei Runden nacheinander (Verlust-Sammelvorlage, Zuordnungsfragen, ⏳-Vorlage), 2026-11-02 gebuendelt zu einem Kontrollpunkt mit drei Teilen | Commit: **Auto-Commit der eigenen Pfade** im Haupt-Checkout (Schritt 5b, feste Message `docs(session): …`, pfadbeschraenkt, Pruefprogramm `git-pruefung.py` davor; Ergebnis `✔ Commit …` in der Bestaetigung), ausdruecklich keine Commit-Rueckfrage; fremde Aenderungen nur ueber die Mitnehmen-Frage im Kontrollpunkt (eigener zweiter Commit); Push nur per Opt-in `auto_push: true` am Repo-Eintrag; ohne Programm, nach einem Stopp oder ohne Push-Opt-in **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` bzw. `→ Push: /dtb:commit-and-push` · Verlustfunde: Schritt 0 erfasst ohne Rueckfrage, sichtbar im Erfassungs-Block der Bestaetigung (je Lektion der gekuerzte Regelsatz, Korrekturweg `/dtb:lesson-curate`); mehr als 10 Funde → nichts erfassen, Befehle bleiben im Report · ⏳: **Stille Anzeige** (eine Zeile in der Bestaetigung), keine Frage, kein `· behalten`-Stempel · Kontrollpunkt: EINE Nachricht nur noch fuer moegliche Duplikate (unscharfer Vergleich, Kopplungsregel „Meldeform folgt Vergleichsschaerfe"), unsichere Aufgaben-Zuordnung bzw. Abgang ohne Beleg und je Root mit fremden Aenderungen die Frage „mitnehmen?" (Message in der Frage; `ja` / `ja, Message: …` / `nein`), fortlaufend nummeriert, je Nummer ja/nein; ohne solche Frage keine Runde; ohne Angabe genau eine Fallback-Rueckfrage (sonst stille Dublette); Abnahme-Frage und fehlende Hand-off-Pflichtfelder bleiben eigene Fragen (Messung 2026-11-02: Warten = 39 % der Checkpoint-Zeit, Commit-Frage allein 35 % der Wartezeit; Bestaetigungen ohne Informationsgewinn entfernt 2026-11-03, `checkpoint-ohne-rueckfragen`) |
+| I | `workflow-checkpoint` Schritt 5b/6 — Commit nach dem Checkpoint · Schritt 0 — Verlustfunde · Schritt 1 „⏳ Alter" und `#### Kontrollpunkt (eine Rueckfrage-Runde)` | Commit: vom Modell ungefragt angeboten (in keinem Skill verlangt), 2026-11-03 bis 2026-12-09 **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` · drei Runden nacheinander (Verlust-Sammelvorlage, Zuordnungsfragen, ⏳-Vorlage), 2026-11-02 gebuendelt zu einem Kontrollpunkt mit drei Teilen | Commit: **Auto-Commit der eigenen Pfade** im Haupt-Checkout (Schritt 5b, feste Message `docs(session): …`, pfadbeschraenkt, Pruefprogramm `git-pruefung.py` davor; Ergebnis `✔ Commit …` in der Bestaetigung), ausdruecklich keine Commit-Rueckfrage; fremde Aenderungen nur ueber die Mitnehmen-Frage im Kontrollpunkt (eigener zweiter Commit); Push nur per Opt-in `auto_push: true` am Repo-Eintrag (`pull_request: true` schlaegt es: kein Push); ohne Programm, nach einem Stopp oder ohne Push-Opt-in **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` bzw. `→ Push: /dtb:commit-and-push` · Verlustfunde: Schritt 0 erfasst ohne Rueckfrage, sichtbar im Erfassungs-Block der Bestaetigung (je Lektion der gekuerzte Regelsatz, Korrekturweg `/dtb:lesson-curate`); mehr als 10 Funde → nichts erfassen, Befehle bleiben im Report · ⏳: **Stille Anzeige** (eine Zeile in der Bestaetigung), keine Frage, kein `· behalten`-Stempel · Kontrollpunkt: EINE Nachricht nur noch fuer moegliche Duplikate (unscharfer Vergleich, Kopplungsregel „Meldeform folgt Vergleichsschaerfe"), unsichere Aufgaben-Zuordnung bzw. Abgang ohne Beleg und je Root mit fremden Aenderungen die Frage „mitnehmen?" (Message in der Frage; `ja` / `ja, Message: …` / `nein`), fortlaufend nummeriert, je Nummer ja/nein; ohne solche Frage keine Runde; ohne Angabe genau eine Fallback-Rueckfrage (sonst stille Dublette); Abnahme-Frage und fehlende Hand-off-Pflichtfelder bleiben eigene Fragen (Messung 2026-11-02: Warten = 39 % der Checkpoint-Zeit, Commit-Frage allein 35 % der Wartezeit; Bestaetigungen ohne Informationsgewinn entfernt 2026-11-03, `checkpoint-ohne-rueckfragen`) |
 | J | `implement` Schritt 1 — Auswahl ohne Argument, genau ein Kandidat | — (neu) | **Textzeile** `→ {Feature-Name} ({slug}) — weiter = uebernehmen · oder anderen Namen nennen`; mehrere Kandidaten → nummerierte Liste, keiner → Meldung und Stopp |
 
 **Bewusst beim Menschen (nie automatisch, unveraendert):** Kleinfall-Weiche (Z5), Escape-Hatch
@@ -409,7 +410,8 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 - **Unsicher → `Mensch`:** Passt eine Stelle in keine Klasse eindeutig, gilt `Mensch`. `F42`–`F52`
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
-  `F56` am 2026-12-15 (`review-fremde-modellfamilie`).
+  `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
+  (`kit-nur-per-pull-request`).
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -423,7 +425,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   `kit-sync`, `commit-and-push`, `archive`). Alle uebrigen Skills gelten als noch nicht eingestuft
   — bekannte Frage-Stellen haben u. a. `feature-fast`, `task`, `bug-report`, `debug-plan`,
   `worker`, `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`;
-  `worker` steht nur mit der Merge-Folge (`F31`) in der Tabelle. Ein Skill der Restmenge bekommt
+  `worker` steht nur mit dem Abschluss (`F31`, `F57`–`F59`) in der Tabelle. Ein Skill der Restmenge bekommt
   seine Zeilen, wenn er das naechste Mal geaendert wird.
 
 | # | Skill · Stelle | Heute | Ziel | Bedingung | Grund |
@@ -458,7 +460,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion | Freitext-Frage | Code | fester Default „Ja" als Anzeige-Zeile; „Pflicht-Rueckfrage" in `impl-review` geaendert | eine Lektion ersetzt keinen Fix |
 | F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur) |
 | F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage | Mensch | — | zweites Tor |
-| F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl | Code | Abschluss-Skript vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
+| F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl; mit `pull_request: true` laufen Hochladen, Merge und Nachziehen seit 2026-12-24 ohne Frage ueber `git-pruefung.py pr` | Code | Abschluss-Skript fuer die ganze Folge vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
 | F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf durch den Menschen gilt als Zustimmung zu Buendel 1; Abgrenzungskriterium („verteilten Code") dafuer geaendert (INBOX #238) | das Ja zur Verteilung ist der Aufruf |
 | F33 | `kit-sync` sync Sequenz — Buendel 2 (einzeln) | Optionsfrage | Mensch | — | potenziell zerstoerend |
 | F34 | `kit-sync` install Sequenz Punkt 2 — bestehendes Lock | Freitext-Frage | Mensch | — | selten, baut das Lock neu auf |
@@ -466,7 +468,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F36 | `workflow-checkpoint` Worktree-Guard — Orchestrator-Adresse (G) | Textzeile | Code | Adresse aus der Terminal-Kennung gelesen (Becken #205), Kanon G geaendert | lesbar statt erfragt |
 | F37 | `workflow-checkpoint` Schritt 1 — Kontrollpunkt (I) | Optionsfrage | Modell | Eval-Set belegt das Urteil; Kopplungsregel „Meldeform folgt Vergleichsschaerfe" geaendert | Dubletten- und Zuordnungs-Urteil |
 | F38 | `commit-and-push` Schritt 3 — Red-Flag-Treffer | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
-| F39 | `commit-and-push` Schritt 4 — „Committen & pushen" | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und „Kein Commit ohne Bestaetigung" im Skill geaendert (INBOX #199) | Commit lokal umkehrbar, Push nicht — nur mit Opt-in (#199); immer der Vorschlag (Inventur) |
+| F39 | `commit-and-push` Schritt 4 — „Committen & pushen" | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und „Kein Commit ohne Bestaetigung" im Skill geaendert (INBOX #199) | Commit lokal umkehrbar, Push nicht — nur mit Opt-in (#199); immer der Vorschlag (Inventur). Mit `pull_request: true` fuehrt der Push auf den Standard-Branch ueber den Pull Request, die Frage bleibt (das Repo kann oeffentlich sein) |
 | F40 | `commit-and-push` Schritt 6 — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F41 | `archive` Schritt 3 — „Alles archivieren?" | Optionsfrage | Code | Abnahme liegt vor; Regel „Immer bestaetigen" in `archive` geaendert (INBOX #238) | `git mv` umkehrbar |
 | F42 | `implement` Schritt 3 — Mismatch-Dialog (Z12) | Optionsfrage | Mensch | — | Plan weicht von der Realitaet ab |
@@ -484,8 +486,11 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F54 | `commit-and-push` Schritt 6 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
 | F55 | `commit-and-push` Schritt 6 — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
 | F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Repo | Knopf | Mensch | — | Code, Plan, Spec und Lektionen verlassen das Haus; Default extern, nie aus dem Repo |
+| F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
+| F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
+| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — geschlossener Pull Request (Code 46), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt bzw. einzige Ausnahme vom Programm |
 
-**Summen:** Code 20 · Modell 6 · Mensch 30
+**Summen:** Code 20 · Modell 6 · Mensch 33
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 

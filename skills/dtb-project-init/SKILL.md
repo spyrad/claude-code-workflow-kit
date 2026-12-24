@@ -100,6 +100,7 @@ repos:
     build_command: "[build command oder null]"
     auto_push: false       # dtb:workflow-checkpoint Schritt 5b — true = Checkpoint pusht nach seinem Commit; fehlend = false; die Stopps des Pruefprogramms (oeffentlich, fremdes Remote, non-fast-forward …) gelten trotzdem
     deploy_on_push: false  # true = ein Push loest ein Live-Deploy aus → Checkpoint pusht nie, commit-and-push fragt vorher; fehlend = false
+    pull_request: false   # true = der Standard-Branch wird nur per Pull Request mit gruener Pflicht-Pruefung beschrieben (dtb:commit-and-push, dtb:worker Abschluss); schlaegt auto_push; fehlend = false
 
 worker:
   max_attempts: 3   # dtb:worker — Versuche pro Task
@@ -137,6 +138,7 @@ zweit_pruefer:          # dtb:impl-review, dtb:plan-review — Pruefer aus fremd
 - `namespace`: Kurzform, lowercase, fuer Pfade und Commands (z.B. "dtb", "myapp")
 - `paths`: Immer relativ zum Projekt-Root, Standard ist `dtb-project/project-workflows` und `dtb-project/project-changelog`
 - `repos`: Pro Unterprojekt/Repo ein Eintrag. Bei Single-Repo nur ein Eintrag mit `path: "."`
+- `repos[].pull_request`: Optional (Default `false` bei fehlendem Key — Bestandsprojekte ohne den Key sind gueltig). `true` nur fuer ein GitHub-Repo, in dem Auto-Merge, Merge-Commits und eine Pflicht-Pruefung per Ruleset eingeschaltet sind; sonst stoppt das Pruefprogramm mit Code 44. Den Schutz auf GitHub richtet der Mensch ein, kein Skill
 - `parallel.default_branch`: Optional (Default `null` = nur Worktree-Check, Verhalten wie ohne Key — Bestandsprojekte ohne den Key sind gueltig). Gesetzt aktiviert er die Branch-Pruefung der Worktree-Guards (`skills/CLAUDE.md` → „Parallele Sessions")
 - `test_command` / `build_command`: Konkrete Shell-Commands oder `null` falls nicht vorhanden
 - `worker`: Deckelung fuer `dtb:worker` (Versuche/Minuten pro Task); Defaults 3/30, projektweit anpassbar

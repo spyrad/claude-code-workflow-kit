@@ -16,6 +16,7 @@ repos:
     build_command: null
     auto_push: false       # dtb:workflow-checkpoint Schritt 5b — true = Checkpoint pusht nach seinem Commit; fehlend = false; die Stopps des Pruefprogramms (oeffentlich, fremdes Remote, non-fast-forward …) gelten trotzdem
     deploy_on_push: false  # true = ein Push loest ein Live-Deploy aus → Checkpoint pusht nie, commit-and-push fragt vorher; fehlend = false
+    pull_request: true    # true = der Standard-Branch wird nur per Pull Request mit gruener Pflicht-Pruefung beschrieben (dtb:commit-and-push, dtb:worker Abschluss); schlaegt auto_push; fehlend = false
 
 idea_triage:
   becken_schwelle: 10   # dtb:workflow-checkpoint — ab N ungesichteten Becken-Eintraegen Handoff-Zeile

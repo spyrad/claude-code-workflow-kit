@@ -66,7 +66,7 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 
 | Feld | Bedeutung |
 |------|-----------|
-| `source` | Kanonische Quelle (GitHub-URL) — Wahrheit ist der gepushte Stand |
+| `source` | Kanonische Quelle (GitHub-URL) — Wahrheit ist der gepushte Stand von `ref`. Traegt das Kit-Repo `pull_request: true`, heisst „gepusht" ueberall in diesem Skill „uebernommen": ein hochgeladener Branch oder offener Pull Request zaehlt noch nicht |
 | `ref` | Default-Branch, beim install **dynamisch erfasst** (nie hartkodieren) |
 | `sourceCommit` | Commit-SHA des Repo-Stands beim letzten install/sync |
 | `localPath` | Optionaler lokaler Klon als Offline-/Schnellweg |
@@ -87,7 +87,7 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 | B | `dtb-project/project-rules/DERIVED_STATE_RULES.md` | projektlokal (via project-init) | seed | nein — nie als Drift melden; `check` meldet eine Abweichung im Arbeitsprojekt als **Seed-Hinweis** (Schritt 6) |
 
 `skills/dtb-*/*.py` sind Hilfsprogramme, die ein Skill zur Laufzeit aufruft (z.B.
-`skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint`) —
+`skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint` und `dtb:worker`) —
 gleiches Hash-Verfahren (`kithash`, CR-bereinigt) wie die `.md`-Artefakte. Probe-Suiten und
 Messwerkzeuge liegen deshalb im Change-Ordner, nie unter `skills/`: das Muster wuerde sie
 sonst nach `~/.claude/` verteilen.

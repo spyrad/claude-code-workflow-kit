@@ -6,7 +6,8 @@ description: >-
   their real git root (rev-parse --show-toplevel, not config.repos), runs the shared
   check program git-pruefung.py before staging and for the push, proposes a repo-style
   message, commits with hard safety rules (never --force/--no-verify/--amend) and
-  translates every stop code into a question.
+  translates every stop code into a question. Repos with pull_request: true upload
+  their default branch through a pull request instead of a direct push.
 disable-model-invocation: true
 argument-hint: "[optional: Repo-Name oder Pfad]"
 allowed-tools: Read, Glob, Grep, Bash, AskUserQuestion
@@ -36,8 +37,8 @@ Einzel-Repos und config-losen Verzeichnissen automatisch korrekt.
 ## Pruefprogramm `git-pruefung.py`
 
 Alle Stopps vor Commit und Push entscheidet ein Programm, nicht dieser Text:
-`skills/dtb-commit-and-push/git-pruefung.py` (Unterbefehle `commit-check` und `push`, je
-eine Zeile `CODE {n} {kurzgrund}` auf stdout, Details auf stderr, ein Musterwert wird nie
+`skills/dtb-commit-and-push/git-pruefung.py` (Unterbefehle `commit-check`, `push`
+und `pr`, je eine Zeile `CODE {n} {kurzgrund}` auf stdout, Details auf stderr, ein Musterwert wird nie
 ausgegeben). Die Red-Flag- und Inhaltsmuster stehen als benannte Listen im Programmkopf —
 die eine Quelle. Aufloesung in **jedem** Bash-Block neu (eigene Shell, Wiederholung ist
 Absicht):
@@ -59,9 +60,10 @@ Zielprojekt wird eine Datei an diesem Pfad nie ausgefuehrt. Python: zuerst `pyth
 im Text, nie ein Commit ohne Pruefung.
 
 > **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b
-> mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit beiden Seiten aendern. Die Schalter
-> `--ohne-sichtbarkeit` und `--bestaetigt` gehoeren nur diesem Skill (der Mensch hat den Push
-> selbst aufgerufen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
+> und `dtb:worker` („Abschluss", Unterbefehl `pr`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes
+> nur mit allen drei Seiten aendern. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
+> nur dieser Skill und `dtb:worker` (der Mensch hat den Push selbst aufgerufen, die Arbeit
+> abgenommen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
 
 ## Schritt 0: Config laden
 
@@ -121,7 +123,7 @@ Pfade, also genau das, was `add -A` in Schritt 4 stagen wuerde. Der Code entsche
 | `12` detached HEAD | **abbrechen** fuer diesen Root (kein Push-Ziel), melden |
 | `10` Red-Flag · `13` Inhalts-Treffer | weiter zu Schritt 3 (Rueckfrage) |
 | `2` Aufruffehler | melden, Root ueberspringen |
-| `0` | regulaerer Ablauf: `add -A` → **Commit nur, wenn danach etwas gestaged ist** (sonst ueberspringen, kein Leer-Commit) → **Push nur, wenn lokal ahead ODER gerade committet**. Ist am Ende nichts zu committen und nichts zu pushen (clean & up-to-date) → „nichts zu tun" |
+| `0` | regulaerer Ablauf: `add -A` → **Commit nur, wenn danach etwas gestaged ist** (sonst ueberspringen, kein Leer-Commit) → **Push nur, wenn lokal ahead ODER gerade committet**. Ist am Ende nichts zu committen und nichts zu pushen (clean & up-to-date) → „nichts zu tun". Fuehrt der Weg ueber den Pull Request (Schritt 6), dort **immer** `pr` aufrufen, auch ohne neuen Commit: ein frueherer Lauf kann noch offen sein, `30` heisst dann „nichts zu tun" |
 
 Zeige den Status je Root knapp (Branch, Anzahl Aenderungen, ahead/behind), dann weiter mit dem
 Ablauf (Schritte 3 ff.) fuer alle nicht abgebrochenen Roots.
@@ -205,12 +207,23 @@ git -C {root} log @{u}.. --oneline                 # zu pushende Commits (nur be
 ```
 Anzeigen: Ziel-Remote + Branch + Commit-Range.
 
-**Push — das Programm pusht selbst** (Block aus „Pruefprogramm" oben):
+**Weg waehlen (je Root):** Ueber den Pull Request (`### Weg ueber den Pull Request` unten) geht es nur,
+wenn **beides** gilt: `pull_request: true` am `config.repos`-Eintrag dieses Roots UND der
+Standard-Branch ist ausgecheckt. Nur bei gesetztem Schalter abfragen, den Namen nennt GitHub selbst:
+```bash
+git -C {root} ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2}'
+```
+Keine Ausgabe → nicht raten und nicht pushen: `⚠ GitHub nicht erreichbar — alles bleibt lokal committet`.
+In jedem anderen Fall (Schalter fehlt oder `false`, oder ein anderer Branch) gilt der direkte Push.
+Ein Arbeits-Branch wird hier also nur hochgeladen, nie zur Uebernahme vorgemerkt — nicht abgenommene
+Arbeit kommt so nie auf den Standard-Branch; abgenommene uebernimmt `dtb:worker` („Abschluss").
+
+**Direkter Push — das Programm pusht selbst** (Block aus „Pruefprogramm" oben):
 `push --root "{root}" --ohne-sichtbarkeit`, dazu `--deploy-on-push`, wenn `deploy_on_push: true`
 am `config.repos`-Eintrag dieses Roots steht (Zuordnung `repo.path` → Root wie Schritt 1).
 `--ohne-sichtbarkeit`, weil der Aufruf dieses Skills selbst die Zustimmung zum Push ist — ein
-oeffentliches Repo oder ein Ziel ohne GitHub ist hier kein Stopp (der Schalter gehoert nur diesem
-Skill). Eine verdeckte Umleitung der Push-URL bleibt auch mit Schalter ein Stopp (Code 24) —
+oeffentliches Repo oder ein Ziel ohne GitHub ist hier kein Stopp (den Schalter setzen nur dieser
+Skill und `dtb:worker`). Eine verdeckte Umleitung der Push-URL bleibt auch mit Schalter ein Stopp (Code 24) —
 bestaetigbar nach Rueckfrage, siehe Tabelle.
 Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads/{ziel}`), nie
 `--force`. Den Code uebersetzen, nie die git-Ausgabe selbst deuten:
@@ -228,12 +241,50 @@ Das Programm pusht genau den geprueften Branch (`git push origin HEAD:refs/heads
 | `11` / `12` | wie Schritt 2 (abbrechen fuer diesen Root) |
 | `26` Push abgelehnt | erste Fehlerzeilen (stderr) zeigen, kein Wiederholungsversuch |
 
+### Weg ueber den Pull Request (`pull_request: true`, Standard-Branch)
+
+`pr --root "{root}" --ohne-sichtbarkeit` statt `push` (gleicher Block, gleiche Zusatzschalter
+`--deploy-on-push` und `--bestaetigt`). Das Programm macht den ganzen Weg: hochladen nach
+`upload/{standard}`, Pull Request anlegen oder den offenen weiterverwenden, Uebernahme vormerken,
+hoechstens 5 Minuten warten, `{standard}` lokal nachziehen. GitHub uebernimmt erst bei gruener Pruefung.
+**Zeitgrenze des Bash-Aufrufs fest auf 600 Sekunden setzen** (`timeout: 600000`), sonst bricht er mitten
+im Warten ab. Vorher eine Zeile: `→ Pull Request nach {standard}, Pruefung laeuft (bis zu 5 Minuten)`.
+
+| Code | Verhalten |
+|------|-----------|
+| `0` | uebernommen und lokal nachgezogen — Kurzgrund in die Summary |
+| `30` | nichts hochzuladen und nichts nachzuziehen — Summary-Zeile, kein Fehler |
+| `40` Pruefung rot | Nichts ist uebernommen. Grund zeigen: Name und Link aus stderr, dazu `gh run view {run-id} --log-failed` (die Zahl hinter `/actions/runs/` im Link). Dann unterscheiden: **Inhalt falsch** → Behebung anbieten und auf `ja` warten; die Korrektur ist normale Arbeit ausserhalb dieses Skills, danach dieser Skill erneut — neuer Commit, derselbe Pull Request. **Infrastruktur gestoert** (z.B. `pip install` scheitert, Runner faellt aus) → `gh run rerun {run-id} --failed` anbieten, nach `ja` ausfuehren, dann erneut `pr`. Unklar → als Inhalt behandeln. Die Uebernahme bleibt vorgemerkt; den Befehl zum Zuruecknehmen aus stderr mit anzeigen |
+| `41` Konflikt | anhalten, Dateien bzw. Grund aus stderr zeigen — **der Mensch entscheidet**, wie zusammengefuehrt wird. Nichts selbst aufloesen |
+| `42` wartet noch | Link und Stopp-Befehl aus stderr zeigen. Die Uebernahme bleibt vorgemerkt und laeuft auf GitHub weiter → spaeter erneut `/dtb:commit-and-push`, das zieht lokal nach |
+| `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | Grund aus stderr zeigen; alles bleibt lokal committet, kein Ausweichweg. Nicht angemeldet → der Mensch tippt `! gh auth login`; sonst spaeter erneut aufrufen |
+| `44` Voraussetzung fehlt | Grund zeigen. Die Einstellung auf GitHub aendert der Mensch — oder er setzt `pull_request` auf `false` |
+| `45` uebernommen, lokal nicht nachgezogen | Grund aus stderr zeigen (z.B. offene Aenderungen); ist er behoben, spaeter erneut aufrufen |
+| `46` geschlossen, ohne diesen Stand zu uebernehmen | melden mit Link; der Mensch klaert, warum. Ein erneuter Aufruf legt einen neuen Pull Request an — nur nach seinem `ja` |
+| `47` Notizen noch nicht hochgeladen | betrifft nur `pr --branch` (`dtb:worker`); hier nicht zu erwarten → Commits aus stderr zeigen, melden |
+| `22` `upload/{standard}` abgelehnt | Auf GitHub liegt dort ein Stand, der hier fehlt (z.B. von einem zweiten Rechner). `git -C {root} log --oneline HEAD..origin/upload/{standard}` zeigen, der Mensch entscheidet. **NIE** `--force` |
+| `2` / `11` / `12` / `21` / `24` / `25` / `26` | wie in der Tabelle oben bzw. Schritt 2; nach einem `ja` erneut `pr … --bestaetigt {n}` statt `push` |
+
+**Verbote:** nie `gh pr merge --admin`, nie Schutz, Regeln oder Repo-Einstellungen auf GitHub aendern
+(hoechstens vorschlagen), nie ein Weg am Programm vorbei. Ist die Pruefung selbst defekt, oeffnet nur
+der Mensch die Sperre, von Hand auf GitHub.
+
+**Notweg — die einzige Ausnahme, nur im Kit-Repo und nur nach dem `ja` des Menschen:** Ist die
+installierte Kopie des Programms defekt (Code `2` mit Fehlertyp auf stderr oder gar keine `CODE`-Zeile),
+die Repo-Fassung starten: `"$PY" -I skills/dtb-commit-and-push/git-pruefung.py pr --root . --ohne-sichtbarkeit`
+(fuer einen Arbeits-Branch zusaetzlich `--branch {branch}`). Ist auch sie defekt, dem Menschen diese
+Befehle zum Selbstausfuehren geben: `git push origin {branch}:{kopf}`,
+`gh pr create --base {standard} --head {kopf} --fill`, `gh pr merge {nr} --auto --merge` — `{kopf}` ist
+`upload/{standard}` fuer den Standard-Branch, sonst der Branch-Name. Der Schutz bleibt dabei aktiv.
+
+### Abschluss des Laufs
+
 **Heterogener Diff** (mehrere Themen im selben Commit): als Routine-Werkzeug flaggen — Hinweis
 „fuer getrennte Historie manuell aufteilen", kein Auto-Split.
 
 **Sammel-Summary** (ein Block ueber alle bearbeiteten Roots):
 ```
-✓ {root}: {commit-hash} {titel} — {N} Dateien — Push {lokal→remote range}
+✓ {root}: {commit-hash} {titel} — {N} Dateien — Push {lokal→remote range} | Pull Request: {kurzgrund}
 … (weitere Roots)
 ○ {root}: nichts zu tun (clean & up-to-date)   |   uebersprungen (detached HEAD)
 ```
@@ -249,6 +300,8 @@ Untracked `.gitignore`-Pfade kurz erwaehnen, falls vorhanden („N in .gitignore
   (`allowed-tools` ohne `Edit`/`Write`) — das ist `dtb:implement` (Phasen-Ritual).
 - **Sicherheitsregeln unverhandelbar:** nie `--force`/`--no-verify`/`--amend`/Signing-Bypass;
   nie Force-Push auf `main`/`master`. Hook rot → fixen + NEUER Commit.
+- **Schutz nie umgehen:** kein `gh pr merge --admin`, keine Aenderung an Regeln oder
+  Einstellungen auf GitHub; bei `pull_request: true` fuehrt nur `pr` auf den Standard-Branch.
 - **Routine, aber nicht blind:** `commit-check` (Schritt 2/3) laeuft immer vor `add -A`;
   ohne Pruefprogramm kein Commit.
 - **Kompakt & Deutsch:** Ausgaben knapp; alle Texte auf Deutsch.

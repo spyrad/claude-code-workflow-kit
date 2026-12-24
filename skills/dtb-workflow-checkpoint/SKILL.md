@@ -888,8 +888,9 @@ sich fuer Schritt 6.
    Nie ein Commit ohne Pruefung.
 
    > **Wartungs-Hinweis (Kopplung):** Der Programmpfad `skills/dtb-commit-and-push/git-pruefung.py`
-   > gehoert `dtb:commit-and-push` und wird hier mitgenutzt — beim Umbenennen/Verschieben, bei neuen
-   > Unterbefehlen oder Exit-Codes beide Seiten mitziehen (Gegen-Hinweis in `commit-and-push`).
+   > gehoert `dtb:commit-and-push` und wird hier und in `dtb:worker` („Abschluss") mitgenutzt — beim
+   > Umbenennen/Verschieben, bei neuen Unterbefehlen oder Exit-Codes alle drei Seiten mitziehen
+   > (Gegen-Hinweis in `commit-and-push`). Den Unterbefehl `pr` ruft dieser Skill nie auf.
 
    **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root "{root}" …`; stdout ist genau eine
    Zeile `CODE {n} {kurzgrund}`. Der Kurzgrund ist der Text jeder ⚠-Zeile unten — nie selbst
@@ -933,7 +934,9 @@ sich fuer Schritt 6.
    laeuft der Checkpoint-Commit trotzdem und umgekehrt
 7. **Push nur per Opt-in:** `auto_push: true` am zugeordneten `config.repos`-Eintrag (Zuordnung
    `repo.path` → Root wie Schritt 1; Root ohne Eintrag oder Schluessel fehlt/`false` → kein Push,
-   Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). Sonst je Root, in dem kein Commit gestoppt (⚠ aus
+   Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). **`pull_request: true` am selben Eintrag schlaegt
+   `auto_push`:** kein Push, dieselbe Zeile `→ Push: /dtb:commit-and-push` — hochgeladen wird dort nur
+   ueber den Pull Request, und den startet der Mensch. Sonst je Root, in dem kein Commit gestoppt (⚠ aus
    Punkt 3.1/5) oder gescheitert (6a) ist:
    `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
    nie `--ohne-sichtbarkeit` oder `--bestaetigt` (die Schalter gehoeren dem Handlauf von `commit-and-push`).
@@ -976,7 +979,7 @@ Fuer naechste Session: /dtb:workflow-resume
 ↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)
 ⚠ {Mitnehmen ({Root}): }{kurzgrund} | ⚠ Commit gescheitert ({Root}): {erste Fehlerzeile} | ⚠ Pruefprogramm fehlt → /dtb:kit-sync
 ✔ Push {alt}..{neu} ({n} Commits) → {remote}/{branch} | ↷ Push: nichts zu pushen | ⚠ Push ({Root}): {kurzgrund}
-{Ohne Push-Opt-in: "→ Push: /dtb:commit-and-push"}
+{Ohne Push-Opt-in oder bei `pull_request: true`: "→ Push: /dtb:commit-and-push"}
 {Nach jeder ⚠-Zeile dieses Blocks, einmal am Ende: "→ Weiter mit: /dtb:commit-and-push"}
 ```
 
@@ -985,7 +988,8 @@ steht hier keine Frage. Nur Zeilen, die zutreffen; die Alternativen einer Zeile 
 sich aus. Je `↷ Status-Sync`-Zeile eine Datei aus Schritt 1 Punkt 4, direkt unter den
 `✔ Commit`-Zeilen — keine eigene Schreibstelle bleibt still uncommittet. Bei mehreren Roots je Root
 die eigenen Zeilen. `→ Weiter mit: /dtb:commit-and-push` erscheint nur nach einem Stopp oder
-Fehlschlag (dort ist es der Rueckfallweg), `→ Push: /dtb:commit-and-push` nur ohne Push-Opt-in.
+Fehlschlag (dort ist es der Rueckfallweg), `→ Push: /dtb:commit-and-push` nur ohne Push-Opt-in
+oder bei `pull_request: true`.
 Guard `DURCHLASS-NOGIT` → der Block entfaellt ganz.
 
 **Erfassungs-Block:** sammelt die Meldungen aus Schritt 0 und dem Kontrollpunkt — die Erfassung laeuft

@@ -590,12 +590,21 @@ Stand-Pruefung meldet `HANDOFF-DATEI`) → Ausgang (f), ebenfalls ohne Warnung. 
 verschwindet mit dem Entfernen in Punkt 4). Bewusstes Restrisiko: ein Abbau an diesem
 Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
 
-1. `git merge --ff-only task/{slug}` — bei non-fast-forward: melden, `git merge` vs.
-   Rebase dem Menschen ueberlassen, NIE `--force`/`--no-verify`
+1. **Uebernehmen** — aus dem Haupt-Checkout, `{branch}` = `task/{slug}` (Arbeitsplatz von
+   `dtb:pane-start`: `feature/{slug}`). Den Weg bestimmt `pull_request` am
+   `config.repos`-Eintrag des Repos (fehlend = `false`):
+   - **`false`:** `git merge --no-ff --no-edit {branch}` — gelingt auch, wenn der
+     Haupt-Checkout inzwischen weitergelaufen ist (z.B. durch einen Checkpoint). Konflikt oder
+     Ablehnung → anhalten und zeigen, der Mensch entscheidet (loesen oder
+     `git merge --abort`), NIE `--force`/`--no-verify`
+   - **`true`:** ueber den Pull Request → `##### Uebernahme per Pull Request` unten. Das Ja zur
+     Diff-Abnahme ist zugleich die Zustimmung zum Hochladen, keine zweite Frage. Punkte 2–4
+     erst nach Code `0`; bis dahin bleiben Tab und Worktree stehen
 2. **Klasse-A-Check:** Liegen im Diff Dateien der kit-sync-Klassen
-   (`skills/dtb-*/SKILL.md`, `agents/*.md`, `commands/dtb-*.md`,
+   (`skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`, `agents/*.md`, `commands/dtb-*.md`,
    `output-styles/dtb-*.md`) → Hinweiszeile „Nachlauf: Commit → Push →
-   `/dtb:kit-sync sync`" (#51-Muster)
+   `/dtb:kit-sync sync`" (#51-Muster), bei `pull_request: true` nur „Nachlauf:
+   `/dtb:kit-sync sync`" (der Stand liegt dann schon auf GitHub)
 3. Hinweis auf `/dtb:workflow-checkpoint` — der Mensch checkpointet mit dem Block
    (Empfangsseite schreibt den Log-Eintrag mit Quell-Kennzeichnung)
 4. NACH dem Checkpoint: **Tab schliessen anbieten** — nie von selbst, nie vor der Abnahme,
@@ -623,6 +632,47 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
    nachraeumen. Keine verwaisten Registrierungen zuruecklassen. Auftrags- und
    Hand-off-Datei (`dtb-auftrag.md`/`dtb-handoff.md`) liegen im Git-Verwaltungsordner und
    verschwinden mit `git worktree remove` — keine eigene Aufraeumung noetig
+
+##### Uebernahme per Pull Request (`pull_request: true`)
+
+> **Kopplungs-Hinweis:** Programm, Aufloesungsblock und Codes gehoeren `dtb:commit-and-push`
+> (`git-pruefung.py`, Schritt 6) — Aenderung dort → hier mitziehen.
+
+In EINEM Bash-Aufruf aus dem Haupt-Checkout, **Zeitgrenze fest 600 Sekunden** (`timeout: 600000`);
+`--deploy-on-push` nur anhaengen, wenn `deploy_on_push: true` am Repo-Eintrag steht:
+
+```bash
+PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+[ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
+[ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+"$PY" -I "$PROG" pr --root "{haupt-checkout}" --branch "{branch}" --ohne-sichtbarkeit
+```
+
+Das Programm laedt den Branch hoch, legt den Pull Request an oder verwendet den offenen weiter,
+merkt die Uebernahme vor, wartet hoechstens 5 Minuten und zieht den Haupt-Checkout nach.
+`PYTHON-FEHLT`/`PROGRAMM-FEHLT` → `⛔ Pruefprogramm fehlt (git-pruefung.py) → /dtb:kit-sync`,
+kein Merge von Hand. Sonst die Zeile `CODE {n} …` uebersetzen, nie die Ausgabe von `git` oder
+`gh` selbst deuten; Details (Link, Dateien, Stopp-Befehl) stehen auf stderr:
+
+| Code | Verhalten |
+|------|-----------|
+| `0` | uebernommen und lokal nachgezogen → weiter mit Punkt 2 |
+| `30` | nichts zu uebernehmen: der Branch enthaelt nichts Eigenes → melden, kein Abbau ohne Nachsehen |
+| `40` Pruefung rot | Nichts ist uebernommen. Name und Link zeigen, Grund per `gh run view {run-id} --log-failed` (Zahl hinter `/actions/runs/` im Link). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), danach erneut derselbe Aufruf — gleicher Pull Request. Aendert die Korrektur mehr als den Fehler, vorher neue Diff-Abnahme. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja `gh run rerun {run-id} --failed`, dann erneut |
+| `41` Konflikt | anhalten und zeigen, der Mensch entscheidet; nichts selbst aufloesen |
+| `42` wartet noch | die Uebernahme bleibt vorgemerkt; Link und Stopp-Befehl zeigen, spaeter derselbe Aufruf |
+| `43` GitHub nicht erreichbar oder nicht angemeldet | melden, der Branch bleibt lokal; kein Ausweichweg, spaeter derselbe Aufruf |
+| `44` Voraussetzung fehlt | Grund melden; Einstellungen auf GitHub aendert nur der Mensch |
+| `45` uebernommen, Haupt-Checkout nicht nachgezogen | Grund zeigen (z.B. offene Aenderungen); ist er behoben, derselbe Aufruf |
+| `46` geschlossen, ohne diesen Stand zu uebernehmen | melden mit Link, der Mensch klaert |
+| `47` Notizen noch nicht hochgeladen | der Branch enthaelt Commits des Haupt-Checkouts, die noch nicht auf GitHub sind → erst `/dtb:commit-and-push`, dann derselbe Aufruf |
+| uebrige (`2`, `11`, `12`, `21`, `22`, `24`, `25`, `26`) | anhalten, Kurzgrund und stderr zeigen; Rueckfrage und Bestaetigung wie `dtb:commit-and-push` Schritt 6, wiederholt wird mit `pr`, nie mit eigenem `git push` |
+
+**Verbote:** nie `gh pr merge --admin`, nie Schutz oder Regeln auf GitHub aendern, nie
+`git merge` in den Standard-Branch als Ersatz. Der einzige Notweg (Programm defekt) steht in
+`dtb:commit-and-push` Schritt 6 und braucht das Ja des Menschen.
 
 #### Warteschlange (mehrere freigegebene Aufgaben)
 
