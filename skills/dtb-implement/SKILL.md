@@ -120,9 +120,12 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    (§1.4: eine Zeile pro Schritt N.M aus dem Plan ableiten, Nutzer bestaetigt) — kein Abbruch.
 3. **Einstieg (abgeleitet, kein Sidecar):** Der erste nicht abgehakte Eintrag in `## Progress`
    ist der naechste Schritt; die aktuelle Phase ist die zugehoerige Phase N. Wurde `phase N`
-   uebergeben → erster offener Schritt innerhalb dieser Phase; sind dort alle Schritte geflippt,
-   aber SHA-los mit vorhandenem Diff (abgebrochenes Ritual) → direkt ins Phasen-Ende-Ritual.
-   Alle Checkboxen abgehakt → melden („Fertig zum Testen — nichts umzusetzen") und auf
+   uebergeben → erster offener Schritt innerhalb dieser Phase.
+   **Offenes Ritual geht vor** (abgebrochen oder nur in einem von mehreren Repos committet): Sind alle
+   Schritte einer Phase geflippt und mindestens eine Zeile ohne SHA, direkt ins Phasen-Ende-Ritual —
+   mit `phase N` immer, ohne `phase N` nur, wenn `git status` einen Pfad aus den `Dateien:`-Zeilen
+   dieser Phase meldet (sonst war es eine Phase ohne Commit).
+   Sonst, wenn alle Checkboxen abgehakt sind → melden („Fertig zum Testen — nichts umzusetzen") und auf
    `/dtb:workflow-checkpoint` verweisen.
 4. **Kriterien-Check der anstehenden Phase (Alt-Plan-Fallback, §2 Regel 3):**
    - `### Checkpoint-Kriterien` vorhanden und in `#### Automated`/`#### Manual` geteilt → normal
@@ -175,8 +178,10 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    Kriterien) sind waehrend der Umsetzung read-only — Abweichungen gehoeren in den
    Mismatch-Block (unten), nicht still in den Plan editiert
 5. **Beruehrte Dateien merken (Touched-Set):** Jede per Edit/Write geaenderte Datei zur
-   Merkliste der Phase hinzufuegen (`plan.md` gehoert immer dazu). Das Set ist die Basis
-   des expliziten Stagings im Ritual — nie aus `git status` heuristisch stagen
+   Merkliste der Phase hinzufuegen (`plan.md` gehoert immer dazu), ebenso jede per Bash angelegte,
+   verschobene oder geloeschte (Skript, `git mv`, `git rm`) — am Phasen-Ende fragt niemand mehr
+   nach ihr. Das Set ist die Basis des Commits im Ritual — nie aus `git status` heuristisch
+   stagen; einzige Ausnahme ist der eigene Change-Ordner (Ritual Punkt 3)
 6. **Nach dem Block:** kurz zusammenfassen, die naechsten max. 3 Schritte beschreiben,
    **stoppen und auf Feedback warten**. Sind alle Schritte der Phase geflippt → direkt
    ins Phasen-Ende-Ritual (Schritt 4)
@@ -211,7 +216,9 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    nicht ausfuehrbar gemeldete Kriterien hier erneut versuchen; bleiben sie es, wandern sie mit
    Grund in Punkt 2 und werden nie als gruen gelistet. (Alt-Plan-Fallback aus Schritt 2: alle
    Kriterien sind Manual → dieser Punkt entfaellt, alles wandert in Punkt 2)
-2. **Manuelles Bestaetigungs-Gate:** Die `#### Manual`-Kriterien der Phase auflisten und auf
+2. **Manuelles Bestaetigungs-Gate:** Zuerst Datei-Set samt Pruefung (Punkt 3) und Message (Punkt 6)
+   bilden — beides steht fest, bevor der Mensch gefragt wird, und wird mit demselben Knopf bestaetigt.
+   Dann die `#### Manual`-Kriterien der Phase auflisten und auf
    explizite Bestaetigung des Nutzers warten. Genau EINE Bestaetigung pro Phase (schlank —
    nicht pro Schritt, keine Buendelung ueber Phasen). Ohne Bestaetigung kein Commit:
    ```
@@ -221,67 +228,168 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    Manuelle Pruefungen:
    - [ ] ⚠ nicht ausfuehrbar: {Automated-Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
    - [ ] {Manual-Kriterium laut Plan}
+
+   Commit nach „passt":
+     {Message vollstaendig: Subject und Body}
+     Dateien ({n}): {alle Pfade; neu, geloescht, umbenannt markiert}
+     ↷ nicht gestagt ({m}): {bis 5 fremde Pfade}{ +N weitere}
+     ✔ Pruefung: {kurzgrund}
    ```
    Die ⚠-Zeilen stehen oben und nur, wenn es solche Kriterien gibt (ohne Manual-Kriterien im
    Plan besteht die Liste nur aus ihnen); die Verschiebung ist reine Anzeige, `plan.md` bleibt
    unveraendert. Bei A = 0 (Alt-Plan) lautet die Kopfzeile
    `Phase {N} umgesetzt — keine Automated-Kriterien, alles manuell:`. Der Knopf deckt die
    ⚠-Zeilen mit ab — keine eigene Rueckfrage.
+
+   **Commit-Block:**
+   - `Dateien` nie kappen — das Ja gilt fuer jede. Bei vielen nach Ordner gruppieren, jeder Name
+     bleibt sichtbar. Eine Umbenennung zaehlt als zwei Pfade (die Pruefung zaehlt sie als einen)
+   - `↷ nicht gestagt` nennt die fremden Pfade, auffaellige zuerst (neu entstanden, im selben
+     Ordner wie Phasen-Dateien oder in den `Dateien:`-Zeilen der Phase genannt — letztere mit ⚠ davor
+     und nie in `+N weitere`); schon gestagte mit `(vorab gestagt)`. Keine fremden Pfade → Zeile
+     entfaellt
+   - Set nicht sicher vollstaendig (Punkt 3, Wiedereinstieg) → direkt unter der Kopfzeile
+     des Blocks `⚠ Datei-Set rekonstruiert — bitte pruefen`, und die ↷-Zeile listet alle Pfade ungekappt
+   - Leeres Set → statt des Blocks `Kein Commit — Phase {N} ohne Diff`, darunter ggf. die ↷-Zeile;
+     Message und Pruefung entfallen, die erste Option heisst dann **passt — weiter ohne Commit**
+
    Danach als **Knopf** (`AskUserQuestion`, blockierend — eine Freitext-Bestaetigung ohne
    Default wurde real uebersehen und liess den Lauf still versanden):
    **passt — Phasen-Commit** · **passt — Commit, dann Stopp** (Ritual vollstaendig, danach
    Punkt 11 als Stopp: Wiedereinstiegs-Kommando ausgeben, `/dtb:impl-review {slug}` als
-   Alternative nennen) · **Korrekturen** (Nutzer beschreibt sie; umsetzen, Automated-
-   Kriterien erneut pruefen, Gate erneut stellen). Die Entscheidung bleibt beim Menschen —
-   der Knopf ersetzt nur die Form, nie das Urteil
-3. **Staging-Set berechnen:** Touched-Set der Phase (Schritt 3, Punkt 5) ∪ `{plan.md}`.
-   Dann `git status --short`: dirty paths AUSSERHALB des Sets → die fremden Pfade auflisten
-   und als **Knopf** (`AskUserQuestion`, erste Option = Vorschlag) fragen:
-   **Nur geplantes Set stagen (Vorschlag)** · **Alles stagen** (Nutzer verantwortet den
-   breiteren Scope) · **Abbrechen** (siehe „Abbrechen im Ritual" unten). Nie still
-   mitbuendeln. Keine fremden Pfade → keine Frage
-4. **Explizit stagen:** `git add` mit den Pfaden des gewaehlten Sets — NIE `git add -A`
-   oder `git add .`
-5. **Leerer Diff?** `git diff --cached --quiet` → Exit 0 heisst: nichts zu committen
-   (reine Doku-/Verifikations-Phase). Melden: `Phase {N} ohne Commit-Diff — Zeilen bleiben
+   Alternative nennen; entfaellt in der letzten Phase, dort folgt ohnehin der Abschluss) · **Korrekturen** (unten) · **Abbrechen** (unten). Die Entscheidung
+   bleibt beim Menschen — der Knopf ersetzt nur die Form, nie das Urteil. Danach folgt bis zum
+   Commit keine weitere Frage.
+
+   **Korrekturen** — in jedem Fall das Gate mit dem neuen Stand erneut stellen, nie ungesehen
+   committen; fruehere Korrekturen derselben Phase gelten weiter:
+   - inhaltlich → umsetzen, Automated-Kriterien erneut pruefen, Set, Pruefung und Message neu bilden
+   - `Message: …` → nur das Genannte ersetzen (nur ein Subject → der Body bleibt); fehlende
+     Pflichtzeilen (Punkt 6) wieder anhaengen
+   - `mitstagen: {Pfad}` (auch mehrere) → fremde Datei ins Set, Pruefung neu. Einen Sammel-Befehl
+     fuer alles Fremde gibt es nicht
+   - `ohne: {Pfad}` → Datei aus dem Set (auch aus dem Change-Ordner), Pruefung neu; sie steht danach
+     in der ↷-Zeile
+   - `bestaetigt: {Pfad}` → nur nach einem Treffer der Pruefung (Punkt 3): Datei bewusst zulassen
+
+   Bei den letzten vier laufen die Automated-Kriterien nicht neu, am Ergebnis hat sich nichts geaendert.
+
+   **Abbrechen im Ritual:** Stopp ohne Commit. Der Index bleibt unveraendert (kein Reset),
+   geflippte Zeilen bleiben SHA-los. Genau eine Zeile ausgeben (**Wiedereinstiegs-Zeile**):
+   `⚠ Phase {N} ohne Phasen-Commit — Wiedereinstieg: /dtb:implement {slug} phase {N}`.
+   Der Wiedereinstieg fuehrt direkt ins Ritual (ab Punkt 1), nicht in Phase {N+1} (Schritt 2, Punkt 3)
+3. **Datei-Set bilden und pruefen (ohne Rueckfrage, vor dem Gate):** `{root}` ist der Git-Root
+   (`git rev-parse --show-toplevel`); alle Pfade relativ dazu, alle Git-Befehle ab hier mit
+   `git -C {root}`.
+   - **Kandidaten** = Touched-Set der Phase (Schritt 3, Punkt 5) ∪ `{plan.md}` ∪ alles im eigenen
+     Change-Ordner `{config.paths.workflows}/features/{slug}/`
+   - **Set** = die Kandidaten, die
+     `git -C {root} -c core.quotepath=off status --porcelain=v1 --untracked-files=all` meldet.
+     Ignorierte, unveraenderte und wieder geloeschte Dateien fallen so heraus (Status `AD`
+     ebenso) — mit ihnen scheiterte der Commit. Umbenennung `alt -> neu` → beide Pfade. Pfade in
+     `"…"` entquoten: Anfuehrungszeichen weg, `\"`, `\\`, `\t`, `\n` und Oktal-Escapes aufloesen
+   - **Fremd** = jeder andere Pfad dieser Ausgabe: nur anzeigen, nie fragen, nie mitcommitten
+   - **Wiedereinstieg:** Ist das Touched-Set nicht sicher vollstaendig (neue Session, `/clear`,
+     verdichteter Verlauf), die Pfade aus den `Dateien:`-Zeilen der Phasen-Schritte zu den Kandidaten
+     nehmen und im Gate die ⚠-Zeile „rekonstruiert" zeigen. Nie so tun, als sei es vollstaendig —
+     sonst belegt die SHA Code, den der Commit nicht enthaelt
+   - **Pruefung** des Sets auf Schluessel, Secrets-Namen und Grossdateien (leeres Set → entfaellt).
+     `push` prueft spaeter keinen Inhalt mehr, hier ist die einzige Barriere:
+     ```bash
+     PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+     [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+     PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+     [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
+     [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+     "$PY" -I "$PROG" commit-check --root '{root}' --pfad '{Pfad 1}' --pfad '{Pfad 2}'
+     ```
+     Zuerst die installierte Kopie, die Fassung unter `skills/` nur im Kit-Repo selbst. stdout ist
+     genau eine Zeile `CODE {n} {kurzgrund}`, Fundstellen stehen auf stderr:
+
+     | Ausgabe | Verhalten |
+     |---------|-----------|
+     | `0` | Zeile `✔ Pruefung: {kurzgrund}` im Commit-Block |
+     | `10` Red-Flag · `13` Inhalts-Treffer | Zeile `⚠ Pruefung: {kurzgrund}` samt Fundstellen, nie der Wert. Der Knopf bietet dann nur **Korrekturen** und **Abbrechen**. Nach `bestaetigt: {Pfad}` die Pruefung ohne diesen Pfad wiederholen und `⚠ bestaetigt: {Pfad}` im Block zeigen; aendert sich die Datei danach, gilt die Bestaetigung nicht mehr |
+     | `11` Merge/Rebase laeuft · `12` detached HEAD · `2` Aufruffehler · `PROGRAMM-FEHLT` · `PYTHON-FEHLT` | kein Gate, kein Commit: `⛔ Phasen-Commit nicht moeglich: {Grund}` (fehlendes Programm: `→ /dtb:kit-sync`), dann die Wiedereinstiegs-Zeile |
+
+   - **Inhalt festhalten:** `git -C {root} hash-object -- {Set ohne geloeschte Pfade}` — je Pfad eine
+     Kennung des Inhalts, den das Gate zeigt; Punkt 8 vergleicht dagegen
+
+   > **Wartungs-Hinweis (Kopplung):** Programm, Aufloesungsblock und Codes gehoeren
+   > `dtb:commit-and-push` (Mitnutzer: `dtb:workflow-checkpoint`, `dtb:worker`) — Aenderung dort →
+   > hier mitziehen. Dieser Skill ruft nur `commit-check` auf, nie `push` oder `pr`.
+4. **Stagen — erst nach dem Ja:** `git -C {root} add -- '{Pfad}'` nur fuer die ungetrackten Dateien
+   des Sets, NIE `git add -A` oder `git add .`. Geaenderte und geloeschte nimmt die Pfadangabe am
+   Commit mit; eine schon gestagte Loeschung liesse `git add` scheitern
+5. **Leeres Set?** Dann gibt es nichts zu committen (reine Doku-/Verifikations-Phase). Nach dem Ja
+   melden: `Phase {N} ohne Commit-Diff — Zeilen bleiben
    SHA-los (§2 Regel 4)`, Ritual bei Punkt 9 fortsetzen. Gab es ⚠-Zeilen in Punkt 2, sie hier
    im Chat ausgeben, je Kriterium
    `Nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — nicht automatisch geprueft, vom Menschen akzeptiert → ins Session-Log via /dtb:workflow-checkpoint`
-6. **Commit-Message vorschlagen:** Repo-Stil aus `git log --oneline -5` ableiten; Default
-   Conventional Commits: `<type>({slug}): <Phasen-Titel> (p{N})` mit kurzem Body
-   (beruehrte Dateien, Kernaenderung).
-   - **Pflichtzeile bei ⚠-Zeilen in Punkt 2**, je Kriterium eine im Body — auch nach
-     „Message aendern" wieder anhaengen, falls sie fehlt:
+6. **Commit-Message bilden (ohne Rueckfrage, vor dem Gate):** Repo-Stil aus `git log --oneline -5`
+   ableiten; Default Conventional Commits: `<type>({slug}): <Phasen-Titel> (p{N})` mit kurzem Body
+   (1-3 Zeilen was und warum — keine Dateiliste, sie steht im Commit-Block direkt darunter).
+   - **Pflichtzeile bei ⚠-Zeilen in Punkt 2**, je Kriterium eine im Body — auch nach einer
+     Korrektur der Message:
      `Nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — nicht automatisch geprueft, vom Menschen akzeptiert`
-
-   Message vollstaendig im Chat zeigen, dann als **Knopf**
-   (`AskUserQuestion`): **Commit mit dieser Message (Vorschlag)** · **Message aendern**
-   (Nutzer nennt Subject/Body → geaenderte Message vollstaendig zeigen und den Knopf erneut
-   stellen — nie ungesehen committen) · **Abbrechen** (siehe unten)
-
-   **Abbrechen im Ritual (Punkt 3 oder 6):** Stopp ohne Commit. Gestagter Index bleibt
-   unveraendert (kein Reset), geflippte Zeilen bleiben SHA-los. Genau eine Zeile ausgeben:
-   `⚠ Phase {N} ohne Phasen-Commit — Wiedereinstieg: /dtb:implement {slug} phase {N}`.
-   Beim Wiedereinstieg mit `phase {N}` gilt: alle Schritte der Phase geflippt, keine SHA,
-   aber Diff/Index vorhanden → direkt ins Ritual (ab Punkt 1), nicht in Phase {N+1}
+   - **Schlusszeilen**, die die Umgebung in jeder Commit-Message verlangt (z.B. `Co-Authored-By`),
+     gehoeren schon hier hinein und stehen im Gate — nie erst beim Commit anhaengen
 7. **Committen — Sicherheitsregeln hart:** NIE `--force`, `--no-verify`, `--amend` oder
    Signing-Bypass. Schlaegt ein Hook fehl → Ursache fixen und NEUEN Commit erstellen.
-   Shell-agnostisch: mehrzeilige Message per Bash-heredoc (`git commit -m "$(cat <<'EOF' …"`);
-   in reinen PowerShell-Kontexten stattdessen Here-String (`git commit -m @'…'@`,
-   schliessendes `'@` auf Spalte 0). Dieselben harten Regeln sind in
+   **Immer mit Pfadangabe**, `{Set}` = jeder Pfad einzeln in einfachen Anfuehrungszeichen: vorab
+   gestagte fremde Dateien bleiben so draussen und gestagt. Shell-agnostisch, mehrzeilige Message
+   (`EOF` und `'@` stehen auf Spalte 0):
+   ```bash
+   git -C {root} commit -m "$(cat <<'EOF'
+   {Message}
+   EOF
+   )" -- {Set}
+   ```
+   In reinen PowerShell-Kontexten stattdessen Here-String:
+   ```powershell
+   git -C {root} commit -m @'
+   {Message}
+   '@ -- {Set}
+   ```
+   Dieselben harten Regeln sind in
    `dtb:commit-and-push` Schritt 5 dupliziert (kein Import-Mechanismus) — bei Aenderung
    hier dort mitziehen (Kopplungs-Hinweis steht dort).
    Die Git-Sperren im Settings-Seed setzen dieselben Verbote in Claude Code durch, soweit das
    Projekt sie traegt — sie ersetzen diese Regeln nicht. Trifft die Sperre den Befehl selbst:
    nie umformulieren (`git -c`, `sh -c`, Skript), sondern dem Menschen melden. Trifft sie nur die
    Commit-Nachricht: Nachricht im selben Bash-Aufruf in eine `mktemp`-Datei schreiben (ausserhalb
-   des Repos, nie unter `.git/`) und `git commit -F` nutzen (bei Multi-Repo mit `-C {repo.path}`).
-8. **Kurz-SHA lesen:** `git rev-parse --short HEAD`
+   des Repos, nie unter `.git/`) und so committen:
+   `git -C {root} commit -F {datei} -- {Set}`
+
+   **Commit gescheitert (Exit ≠ 0):** nie ohne Pfadangabe wiederholen.
+   - Hook-Fehler, Behebung aendert Dateien → Automated-Kriterien, Set und Pruefung neu, Gate erneut
+     stellen (das erste Ja galt dem alten Stand); aendert sie keine → neuer Commit mit demselben Set
+   - sonst oder Ursache ausserhalb des Repos (Netz, Dienst, fehlendes Werkzeug) →
+     `⚠ Commit gescheitert: {erste Fehlerzeile}`, keine SHA, Wiedereinstiegs-Zeile, Stopp ohne Abschluss
+
+   **Restluecke:** Aendert eine andere Session eine Datei des Sets, waehrend das Gate offen ist,
+   committet git ihren neuen Inhalt — es gibt kein Locking. Punkt 8 bemerkt es, verhindert es nicht.
+8. **Commit abgleichen, dann Kurz-SHA lesen** — nur nach Commit-Exit 0, sonst wuerde die SHA des
+   vorigen Commits zum Beleg. SHA aus `git -C {root} rev-parse --short HEAD`, dann zwei Vergleiche mit
+   dem Stand des Gates:
+   - **Pfade:** `git -C {root} -c core.quotepath=off show --name-only --no-renames --format= HEAD`
+     gegen das Set
+   - **Inhalt:** `git -C {root} -c core.quotepath=off ls-tree HEAD -- {Set}` gegen die Kennungen aus
+     Punkt 3 — ein Hook, der beim Commit umformatiert, aendert den Inhalt bei Exit 0 still
+
+   Beides gleich → `✔ Commit {SHA} — {n} Dateien`. **Abweichung** → noch keine SHA-Rueckschreibung,
+   sondern zurueck ans Gate (Punkt 2): Automated-Kriterien erneut pruefen; statt des Commit-Blocks steht
+   `⚠ Commit {SHA} weicht vom Gezeigten ab: {Pfade} — {was sich geaendert hat, Ursache}`. Die Optionen
+   gelten dann fuer den schon vorhandenen Commit: **passt — so uebernehmen** (SHA eintragen, kein
+   weiterer Commit, Zeile `✔ Commit {SHA} uebernommen — {n} Dateien`) · **Korrekturen** (umsetzen, NEUER Commit ueber das Ritual) · **Abbrechen**.
+   Zeigt `git status` nach so einem Hook einen Pfad des Sets als `MM`, obwohl der Arbeitsbaum HEAD
+   entspricht (`git -C {root} diff --quiet HEAD -- '{Pfad}'`), liegt im Index noch die alte Fassung →
+   sofort, noch vor dem Gate, `git -C {root} add -- '{Pfad}'`
 9. **SHA-Rueckschreibung:** In JEDE waehrend der Phase geflippte Progress-Zeile die SHA
    nachtragen: `- [x] N.M Kurzname` → `` - [x] N.M Kurzname — `SHA` ``.
    Zeilen, die schon eine SHA tragen, ueberspringen (Resume-Sicherheit, kein Doppel-Suffix).
    Multi-Repo: Praefix-Format nach §2 Regel 5 (`` `repo-name@SHA` ``).
-   Bei leerem Diff (Punkt 5): Rueckschreibung entfaellt, Zeilen bleiben SHA-los.
+   Bei leerem Set (Punkt 5): Rueckschreibung entfaellt, Zeilen bleiben SHA-los.
    Die Rueckschreibung selbst liegt danach im Working Tree und landet regulaer im
    naechsten Phasen-Commit; nach der LETZTEN Phase im Session-/Checkpoint-Commit
    (Hinweis an den Nutzer ausgeben)
@@ -310,9 +418,18 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 ## Schritt 5: Multi-Repo & Abschluss
 
 **Multi-Repo (`config.repos` mit mehr als einem Eintrag):**
-- Automated-Kriterien und Commits laufen im Repo des jeweiligen Schritts
-  (`git -C {repo.path} …`); das Ritual laeuft pro beteiligtem Repo (je ein Commit),
-  die SHA-Zuordnung folgt §2 Regel 5 (Repo-Praefix)
+- Automated-Kriterien laufen im Repo des jeweiligen Schritts (`git -C {repo.path} …`)
+- **Ein Gate je Phase, darin ein Commit-Block je eindeutigem Git-Root** mit nicht leerem Set. Zwei
+  Eintraege koennen dasselbe `.git` teilen: Root je Eintrag mit
+  `git -C {repo.path} rev-parse --show-toplevel` bestimmen und gleiche zusammenfassen
+  (Laufwerksbuchstabe ohne Gross-/Kleinschreibung). Set, Pruefung, Message, Commit und Abgleich je
+  Root, Kopfzeile je Block `Commit nach „passt" — {Repo-Name(n)}:`; ein Ordner, der selbst ein anderer
+  Root ist, zaehlt nur dort. Sperrt die Pruefung einen
+  Root (Treffer oder „kein Gate"), gilt das fuer das ganze Gate
+- **Teilfehler:** Die Commits sind unabhaengig: scheitert ein Root, die uebrigen trotzdem committen, je
+  Root eine Ergebniszeile. SHAs gelungener Roots eintragen; den offenen Root mit Grund und
+  Wiedereinstiegs-Zeile melden und stoppen — keine naechste Phase, kein Abschluss
+- Die SHA-Zuordnung folgt §2 Regel 5 (Repo-Praefix)
 - Bei genau einem Repo: alles still im Projekt-Repo, kein Praefix
 
 **Nach der letzten Phase (alle Checkboxen geflippt):**
@@ -336,6 +453,8 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 - **Nicht ausfuehrbar ist nie gruen:** Was nicht laufen konnte, geht mit Grund an den Menschen
   und steht danach im Phasen-Commit, bei leerem Diff im Chat (Schritt 3 Punkt 2, Ritual
   Punkte 1, 2, 5, 6). Verschoben wird nur die Anzeige, `plan.md` bleibt unveraendert
+- **Nichts Ungesehenes:** Committet wird genau das, was das Gate gezeigt hat — Message, Dateien und
+  Pruefergebnis; jede Aenderung danach fuehrt zurueck ans Gate
 - **Nur `## Progress` mutieren** — Plan-Bloecke sind read-only (Abweichungen → Mismatch-Block)
 - **Abgrenzung:** Routine-Commits ausserhalb des Phasen-Rituals sind nicht Aufgabe dieses
   Skills (INBOX #21 `dtb:commit-and-push`); der Feature-End-Review ist `/dtb:impl-review`

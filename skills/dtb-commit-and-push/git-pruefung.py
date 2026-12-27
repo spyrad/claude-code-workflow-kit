@@ -1,11 +1,11 @@
-"""git-pruefung.py - Commit- und Push-Pruefung fuer dtb:commit-and-push, dtb:workflow-checkpoint, dtb:worker.
+"""git-pruefung.py - Commit- und Push-Pruefung fuer dtb:commit-and-push, dtb:workflow-checkpoint, dtb:worker, dtb:implement.
 
 Eine Quelle fuer alle Stopps vor einem Commit bzw. Push. Das Programm entscheidet
 deterministisch und meldet jeden Stopp-Grund ueber einen eigenen Exit-Code.
 
 Gegen-Hinweis (Kopplung): Dieses Programm gehoert `dtb:commit-and-push` und wird von
-`dtb:workflow-checkpoint` Schritt 5b und `dtb:worker` („Abschluss") mitgenutzt - Pfad,
-Unterbefehle und Exit-Codes nur mit allen drei Seiten aendern.
+`dtb:workflow-checkpoint` Schritt 5b, `dtb:worker` („Abschluss") und `dtb:implement` (Ritual
+Punkt 3) mitgenutzt - Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern.
 
 Aufruf
 ------

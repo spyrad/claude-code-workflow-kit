@@ -888,8 +888,9 @@ sich fuer Schritt 6.
    Nie ein Commit ohne Pruefung.
 
    > **Wartungs-Hinweis (Kopplung):** Der Programmpfad `skills/dtb-commit-and-push/git-pruefung.py`
-   > gehoert `dtb:commit-and-push` und wird hier und in `dtb:worker` („Abschluss") mitgenutzt — beim
-   > Umbenennen/Verschieben, bei neuen Unterbefehlen oder Exit-Codes alle drei Seiten mitziehen
+   > gehoert `dtb:commit-and-push` und wird hier, in `dtb:worker` („Abschluss") und in `dtb:implement`
+   > (Ritual Punkt 3) mitgenutzt — beim
+   > Umbenennen/Verschieben, bei neuen Unterbefehlen oder Exit-Codes alle vier Seiten mitziehen
    > (Gegen-Hinweis in `commit-and-push`). Den Unterbefehl `pr` ruft dieser Skill nie auf.
 
    **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root "{root}" …`; stdout ist genau eine

@@ -59,9 +59,9 @@ Zielprojekt wird eine Datei an diesem Pfad nie ausgefuehrt. Python: zuerst `pyth
 `⛔ Pruefprogramm fehlt (git-pruefung.py) → /dtb:kit-sync` — kein Rueckfall auf eine Pruefung
 im Text, nie ein Commit ohne Pruefung.
 
-> **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b
-> und `dtb:worker` („Abschluss", Unterbefehl `pr`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes
-> nur mit allen drei Seiten aendern. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
+> **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b,
+> `dtb:worker` („Abschluss", Unterbefehl `pr`) und `dtb:implement` (Ritual Punkt 3, Unterbefehl
+> `commit-check`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
 > nur dieser Skill und `dtb:worker` (der Mensch hat den Push selbst aufgerufen, die Arbeit
 > abgenommen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
 
@@ -159,7 +159,7 @@ Ablauf pro Root mit Code `10` oder `13`:
    (Sprache, Conventional-Commits-Praefix o. ä.). Format:
    - Titel: imperativ, knapp, ohne Punkt am Ende, kein Emoji
    - optionaler Body: 2-5 Bullets „was + warum", nur wenn der Titel nicht reicht
-3. **Bestaetigungs-Muster** (wie `dtb:implement`, Medium hier gehaertet): Vorschlag zeigen, dann
+3. **Bestaetigungs-Muster:** Vorschlag zeigen, dann
    die Bestaetigung als **blockierende Auswahlfrage** einholen (AskUserQuestion-Tool; Optionen:
    `Committen & pushen` / `Message anpassen` / `Abbrechen`) — NICHT als Freitext-Aufforderung
    („passt") im Chat: eine Freitext-Bestaetigung wird uebersehen, der Lauf versandet still und
