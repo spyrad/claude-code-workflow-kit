@@ -1,7 +1,7 @@
 # Workflow-Status: claude-code-workflow-kit
 
-**Letztes Update:** 2026-12-24
-**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-24.md`
+**Letztes Update:** 2026-12-27
+**Letzter Session-Log:** `dtb-project/project-changelog/2026-12/2026-12-27.md`
 
 ---
 
@@ -9,8 +9,7 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-
-Kein aktives Feature.
+| Bug: Skill-Argument-Ersetzung | Behoben | 4/4 | /dtb:archive |
 
 ---
 
@@ -19,17 +18,19 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259): Etappe 1 am 2026-12-24 abgeschlossen, als Nächstes Etappe 2 (Umbau auf zwei Tore: #242, #180, #243, #244, #238); Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
+| **Notizen** | Kit-Umbau (#259): Etappe 1 am 2026-12-24 abgeschlossen, als Nächstes Etappe 2 (Umbau auf zwei Tore) in zwei Strängen: A #242 → #243, B #244 → #180, zum Schluss #238; Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **#265 als Bug aufnehmen** — Kontext: Skill-Befehle mit `$0` bis `$9` gehen beim Aufruf mit Argumenten kaputt; Vorschlag: vor Etappe 2 per `/dtb:bug-report`, vom Ausbau-Stopp ausgenommen (behindert die Arbeit); bis dahin `/dtb:commit-and-push` ohne Zusatztext aufrufen (seit 2026-12-24)
+- [ ] **Kit-Umbau Etappe 2 in zwei Strängen umsetzen** — Kontext: Strang A #242 → #243 (`dtb:implement`), Strang B #244 → #180, zum Schluss #238; Start mit `/dtb:pane-start 242`, im Tab `/dtb:feature-fast 242`; Strang B erst, wenn der Plan von #242 steht; je Idee ein frischer Tab, Übernahme nacheinander per Pull Request, vor der zweiten den gemeinsamen Stand prüfen (L182); Vorsicht beim Tab-Namen und beim Schließen: Becken #261 (Tab-Suche trifft bei `adopt:`-Kennungen den falschen Tab) ist offen (seit 2026-12-27)
+- [ ] **#265 abräumen** — Kontext: behoben, übernommen (`c03fa42`) und installiert; Bug-Ordner `skill-argument-ersetzung` per `/dtb:archive`, Eintrag #265 im Becken bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
+- [ ] **mega.dev nachziehen** — Kontext: dort steht noch „vorher Kit #265 beheben“, das ist erledigt; `lessons/kit-landkarte.md` zeigt Etappe 1 noch nicht als fertig; beim nächsten Checkpoint in mega.dev (seit 2026-12-27)
 - [ ] **#264: 3 Review-Kleinigkeiten unter dem Cap** — Kontext: fehlendes lokales `master` meldet Code 2 statt 44; rot zählen nur Pflicht-Prüfungen (Plan: jede); zwei Fehlertexte der Attrappe nicht in `gh-probe.md` belegt (seit 2026-12-24)
 - [ ] **#264: Testkopie `/tmp/dtb-kit-test-264` in WSL löschen** — Kontext: Ubuntu-24.04, von der Pane-Session angelegt, kann weg (seit 2026-12-24)
 - [ ] **#232 Restpunkt** — Kontext: `archive/nicht-ausfuehrbar-zustand/discovery.md` nennt unter Randfälle noch die alte, weitere Fassung; der Weg nach „akzeptieren“ ist seit 2026-12-23 echt gelaufen (`cf556ec`, `0b5f7aa`) (seit 2026-12-23)
-- [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18)
+- [ ] **#248 Restpunkte ohne Beleg** — Kontext: Marke „nicht verortbar“ in echtem Lauf, kein Skill-Lauf mit Schalter an, Parser-Mehrdeutigkeit `int | None`; [Fach] zai-coding-cn/KI-Reglement offen (spec.md) (seit 2026-12-18) ⏳
 - [ ] **CLAUDE.md über dem Ziel** — Kontext: nach #264 15 288 B, nur noch 72 B unter der Grenze von Check 6 (15 360 B); Ziel 14 336 B (Becken #250) (seit 2026-12-10) ⏳
 - [ ] **#243 vs. #232 entscheiden** — Kontext: „prüfbare Manual-Kriterien zu Automated verschieben" steht nicht in #232; #232 ist seit 2026-12-23 umgesetzt, ein Nachtrag dort geht nicht mehr — bleibt Teil (0) von #243 oder eigene Idee (seit 2026-12-04) ⏳
 - [ ] **#180 entscheiden: F25/F29 gehen über den Wortlaut hinaus** — Kontext: #180 (b) streicht die Dreiwahl nur ohne Einzel-Findings und behält die Sammelfrage; „immer Triage jetzt"/„Sammelliste ohne Frage" kommen aus der Inventur — Nachtrag zu #180 oder vierter Eintrag; Vorschlag Orchestrator: Nachtrag (seit 2026-12-04) ⏳
@@ -62,9 +63,9 @@ Kein aktives Feature.
 
 | Datum | Meilenstein | Ergebnis | Details |
 |-------|-------------|----------|---------|
+| 2026-12-27 | #265 Skill-Befehle mit `$0` bis `$9` behoben | Klammer-Schreibweise in vier Skills, neue Lint-Regel `dollar-ziffer`, Pull Request #6, installiert (56 von 56 synchron); L187 | `2026-12/2026-12-27.md` |
 | 2026-12-24 | #264 Kit nur per Pull Request abgenommen und archiviert (Kit-Umbau Etappe 1 abgeschlossen) | `master` auf GitHub geschützt, Grün- und Rot-Test bestanden, sechs Sperren für `gh` global gesetzt; L184–L186, #265 | `2026-12/2026-12-24.md` |
 | 2026-12-24 | #229 und #232 archiviert (Kit-Umbau Etappe 1, Teile 1 und 2) | Git-Regeln gelten global auf diesem Rechner, Push über das Prüfprogramm läuft damit durch, Arbeitsplatz abgebaut; L183, #263 | `2026-12/2026-12-24.md` |
-| 2026-12-23 | #229 Git-Sperren im Settings-Seed gemergt | 34 Regeln (28 Sperren, 6 Rückfragen), Praxisprobe 32 von 32, `kit-sync check` meldet fehlende Regeln; 9 Review-Findings behoben; #232 abgenommen; L182, #261, #262 | `2026-12/2026-12-23.md` |
 
 ---
 
@@ -76,6 +77,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:workflow-next`
+**Naechster Befehl:** `/dtb:pane-start 242`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 156 ungesichtet → /dtb:idea-triage
