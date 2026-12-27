@@ -364,7 +364,7 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
    echo "START-OK $T $N $(date '+%F %H:%M')"
    TB=""; Z=""
    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
-     [ -n "$TB" ] || TB=$(herdr-app ls 2>/dev/null | awk -v t="\"$T\"" '/"id": "tb/ {gsub(/[",]/,"",$(2)); id=$(2)} /"terminal":/ && index($(0),t) {print id; exit}')
+     [ -n "$TB" ] || TB=$(herdr-app ls 2>/dev/null | awk -v t="\"$T\"" '/^ *"id":/ {gsub(/[",\r]/,"",$(2)); id=$(2)} /"terminal":/ && index($(0),t) {print id; exit}')
      Z=$(hc ls --all 2>/dev/null | tr '}' '\n' | grep "\"address\":\"$T\"" | grep -o '"status":"[^"]*"' | cut -d'"' -f4)
      case "$Z" in working|done|blocked|error) [ -n "$TB" ] && break;; esac
      sleep 5
@@ -618,8 +618,8 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
    N=$(printf '%s' "{slug}" | cut -c1-32)
    T=$(hc ls --all 2>/dev/null | tr '}' '\n' | grep "\"name\":\"$N\"" | grep "\"parent\":\"$HC_TERMINAL_ID\"" | tail -1 | grep -o '"address":"[^"]*"' | cut -d'"' -f4)
    [ -n "$T" ] || { echo "TAB-OFFEN (kein von dieser Session gestartetes Terminal $N — von Hand schliessen)"; exit 0; }
-   TB=$(herdr-app ls 2>/dev/null | awk -v t="\"$T\"" '/"id": "tb/ {gsub(/[",]/,"",$(2)); id=$(2)} /"terminal":/ && index($(0),t) {print id; exit}')
-   [ -n "$TB" ] && herdr-app do tab.close --id "$TB" --confirmed true >/dev/null 2>&1 && echo "TAB-ZU $TB" || echo "TAB-OFFEN (kein Tab gefunden oder Schliessen gescheitert)"
+   TB=$(herdr-app ls 2>/dev/null | awk -v t="\"$T\"" '/^ *"id":/ {if (hit) exit; gsub(/[",\r]/,"",$(2)); id=$(2); n=0} /"terminal":/ {n++; if (index($(0),t)) hit=1} END {if (hit && n==1) print id}')
+   [ -n "$TB" ] && herdr-app do tab.close --id "$TB" --confirmed true >/dev/null 2>&1 && echo "TAB-ZU $TB" || echo "TAB-OFFEN (kein Tab nur mit diesem Terminal gefunden oder Schliessen gescheitert)"
    hc rm "$T" >/dev/null 2>&1 && echo "ENTFERNT $T" || echo "NICHT-ENTFERNT $T (laeuft noch — erst im Tab beenden)"
    ```
 
@@ -627,6 +627,11 @@ Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
    Name allein ist nicht eindeutig (gekuerzter Slug, beendete Alt-Eintraege, von Hand gleich
    benannter Tab). Meldet der Block `TAB-OFFEN (kein von dieser Session …)`, nichts
    schliessen und die Zeile dem Menschen zeigen.
+
+   Die Tab-Suche liest jede `"id"`-Zeile, nicht nur Kennungen mit `tb` am Anfang: uebernommene
+   Tabs heissen `adopt:tb:…`, Tabs anderer Rechner `{rechner}/tb…`. Ein Filter auf `tb` lieferte den
+   Tab davor, also den des Orchestrators (Befund #261, 2026-12-23). Geschlossen wird nur ein Tab,
+   der ausschliesslich das Ziel-Terminal enthaelt.
 
    Danach `git worktree remove {pfad}` + `git branch -d {branch}` — unter Windows ggf.
    kurz warten (Datei-Lock des eben geschlossenen Tabs) und mit `git worktree prune`
