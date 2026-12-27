@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-27 (Bug skill-argument-ersetzung erfasst)
+**Letzte Aktualisierung:** 2026-12-27 (#242 fertig zum Testen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 242 | Phasen-Commit mit stiller Anzeige | Fertig zum Testen | Mittel | features/phasen-commit-stille-anzeige/spec.md | Der Mensch bestätigt am Phasen-Ende einmal statt bis zu dreimal, und nichts Ungesehenes gerät in den Commit |
 | — | Bug: Skill-Argument-Ersetzung | Behoben | Mittel | features/skill-argument-ersetzung/bug.md | Skill-Befehle mit `$0` bis `$9` gehen kaputt, sobald der Skill mit Argumenten aufgerufen wird |
 
 ---
