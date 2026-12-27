@@ -101,7 +101,7 @@ im Lock gefuehrt; die Regel-Datei verteilt `dtb:project-init`.
 ## Referenz 2: Hashing (verbindlich)
 
 ```bash
-kithash() { tr -d '\r' < "$1" | git -c core.autocrlf=false hash-object --stdin; }
+kithash() { tr -d '\r' < "${1}" | git -c core.autocrlf=false hash-object --stdin; }
 ```
 
 Begruendung (Spike 2026-07-08): `git hash-object` allein ist **config-abhaengig** —
@@ -185,7 +185,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
 
    ```bash
    SRC="{SRC}"
-   kithash() { tr -d '\r' < "$1" | git -c core.autocrlf=false hash-object --stdin; }
+   kithash() { tr -d '\r' < "${1}" | git -c core.autocrlf=false hash-object --stdin; }
    LOCK="$HOME/.claude/dtb-lock.json"
    LP="$(grep -o '"localPath"[[:space:]]*:[[:space:]]*"[^"]*"' "$LOCK" 2>/dev/null | sed -E 's/.*"localPath"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/')"
    [ -d "$LP" ] || LP=""   # toter Pfad (z.B. Lock von anderer Maschine) = wie ohne localPath
