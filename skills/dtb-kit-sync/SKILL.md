@@ -87,7 +87,7 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 | B | `dtb-project/project-rules/DERIVED_STATE_RULES.md` | projektlokal (via project-init) | seed | nein — nie als Drift melden; `check` meldet eine Abweichung im Arbeitsprojekt als **Seed-Hinweis** (Schritt 6) |
 
 `skills/dtb-*/*.py` sind Hilfsprogramme, die ein Skill zur Laufzeit aufruft (z.B.
-`skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint` und `dtb:worker`) —
+`skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint`, `dtb:worker` und `dtb:implement`) —
 gleiches Hash-Verfahren (`kithash`, CR-bereinigt) wie die `.md`-Artefakte. Probe-Suiten und
 Messwerkzeuge liegen deshalb im Change-Ordner, nie unter `skills/`: das Muster wuerde sie
 sonst nach `~/.claude/` verteilen.

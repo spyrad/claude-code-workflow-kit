@@ -17,7 +17,7 @@ This is a **distribution repository**, not a standalone project. Users copy part
 - `settings.json` → target project's `.claude/settings.json`
 
 There are no build steps; the only runtime dependency of the distributed parts is Python 3 for
-`skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push`, `worker` and the checkpoint commit;
+`skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push`, `worker`, the phase commit of `implement` and the checkpoint commit;
 without it they stop with a hint, never an unchecked commit) and for the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI;
 internal providers are set per machine in `~/.claude/dtb-zweit-pruefer.json`, never in the repo) and
