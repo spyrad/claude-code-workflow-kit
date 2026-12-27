@@ -168,10 +168,10 @@ Per Sammelvorlage bestätigt am 2026-12-27, soweit nicht anders vermerkt.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Ritual in dtb:implement umbauen
-- [x] 1.2 Kanon nachziehen
-- [x] 1.3 Verweise in den Nachbar-Skills nachziehen
-- [x] 1.4 Probe im Wegwerf-Repo
+- [x] 1.1 Ritual in dtb:implement umbauen — `56da538`
+- [x] 1.2 Kanon nachziehen — `56da538`
+- [x] 1.3 Verweise in den Nachbar-Skills nachziehen — `56da538`
+- [x] 1.4 Probe im Wegwerf-Repo — `56da538`
 
 ---
 

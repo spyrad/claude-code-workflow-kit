@@ -322,7 +322,8 @@ Menschen. Massstab sind die **Ruecknahmekosten der Folge**, nicht die Haeufigkei
 | **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung). Darf auch im Block eines Knopfs stehen, der ohnehin gestellt wird (Z9, Z10 im Manual-Gate) — dann so viele Zeilen, wie der Inhalt braucht |
 
 **Bedienregel:** Knopf bei allem, was zu einem Commit fuehrt — hoechstens einer je Commit; ein Knopf
-darf mehrere Commits ausloesen, wenn er jeden vollstaendig zeigt (Umfang und Message). Textzeile bei
+darf mehrere Commits ausloesen, wenn er jeden vollstaendig zeigt (Umfang und Message). Einzige Ausnahme:
+Weicht der fertige Commit vom Gezeigten ab, kommt derselbe Knopf noch einmal (D). Textzeile bei
 Kleinem ohne Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
 eine nummerierte ja/nein-Zeile der einen Rueckfrage-Runde, kein Knopf — die Commit-Message steht
 sichtbar in der Frage, `ja, Message: …` korrigiert sie (Zeile I).
@@ -458,7 +459,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F20 | `implement` Schritt 1 — genau ein Kandidat (J) | Textzeile | Code | Kanon J auf Stille Anzeige geaendert | eindeutig abgeleitet |
 | F21 | `implement` Schritt 2 Punkt 2 — `## Progress` nachruesten | Freitext-Frage | Code | Zeilen aus dem Plan abgeleitet (§1.4), Anzeige-Zeile | aus dem Plan ableitbar |
-| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt, zeigt auch Dateien und Message (F23, F24); Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
+| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt, zeigt auch Dateien und Message (F23, F24) und kommt nach einem abweichenden Commit erneut (Ritual Punkt 8); Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
 | F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
 | F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
 | F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (Nachtrag zu INBOX #180) | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |

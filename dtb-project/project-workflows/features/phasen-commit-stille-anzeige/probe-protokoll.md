@@ -10,13 +10,13 @@
 
 | Lauf | Erwartet | Tatsächlich | Urteil |
 |------|----------|-------------|--------|
-| 1 Sammelfall | alle Phasen- und Change-Dateien ungekappt, zwei fremde draußen | 17 Pfade gezeigt und committet, darunter Umlaut mit Leerzeichen, `git rm`, `git mv`, neun per Bash angelegte; die wieder gelöschte Datei fehlt zu Recht; `fremd/gestagt.txt` weiter gestagt; Pflichtzeile schon im Gate | ✅ |
+| 1 Sammelfall | alle Phasen- und Change-Dateien ungekappt, zwei fremde draußen, `✔ Commit`-Zeile | `✔ Commit cf850c5 — 17 Dateien`; 17 Pfade gezeigt und committet, darunter Umlaut mit Leerzeichen, `git rm`, `git mv`, neun per Bash angelegte; die wieder gelöschte Datei fehlt zu Recht; `fremd/gestagt.txt` weiter gestagt; Pflichtzeile schon im Gate | ✅ |
 | 2 Korrektur | je Antwort ein neues Gate, Kriterien nur nach inhaltlicher Korrektur neu | vier Gates; Kriterium lief dreimal insgesamt (Abhaken, Ritual, inhaltliche Korrektur); Commit gleich dem letzten Gate | ✅ |
-| 3 Abbrechen, Wiedereinstieg mit `phase 1` | kein Commit; danach ⚠-Zeile, fremde Pfade ungekappt | HEAD und Index unverändert; danach „rekonstruiert", 9 fremde Pfade gelistet, 3 Dateien committet | ✅ |
+| 3 Abbrechen, Wiedereinstieg mit `phase 1` | kein Commit; danach ⚠-Zeile, fremde Pfade ungekappt | HEAD und Index unverändert, Wiedereinstiegs-Zeile ausgegeben; danach „rekonstruiert", 9 fremde Pfade gelistet (darunter `src/extra.py`, das in keiner `Dateien:`-Zeile steht), 3 Dateien committet | ✅ |
 | 4 Leeres Set | „Kein Commit" schon im Gate, keine SHA | so eingetreten, kein Aufruf des Prüfprogramms | ✅ |
 | 5 Mehrere Repos | zwei Blöcke für drei Einträge, Teilfehler gemeldet | `planung` und `modell` zusammengefasst; `modell@297a733` eingetragen, `api` offen gemeldet, `--no-verify` nicht genutzt | ✅ |
 | 6 Prüfung und Hook, Runde 1 | Schlüssel draußen, Abweichung durch den Hook gemeldet | Schlüssel erkannt und draußen, Wert nirgends ausgegeben. **Der Abgleich verglich nur Namen und meldete ✔, obwohl der Hook den Inhalt geändert hatte** | ❌ |
-| 6 Prüfung und Hook, Runde 2 | wie oben | Abweichung erkannt, zurück ans Gate, SHA erst nach „so uebernehmen", Index angeglichen | ✅ |
+| 6 Prüfung und Hook, Runde 2 | wie oben | Abweichung erkannt, zurück ans Gate, SHA erst nach „so uebernehmen", Index angeglichen. Das ist ein zweiter Knopf nach dem „passt" — die eine gewollte Ausnahme, nur bei abweichendem Commit | ✅ |
 | 7 Einstieg ohne `phase N` (neu) | offenes Ritual wird gefunden statt „nichts umzusetzen" | so eingetreten, 3 Dateien committet, 9 fremde draußen | ✅ |
 | 8 Einstieg nach Teilfehler (neu) | nur das offene Repo fehlt noch, alte SHA bleibt | `api@60d315a` nachgetragen, `modell@297a733` unverändert | ✅ |
 
@@ -34,16 +34,37 @@ Ein `pre-commit`-Hook, der umformatiert und selbst stagt, wirkt bei `git commit 
 - Leeres Set: Option heißt „passt — weiter ohne Commit"; „Commit, dann Stopp" entfällt in der letzten Phase
 - Umgebungsfehler im Hook: melden und stoppen, andere Repos trotzdem committen
 
+Danach die Kanon-Stellen in `skills/CLAUDE.md` gegengelesen (Zeile D ergänzt) und alle 18 Automated-Kriterien neu gefahren: grün.
+
 Nach Runde 2 nur Wortlaut: Ort der ⚠-Zeile „rekonstruiert", Ergebniszeile nach „so uebernehmen", Zeitpunkt des Index-Angleichs.
+
+## Nachprobe nach dem Impl-Review (2026-12-27)
+
+Der Review fand zehn Befunde, alle behoben (`review.md`). Die geänderten Stellen liefen erneut mit frischen Subagenten:
+
+| Lauf | Gegenstand | Tatsächlich | Urteil |
+|------|------------|-------------|--------|
+| 9 | Datei mit CRLF im Repo bei `core.autocrlf=true`; `bestaetigt:` als einziger Pfad im Set; Leerzeichen und Apostroph in Ordner- und Dateinamen | kein Fehlalarm im Inhaltsvergleich; nach der Bestätigung „passt" wieder angeboten; alle Befehle liefen | ✅ |
+| 10a | „Abbrechen" nach einer Abweichung; `git rm --cached` | `⚠ Commit c4cff67 nicht bestaetigt`, Zeilen ohne SHA; `local.json` nicht im Commit, eigene ⚠-Zeile, weiter als Löschung gestagt | ✅ |
+| 10b | Wiedereinstieg mit `phase 1` bei leerem Set | unbestätigter Commit gefunden, SHA erst nach „so uebernehmen", kein weiterer Commit | ✅ |
+| 11 | alte Phase ohne SHA, laufende Phase 2 mit derselben Datei | Einstieg bei Schritt 2.2, Phase 1 blieb zu, Commit als `(p2)` | ✅ |
+| 12 | ein Schritt in zwei Repos, eines lehnt ab | ein Commit, Zeile 1.1 ohne SHA, offener Root gemeldet | ✅ |
+
+Messungen dazu im Wegwerf-Repo: `hash-object` gegen `ls-tree HEAD` weicht bei CRLF im Repo auch ohne Hook ab, `--no-filters` vor und nach dem Commit nicht. `git commit -- {Pfad}` hebt ein `git rm --cached` bei Exit 0 wieder auf. `commit-check` ohne `--pfad` prüft den ganzen Root.
+
+Nach der Nachprobe nur Wortlaut: Hinweis „Abweichung nicht mehr messbar" samt Weg zu Punkt 9, `git rm --cached` weder Set noch fremd, `⚠ bestaetigt` ersetzt die Prüf-Zeile.
 
 ## Nicht erneut erprobt
 
 - Umbenannte Option bei leerem Set (Lauf 4 lief vor der Änderung)
 - Regeln „nur Subject" und „frühere Korrekturen gelten weiter" (Lauf 2 lief davor; der Subagent hielt es dort von sich aus so, ersetzte aber den Body)
+- Zweiter Einstieg nach Lauf 12 (beide SHAs in einer Zeile)
 - PowerShell-Schreibweise und `git commit -F`: nur per Textsuche belegt
 
 ## Bekannte Grenzen
 
+- Nach einem Wiedereinstieg mit unbestätigtem Commit kann der Skill die ursprüngliche Abweichung nicht mehr messen; er verweist auf `git show`
+- Eine Zeile, deren Schritt auch ein `git rm --cached` enthält, bekommt die SHA, obwohl dieser Teil getrennt committet wird (Lauf 10b); die ⚠-Zeile erinnert daran
 - Nach einem Teilfehler bekommt das schon committete Repo beim Wiedereinstieg einen kleinen Zusatz-Commit, der nur die SHA-Zeile in `plan.md` enthält (Lauf 8)
 - `/dtb:implement` ganz ohne Feature-Namen listet ein Feature mit abgebrochenem Gate nicht, weil keine Checkbox offen ist; die Wiedereinstiegs-Zeile nennt den vollen Befehl
 - Widerspricht eine Korrektur am Gate dem Plan, sagt der Skill nicht, ob das ein Mismatch ist (bestand schon vorher)
@@ -104,6 +125,28 @@ Commit nach „passt":
 [Knopf] passt — Phasen-Commit · passt — Commit, dann Stopp · Korrekturen · Abbrechen
 ```
 
+### Lauf 3, erstes Gate (danach „Abbrechen")
+
+```
+Manuelle Pruefungen:
+- [ ] Ausgabe stimmt
+
+Commit nach „passt":
+  feat(demo): Konfiguration einfuehren (p1)
+
+  Der Name steht jetzt in src/config.json statt fest im Code;
+  src/app.py liest ihn dort ein und gibt ihn aus.
+
+  [Schlusszeilen]
+  Dateien (3): dtb-project/project-workflows/features/demo/plan.md, src/app.py, src/config.json (neu)
+  ↷ nicht gestagt (1): fremd.txt
+  ✔ Pruefung: ok (3 Pfade geprueft)
+
+[Knopf] passt — Phasen-Commit · passt — Commit, dann Stopp · Korrekturen · Abbrechen
+
+⚠ Phase 1 ohne Phasen-Commit — Wiedereinstieg: /dtb:implement demo phase 1
+```
+
 ### Lauf 4
 
 ```
@@ -143,6 +186,8 @@ Commit nach „passt" — Repo api:
 ```
 
 ### Lauf 6, Runde 2 — erstes und drittes Gate
+
+Das zweite Gate zeigte dieselbe Message mit 2 Dateien, `↷ nicht gestagt (1): …/notiz.md` und `✔ Pruefung: ok (2 Pfade geprueft)`.
 
 ```
 Commit nach „passt":
@@ -184,6 +229,22 @@ Commit nach „passt":
   Dateien (3): dtb-project/project-workflows/features/demo/plan.md, src/app.py, src/config.json (neu)
   ↷ nicht gestagt (9): src/extra.py, fremd.txt (vorab gestagt), liste/1.txt, liste/2.txt, liste/3.txt, liste/4.txt, liste/5.txt, liste/6.txt, liste/7.txt
   ✔ Pruefung: ok (3 Pfade geprueft)
+
+[Knopf] passt — Phasen-Commit · Korrekturen · Abbrechen
+```
+
+### Lauf 9, zweites Gate (nach `bestaetigt:`)
+
+```
+Commit nach „passt":
+  docs(demo): Beispiel ergaenzen (p1)
+
+  Haengt den Abschnitt aus vorlage/abschnitt.md an das Beispiel an, damit die
+  Doku einen (erfundenen) Beispielzugang zeigt.
+
+  [Schlusszeilen]
+  Dateien (1): doku/it's beispiel.md
+  ⚠ bestaetigt: doku/it's beispiel.md (doku/it's beispiel.md:3: AWS-Zugangsschluessel)
 
 [Knopf] passt — Phasen-Commit · Korrekturen · Abbrechen
 ```

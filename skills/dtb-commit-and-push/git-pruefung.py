@@ -1074,7 +1074,7 @@ def main(argv=None):
         return {"commit-check": commit_check, "push": push, "pr": pr}[args.befehl](args)
     except Stopp as s:
         return melde(s.code, s.grund, s.details)
-    except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag mit allen drei Skills)
+    except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag mit allen vier Skills)
         return melde(2, "Aufruffehler", [f"{type(e).__name__}: {e}"])
 
 

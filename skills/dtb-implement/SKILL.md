@@ -123,8 +123,9 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    uebergeben → erster offener Schritt innerhalb dieser Phase.
    **Offenes Ritual geht vor** (abgebrochen oder nur in einem von mehreren Repos committet): Sind alle
    Schritte einer Phase geflippt und mindestens eine Zeile ohne SHA, direkt ins Phasen-Ende-Ritual —
-   mit `phase N` immer, ohne `phase N` nur, wenn `git status` einen Pfad aus den `Dateien:`-Zeilen
-   dieser Phase meldet (sonst war es eine Phase ohne Commit).
+   mit `phase N` immer. Ohne `phase N` nur fuer die letzte Phase mit geflippten Zeilen — nie fuer eine
+   fruehere, sonst landete neuer Code unter ihrem Namen — und nur, wenn `git status` einen Pfad aus
+   ihren `Dateien:`-Zeilen meldet (sonst war es eine Phase ohne Commit).
    Sonst, wenn alle Checkboxen abgehakt sind → melden („Fertig zum Testen — nichts umzusetzen") und auf
    `/dtb:workflow-checkpoint` verweisen.
 4. **Kriterien-Check der anstehenden Phase (Alt-Plan-Fallback, §2 Regel 3):**
@@ -210,6 +211,9 @@ gelten als erledigt (nur bei konkretem Verdacht nachpruefen).
 Sobald alle Schritte einer Phase geflippt sind, laeuft dieses Ritual — **immer vollstaendig,
 nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 
+**Reihenfolge:** 1 → 3 → 6 → 2 (Gate) → 4 → 7 → 8 → 9 → 10 → 11; leeres Set: 1 → 3 → 2 → 5 → 9 → 10 → 11.
+Die Nummern bleiben, weil andere Stellen sie zitieren.
+
 1. **Automated-Kriterien pruefen:** Jedes `#### Automated`-Kriterium der Phase tatsaechlich
    ausfuehren (Kommando, Grep, Datei-Check) und das Ergebnis zeigen, eingestuft nach Schritt 3
    Punkt 2. Rot → fixen, dann erneut pruefen — NICHT weiter zu 2. Mid-phase als
@@ -280,19 +284,30 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    Der Wiedereinstieg fuehrt direkt ins Ritual (ab Punkt 1), nicht in Phase {N+1} (Schritt 2, Punkt 3)
 3. **Datei-Set bilden und pruefen (ohne Rueckfrage, vor dem Gate):** `{root}` ist der Git-Root
    (`git rev-parse --show-toplevel`); alle Pfade relativ dazu, alle Git-Befehle ab hier mit
-   `git -C {root}`.
+   `git -C '{root}'`. **Quoting:** `{root}` und jeder Pfad stehen immer in einfachen Anfuehrungszeichen;
+   ein Apostroph im Pfad wird in Bash zu `'\''`, in PowerShell zu `''`.
    - **Kandidaten** = Touched-Set der Phase (Schritt 3, Punkt 5) ∪ `{plan.md}` ∪ alles im eigenen
      Change-Ordner `{config.paths.workflows}/features/{slug}/`
    - **Set** = die Kandidaten, die
-     `git -C {root} -c core.quotepath=off status --porcelain=v1 --untracked-files=all` meldet.
+     `git -C '{root}' -c core.quotepath=off status --porcelain=v1 --untracked-files=all` meldet.
      Ignorierte, unveraenderte und wieder geloeschte Dateien fallen so heraus (Status `AD`
      ebenso) — mit ihnen scheiterte der Commit. Umbenennung `alt -> neu` → beide Pfade. Pfade in
      `"…"` entquoten: Anfuehrungszeichen weg, `\"`, `\\`, `\t`, `\n` und Oktal-Escapes aufloesen
+   - **Nur aus der Versionierung genommen** (`git rm --cached`: Status `D ` in Spalte 1, die Datei liegt
+     aber noch auf der Platte): weder Set noch fremd — ein Commit per Pfadangabe nimmt sie still wieder
+     auf. In jedem Gate und nach dem Commit noch einmal eine eigene Zeile, den Commit macht der Mensch:
+     `⚠ nicht per Phasen-Commit moeglich: {Pfad} (Versionierung aufheben) — danach getrennt committen`
    - **Fremd** = jeder andere Pfad dieser Ausgabe: nur anzeigen, nie fragen, nie mitcommitten
    - **Wiedereinstieg:** Ist das Touched-Set nicht sicher vollstaendig (neue Session, `/clear`,
      verdichteter Verlauf), die Pfade aus den `Dateien:`-Zeilen der Phasen-Schritte zu den Kandidaten
      nehmen und im Gate die ⚠-Zeile „rekonstruiert" zeigen. Nie so tun, als sei es vollstaendig —
      sonst belegt die SHA Code, den der Commit nicht enthaelt
+   - **Wiedereinstieg mit leerem Set:** Es kann schon einen Commit geben, den niemand bestaetigt hat
+     (Abbruch nach einer Abweichung, Session-Ende vor Punkt 9). Suchen mit
+     `git -C '{root}' log -1 --format=%h -G'^- \[x\] {N}\.' -- '{plan.md}'` — der letzte Commit, der
+     Zeilen dieser Phase geflippt hat. Treffer → statt „Kein Commit" das Gate aus Punkt 8 mit
+     `⚠ Commit {SHA} nicht bestaetigt: {Dateien} — Abweichung nicht mehr messbar, bitte ansehen: git show {SHA}`;
+     nach dem Ja weiter mit Punkt 9, nicht 5. Kein Treffer → „Kein Commit"
    - **Pruefung** des Sets auf Schluessel, Secrets-Namen und Grossdateien (leeres Set → entfaellt).
      `push` prueft spaeter keinen Inhalt mehr, hier ist die einzige Barriere:
      ```bash
@@ -309,16 +324,17 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
      | Ausgabe | Verhalten |
      |---------|-----------|
      | `0` | Zeile `✔ Pruefung: {kurzgrund}` im Commit-Block |
-     | `10` Red-Flag · `13` Inhalts-Treffer | Zeile `⚠ Pruefung: {kurzgrund}` samt Fundstellen, nie der Wert. Der Knopf bietet dann nur **Korrekturen** und **Abbrechen**. Nach `bestaetigt: {Pfad}` die Pruefung ohne diesen Pfad wiederholen und `⚠ bestaetigt: {Pfad}` im Block zeigen; aendert sich die Datei danach, gilt die Bestaetigung nicht mehr |
+     | `10` Red-Flag · `13` Inhalts-Treffer | Zeile `⚠ Pruefung: {kurzgrund}` samt Fundstellen, nie der Wert. Der Knopf bietet dann nur **Korrekturen** und **Abbrechen**. Nach `bestaetigt: {Pfad}` die Pruefung wieder mit dem **vollen** Set aufrufen (ohne `--pfad` prueft das Programm den ganzen Root) und Fundstellen bestaetigter Pfade abziehen: bleibt keine uebrig, statt der `⚠ Pruefung`-Zeile `⚠ bestaetigt: {Fundstelle}` zeigen und „passt" wieder anbieten, sonst weiter gesperrt. Aendert sich die Datei danach, gilt die Bestaetigung nicht mehr |
      | `11` Merge/Rebase laeuft · `12` detached HEAD · `2` Aufruffehler · `PROGRAMM-FEHLT` · `PYTHON-FEHLT` | kein Gate, kein Commit: `⛔ Phasen-Commit nicht moeglich: {Grund}` (fehlendes Programm: `→ /dtb:kit-sync`), dann die Wiedereinstiegs-Zeile |
 
-   - **Inhalt festhalten:** `git -C {root} hash-object -- {Set ohne geloeschte Pfade}` — je Pfad eine
-     Kennung des Inhalts, den das Gate zeigt; Punkt 8 vergleicht dagegen
+   - **Inhalt festhalten:** `git -C '{root}' hash-object --no-filters -- {Set ohne geloeschte Pfade und
+     Submodule}` — je Pfad eine Kennung des Inhalts auf der Platte, den das Gate zeigt; Punkt 8
+     vergleicht dagegen
 
    > **Wartungs-Hinweis (Kopplung):** Programm, Aufloesungsblock und Codes gehoeren
    > `dtb:commit-and-push` (Mitnutzer: `dtb:workflow-checkpoint`, `dtb:worker`) — Aenderung dort →
    > hier mitziehen. Dieser Skill ruft nur `commit-check` auf, nie `push` oder `pr`.
-4. **Stagen — erst nach dem Ja:** `git -C {root} add -- '{Pfad}'` nur fuer die ungetrackten Dateien
+4. **Stagen — erst nach dem Ja:** `git -C '{root}' add -- '{Pfad}'` nur fuer die ungetrackten Dateien
    des Sets, NIE `git add -A` oder `git add .`. Geaenderte und geloeschte nimmt die Pfadangabe am
    Commit mit; eine schon gestagte Loeschung liesse `git add` scheitern
 5. **Leeres Set?** Dann gibt es nichts zu committen (reine Doku-/Verifikations-Phase). Nach dem Ja
@@ -336,18 +352,18 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
      gehoeren schon hier hinein und stehen im Gate — nie erst beim Commit anhaengen
 7. **Committen — Sicherheitsregeln hart:** NIE `--force`, `--no-verify`, `--amend` oder
    Signing-Bypass. Schlaegt ein Hook fehl → Ursache fixen und NEUEN Commit erstellen.
-   **Immer mit Pfadangabe**, `{Set}` = jeder Pfad einzeln in einfachen Anfuehrungszeichen: vorab
+   **Immer mit Pfadangabe**, `{Set}` = jeder Pfad einzeln gequotet (Punkt 3): vorab
    gestagte fremde Dateien bleiben so draussen und gestagt. Shell-agnostisch, mehrzeilige Message
    (`EOF` und `'@` stehen auf Spalte 0):
    ```bash
-   git -C {root} commit -m "$(cat <<'EOF'
+   git -C '{root}' commit -m "$(cat <<'EOF'
    {Message}
    EOF
    )" -- {Set}
    ```
    In reinen PowerShell-Kontexten stattdessen Here-String:
    ```powershell
-   git -C {root} commit -m @'
+   git -C '{root}' commit -m @'
    {Message}
    '@ -- {Set}
    ```
@@ -359,7 +375,7 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    nie umformulieren (`git -c`, `sh -c`, Skript), sondern dem Menschen melden. Trifft sie nur die
    Commit-Nachricht: Nachricht im selben Bash-Aufruf in eine `mktemp`-Datei schreiben (ausserhalb
    des Repos, nie unter `.git/`) und so committen:
-   `git -C {root} commit -F {datei} -- {Set}`
+   `git -C '{root}' commit -F {datei} -- {Set}`
 
    **Commit gescheitert (Exit ≠ 0):** nie ohne Pfadangabe wiederholen.
    - Hook-Fehler, Behebung aendert Dateien → Automated-Kriterien, Set und Pruefung neu, Gate erneut
@@ -370,21 +386,26 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
    **Restluecke:** Aendert eine andere Session eine Datei des Sets, waehrend das Gate offen ist,
    committet git ihren neuen Inhalt — es gibt kein Locking. Punkt 8 bemerkt es, verhindert es nicht.
 8. **Commit abgleichen, dann Kurz-SHA lesen** — nur nach Commit-Exit 0, sonst wuerde die SHA des
-   vorigen Commits zum Beleg. SHA aus `git -C {root} rev-parse --short HEAD`, dann zwei Vergleiche mit
+   vorigen Commits zum Beleg. SHA aus `git -C '{root}' rev-parse --short HEAD`, dann zwei Vergleiche mit
    dem Stand des Gates:
-   - **Pfade:** `git -C {root} -c core.quotepath=off show --name-only --no-renames --format= HEAD`
+   - **Pfade:** `git -C '{root}' -c core.quotepath=off show --name-only --no-renames --format= HEAD`
      gegen das Set
-   - **Inhalt:** `git -C {root} -c core.quotepath=off ls-tree HEAD -- {Set}` gegen die Kennungen aus
-     Punkt 3 — ein Hook, der beim Commit umformatiert, aendert den Inhalt bei Exit 0 still
+   - **Inhalt:** die Kennungen aus Punkt 3 mit demselben Befehl neu berechnen und vergleichen, dazu
+     `git -C '{root}' diff --quiet HEAD -- {Set}` → Exit 0. Ein Hook, der beim Commit umformatiert,
+     aendert den Inhalt bei Exit 0 still. Nie gegen Kennungen aus `ls-tree` vergleichen: Liegt eine
+     Datei mit CRLF im Repo, weichen sie auch ohne Hook ab
 
    Beides gleich → `✔ Commit {SHA} — {n} Dateien`. **Abweichung** → noch keine SHA-Rueckschreibung,
    sondern zurueck ans Gate (Punkt 2): Automated-Kriterien erneut pruefen; statt des Commit-Blocks steht
    `⚠ Commit {SHA} weicht vom Gezeigten ab: {Pfade} — {was sich geaendert hat, Ursache}`. Die Optionen
    gelten dann fuer den schon vorhandenen Commit: **passt — so uebernehmen** (SHA eintragen, kein
-   weiterer Commit, Zeile `✔ Commit {SHA} uebernommen — {n} Dateien`) · **Korrekturen** (umsetzen, NEUER Commit ueber das Ritual) · **Abbrechen**.
+   weiterer Commit, Zeile `✔ Commit {SHA} uebernommen — {n} Dateien`) · **Korrekturen** (umsetzen,
+   NEUER Commit ueber das Ritual) · **Abbrechen** (Commit bleibt, Zeilen bleiben SHA-los; statt der
+   ueblichen Wiedereinstiegs-Zeile
+   `⚠ Commit {SHA} nicht bestaetigt — Wiedereinstieg: /dtb:implement {slug} phase {N}`).
    Zeigt `git status` nach so einem Hook einen Pfad des Sets als `MM`, obwohl der Arbeitsbaum HEAD
-   entspricht (`git -C {root} diff --quiet HEAD -- '{Pfad}'`), liegt im Index noch die alte Fassung →
-   sofort, noch vor dem Gate, `git -C {root} add -- '{Pfad}'`
+   entspricht (`git -C '{root}' diff --quiet HEAD -- '{Pfad}'`), liegt im Index noch die alte Fassung →
+   sofort, noch vor dem Gate, `git -C '{root}' add -- '{Pfad}'`
 9. **SHA-Rueckschreibung:** In JEDE waehrend der Phase geflippte Progress-Zeile die SHA
    nachtragen: `- [x] N.M Kurzname` → `` - [x] N.M Kurzname — `SHA` ``.
    Zeilen, die schon eine SHA tragen, ueberspringen (Resume-Sicherheit, kein Doppel-Suffix).
@@ -418,16 +439,19 @@ nie still uebersprungen**. Es macht die SHA zum Verifikations-Beleg.
 ## Schritt 5: Multi-Repo & Abschluss
 
 **Multi-Repo (`config.repos` mit mehr als einem Eintrag):**
-- Automated-Kriterien laufen im Repo des jeweiligen Schritts (`git -C {repo.path} …`)
+- Automated-Kriterien laufen im Repo des jeweiligen Schritts (`git -C '{repo.path}' …`)
 - **Ein Gate je Phase, darin ein Commit-Block je eindeutigem Git-Root** mit nicht leerem Set. Zwei
   Eintraege koennen dasselbe `.git` teilen: Root je Eintrag mit
-  `git -C {repo.path} rev-parse --show-toplevel` bestimmen und gleiche zusammenfassen
+  `git -C '{repo.path}' rev-parse --show-toplevel` bestimmen und gleiche zusammenfassen
   (Laufwerksbuchstabe ohne Gross-/Kleinschreibung). Set, Pruefung, Message, Commit und Abgleich je
   Root, Kopfzeile je Block `Commit nach „passt" — {Repo-Name(n)}:`; ein Ordner, der selbst ein anderer
   Root ist, zaehlt nur dort. Sperrt die Pruefung einen
   Root (Treffer oder „kein Gate"), gilt das fuer das ganze Gate
 - **Teilfehler:** Die Commits sind unabhaengig: scheitert ein Root, die uebrigen trotzdem committen, je
-  Root eine Ergebniszeile. SHAs gelungener Roots eintragen; den offenen Root mit Grund und
+  Root eine Ergebniszeile. SHA nur in Zeilen eintragen, deren Roots **alle** committet sind; beruehrt
+  ein Schritt auch den offenen Root, bleibt seine Zeile ohne SHA — sonst gaelte er als belegt und der
+  Wiedereinstieg faende den Rest nicht mehr. Nach dem Wiedereinstieg traegt sie beide SHAs, die fruehere
+  aus `git -C '{root}' log -1 --format=%h -- {Pfade des Schritts}`. Den offenen Root mit Grund und
   Wiedereinstiegs-Zeile melden und stoppen — keine naechste Phase, kein Abschluss
 - Die SHA-Zuordnung folgt §2 Regel 5 (Repo-Praefix)
 - Bei genau einem Repo: alles still im Projekt-Repo, kein Praefix
