@@ -211,7 +211,7 @@ Anzeigen: Ziel-Remote + Branch + Commit-Range.
 wenn **beides** gilt: `pull_request: true` am `config.repos`-Eintrag dieses Roots UND der
 Standard-Branch ist ausgecheckt. Nur bei gesetztem Schalter abfragen, den Namen nennt GitHub selbst:
 ```bash
-git -C {root} ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2}'
+git -C {root} ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $(2)); print $(2)}'
 ```
 Keine Ausgabe → nicht raten und nicht pushen: `⚠ GitHub nicht erreichbar — alles bleibt lokal committet`.
 In jedem anderen Fall (Schalter fehlt oder `false`, oder ein anderer Branch) gilt der direkte Push —

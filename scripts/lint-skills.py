@@ -66,6 +66,10 @@ FRONTMATTER_RE = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 SHELL_FENCE_RE = re.compile(r"^[ \t]*(?:```|~~~)(?:bash|sh|shell)\b", re.M)
 GUARD_RE = re.compile(r"^#{2,3} Worktree-Guard\b", re.M)
 PART_GUARD_RE = re.compile(r"^[ \t]*\*\*Teil-Guard \(Worktree\):\*\*", re.M)
+# Claude Code ersetzt $0 bis $9 im geladenen Skill-Text durch die Woerter des Arguments,
+# auch in Code-Bloecken. Der Backslash der Doku schuetzt nur beim Laden, nicht beim Lesen
+# der Datei per Referenz, und zaehlt deshalb ebenfalls als Befund.
+DOLLAR_DIGIT_RE = re.compile(r"\$[0-9]")
 
 
 class UsageError(Exception):
@@ -208,6 +212,16 @@ def check_skill(report, skill, data, body):
         reasons.append("**Teil-Guard (Worktree):**")
     if reasons and "Bash" not in tools:
         report.error(skill, "werkzeug-bash", f"Bash fehlt in allowed-tools ({', '.join(reasons)})")
+
+    for line in body.split("\n"):
+        hits = DOLLAR_DIGIT_RE.findall(line)
+        if hits:
+            excerpt = line.strip().replace(" — ", " - ")[:80]
+            report.error(
+                skill, "dollar-ziffer",
+                f"{', '.join(sorted(set(hits)))} wird beim Aufruf mit Argumenten ersetzt "
+                f"(awk: $(2), Bash: ${{1}}) in: {excerpt}",
+            )
 
     if "pipeline" not in data:
         report.warning(skill, "feld-fehlt", "pipeline fehlt")

@@ -99,8 +99,8 @@ L="{rules}/lessons.md"; A="{wf}/archive/lessons-ausgemustert.md"
 echo "BYTES $(wc -c < "$L" | tr -d ' ')"
 echo "ZEILEN $(wc -l < "$L" | tr -d ' ')"
 awk -F'|' 'FNR==1{f++}
-  f==1 && /^\| *[0-9]+ *\|/ {n=$2; gsub(/ /,"",n); if (n in l) print "MEHRFACH " n; l[n]=1; c++}
-  f==2 && /^\| *[0-9][0-9-]* *\| *[0-9]+ *\|/ {n=$3; gsub(/ /,"",n); if (n in l) print "DOPPELT " n}
+  f==1 && /^\| *[0-9]+ *\|/ {n=$(2); gsub(/ /,"",n); if (n in l) print "MEHRFACH " n; l[n]=1; c++}
+  f==2 && /^\| *[0-9][0-9-]* *\| *[0-9]+ *\|/ {n=$(3); gsub(/ /,"",n); if (n in l) print "DOPPELT " n}
   END{print "LEKTIONEN " c+0}' "$L" "$A"
 ```
 
@@ -539,7 +539,7 @@ selbstaendiger Bash-Block:
 ```bash
 L="{rules}/lessons.md"
 tr -d '\r' < "$L" | sed 's/[\][|]//g' \
-  | awk -F'|' '/^\| *[0-9]+ *\|/ && $(NF-1) ~ /(^|[ ,])alle([ ,]|$)/ {n=$2; gsub(/ /,"",n); printf "L%s ", n}'
+  | awk -F'|' '/^\| *[0-9]+ *\|/ && $(NF-1) ~ /(^|[ ,])alle([ ,]|$)/ {n=$(2); gsub(/ /,"",n); printf "L%s ", n}'
 ```
 
 ```

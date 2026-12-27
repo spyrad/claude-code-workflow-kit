@@ -273,6 +273,29 @@ class ToolTests(LintCase):
                 self.assert_findings(expect())
 
 
+class DollarDigitTests(LintCase):
+    def body_case(self, line):
+        body = f"# Fixture\n\n```bash\n{line}\n```\n"
+        self.pair(beta=skill_text("beta", after="[dtb:alpha]", body=body,
+                                  tools="allowed-tools: Read, Bash"))
+
+    def test_dollar_digit_is_error(self):
+        for line in ("awk '{print $2}'", "awk 'index($0,t)'", 'f() { cat "$1"; }',
+                     "awk '{print \\$2}'"):
+            with self.subTest(line=line):
+                self.body_case(line)
+                self.assert_findings(expect(("FEHLER", "dtb-beta", "dollar-ziffer")))
+
+    def test_one_finding_per_line(self):
+        self.body_case("awk '{n=$2; print $3, $2}'\nawk '{print $1}'")
+        out = self.assert_findings(expect(*[("FEHLER", "dtb-beta", "dollar-ziffer")] * 2))
+        self.assertIn("$2, $3 wird", out)
+
+    def test_bracket_forms_are_green(self):
+        self.body_case("awk '{print $(2), $(0), $(NF-1)}'; f() { cat \"${1}\"; }; echo \"$HOME $?\"")
+        self.assert_findings(expect())
+
+
 class WarningTests(LintCase):
     def test_missing_optional_fields_warn_only(self):
         self.pair()

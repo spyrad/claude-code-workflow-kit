@@ -33,7 +33,10 @@ pipeline:
 this section — required fields, `name` = directory, `Use when:` prefix, `after`/`next` as list or
 null, edge targets exist, counter-edges, `stage` in the enum, description length, and `Bash` in
 `allowed-tools` whenever the body has a ```` ```bash ```` block or a worktree guard anchor
-(`## Worktree-Guard`, `**Teil-Guard (Worktree):**`). CI (`.github/workflows/lint-skills.yml`) runs
+(`## Worktree-Guard`, `**Teil-Guard (Worktree):**`), and no `$0`–`$9` in the body: Claude Code replaces
+them with the words of the skill's arguments, even in code blocks. Write `$(2)` in awk and `${1}` in
+Bash; a backslash only protects the loaded text, not the file read by reference. CI
+(`.github/workflows/lint-skills.yml`) runs
 it with its self-test on pull requests and on pushes to `master`; the job name `lint` is the
 required check on GitHub and must not be renamed. **Counter-edges are a rule:** every `next`
 entry needs the matching `after` entry in the target skill and vice versa; a deliberately one-way
