@@ -194,3 +194,12 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2026-12-27)
+
+## Abnahme
+
+- Datum: 2026-12-28
+- Stand: `a7ae051`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 2 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Nur noch ein Knopf im Skill — `grep -c 'AskUserQuestion' skills/dtb-implement/SKILL.md` (4 statt 2, von #243 gewollt ueberholt)
+- Akzeptiert, nicht gruen: Summenzeile stimmt — `grep -c '^\*\*Summen:\*\* Code 20 · Modell 6 · Mensch 33' skills/CLAUDE.md` (0 statt 1, Summe jetzt 21/6/35 durch #243 und #180)
