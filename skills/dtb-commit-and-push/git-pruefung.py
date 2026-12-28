@@ -143,13 +143,28 @@ RED_FLAG_NEU_GETRACKT = [".claude/settings.local.json"]
 
 # Inhaltsmuster: nur hochpraezise Praefix-Muster mit Mindestlaenge, geprueft auf
 # hinzugefuegte Zeilen. Name -> Regex. Der Treffer-Wert wird nie ausgegeben.
+# Spiegel: INHALT_MUSTER in dtb-impl-review/zweit-pruefer.py - gleich halten (der Selbsttest vergleicht).
 INHALT_MUSTER = {
     "privater Schluessel": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "Anthropic-Schluessel": r"sk-ant-[A-Za-z0-9_\-]{20,}",
-    "GitHub-Token": r"ghp_[A-Za-z0-9]{36}",
+    "OpenAI-Schluessel": r"(?<![A-Za-z0-9])sk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{40,}|[A-Za-z0-9]{32,})",
+    # AIza… = alte, AQ.… = neue Schluesselform (seit 2026)
+    "Google-Schluessel": r"(?<![A-Za-z0-9])(?:AIza[A-Za-z0-9_\-]{35}|AQ\.Ab[A-Za-z0-9_\-]{30,})",
+    # ghs_ seit 2026 rund 520 Zeichen lang, mit Punkten, Binde- und Unterstrichen
+    "GitHub-Token": r"gh(?:[opru]_[A-Za-z0-9]{36}|s_[A-Za-z0-9._\-]{36,})",
     "GitHub-PAT": r"github_pat_[A-Za-z0-9_]{22,}",
     "AWS-Zugangsschluessel": r"AKIA[0-9A-Z]{16}",
     "Slack-Token": r"xox[bp]-[A-Za-z0-9\-]{10,}",
+    # schema://nutzer:passwort@host - ohne Platzhalter, Passwort = Nutzer, lokale und Beispiel-Hosts
+    "Zugangsdaten in URL": (
+        r"[A-Za-z][A-Za-z0-9+.\-]{0,19}://([^\s/:@\"'`<>?#]*):"
+        r"(?!\1@|[${<*\[]|\.{3}|%(?![0-9A-Fa-f]{2})|[A-Z_]+@"
+        r"|(?i:(?:(?:your|my|dein|mein)[_\-]?)?"
+        r"(?:pass|password|passwort|passwd|pwd?|kennwort|secret|token|geheim|key|api[_\-]?key|x+)@))"
+        r"[^\s/@\"'`<>?#]{4,}@"
+        r"(?!(?i:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\]"
+        r"|(?:[a-z0-9\-]+\.)*(?:example(?:\.(?:com|org|net))?|invalid|test))(?![A-Za-z0-9.\-]))"
+        r"[A-Za-z0-9\[]\S*"),
 }
 
 GH_TIMEOUT_S = 15
