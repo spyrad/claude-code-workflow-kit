@@ -10,7 +10,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Bash, AskUserQuestion
 argument-hint: "[Feature-Name]"
 pipeline:
   stage: planning
-  after: [dtb:impl-plan, dtb:feature-fast, dtb:feature-plan]
+  after: [dtb:impl-plan, dtb:feature-fast, dtb:feature-plan, dtb:feature-discover]
   next: [dtb:implement]
   consumes: [features/*/plan.md, features/*/spec.md, agents/*.md, project-rules/DERIVED_STATE_RULES.md, project-rules/lessons.md, workflow.config.yaml]
   produces: [features/*/plan.md]

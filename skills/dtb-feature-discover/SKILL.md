@@ -4,21 +4,23 @@ description: >-
   Use when: "Feature Discovery", "Idee vertiefen", "Anforderungen klaeren",
   "Discovery machen". Analyzes an idea from the inbox, scans the codebase for
   affected modules, gathers requirements through structured questions, and
-  produces a features/<slug>/discovery.md before spec writing.
+  produces a features/<slug>/discovery.md. Ends with one explicit approval of
+  the scope; after a yes it runs dtb:feature-plan by reference and creates
+  spec.md and plan.md in the same run.
 disable-model-invocation: true
 argument-hint: "[Idee-Nummer oder Suchbegriff]"
-allowed-tools: Read, Write, Glob, Grep, Bash
+allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 pipeline:
   stage: planning
   after: [dtb:idea-review, dtb:greenfield-roadmap, dtb:pane-start]
-  next: [dtb:feature-plan, dtb:feature-fast]
-  consumes: [INBOX.md, workflow.config.yaml]
-  produces: [features/*/discovery.md, INBOX.md]
+  next: [dtb:feature-plan, dtb:feature-fast, dtb:plan-review]
+  consumes: [INBOX.md, workflow.config.yaml, project-rules/lessons.md, project-rules/DERIVED_STATE_RULES.md]
+  produces: [features/*/discovery.md, features/*/spec.md, features/*/plan.md, INBOX.md, BACKLOG.md]
 ---
 
 # Feature Discovery
 
-Du fuehrst eine strukturierte Discovery-Phase durch, bevor ein Feature spezifiziert wird. Ziel: Anforderungen klaeren, betroffene Codebase-Bereiche identifizieren und offene Fragen abarbeiten.
+Du fuehrst eine strukturierte Discovery-Phase durch, bevor ein Feature spezifiziert wird. Ziel: Anforderungen klaeren, betroffene Codebase-Bereiche identifizieren und offene Fragen abarbeiten. Am Ende gibt der Mensch das „Was" einmal ausdruecklich frei (Schritt 8); nach dem Ja entstehen `spec.md` und `plan.md` im selben Lauf (Schritt 9).
 
 ## Schritt 0: Config laden
 
@@ -46,6 +48,10 @@ Zeige die gefundene Idee:
 ```
 Discovery fuer Idee #{N}: "{Idee-Text}"
 ```
+
+**Zuerst die Wiederaufnahme pruefen** (Regeln in Schritt 3): Gibt es zu dieser Idee schon eine
+`discovery.md` (Ordner ueber `**Idee-Referenz:** Inbox #{N}` finden), geht sie der Kleinfall-Weiche
+und dem Codebase-Scan vor.
 
 **Kleinfall-Weiche:** Wirkt die geladene Idee klein (wenige Module, absehbar max. 2
 Plan-Phasen, keine neuen Konzepte), biete VOR dem Codebase-Scan die Umleitung an —
@@ -101,6 +107,11 @@ Bewusst ein Kommentar statt YAML-Frontmatter — so ignorieren project-health un
 den DISCOVERY-Konsum unveraendert. Wird der Skill fuer eine Idee erneut gestartet und existiert
 bereits `{config.paths.workflows}/features/<slug>/discovery.md` mit einem Marker ungleich `done`,
 biete an, ab der naechsten Kategorie fortzusetzen (bereits beantwortete Kategorien nicht erneut fragen).
+
+**Wiedereinstieg zur Freigabe:** Traegt `discovery.md` den Marker `done` und die Zeile
+`**Spec-Freigabe:** offen` und existiert keine `spec.md` im selben Ordner → ohne Fragerunden, Scan
+und erneutes Speichern direkt zu Schritt 8. Eine Discovery ohne Freigabe-Zeile (Altbestand)
+verhaelt sich wie bisher.
 
 ### 3a: Scope
 
@@ -194,6 +205,12 @@ markieren. Die offenen Klaerungsfragen (3a-3e) bleiben Freitext ohne Optionslist
 > `dtb:feature-fast` als Struktur-Anker referenziert (Grep auf `## Schritt 6`). Bei
 > Umbenennung oder Umbau der Sektion den Struktur-Check dort mitziehen.
 
+> **Freigabe und Erfolgskriterien:** Beide Angaben sind status-neutral (sie zaehlen nicht fuer die
+> Statusableitung). `**Spec-Freigabe:**` steht auf `offen`, bis der Mensch in Schritt 8 Ja sagt,
+> danach auf dem Datum; im Fast-Track gilt das Datum der bestaetigten Sammelvorlage. Die
+> Erfolgskriterien werden nicht eigens erfragt: Leite sie aus 3a–3e ab. Was der Mensch nicht selbst
+> so gesagt hat, endet auf „(Vorschlag)".
+
 Lege bei Bedarf den Ordner `{config.paths.workflows}/features/{slug}/` an und speichere in
 `{config.paths.workflows}/features/{slug}/discovery.md` (setzt den Resume-Marker aus
 Schritt 3 final auf `<!-- resume: done -->`):
@@ -205,6 +222,7 @@ Schritt 3 final auf `<!-- resume: done -->`):
 **Erstellt:** [YYYY-MM-DD]
 **Idee-Referenz:** Inbox #{N} — "{Idee-Text}"
 **Status:** Abgeschlossen
+**Spec-Freigabe:** [offen | YYYY-MM-DD]
 
 ---
 
@@ -236,6 +254,9 @@ Schritt 3 final auf `<!-- resume: done -->`):
 
 ### Integrationspunkte
 - [Zusammenfassung aus 3e]
+
+### Erfolgskriterien
+- [Pruefbares Ergebnis; abgeleitete Kriterien enden auf „(Vorschlag)"]
 
 ---
 
@@ -270,11 +291,135 @@ und normal weiterarbeiten (Schreibgrenzen-Regel: `skills/CLAUDE.md` → „Paral
 
 ---
 
-## Schritt 8: Naechste Schritte
+## Schritt 8: Spec-Freigabe
+
+Hier entscheidet der Mensch ueber das „Was" — mit **genau einer** Frage als Knopf (`AskUserQuestion`).
+Die Kurzfassung steht **im Fragetext des Dialogs**, nicht davor im Chat: Text vor einem
+Werkzeugaufruf kommt beim Menschen eventuell nur gekuerzt an, dann gaebe er etwas Ungesehenes frei.
+Fragetext, mit Zeilenumbruechen, vollstaendig genug, dass niemand die Datei oeffnen muss:
+
+```
+{Feature-Name}: Soll es so gebaut werden?
+
+Umfang:
+- {Punkt aus **Enthalten**}
+Nicht enthalten:
+- {Punkt aus **Nicht enthalten**}
+Erfolgskriterien:
+- {Kriterium, ggf. mit „(Vorschlag)"}
+Offene Punkte: {nummerierte Liste oder „keine"}
+
+Nach dem Ja entstehen Spec und Plan, noch kein Code.
+```
+
+Jeder Punkt der drei Listen erscheint, keiner wird weggelassen oder zusammengezogen.
+
+**Offener Punkt** = jeder Eintrag in `## Offene Punkte`, mit und ohne `[Fach]`. Erledigte `[x]` und
+„— keine —" zaehlen nicht.
+
+| Lage | Optionen (Reihenfolge fest) |
+|------|-----------------------------|
+| kein offener Punkt | `Ja — Spec und Plan erstellen (Vorschlag)` · `Ja — hier stoppen` · `Korrekturen` |
+| mindestens ein offener Punkt | `Erst klären (Vorschlag)` · `Ja — trotzdem Spec und Plan erstellen` · `Korrekturen` |
+
+`Ja — hier stoppen` fehlt bei offenen Punkten mit Absicht: Es setzte das Freigabe-Datum ohne das
+ausdrueckliche „trotzdem". Wer aufhoeren will, waehlt `Erst klären`.
+
+**Ausgaenge:**
+- **Ja (jede Form)** → in `discovery.md` das heutige Datum in `**Spec-Freigabe:**` schreiben und die
+  Marken „(Vorschlag)" an den Erfolgskriterien entfernen. Dann `Ja — hier stoppen` → Schritt 10,
+  sonst → Schritt 9
+- **Korrekturen** → `discovery.md` aendern, erneut fragen (der Dialog zeigt wieder die ganze Kurzfassung)
+- **Erst klären** → die Freigabe bleibt `offen`. Beantwortet der Mensch Punkte sofort: Antworten in
+  `discovery.md` eintragen, geklaerte Punkte entfernen, erneut fragen. Sonst → Schritt 10
+- **Jede andere oder unklare Antwort** → keine Freigabe; nachfragen, nie als Ja deuten
+
+(Form-Kanon fuer Autoren: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", Zeile K.)
+
+---
+
+## Schritt 9: Durchlauf (feature-plan per Referenz)
+
+Nur nach `Ja — Spec und Plan erstellen` oder `Ja — trotzdem Spec und Plan erstellen`.
+
+**(a) Verlauf erkennbar verdichtet** → nicht starten, die Freigabe ist gespeichert. Ausgeben und enden:
+
+```
+→ Freigabe gespeichert (Kontext verdichtet) — weiter in neuer Session: /dtb:feature-plan {slug}
+  Wechsel: /dtb:workflow-checkpoint → /clear → /dtb:workflow-resume
+```
+
+**(b) Struktur-Check vor der ersten Nutzung:** Du fuehrst die Regeln von `dtb:feature-plan` aus, ohne
+sie zu kopieren. Quelle aufloesen: zuerst die installierte Kopie
+`~/.claude/skills/dtb-feature-plan/SKILL.md`, sonst `skills/dtb-feature-plan/SKILL.md` im
+Projekt-Root (Kit-Repo-Fall). Dann je Anker ein Grep (Regex fuer das Grep-Werkzeug):
+
+| Anker (Grep) | Genutzt fuer |
+|--------------|--------------|
+| `^## Template fuer spec\.md` | Zielstruktur von `spec.md` |
+| `^## Wichtig - Anweisungen fuer die Ausfuehrung` | Ablauf |
+| `^## Technical-Leak-Lint` | Pruefung vor dem Speichern |
+| `Spec-Freigabe:` | Uebernahme-Regel fuer freigegebene Punkte (Punkt 1 dort) — fehlt sie, waere die Freigabe wirkungslos |
+
+Alle vier gefunden → genau eine Zeile `🧩 Struktur-Check feature-plan: 4/4 Anker gefunden`, weiter mit
+(c). **Zwei getrennte Fehlerpfade** (eine fehlende Installation ist keine Drift):
+
+1. **Datei in beiden Quellen nicht gefunden:**
+   ```
+   ⚠ feature-plan weder global (~/.claude/skills/) noch im Projekt gefunden — Durchlauf entfaellt.
+      → /dtb:kit-sync sync ausfuehren (bzw. install), dann /dtb:feature-plan {slug}
+   ```
+2. **Datei vorhanden, Anker fehlt:**
+   ```
+   ⚠ Struktur-Check feature-plan fehlgeschlagen: Anker "{Anker}" nicht gefunden — Durchlauf entfaellt.
+      feature-plan ist aelter als dieser Skill oder wurde umgebaut; ich schreibe NICHT auf veralteter Basis.
+      → /dtb:kit-sync sync ausfuehren bzw. Schritt 9 hier anpassen, dann /dtb:feature-plan {slug}
+   ```
+
+In beiden Faellen bleibt die Discovery samt Freigabe gueltig; weiter mit Schritt 10.
+
+**(c) Ausfuehren:** Lies die aufgeloeste `dtb-feature-plan/SKILL.md` und fuehre mit demselben Slug alle
+Punkte von `## Wichtig - Anweisungen fuer die Ausfuehrung` **der feature-plan-Datei** aus — per Name,
+**ausser Feature-Name / Slug ermitteln** (steht seit Schritt 5 fest). Der dortige Struktur-Check fuer
+`dtb:impl-plan` laeuft unveraendert mit.
+
+**Nummern:** Schritt- und Punktnummern im geladenen Text meinen immer `dtb:feature-plan`, nie die
+Schritte 9 und 10 dieses Skills.
+
+**(d) Stopp bei neuer Luecke:** Pruefe nach dem Speichern der Spec, vor dem Implementierungsplan, ihre
+`## Offene Punkte`. Steht dort ein Eintrag, der nicht wortgleich in `## Offene Punkte` von
+`discovery.md` steht (erledigte `[x]` und „— keine —" zaehlen nicht), ueberspringst du den Plan-Teil
+wie bei `nur-spec` (Ausgang dort: **nur Spec**) und nennst die Punkte:
+
+```
+⚠ {N} neue offene Punkte in der Spec — Plan nicht erstellt
+  - {Punkt}
+```
+
+> **Wartungs-Hinweis (Kopplung):** Dieser Schritt fuehrt `dtb:feature-plan` per Referenz aus. Die vier
+> Anker oben tragen dort je einen Gegen-Hinweis. Wird dort ein Abschnitt oder die Uebernahme-Regel
+> umbenannt oder umgebaut, Tabelle und Text hier mitziehen.
+
+---
+
+## Schritt 10: Abschluss
+
+**Nach einem Durchlauf** (auch mit Stopp nach der Spec): nur die Bestaetigung von `dtb:feature-plan` —
+genau eine Abschlussmeldung, hier nichts zusaetzlich.
+
+**Sonst:**
 
 ```
 Discovery abgeschlossen: {config.paths.workflows}/features/{slug}/discovery.md
+Spec-Freigabe: {Datum | offen}
 
-Naechster Schritt: /dtb:feature-plan {Feature-Name}   (erzeugt spec.md und plan.md)
-  (Die Discovery-Ergebnisse werden automatisch uebernommen)
+{Naechster Schritt}
 ```
+
+`{Naechster Schritt}` nach dem Stand der Freigabe:
+- **Datum** → `Naechster Schritt: /dtb:feature-plan {slug}   (erzeugt spec.md und plan.md)`
+- **offen** →
+  ```
+  Naechster Schritt: /dtb:feature-discover {N}   (zurueck zur Freigabe)
+    oder direkt:     /dtb:feature-plan {slug}   (gilt als Zustimmung)
+  ```
