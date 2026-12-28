@@ -11,7 +11,7 @@ messen       one row per run plus totals per source (Markdown). Prints numbers o
 datenschutz  counts names of other local projects in the given files and prints only the number.
 
 A run starts with /dtb:impl-review (typed or via the Skill tool) and ends at the next dtb command,
-the next impl-review start or the end of the session. Runs started by "read this SKILL.md" are
+the next impl-review start or the end of the session. Commands used within a triage (SIDE) do not end it. Runs started by "read this SKILL.md" are
 not recognised. Reading logic follows mega.dev/scripts/chain-metrics.py.
 """
 
@@ -32,6 +32,8 @@ STANDARD = ("fix anwenden", "anders fixen", "skip", "als lektion")
 CHAIN = {"idea", "idea-review", "task", "feature-fast", "feature-discover", "feature-plan",
          "impl-plan", "plan-review", "feature-start", "implement", "impl-review", "worker",
          "workflow-checkpoint", "archive"}
+# Commands a person may type in the middle of a triage; they do not end the run.
+SIDE = {"lesson", "open-question", "no-loss-check"}
 # This repository and the measuring tool named in the plan are allowed in committed files.
 ALLOWED = {"claude-code-workflow-kit", "mega-dev"}
 GENERIC = {"", "desktop", "desktop-projekte", "projekte"}
@@ -67,9 +69,9 @@ def classify(question):
 
 
 def is_deviation(question, answer):
-    """Block answered with 'one by one' or free text instead of the proposal or 'later'."""
-    answer = answer.strip().lower()
-    return not answer.startswith(("alle wie vorgeschlagen", "später", "spaeter"))
+    """Block answered with 'one by one' or per number, not with the proposal, 'later' or 'neu'."""
+    answer = answer.strip().strip("„“”\"'.").lower()
+    return answer != "neu" and not answer.startswith(("alle wie vorgeschlagen", "später", "spaeter"))
 
 
 def is_echo(run, event):
@@ -105,7 +107,7 @@ def read_runs(path, seen):
                     text = " ".join(c.get("text", "") for c in content or []
                                     if isinstance(c, dict) and c.get("type") == "text")
                 match = CMD.search(text)
-                started = match.group(1) if match else None
+                started = match.group(1) if match and match.group(1) not in SIDE else None
                 result = event.get("toolUseResult")
                 if current and isinstance(result, dict) and isinstance(result.get("answers"), dict):
                     for asked, answer in result["answers"].items():
