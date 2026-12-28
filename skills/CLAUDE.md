@@ -319,14 +319,19 @@ Menschen. Massstab sind die **Ruecknahmekosten der Folge**, nicht die Haeufigkei
 | **Textzeile** (Einzel-Vorschlag) | Vorschlag ohne Commit-Folge | Vorschlag zeigen, darunter `→ weiter = uebernehmen · oder {Alternative} nennen`; „weiter" (oder leere Zustimmung) uebernimmt, Freitext korrigiert |
 | **Knopf** (Einzel-Vorschlag) | Vorschlag mit Commit-Folge | blockierende Auswahl (`AskUserQuestion`); **erste Option = Vorschlag**, markiert `(Vorschlag)`; weitere Optionen = die bisherigen Alternativen |
 | **Sammelliste** | viele gleichartige Entscheidungen mit Default | alle Eintraege nummeriert und vorbelegt, je Zeile Gegenstand + geplante Wirkung; Knopf `alle uebernehmen` / `Nummern streichen` / `einzeln durchgehen` |
-| **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung) |
+| **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung). Darf auch im Block eines Knopfs stehen, der ohnehin gestellt wird (Z9, Z10 im Manual-Gate) — dann so viele Zeilen, wie der Inhalt braucht |
 
-**Bedienregel:** Knopf bei allem, was zu einem Commit fuehrt; Textzeile bei Kleinem ohne
-Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
+**Bedienregel:** Knopf bei allem, was zu einem Commit fuehrt — hoechstens einer je Commit; ein Knopf
+darf mehrere Commits ausloesen, wenn er jeden vollstaendig zeigt (Umfang und Message). Einzige Ausnahme:
+Weicht der fertige Commit vom Gezeigten ab, kommt derselbe Knopf noch einmal (D). Textzeile bei
+Kleinem ohne Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
 eine nummerierte ja/nein-Zeile der einen Rueckfrage-Runde, kein Knopf — die Commit-Message steht
 sichtbar in der Frage, `ja, Message: …` korrigiert sie (Zeile I).
 **Form-Auflage:** jeder Vorschlag ist sichtbar und hat ein eindeutiges „weiter";
 ein stiller Default ohne Anzeige ist nie zulaessig, und keiner loest einen Commit aus — einzige erklaerte Ausnahme: der Checkpoint-Commit der eigenen Pfade (`workflow-checkpoint` Schritt 5b: feste Message, auf die eigenen Pfade beschraenkt, Ergebnis als `✔ Commit`-Zeile in der Bestaetigung; Zeile I).
+Ein stiller Default darf aber den **Inhalt** eines Commits festlegen, wenn der Knopf, der ihn ausloest,
+ihn vollstaendig zeigt: Im Manual-Gate von `implement` stehen Dateien und Message (Z9, Z10), den
+Commit loest das Ja des Menschen aus (D), nicht der Default.
 (Lehre 2026-07-30: eine Freitext-Bestaetigung ohne Default wurde uebersehen, der Lauf versandete
 still. Die Ausnahme haelt das ein: nichts daran ist ein Vorschlag, den man uebersehen koennte —
 Umfang und Message sind fest, das Ergebnis steht sichtbar in der Bestaetigung.)
@@ -357,8 +362,8 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | 2 | `task` Schritt 5 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | 3 | `feature-plan` Schritt 10 · `feature-fast` Schritt 5.7 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | 7 | `plan-review` Schritt 5 — „Anpassungen? (Ja/Nein)" | Ja/Nein | bei REVISE/RETHINK **Stille Anzeige** + direkt in die Finding-Runde; bei SOUND unveraendert |
-| 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3 | **Knopf**, Vorschlag = nur geplantes Set |
-| 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur | **Knopf**, Vorschlag = abgeleitete Message |
+| 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** im Manual-Gate (D): Datei-Set aus Touched-Set, `plan.md` und eigenem Change-Ordner, vollstaendig gelistet; Fremdes als `↷ nicht gestagt (…)`, nie mitcommittet (Commit per Pfadangabe) |
+| 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** im Manual-Gate (D): Message vollstaendig, Aenderung ueber `Korrekturen` |
 | 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando |
 | 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | Einzel-Findings (`S:Hoch`, FAIL-Achse oder zwei Fix-Optionen) einzeln; Rest als **Sammelliste**, fremde Zweit-Pruefer-Findings darin als eigene Gruppe, vorbelegt auf Skip, nie ohne Frage uebernommen; Achsen-Verdikte stehen im Snapshot (Resume) |
 | 14 | `feature-discover` Schritt 2 · `impl-plan` 2b — Scan-Liste | „Stimmt das so?" | **Textzeile** |
@@ -367,7 +372,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | A | `bug-report` Schritt 5 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | B | Slug-Default (zu Z1) | kit-spezifisch | „Liefert das Feature etwas mit festem Namen (Skill, Datei, Befehl), uebernimmt der Slug diesen Namen" — inline, NICHT in `DERIVED_STATE_RULES.md` (Klasse-B-Seed) |
 | C | Lektion-Kandidat (zu Z16) | Rueckfrage | Ablage unter `## Lektion-Kandidaten` in `plan.md`/`bug.md` (status-neutral, ueberlebt Kompression/Worktree) + Vormerk-Zeile im Chat; `no-loss-check` liest beide Quellen als sichere Kandidaten, `workflow-checkpoint` erfasst; Spiegel in `lesson` („Zwei Eingangskanaele") |
-| D | `implement` Ritual Punkt 2 — Manual-Gate | Freitext „passt" | **Knopf** `passt — Phasen-Commit` / `passt — Commit, dann Stopp` / `Korrekturen`; Entscheidung bleibt beim Menschen, je Phase; „Abbrechen" an Staging/Commit = Stopp mit Wiedereinstiegs-Zeile |
+| D | `implement` Ritual Punkt 2 — Manual-Gate | Freitext „passt" | **Knopf** `passt — Phasen-Commit` / `passt — Commit, dann Stopp` / `Korrekturen` / `Abbrechen`; Entscheidung bleibt beim Menschen, je Phase; seit 2026-12-27 der einzige Knopf am Phasen-Ende, er zeigt auch Dateien, Message und Pruefergebnis; `Abbrechen` = Stopp mit Wiedereinstiegs-Zeile; bei einem Treffer der Pruefung nur `Korrekturen` / `Abbrechen`; weicht der Commit danach vom Gezeigten ab (z.B. umformatierender Hook), derselbe Knopf noch einmal, erste Option `passt — so uebernehmen` |
 | E | `feature-start` Abschluss (Bug, Aufgabe) | „Bereit? Sage Los" | **Stille Anzeige** `→ Weiter mit: …` (passender Einstieg) |
 | F | `idea-triage` Schritt 5 — Vorschlaege der Vorsortierung | eine Frage je Befund | **Sammelliste** (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`); Einzelfaelle (`Unklar`, Verwerfen unter `hoch` oder ohne pruefbaren Ort, Dublette eines Funds oder Nachtrag an einen Fund im selben Lauf, ohne Vorschlag) einzeln in Schritt 6; gestrichen = einzeln, nie verworfen |
 | G | `workflow-checkpoint` Sende-Seite (verlinkter Worktree) — Weiche Wechsel/Ende · `workflow-resume` Schritt 2a — Orchestrator-Adresse | — (neu) | **Textzeile**, Vorschlag abgeleitet (Checkliste des Changes vollstaendig und keine Zeile `^Decision: PENDING` in `review.md` → Ende, sonst Wechsel; Fehlwahl kostet nur einen erneuten Checkpoint) — benannte Abweichung von der Textzeilen-Form: Antwort nur `„Wechsel"`/`„Ende"`, KEIN `weiter = uebernehmen` (Abnahme 2026-10-22: „weiter" wurde als „Arbeit geht weiter" gelesen und landete in „Ende"); fehlende bzw. nicht erreichbare Adresse → **Textzeile** `weiter = ohne (Block manuell tragen)` |
@@ -454,9 +459,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F20 | `implement` Schritt 1 — genau ein Kandidat (J) | Textzeile | Code | Kanon J auf Stille Anzeige geaendert | eindeutig abgeleitet |
 | F21 | `implement` Schritt 2 Punkt 2 — `## Progress` nachruesten | Freitext-Frage | Code | Zeilen aus dem Plan abgeleitet (§1.4), Anzeige-Zeile | aus dem Plan ableitbar |
-| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt; Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
-| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Knopf | Code | Bedienregel „Knopf bei allem, was zu einem Commit fuehrt" und Kanon Z9 geaendert (INBOX #242) | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
-| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und Kanon Z10 geaendert (INBOX #242) | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
+| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt, zeigt auch Dateien und Message (F23, F24) und kommt nach einem abweichenden Commit erneut (Ritual Punkt 8); Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
+| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
+| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
 | F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (Nachtrag zu INBOX #180) | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |
 | F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
 | F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
