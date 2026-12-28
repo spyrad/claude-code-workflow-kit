@@ -255,9 +255,9 @@ Der Skill wirkt nach `dtb:kit-sync` sofort in allen Projekten. Zurück geht es p
 - [x] 2.3 Später, Fehlschlag, Lektion — `3c4d4d1`
 - [x] 2.4 Restlichen Skilltext angleichen — `3c4d4d1`
 - [x] 2.5 Kanon nachziehen — `3c4d4d1`
-- [x] 3.1 Testaufbau
-- [x] 3.2 Verhaltensprobe
-- [x] 3.3 Protokoll und Vergleich
+- [x] 3.1 Testaufbau — `5137b83`
+- [x] 3.2 Verhaltensprobe — `5137b83`
+- [x] 3.3 Protokoll und Vergleich — `5137b83`
 
 ---
 
@@ -272,3 +272,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2026-12-28
+- Stand: `d710e22`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 3 manuelle Pruefungen, davon 0 nicht ausfuehrbar
