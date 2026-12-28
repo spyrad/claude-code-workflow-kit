@@ -92,7 +92,7 @@ ist der Beleg — **status-neutral**, keine Checkboxen, einziger Schreiber `dtb:
 > **Wartungs-Hinweis (Format-Kopplung):** Die Kernsatz-Zeile steht woertlich in `dtb:implement`,
 > `dtb:impl-review`, `dtb:workflow-checkpoint`, `dtb:workflow-next` und `dtb:pane-start` (Autarkie: Seed
 > erreicht Bestandsprojekte nicht). Aenderung hier → alle fuenf mitziehen, Grep-Anker
-> `**Kernsatz Sammel-Gate:**`: genau 1 Treffer je Datei, 6 Dateien. Die Pruefkommandos stehen in
+> ist die fett gesetzte Zeile „Kernsatz Sammel-Gate": genau 1 Treffer je Datei, 6 Dateien. Die Pruefkommandos stehen in
 > `dtb:implement` Schritt 6.
 
 ### 1.3 Konfliktregel

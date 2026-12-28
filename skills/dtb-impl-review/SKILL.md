@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, AskUserQuestion
 pipeline:
   stage: development
   after: [dtb:implement]
-  next: [dtb:workflow-checkpoint]
+  next: [dtb:implement, dtb:workflow-checkpoint]
   consumes: [features/*/plan.md, features/*/spec.md, project-rules/*.md, project-rules/lessons.md, workflow.config.yaml]
   produces: [features/*/review.md]
 ---
@@ -445,11 +445,15 @@ markierten Vorlagenzeilen unten:
 
 ## Schritt 8: review.md-Persistenz + PENDING-Schutz
 
-**0 Findings** → **keine Datei** schreiben, nur das Konsolen-Verdikt (APPROVED) zeigen. Fertig.
+**0 Findings** → Konsolen-Verdikt (APPROVED) zeigen und eine kurze `features/{slug}/review.md` schreiben,
+ohne Dreiwahl und ohne Triage — sie ist der Nachweis, dass das Review fuer diesen Stand gelaufen ist
+(sonst schickten die Folgeschritt-Anzeigen immer wieder hierher). Der Ueberschreib-Schutz unten gilt auch
+hier. Inhalt: der Kopf des Snapshots (Titel, `Scope:`-Zeile, `Gesamt-Verdikt: APPROVED`), dann
+`Keine Findings.`; danach weiter mit „Abschluss" am Ende von Schritt 9.
 Bei Schalter an stehen die Zweit-Pruefer-Zeilen aus Schritt 7 (Kopf-, Ausfall- bzw.
 Kontrollpunkt-Zeile) auch hier — wohin gesendet wurde, bleibt in jedem Lauf sichtbar.
-Bei Schalter an zaehlen Claude- und fremde Findings zusammen: eine Datei entsteht, sobald eines
-vorliegt.
+Bei Schalter an zaehlen Claude- und fremde Findings zusammen: Die Kurzfassung gilt nur, wenn beide
+nichts melden.
 
 **>=1 Finding** → nach dem Report eine Dreiwahl anbieten (AskUserQuestion):
 **(1) Triage jetzt** · **(2) Speichern & spaeter** · **(3) Nur speichern**. In allen drei Faellen
@@ -458,6 +462,7 @@ vorliegt.
 ```markdown
 # Review-Snapshot: {slug}
 Scope: {Dateiliste-Kurzform} · Geprueft bis: `{SHA}` · Datum: YYYY-MM-DD
+{nur bei Lauf mit phase N: Teil-Scope: Phase {N}}
 Gesamt-Verdikt: {…}
 {nur bei Schalter an: dieselben Zweit-Pruefer-Zeilen wie im Report (Schritt 7): Kopfzeile, bei Ausfall zusaetzlich die Ausfall-Zeile, nach „nein" nur die Kontrollpunkt-Zeile}
 
@@ -474,6 +479,9 @@ Fix: {Vorschlag}
 {nur bei Schalter an und mit Ergebnis: Zweit-Pruefer: {beide|nur Claude|nur {Modell}|nicht verortbar}}
 Decision: PENDING
 ```
+
+`Geprueft bis` ist die juengste SHA des geprueften Stands. Ein Lauf mit `phase N` traegt die Zeile
+`Teil-Scope: Phase {N}` und zaehlt damit nie als Review fuer den Endstand.
 
 Jedes Finding traegt `Decision: PENDING` (spaeter `FIXED` / `SKIPPED` / `LESSON` durch die Triage).
 Bei Schalter an und mit Ergebnis traegt jedes Finding zusaetzlich seine Zeile `Zweit-Pruefer:` — so ueberlebt die
@@ -549,9 +557,23 @@ Vorschau oder in Durchgang 2 als Listenzeile zu sehen war.
 Jede Entscheidung aktualisiert sofort das `Decision:`-Feld in `review.md`. Nach dem letzten
 Finding eine **Abschluss-Summary**: `{X} Fixed · {Y} Lesson · {Z} Skipped`.
 
-**Kein Commit:** Triage-Fixes bleiben im Working Tree — Commit ist Sache des Nutzers bzw.
-kuenftig `dtb:commit-and-push` (INBOX #21). Verweis auf `/dtb:workflow-checkpoint` fuers
-Session-Ende.
+**Kein Commit:** Triage-Fixes bleiben im Working Tree. Das Sammel-Gate in `dtb:implement` zeigt sie als
+eigenen Commit-Block und committet sie mit dem „passt".
+
+**Abschluss (auch bei 0 Findings)** — genau eine Zeile zum naechsten Schritt:
+- Lauf mit `phase N` oder noch offene Schritte in `## Progress` →
+  `→ Weiter mit: /dtb:implement {slug}` (naechste Phase)
+- alle Schritte abgehakt, noch `Decision: PENDING` offen →
+  `→ {n} Befunde offen — weiter: /dtb:impl-review {slug}`
+- alle Schritte abgehakt, nichts offen → `→ Weiter mit: /dtb:implement {slug}` (Sammel-Gate: alle
+  manuellen Pruefungen und die Abnahme). Traegt `plan.md` schon ein `## Abnahme` und hat dieser Lauf Code
+  geaendert, davor `⚠ Abnahme verfallen — der Code hat sich geaendert`
+- kein `plan.md` (Review ohne Plan) → `→ Weiter mit: /dtb:workflow-checkpoint`
+
+**Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
+
+> **Wartungs-Hinweis (Format-Kopplung):** operative Kopie von `DERIVED_STATE_RULES.md` §1.2 (dort die
+> Liste der Spiegel, Grep-Anker: die fett gesetzte Zeile „Kernsatz Sammel-Gate"). Aenderung dort → hier mitziehen.
 
 ---
 
@@ -562,13 +584,14 @@ Session-Ende.
   „ja" im Kontrollpunkt von Schritt 3b)
 - **Keine Verifikations-Wiederholung:** keine Plan-Kommandos ausfuehren — Success Criteria
   gehoeren dem Verifikations-Gate in `dtb:implement` (kein Doppel)
-- **Kein Abnahme-Recht:** APPROVED ≠ Abgenommen — Abnahme vergibt der Nutzer im Checkpoint
+- **Kein Abnahme-Recht:** APPROVED ≠ Abgenommen — der Nutzer nimmt am Sammel-Gate ab (`/dtb:implement`),
+  den Status setzt der Checkpoint
 - **Ehrlich statt raten:** nicht ermittelbarer Scope → melden und erfragen, nie erfinden
 - **Kompakt & Deutsch:** alle Ausgaben knapp, alle Texte auf Deutsch
 
 ## Verwandte Skills
 
-- `/dtb:implement` — Umsetzungs-Loop mit Phasen-Ende-Ritual (Vorgaenger)
-- `/dtb:workflow-checkpoint` — Session-Ende, Status-Sync, Abnahme mit Beleg-Rueckfrage (Nachfolger)
+- `/dtb:implement` — Umsetzung der Phasen (Vorgaenger) und Sammel-Gate nach dem Review (Nachfolger)
+- `/dtb:workflow-checkpoint` — Session-Ende, Status-Sync, setzt „Abgenommen" nach dem Sammel-Gate
 - `/dtb:lesson` — Lektion festhalten (Prior-Quelle + Triage-Ziel)
 - `/dtb:impl-plan` — erzeugt Plan + `## Progress`-SHAs (Scope-Grundlage)

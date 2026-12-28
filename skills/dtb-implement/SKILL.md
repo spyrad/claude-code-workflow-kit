@@ -14,9 +14,9 @@ argument-hint: "[Feature-Name oder Slug] [phase N]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 pipeline:
   stage: implementation
-  after: [dtb:plan-review]
+  after: [dtb:plan-review, dtb:impl-review]
   next: [dtb:impl-review]
-  consumes: [features/*/plan.md, features/*/spec.md, project-rules/DERIVED_STATE_RULES.md, project-rules/lessons.md, workflow.config.yaml]
+  consumes: [features/*/plan.md, features/*/spec.md, features/*/review.md, project-rules/DERIVED_STATE_RULES.md, project-rules/lessons.md, workflow.config.yaml]
   produces: [features/*/plan.md]
 ---
 

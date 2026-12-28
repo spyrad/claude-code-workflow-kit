@@ -86,7 +86,8 @@ if [ "$G" = "$C" ]; then echo HAUPT-CHECKOUT; else echo "WORKTREE (Haupt-Checkou
      vorhanden) keine Zeile mehr traegt, die mit `Decision: PENDING` BEGINNT (Zeilenanfang
      — Finding-Texte duerfen das Wort enthalten; offene Review-Findings = Nacharbeit
      offen; das Gesamt-Verdikt im Snapshot bleibt nach der Triage stehen und taugt dafuer
-     nicht); sonst **Wechsel**.
+     nicht) UND, nur bei Changes mit `plan.md`, die Abnahme am Sammel-Gate gilt (`## Abnahme`, Schritt 2
+     Punkt 3) — ein offenes Gate ist offene Arbeit; sonst **Wechsel**.
      Als Textzeile ausgeben und auf die Antwort warten:
      `→ Vorschlag: {Wechsel | Ende} ({Grund}) · Antwort: „Wechsel" oder „Ende"`
      Nur diese beiden Woerter entscheiden — bewusst KEIN „weiter = uebernehmen": im
@@ -450,9 +451,11 @@ Der Handoff-Block ist die **Sende-Seite** des Uebergangs (Gegenstueck: `dtb:work
 - **Naechster Befehl** aus dem abgeleiteten Stand: „Geplant" (0/Y) → `/dtb:implement {NAME}` bei `Reviewed`,
   `/dtb:plan-review {NAME}` bei `Entwurf` (Kopf-Statusfeld von `plan.md`, gelesen nach
   `DERIVED_STATE_RULES.md` §7.3); „In Arbeit"
-  (erster offener `## Progress`-Schritt) → `/dtb:implement {NAME}`; „Fertig zum Testen" (Y/Y) ohne
-  `features/{slug}/review.md` → `/dtb:impl-review {NAME}` (End-Review vor der Abnahme), mit `review.md`
-  Verdikt **REJECTED** → `/dtb:implement {NAME}` (Nacharbeit, danach frisches Review); PLAN fehlt →
+  (erster offener `## Progress`-Schritt) → `/dtb:implement {NAME}`; „Fertig zum Testen" (Y/Y)
+  nach dem Kernsatz Sammel-Gate (Schritt 2 Punkt 3), in dieser Reihenfolge: `## Abnahme` gilt → in
+  diesem Lauf schon „Abgenommen" gesetzt, also `/dtb:archive`; `Decision: PENDING` offen oder kein Review
+  fuer den Endstand → `/dtb:impl-review {NAME}`; sonst → `/dtb:implement {NAME}` (Sammel-Gate). Das
+  Gesamt-Verdikt in `review.md` entscheidet nichts (bleibt nach der Triage stehen); PLAN fehlt →
   `/dtb:impl-plan {NAME}`; kein aktives Item → `/dtb:workflow-next`
 - **Fallback:** Ist kein naechster Befehl eindeutig ableitbar, KEINEN erfinden — schreibe
   `Naechster Befehl: — offen — (mit /dtb:workflow-next bestimmen)`
@@ -783,11 +786,36 @@ Der Status wird NICHT abgefragt, sondern ABGELEITET (Regel-Datei lesen, siehe Te
      synchronisieren (Change-ID = Slug → Ordner-Zustand: `archive/<slug>/` = `done`,
      `features/<slug>/` = `in-progress`, sonst gesetzter Doc-Status). Existiert die Datei
      nicht → still ueberspringen (kein Hinweis)
-3. **Nur explizite Zustaende erfragen** (Regel-Datei §1.2 — nicht ableitbar). Frage NUR,
-   wenn ein Item vollstaendig abgehakt ist oder der Chat-Verlauf es nahelegt:
+3. **Nur explizite Zustaende erfragen** (Regel-Datei §1.2 — nicht ableitbar).
+
+   **Zuerst: Abnahme vom Sammel-Gate uebernehmen, ohne Frage.** Fuer jedes Item mit `plan.md`, das
+   vollstaendig abgehakt und noch nicht `Abgenommen` ist:
+
+   **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
+   - **Abnahme gilt**, wenn alle drei zutreffen: `## Abnahme` steht in `git show 'HEAD:{plan.md}'` (ist
+     `plan.md` ignoriert: in der Datei); `git cat-file -e '{Stand}^{commit}'` → Exit 0; danach wurde nichts
+     geaendert — `git log --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'` nennt
+     keinen Commit des Changes (auf `feature/{slug}` mit `--first-parent`, dort zaehlt jeder; sonst nur die
+     mit `({slug})` im Subject), und keine Datei der Phasen-Commits ausserhalb des Change-Ordners ist
+     uncommittet geaendert. Sonst fehlt sie oder ist verfallen
+   - **Review fuer den Endstand**, wenn `review.md` existiert, keinen `Teil-Scope:` im Kopf traegt und
+     `git merge-base --is-ancestor {SHA der letzten Phase} {Geprueft-bis-SHA}` → Exit 0 (erste SHA je
+     Progress-Zeile, letzte Phase mit SHA). Das Gesamt-Verdikt zaehlt nie
+
+   Gilt die Abnahme → `**Status:** Abgenommen` in `spec.md` und BACKLOG.md setzen, Beleg in den Session-Log
+   (`Abnahme {Item}: {Beleg} (Sammel-Gate {Datum})`) und in der Bestaetigung (Schritt 6) die Zeile
+   `→ {Item}: Abgenommen (Beleg vom {Datum}: {Beleg})`. Keine Rueckfrage — der Mensch hat am Gate schon
+   entschieden.
+
+   > **Wartungs-Hinweis (Format-Kopplung):** operative Kopie von `DERIVED_STATE_RULES.md` §1.2 (dort die
+   > Liste der Spiegel, Grep-Anker: die fett gesetzte Zeile „Kernsatz Sammel-Gate"). Aenderung dort → hier mitziehen.
+
+   **Fuer alle uebrigen** frage NUR, wenn ein Item vollstaendig abgehakt ist oder der Chat-Verlauf es
+   nahelegt. Bei einem Feature mit offenem Gate steht der Grund in der ersten Zeile darunter:
 
 ```
 {Item-Name} ist fertig umgesetzt (alle Schritte abgehakt).
+{Nur mit plan.md: Sammel-Gate offen ({keine Abnahme | Abnahme vom {Datum} verfallen: {Grund} | nicht committet | Stand nicht aufloesbar}) — empfohlen: /dtb:implement {slug}}
   1. Fertig zum Testen (Standard — keine Aktion noetig)
   2. Abgenommen (getestet & freigegeben — Beleg-Rueckfrage folgt)
   3. Abgeschlossen → /dtb:archive
@@ -933,7 +961,14 @@ sich fuer Schritt 6.
    `--no-verify`, `--amend` oder `--force`, kein Rollback (die Dateien bleiben geschrieben); der Push
    fuer diesen Root entfaellt. Die beiden Commits sind unabhaengig — scheitert der Mitnehmen-Commit,
    laeuft der Checkpoint-Commit trotzdem und umgekehrt
-7. **Push nur per Opt-in:** `auto_push: true` am zugeordneten `config.repos`-Eintrag (Zuordnung
+7. **Kein Auto-Push vor der Abnahme:** Zuerst je Root pruefen, ob `git -C {root} log --format=%H '@{u}..HEAD'`
+   eine SHA (Vergleich per Anfang, Kurz-SHAs sind verschieden lang) aus dem `## Progress` eines Plans enthaelt, dessen Abnahme nicht gilt (Schritt 2 Punkt 3) und
+   dessen `spec.md` nicht `Abgenommen` traegt. Treffer → kein Push fuer diesen Root, auch bei
+   `auto_push: true`; Schritt 6 zeigt
+   `→ Push wartet auf die Abnahme von {slug}: /dtb:implement {slug} · trotzdem: /dtb:commit-and-push`.
+   Grund: Phasen-Commits entstehen ohne vorheriges Ja des Menschen, vor dem Push ist die Abnahme die letzte
+   Stelle, an der ein unerwarteter Inhalt auffaellt.
+   **Push nur per Opt-in:** `auto_push: true` am zugeordneten `config.repos`-Eintrag (Zuordnung
    `repo.path` → Root wie Schritt 1; Root ohne Eintrag oder Schluessel fehlt/`false` → kein Push,
    Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). **`pull_request: true` am selben Eintrag schlaegt
    `auto_push`:** kein Push, dieselbe Zeile `→ Push: /dtb:commit-and-push` — hochgeladen wird dort nur
@@ -955,6 +990,7 @@ Workflow-Checkpoint dokumentiert:
 Session-Log: {config.paths.changelog}/YYYY-MM/YYYY-MM-DD.md (Session N)
 Status: {config.paths.workflows}/WORKFLOW_STATUS.md
 {Falls Feature-Update: "Feature-Update: {Feature-Name} → {neuer Status}"}
+{Je uebernommener Abnahme: "→ {Item}: Abgenommen (Beleg vom {Datum}: {Beleg})"}
 {Falls Schritt 4b gelaufen: "Dashboard: dtb-project/project-dashboard.html" + Hinweiszeilen des Laufs | Falls ausgefallen: die ⚠-Zeile aus Schritt 4b | bei_checkpoint: false oder Seite fehlt → keine Zeile}
 
 {Erfassungs-Block — nur mit mindestens einer ✔- oder übersprungen-Zeile, sonst entfaellt er samt Ueberschrift:}
@@ -981,6 +1017,7 @@ Fuer naechste Session: /dtb:workflow-resume
 ⚠ {Mitnehmen ({Root}): }{kurzgrund} | ⚠ Commit gescheitert ({Root}): {erste Fehlerzeile} | ⚠ Pruefprogramm fehlt → /dtb:kit-sync
 ✔ Push {alt}..{neu} ({n} Commits) → {remote}/{branch} | ↷ Push: nichts zu pushen | ⚠ Push ({Root}): {kurzgrund}
 {Ohne Push-Opt-in oder bei `pull_request: true`: "→ Push: /dtb:commit-and-push"}
+{Mit Push-Opt-in, aber nicht abgenommenen Phasen-Commits: "→ Push wartet auf die Abnahme von {slug}: /dtb:implement {slug} · trotzdem: /dtb:commit-and-push"}
 {Nach jeder ⚠-Zeile dieses Blocks, einmal am Ende: "→ Weiter mit: /dtb:commit-and-push"}
 ```
 

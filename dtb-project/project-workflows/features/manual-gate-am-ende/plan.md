@@ -343,16 +343,16 @@ Belegen, dass der Text wirkt, nicht nur dasteht.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Ritual ohne Halt
-- [x] 1.2 Halt-Fälle
-- [x] 1.3 Sammel-Gate
-- [x] 1.4 Einstieg und Abschluss
-- [x] 1.5 Erste Probe
-- [x] 1.6 Regelwerk
-- [x] 1.7 Vorlage und Beschreibungen
-- [ ] 2.1 Review-Nachweis und Rückweg
-- [ ] 2.2 Checkpoint
-- [ ] 2.3 Folgeschritt-Anzeigen
+- [x] 1.1 Ritual ohne Halt — `27dcd8d`
+- [x] 1.2 Halt-Fälle — `27dcd8d`
+- [x] 1.3 Sammel-Gate — `27dcd8d`
+- [x] 1.4 Einstieg und Abschluss — `27dcd8d`
+- [x] 1.5 Erste Probe — `27dcd8d`
+- [x] 1.6 Regelwerk — `27dcd8d`
+- [x] 1.7 Vorlage und Beschreibungen — `27dcd8d`
+- [x] 2.1 Review-Nachweis und Rückweg
+- [x] 2.2 Checkpoint
+- [x] 2.3 Folgeschritt-Anzeigen
 - [ ] 3.1 Läufe im Wegwerf-Repo
 - [ ] 3.2 Befunde beheben
 
