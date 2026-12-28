@@ -19,17 +19,17 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): #180, #242, #243 und #244 übernommen, installiert und abgenommen. Offen ist #238 (Abschluss als Skript) und der Nachweis, dass ein echtes Feature mit höchstens zwei planmäßigen Rückfragen durchläuft. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
+| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): #180, #242, #243 und #244 übernommen, installiert, abgenommen und archiviert. Offen ist #238 (Abschluss als Skript) und der Nachweis, dass ein echtes Feature mit höchstens zwei planmäßigen Rückfragen durchläuft. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: #242, #243, #244 und #180 übernommen, installiert und abgenommen (2026-12-28); offen ist #238 (Abschluss als Skript, Empfehlung: klein zuschneiden, erste Fassung bis zum Abbau, Archiv später); fertig, wenn ein echtes Feature mit höchstens zwei planmäßigen Rückfragen durchläuft, #180 lag noch darüber (Freigabe, Plan-Review, 5 im impl-review mit der Repo-Fassung, Abnahme); Entscheid offen, ob #238 der Nachweis sein soll; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
+- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: #242, #243, #244 und #180 übernommen, installiert, abgenommen und archiviert (2026-12-28); offen ist #238 (Abschluss als Skript, Empfehlung: klein zuschneiden, erste Fassung bis zum Abbau, Archiv später); fertig, wenn ein echtes Feature mit höchstens zwei planmäßigen Rückfragen durchläuft, #180 lag noch darüber (Freigabe, Plan-Review, 5 im impl-review mit der Repo-Fassung, Abnahme); Entscheid offen, ob #238 der Nachweis sein soll; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
 - [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/archive/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-29` (erst ab dem Tag nach der Verteilung, die Läufe vom 2026-12-28 nutzten noch die alte Fassung); nach dem 2027-01-27 sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
-- [ ] **#243: Reste aufräumen** — Kontext: `spec.md` führt „Änderung nach der Abnahme“ noch als offenen Punkt, `discovery.md` die alte Hook-Regel, beides ist in `plan.md` entschieden; Probe-Ordner in den Temp-Ordnern der Sitzungen `752996025350` (`scratchpad/probe`) und `386626399762` (`scratchpad`) können laut Hand-off weg (seit 2026-12-28)
+- [ ] **#243: Reste aufräumen** — Kontext: in `archive/manual-gate-am-ende/` führt `spec.md` „Änderung nach der Abnahme“ noch als offenen Punkt, `discovery.md` die alte Hook-Regel, beides ist in `plan.md` entschieden; Probe-Ordner in den Temp-Ordnern der Sitzungen `752996025350` (`scratchpad/probe`) und `386626399762` (`scratchpad`) können laut Hand-off weg (seit 2026-12-28)
 - [ ] **Becken #261, #140 und #220 abräumen, #166 prüfen** — Kontext: #261 behoben und installiert (`fa949cb`), Benennen im echten Lauf belegt (#244, #243), Schließen am 2026-12-28 bei den Tabs von #244, #243 und #180 ebenso; #140 und #220 durch #242 erledigt; #166 misst denselben Gegenstand wie #242; bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
-- [ ] **#265 abräumen** — Kontext: behoben, übernommen (`c03fa42`) und installiert; Bug-Ordner `skill-argument-ersetzung` per `/dtb:archive`, Eintrag #265 im Becken bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
+- [ ] **#265 abräumen** — Kontext: behoben, übernommen (`c03fa42`) und installiert; Bug-Ordner `skill-argument-ersetzung` am 2026-12-28 archiviert; offen nur noch der Eintrag #265 im Becken bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
 - [ ] **mega.dev nachziehen** — Kontext: dort steht noch „vorher Kit #265 beheben“, das ist erledigt; `lessons/kit-landkarte.md` zeigt Etappe 1 noch nicht als fertig; beim nächsten Checkpoint in mega.dev (seit 2026-12-27)
 - [ ] **#264: 3 Review-Kleinigkeiten unter dem Cap** — Kontext: fehlendes lokales `master` meldet Code 2 statt 44; rot zählen nur Pflicht-Prüfungen (Plan: jede); zwei Fehlertexte der Attrappe nicht in `gh-probe.md` belegt (seit 2026-12-24)
 - [ ] **#264: Testkopie `/tmp/dtb-kit-test-264` in WSL löschen** — Kontext: Ubuntu-24.04, von der Pane-Session angelegt, kann weg (seit 2026-12-24)
@@ -58,7 +58,7 @@ Kein aktives Feature.
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) 2026-12-10 (#199) und 2026-12-23 (#232) nur „Ende"; 2026-12-23 (#229) erster echter „Wechsel" mit späterem „Ende", offene Punkte kamen als Momentaufnahme an, 2026-12-24 (#264) ebenso, 2026-12-27 (#242) nur „Ende", 2026-12-28 (#244, #243 und #180) „Wechsel" und „Ende" sauber; A3 weiter offen (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 171 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 172 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -83,4 +83,4 @@ Keine.
 
 **Naechster Befehl:** `/dtb:pane-start 238`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 171 ungesichtet → /dtb:idea-triage
+**Becken:** 172 ungesichtet → /dtb:idea-triage
