@@ -452,8 +452,8 @@ Der Handoff-Block ist die **Sende-Seite** des Uebergangs (Gegenstueck: `dtb:work
   `/dtb:plan-review {NAME}` bei `Entwurf` (Kopf-Statusfeld von `plan.md`, gelesen nach
   `DERIVED_STATE_RULES.md` §7.3); „In Arbeit"
   (erster offener `## Progress`-Schritt) → `/dtb:implement {NAME}`; „Fertig zum Testen" (Y/Y)
-  nach dem Kernsatz Sammel-Gate (Schritt 2 Punkt 3), in dieser Reihenfolge: `## Abnahme` gilt → in
-  diesem Lauf schon „Abgenommen" gesetzt, also `/dtb:archive`; `Decision: PENDING` offen oder kein Review
+  nach dem Kernsatz Sammel-Gate (Schritt 2 Punkt 3), in dieser Reihenfolge: „Abgenommen" gesetzt (in
+  diesem Lauf aus `## Abnahme` oder von Hand) → `/dtb:archive`; `Decision: PENDING` offen oder kein Review
   fuer den Endstand → `/dtb:impl-review {NAME}`; sonst → `/dtb:implement {NAME}` (Sammel-Gate). Das
   Gesamt-Verdikt in `review.md` entscheidet nichts (bleibt nach der Triage stehen); PLAN fehlt →
   `/dtb:impl-plan {NAME}`; kein aktives Item → `/dtb:workflow-next`
@@ -815,7 +815,7 @@ Der Status wird NICHT abgefragt, sondern ABGELEITET (Regel-Datei lesen, siehe Te
 
 ```
 {Item-Name} ist fertig umgesetzt (alle Schritte abgehakt).
-{Nur mit plan.md: Sammel-Gate offen ({keine Abnahme | Abnahme vom {Datum} verfallen: {Grund} | nicht committet | Stand nicht aufloesbar}) — empfohlen: /dtb:implement {slug}}
+{Nur mit plan.md: Sammel-Gate offen ({keine Abnahme | Abnahme vom {Datum} verfallen: {Grund} | nicht committet | Stand nicht aufloesbar}) — empfohlen: {Befehl laut Kernsatz: /dtb:impl-review {slug} | /dtb:implement {slug}}}
   1. Fertig zum Testen (Standard — keine Aktion noetig)
   2. Abgenommen (getestet & freigegeben — Beleg-Rueckfrage folgt)
   3. Abgeschlossen → /dtb:archive
@@ -961,7 +961,8 @@ sich fuer Schritt 6.
    `--no-verify`, `--amend` oder `--force`, kein Rollback (die Dateien bleiben geschrieben); der Push
    fuer diesen Root entfaellt. Die beiden Commits sind unabhaengig — scheitert der Mitnehmen-Commit,
    laeuft der Checkpoint-Commit trotzdem und umgekehrt
-7. **Kein Auto-Push vor der Abnahme:** Zuerst je Root pruefen, ob `git -C {root} log --format=%H '@{u}..HEAD'`
+7. **Kein Auto-Push vor der Abnahme** (nur bei `auto_push: true`; ohne Upstream entfaellt die Pruefung, dort
+   stoppt das Programm selbst): Zuerst je Root pruefen, ob `git -C {root} log --format=%H '@{u}..HEAD'`
    eine SHA (Vergleich per Anfang, Kurz-SHAs sind verschieden lang) aus dem `## Progress` eines Plans enthaelt, dessen Abnahme nicht gilt (Schritt 2 Punkt 3) und
    dessen `spec.md` nicht `Abgenommen` traegt. Treffer → kein Push fuer diesen Root, auch bei
    `auto_push: true`; Schritt 6 zeigt

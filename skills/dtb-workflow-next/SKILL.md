@@ -87,7 +87,7 @@ Statusfelder in BACKLOG.md dienen nur der Konflikterkennung (siehe Schritt 3).
 
 > **Checkbox-Guard (Regel-Datei §7.3):** Die `Entwurf`-Zeile greift NUR bei 0/Y Checkboxen.
 > Bei teilweise oder vollstaendig abgehaktem Progress gewinnt die Progress-Zeile (`In Entwicklung`
-> bzw. `Fertig zum Testen`) — ein plan-review-Vorschlag waere dort falsch, weil laengst
+> bzw. eine der Zeilen „alle Checkboxen abgehakt") — ein plan-review-Vorschlag waere dort falsch, weil laengst
 > implementiert wird. Zusaetzlich greift dann die Feld-Konfliktmeldung aus Schritt 3.
 
 > **Abgenommen-Zeile (Regel-Datei §1.2, gespiegelte Lese-Regel — Grep-Anker, eine Zeile):**
@@ -250,7 +250,7 @@ Der Worktree-Block steht am Ende und entfaellt still (Schritt 2b). Zeilen mit `g
 
 ## Richtlinien
 
-- **Read-Only**: Dieser Skill aendert keine Dateien; Bash nur fuer die lesenden Git-Kommandos aus Schritt 2b
+- **Read-Only**: Dieser Skill aendert keine Dateien; Bash nur fuer die lesenden Git-Kommandos aus Schritt 2b und unter „Kernsatz Sammel-Gate"
 - **Kompakt**: Max 15 Zeilen Output (ohne Argument, zuzueglich Worktree-Block und „Change fehlt"-Sammelzeile), max 12 Zeilen (mit Argument)
 - **Keine Rueckfragen**: Sofort Output liefern
 - **Deutsch**: Alle Texte auf Deutsch

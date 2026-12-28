@@ -350,11 +350,11 @@ Belegen, dass der Text wirkt, nicht nur dasteht.
 - [x] 1.5 Erste Probe — `27dcd8d`
 - [x] 1.6 Regelwerk — `27dcd8d`
 - [x] 1.7 Vorlage und Beschreibungen — `27dcd8d`
-- [x] 2.1 Review-Nachweis und Rückweg
-- [x] 2.2 Checkpoint
-- [x] 2.3 Folgeschritt-Anzeigen
-- [ ] 3.1 Läufe im Wegwerf-Repo
-- [ ] 3.2 Befunde beheben
+- [x] 2.1 Review-Nachweis und Rückweg — `e6ed0c5`
+- [x] 2.2 Checkpoint — `e6ed0c5`
+- [x] 2.3 Folgeschritt-Anzeigen — `e6ed0c5`
+- [x] 3.1 Läufe im Wegwerf-Repo
+- [x] 3.2 Befunde beheben
 
 ---
 

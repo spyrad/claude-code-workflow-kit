@@ -134,7 +134,8 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    Schritte einer Phase geflippt und mindestens eine Zeile ohne SHA, direkt ins Phasen-Ende-Ritual —
    mit `phase N` immer. Ohne `phase N` nur fuer die letzte Phase mit geflippten Zeilen — nie fuer eine
    fruehere, sonst landete neuer Code unter ihrem Namen — und nur, wenn `git status` einen Pfad aus
-   ihren `Dateien:`-Zeilen meldet (sonst war es eine Phase ohne Commit).
+   ihren `Dateien:`-Zeilen meldet, bei mehreren Repos in irgendeinem ihrer Git-Roots (sonst war es eine
+   Phase ohne Commit).
    Sonst, wenn alle Checkboxen abgehakt sind:
    - `**Status:** Abgenommen` in `spec.md` → melden („Abgenommen — nichts umzusetzen"), Verweis auf
      `/dtb:archive`
@@ -216,17 +217,18 @@ Optionen: (1) anpassen und fortfahren  (2) Schritt ueberspringen  (3) stoppen un
 ```
 
 Als **Knopf** (`AskUserQuestion`, blockierend) — der Nutzer entscheidet:
-- **(1)** Anpassung in der Phasen-Anzeige nennen und in den Body des Phasen-Commits schreiben
+- **(1)** Die Frage nennt die konkrete Anpassung (welche Datei oder welches Kriterium, wie geaendert),
+  nie nur „anpassen". Nach dem Ja die Anpassung in der Phasen-Anzeige nennen und in den Body des Phasen-Commits schreiben
   (`Abweichung: {Schritt}: {was, warum}`). War das Kriterium selbst falsch, gilt es als vom Menschen
   akzeptiert (Pflichtzeile, ⚠-Zeile am Sammel-Gate), nie als gruen; der Plan bleibt unveraendert
 - **(2)** Die Zeile bleibt offen, die Phase geht ohne den Schritt weiter; Kriterien, die nur er liefert,
   gelten als akzeptiert. Der Rest-Scan in Schritt 5 legt die offene Zeile noch einmal vor
 - **(3)** Umsetzung beenden, nichts committen, geschriebene Dateien liegen lassen und nennen:
-  `⚠ Phase {N} gestoppt in Schritt {N.M} — uncommittet: {Pfade} · neu planen: /dtb:impl-plan {slug} · weiter: /dtb:implement {slug} phase {N}`
+  `⚠ Phase {N} gestoppt in Schritt {N.M} — uncommittet: {Pfade} · neu planen: /dtb:impl-plan {slug} · danach: /dtb:implement {slug} phase {N}`
 
 **Widerspricht ein Kriterium seinem eigenen Schritt** (der Fix wuerde den Schritt verletzen), ist das
-eine Abweichung, kein Fall fuer „Rot → fixen". Faellt so ein Widerspruch schon beim Lesen des Plans
-auf, ihn vor dem ersten Schritt der Phase vorlegen.
+eine Abweichung, kein Fall fuer „Rot → fixen". Faellt eine Abweichung — auch Plan gegen vorhandene
+Datei — schon beim Lesen auf, sie vor dem ersten Schritt der Phase vorlegen, nicht erst mittendrin.
 
 **Wiedereinstieg (Kontextverlust, neue Session):** `## Progress` ist der Wiedereinstiegspunkt —
 Plan laden, der erste nicht abgehakte Schritt ist der naechste. Bereits geflippte Schritte
@@ -240,7 +242,8 @@ Das Urteil des Menschen kommt gesammelt am Ende (Schritt 6). Der Aufruf von `/dt
 als Freigabe fuer alle lokalen Phasen-Commits des Laufs; dieser Skill pusht nie.
 
 **Reihenfolge:** Durchlauf 1 → 3 → 6 → 4 → 7 → 8 → 9 → 10 → 11 ohne Rueckfrage. Trifft ein Halt-Fall
-aus Punkt 2 zu, steht Punkt 2 vor Punkt 4. Leeres Set: 1 → 3 → 5 → 9 → 10 → 11 (im Halt-Fall Punkt 2
+aus Punkt 2 zu, steht Punkt 2 vor Punkt 4 (ausgenommen zwei, die erst nach dem
+Commit kommen: Abweichung in Punkt 8, `**Vor Phase {M}:**` in Punkt 11). Leeres Set: 1 → 3 → 5 → 9 → 10 → 11 (im Halt-Fall Punkt 2
 vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
 
 1. **Automated-Kriterien pruefen:** Jedes `#### Automated`-Kriterium der Phase tatsaechlich
@@ -260,7 +263,7 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    | Pruefung meldet `11`, `12`, `2`, `PROGRAMM-FEHLT` oder `PYTHON-FEHLT` | kein Gate, kein Commit, Stopp (Punkt 3) |
    | Pruefung meldet `0`, aber `(0 Pfade geprueft)` bei nicht leerem Set | kein Gate, kein Commit: `⛔ Phasen-Commit nicht moeglich: Pruefung hat die Pfade nicht erkannt`, Wiedereinstiegs-Zeile |
    | Datei-Set nur rekonstruiert (Punkt 3, Wiedereinstieg) | Halt-Gate, einmal fuer diese Phase |
-   | Eine geaenderte Datei steht in den `Dateien:`-Zeilen der Phase, aber nicht im Set | Halt-Gate — ohne sie waere der Commit unvollstaendig und die SHA belegte Falsches. `mitstagen: {Pfad}` nimmt sie auf, „passt" laesst sie bewusst draussen |
+   | Eine geaenderte Datei steht in den `Dateien:`-Zeilen der Phase, aber nicht im Set | Halt-Gate — ohne sie waere der Commit unvollstaendig und die SHA belegte Falsches. `Korrekturen` mit `mitstagen: {Pfad}` nimmt sie auf, „passt" laesst sie bewusst draussen |
    | Checkpoint-Kriterien fehlen oder sind ungeteilt, oder kein einziges Automated-Kriterium der Phase ist gruen | Halt-Gate je Phase: ohne maschinellen Beleg laeuft nichts durch |
    | Schon vorhandener Commit ohne Bestaetigung (Punkt 3) oder Commit weicht vom Geprueften ab (Punkt 8) | Halt-Gate fuer den vorhandenen Commit |
    | Kriterium `**Vor Phase {M}:**` unter `#### Manual` | eigene Vorlage vor Beginn von Phase {M}, ohne Commit-Block (Punkt 11) |
@@ -299,10 +302,10 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
      bleibt sichtbar. Eine Umbenennung zaehlt als zwei Pfade (die Pruefung zaehlt sie als einen)
    - `↷ nicht gestagt` nennt die fremden Pfade, auffaellige zuerst (neu entstanden, im selben
      Ordner wie Phasen-Dateien oder in den `Dateien:`-Zeilen der Phase genannt — letztere mit ⚠ davor
-     und nie in `+N weitere`); schon gestagte mit `(vorab gestagt)`. Keine fremden Pfade → Zeile
+     und nie in `+N weitere`; bei rekonstruiertem Set auch jede neu entstandene Datei mit ⚠); schon gestagte mit `(vorab gestagt)`. Keine fremden Pfade → Zeile
      entfaellt
-   - Set nicht sicher vollstaendig (Punkt 3, Wiedereinstieg) → direkt unter der Kopfzeile
-     des Blocks `⚠ Datei-Set rekonstruiert — bitte pruefen`, und die ↷-Zeile listet alle Pfade ungekappt
+   - Set nicht sicher vollstaendig (Punkt 3, Wiedereinstieg) → direkt unter
+     `Commit nach „passt":` die Zeile `⚠ Datei-Set rekonstruiert — bitte pruefen`, und die ↷-Zeile listet alle Pfade ungekappt
    - Leeres Set → statt des Blocks `Kein Commit — Phase {N} ohne Diff`, darunter ggf. die ↷-Zeile;
      Message und Pruefung entfallen, die erste Option heisst dann **passt — weiter ohne Commit**
 
@@ -314,11 +317,13 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    bleibt beim Menschen — der Knopf ersetzt nur die Form, nie das Urteil. Danach folgt bis zum
    Commit keine weitere Frage.
 
-   Bei einem Treffer `13` steht unter dem Block zusaetzlich der **Rueckweg-Satz**: `Liegt ein echter
+   Solange ein Treffer „passt" sperrt, heisst die Kopfzeile `Commit gesperrt, bis der Treffer geklaert ist:`.
+   Bei `13` steht unter dem Block zusaetzlich der **Rueckweg-Satz**: `Liegt ein echter
    Schluessel schon in einem frueheren Commit: nicht pushen, Schluessel erneuern, die Historie bereinigt
    der Mensch.` Der Skill schreibt die Historie nie selbst um.
 
-   **Korrekturen** — in jedem Fall das Halt-Gate mit dem neuen Stand erneut stellen, nie ungesehen
+   **Korrekturen** — die Option nennt die Kurzbefehle, die gerade passen (der Mensch kennt sie sonst
+   nicht); in jedem Fall das Halt-Gate mit dem neuen Stand erneut stellen, nie ungesehen
    committen; fruehere Korrekturen derselben Phase gelten weiter:
    - inhaltlich → umsetzen, Automated-Kriterien erneut pruefen, Set, Pruefung und Message neu bilden
    - `Message: …` → nur das Genannte ersetzen (nur ein Subject → der Body bleibt); fehlende
@@ -332,8 +337,9 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    Bei den letzten vier laufen die Automated-Kriterien nicht neu, am Ergebnis hat sich nichts geaendert.
 
    **Abbrechen im Ritual:** Stopp ohne Commit. Der Index bleibt unveraendert (kein Reset),
-   geflippte Zeilen bleiben SHA-los. Genau eine Zeile ausgeben (**Wiedereinstiegs-Zeile**):
-   `⚠ Phase {N} ohne Phasen-Commit — Wiedereinstieg: /dtb:implement {slug} phase {N}`.
+   geflippte Zeilen bleiben SHA-los. Genau eine Zeile ausgeben (**Wiedereinstiegs-Zeile**, auch bei jedem
+   anderen Stopp im Ritual; scheitert nur eines von mehreren Repos, `ohne Phasen-Commit in {Repo}`):
+   `⚠ Phase {N} ohne Phasen-Commit — uncommittet: {Pfade des Sets} · Wiedereinstieg: /dtb:implement {slug} phase {N}`.
    Der Wiedereinstieg fuehrt direkt ins Ritual (ab Punkt 1), nicht in Phase {N+1} (Schritt 2, Punkt 3)
 3. **Datei-Set bilden und pruefen (ohne Rueckfrage, vor dem Commit):** `{root}` ist der Git-Root
    (`git rev-parse --show-toplevel`); alle Pfade relativ dazu, alle Git-Befehle ab hier mit
@@ -353,7 +359,7 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    - **Fremd** = jeder andere Pfad dieser Ausgabe: nur anzeigen, nie mitcommitten. Gefragt wird nur,
      wenn er in den `Dateien:`-Zeilen der Phase steht (Halt-Fall in Punkt 2)
    - **Wiedereinstieg:** Ist das Touched-Set nicht sicher vollstaendig — die Phase wurde in einer
-     frueheren Session begonnen, oder `/clear` bzw. eine Verdichtung fiel mitten in sie; eine Phase, die in
+     frueheren Session begonnen (beim Einstieg sind schon Zeilen der Phase ohne SHA abgehakt), oder `/clear` bzw. eine Verdichtung fiel mitten in sie; eine Phase, die in
      dieser Session frisch beginnt, ist nie betroffen —, die Pfade aus den `Dateien:`-Zeilen der Phasen-Schritte zu den Kandidaten
      nehmen und das Halt-Gate mit der ⚠-Zeile „rekonstruiert" stellen (Punkt 2). Nie so tun, als sei es vollstaendig —
      sonst belegt die SHA Code, den der Commit nicht enthaelt
@@ -394,9 +400,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    Commit mit; eine schon gestagte Loeschung liesse `git add` scheitern
 5. **Leeres Set?** Dann gibt es nichts zu committen (reine Doku-/Verifikations-Phase). Ohne Frage
    (im Halt-Fall nach dem Ja) melden: `Phase {N} ohne Commit-Diff — Zeilen bleiben SHA-los (§2 Regel 4)`,
-   Ritual bei Punkt 9 fortsetzen. Nicht ausfuehrbare Kriterien hier im Chat ausgeben, je Kriterium
-   `Nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — nicht automatisch geprueft, vorgemerkt fuer das Sammel-Gate`
-   — verloren gehen sie nicht, das Sammel-Gate laesst alle Kriterien neu laufen
+   Ritual bei Punkt 9 fortsetzen. Nicht ausfuehrbare Kriterien nennt die Phasen-Anzeige (Punkt 10);
+   verloren gehen sie nicht, das Sammel-Gate laesst alle Kriterien neu laufen
 6. **Commit-Message bilden (ohne Rueckfrage, vor dem Commit):** Repo-Stil aus `git log --oneline -5`
    ableiten; Default Conventional Commits: `<type>({slug}): <Phasen-Titel> (p{N})` mit kurzem Body
    (1-3 Zeilen was und warum — keine Dateiliste, sie steht in der Phasen-Anzeige bzw. im Commit-Block).
@@ -439,7 +444,9 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
      kein Halt-Fall → neuer Commit ohne Rueckfrage; sonst Halt-Gate. Lief schon ein Halt-Gate, es
      erneut stellen (das erste Ja galt dem alten Stand). Aendert sie keine → neuer Commit mit demselben Set
    - sonst oder Ursache ausserhalb des Repos (Netz, Dienst, fehlendes Werkzeug) →
-     `⚠ Commit gescheitert: {erste Fehlerzeile}`, keine SHA, Wiedereinstiegs-Zeile, Stopp ohne Abschluss
+     `⚠ Commit gescheitert: {erste Fehlerzeile}`, keine SHA (mehrere Repos: Schritt 5, „Teilfehler"),
+     Wiedereinstiegs-Zeile, Stopp ohne Abschluss. Am Sammel-Gate gilt stattdessen die Zeile „nicht
+     gesichert" aus Schritt 6
 
    **Restluecke:** Aendert eine andere Session eine Datei des Sets zwischen Pruefung und Commit,
    committet git ihren neuen Inhalt — es gibt kein Locking. Punkt 8 bemerkt es, verhindert es nicht.
@@ -457,9 +464,12 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    Kriterien gruen sind, und noch keine SHA-Rueckschreibung: Den geaenderten Inhalt hat die Pruefung nie
    gesehen, und nachholen laesst sie sich nicht (`commit-check` liest den Arbeitsbaum, nach dem Commit
    meldet es `(0 Pfade geprueft)`). Automated-Kriterien erneut pruefen; statt des Commit-Blocks steht
-   `⚠ Commit {SHA} weicht vom Geprueften ab: {Pfade} — {was sich geaendert hat, Ursache}`. Die Optionen
+   `⚠ Commit {SHA} weicht vom Geprueften ab: {Pfade} — {was sich geaendert hat, Ursache}`, darunter
+   Subject und alle Dateien des Commits. Verletzt der neue Inhalt einen Schritt des Plans oder aendert ein
+   Hook bei jedem Commit erneut (dann hilft keine Korrektur), das dazuschreiben. Die Optionen
    gelten dann fuer den schon vorhandenen Commit: **passt — so uebernehmen** (SHA eintragen, kein
-   weiterer Commit, Zeile `✔ Commit {SHA} uebernommen — {n} Dateien`) · **Korrekturen** (umsetzen,
+   weiterer Commit; in der Phasen-Anzeige `✔ Pruefung: {kurzgrund} (vor dem Commit)` und
+   `✔ Commit {SHA} uebernommen — {n} Dateien: {alle Pfade}`) · **Korrekturen** (umsetzen,
    NEUER Commit ueber das Ritual) · **Abbrechen** (Commit bleibt, Zeilen bleiben SHA-los; statt der
    ueblichen Wiedereinstiegs-Zeile
    `⚠ Commit {SHA} nicht bestaetigt — Wiedereinstieg: /dtb:implement {slug} phase {N}`).
@@ -486,7 +496,10 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
     ⚠ nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — fuer das Sammel-Gate vorgemerkt
     {k} manuelle Pruefungen fuer das Sammel-Gate vorgemerkt
     ```
-    - `{k}` zaehlt nur die `#### Manual`-Kriterien der Phase; die ⚠-Zeilen stehen fuer sich
+    - `{k}` zaehlt nur die `#### Manual`-Kriterien der Phase, auch `**Vor Phase {M}:**` (bei ungeteilten
+      Kriterien alle); die ⚠-Zeilen stehen fuer sich
+    - Kein Automated-Kriterium gruen → erste Zeile `⚠ Phase {N}: kein Automated-Kriterium gruen, vom
+      Menschen bestaetigt` statt des ✔
     - Dateinamen nie kappen und nie durch eine Zahl ersetzen: Eine unerwartete Datei faellt nur am
       Namen auf. Bei vielen nach Ordner gruppieren
     - `nicht von diesem Lauf angelegt` = committete Dateien aus dem Change-Ordner, die nicht im
@@ -501,7 +514,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
       ⏸ Vor Phase {M}: Darauf baut die naechste Phase auf.
         1. {Kriterium}
       ```
-      als Knopf **passt — weiter mit Phase {M}** · **Korrekturen** · **Stopp**. Korrekturen → umsetzen,
+      als Knopf **passt — weiter mit Phase {M}** · **Korrekturen** · **Stopp**; beim Einstieg in neuer
+      Session davor eine Zeile mit Feature-Name und Stand. Stopp → Zeile „Stopp gewaehlt" unten. Korrekturen → umsetzen,
       eigener Commit nach den Regeln in Schritt 6 („Korrekturen"), dann erneut vorlegen. Kein Speicher:
       Ist in Phase {M} schon ein Schritt abgehakt, gilt die Pruefung als bestaetigt; sonst wird sie
       auch nach einem Neustart erneut vorgelegt. Greift zugleich die Schwelle, stellt sie die neue Session
@@ -539,7 +553,9 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
   Root eine Ergebniszeile. SHA nur in Zeilen eintragen, deren Roots **alle** committet sind; beruehrt
   ein Schritt auch den offenen Root, bleibt seine Zeile ohne SHA — sonst gaelte er als belegt und der
   Wiedereinstieg faende den Rest nicht mehr. Nach dem Wiedereinstieg traegt sie beide SHAs, die fruehere
-  aus `git -C '{root}' log -1 --format=%h -- {Pfade des Schritts}`. Den offenen Root mit Grund und
+  aus `git -C '{root}' log -1 --format=%h -- {Pfade des Schritts}`. Ist im schon committeten Root nur
+  `plan.md` mit der SHA-Rueckschreibung geaendert, dort kein zweiter Phasen-Commit — sie geht mit dem
+  naechsten mit. Den offenen Root mit Grund und
   Wiedereinstiegs-Zeile melden und stoppen — keine naechste Phase, kein Abschluss
 - Die SHA-Zuordnung folgt §2 Regel 5 (Repo-Praefix)
 - Bei genau einem Repo: alles still im Projekt-Repo, kein Praefix
@@ -552,8 +568,9 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    pruefte der Mensch einen Stand, den das Review noch aendert:
    ```
    → Naechster Schritt: /dtb:impl-review {slug}   (Review samt Fixes)
-     danach: /dtb:implement {slug}   (Sammel-Gate mit {k} manuellen Pruefungen)
+     danach: /dtb:implement {slug}   (Sammel-Gate mit {n} Pruefungen)
    ```
+   `{n}` zaehlt alle Phasen: jedes Manual- und jedes nicht ausfuehrbare Kriterium.
    Greift dabei die Schwelle aus Ritual Punkt 11, darunter zusaetzlich deren `Wechsel:`-Zeile
 3. Die letzte SHA-Rueckschreibung liegt uncommittet in `plan.md`; der Abschluss-Commit des
    Sammel-Gates nimmt sie mit
@@ -571,14 +588,21 @@ von `/dtb:implement {slug}` (Schritt 2, Punkt 3).
 > **Wartungs-Hinweis (Kopplung):** Kernsatz und Bedingungen sind die operative Kopie von
 > `DERIVED_STATE_RULES.md` §1.2 (dort die Liste der Spiegel). Aenderung hier → dort mitziehen.
 
+**0. Nur der Commit fehlt?** Steht `## Abnahme` uncommittet in `plan.md` und treffen die Bedingungen 2 und
+3 unter „Wann eine Abnahme gilt" zu, hat der Mensch schon entschieden: nur den Abschluss-Commit
+nachholen (Pruefung, Commit, Abgleich), ohne Neulauf und ohne Frage. Sonst weiter mit 1.
+
 **1. Kriterien neu laufen lassen.** Alle `#### Automated`-Kriterien **aller** Phasen, denn
 Review-Fixes koennen sie gebrochen haben. Dieser Lauf allein bestimmt, was gruen, rot oder nicht
 ausfuehrbar ist (Einstufung: Schritt 3 Punkt 2); die Pflichtzeilen in den Commits liefern nur den
 frueheren Grund. Rot → fixen und erneut pruefen, dann erst das Gate. Zwei Ausnahmen:
 - Der Mensch hat genau dieses Kriterium schon akzeptiert (Commit-Zeile endet auf „vom Menschen
-  akzeptiert") → nicht erneut fragen, ⚠-Zeile am Gate
+  akzeptiert", oder Zeile `Akzeptiert, nicht gruen` in einem vorhandenen `## Abnahme`) → nicht erneut fragen, ⚠-Zeile am Gate
 - Eine spaetere Phase hat es gewollt ueberholt, oder es laesst sich nicht fixen → Mismatch-Dialog
-  (Schritt 3) mit **fixen** · **akzeptieren** · **stoppen**; „akzeptieren" → ⚠-Zeile mit Grund
+  (Schritt 3) mit **fixen** · **akzeptieren** · **stoppen**; „akzeptieren" →
+  am Gate `⚠ akzeptiert, nicht gruen: {Kriterium samt Pruefkommando} → {Ist} statt {Soll} ({Grund})`, dazu die
+  Zeile `Akzeptiert, nicht gruen` in `## Abnahme` (unten); so ueberlebt sie einen gescheiterten
+  Abschluss-Commit und einen Verfall
 
 **2. Review-Stand bestimmen.** Das Review gilt als **gelaufen**, wenn `features/{slug}/review.md`
 existiert, im Kopf keinen `Teil-Scope:` traegt und die SHA hinter `Geprueft bis` die letzte Phase mit
@@ -589,10 +613,17 @@ nie: `REJECTED` bleibt auch nach erledigter Triage stehen.
 
 **3. Commit-Bloecke bilden** — Set, Pruefung und Abgleich wie im Ritual (Schritt 4 Punkte 3, 4, 7, 8),
 Halt-Faelle der Pruefung gelten auch hier:
-- **Review-Fixes**, falls uncommittet: Dateien aus den Findings mit `Decision: FIXED` und dem Verlauf,
-  Message `fix({slug}): impl-review-Triage ({n} Findings)`
+- **Review-Fixes**, falls uncommittet: Dateien aus den Findings mit `Decision: FIXED` und, soweit
+  vorhanden, dem Verlauf,
+  Message `fix({slug}): impl-review-Triage ({n} Findings)`, `{n}` = Zahl der `FIXED`
 - **Abschluss-Commit**: nur `plan.md` (letzte SHAs, `## Abnahme`) und, falls geaendert oder neu,
-  `review.md`; Message `docs({slug}): Abnahme am Sammel-Gate`
+  `review.md`; Message `docs({slug}): Abnahme am Sammel-Gate`. `plan.md` aendert sich erst mit dem
+  „passt": Pruefung und Inhalts-Kennungen dieses Blocks laufen deshalb **nach** dem Eintrag, vor dem
+  Commit; im Gate steht dafuer `Pruefung nach dem Eintrag`. Meldet sie dann etwas anderes als `0`, kein
+  Commit, sondern „nicht gesichert" (unten). Ist nichts davon versioniert (ignoriertes `plan.md`),
+  entfaellt der Commit: `Kein Abschluss-Commit — plan.md ist von Git ignoriert`
+- Ohne Review-Fixes entfaellt a), der Abschluss-Commit steht dann ohne Buchstaben. Schlusszeilen der
+  Umgebung stehen unter der jeweiligen Message
 - alles andere steht in der ↷-Zeile, `mitstagen:`/`ohne:` wie im Halt-Gate. Unklar, ob eine Datei zu den
   Review-Fixes gehoert → ↷-Zeile mit ⚠, nie still aufnehmen
 
@@ -610,7 +641,7 @@ Phase 2: {Titel} — `{SHA}` „{Subject}"
 
 Commits nach „passt":
   a) {Message} — Dateien ({n}): {alle Pfade} · ✔ Pruefung: {kurzgrund}
-  b) {Message} — Dateien ({n}): {alle Pfade} · ✔ Pruefung: {kurzgrund}
+  b) {Message} — Dateien ({n}): {alle Pfade} · Pruefung nach dem Eintrag
   ↷ nicht gestagt ({m}): {bis 5 fremde Pfade}{ +N weitere}
 
 Eintrag in plan.md:
@@ -645,15 +676,24 @@ vorhandenen `## Abnahme`-Abschnitt ersetzen, zuletzt den Abschluss-Commit:
 - Stand: `{SHA}`
 - Beleg: {1 Zeile}
 - Geprueft: {n} manuelle Pruefungen, davon {m} nicht ausfuehrbar
+- Akzeptiert, nicht gruen: {Kriterium samt Pruefkommando} ({Grund})
 ```
+Die letzte Zeile je akzeptiertem Kriterium, sonst entfaellt sie. `{n}` zaehlt alle Nummern am Gate, auch
+die ⚠-Zeilen (sie sind mitnummeriert).
 `Stand` ist der letzte Commit **vor** dem Abschluss-Commit (`rev-parse --short HEAD`); gibt es
-Block a), steht im Gate dafuer `{SHA von a}`. Bewusst keine
-Checkboxen: `## Progress` bleibt die einzige Statusquelle. Danach:
+Block a), steht im Gate dafuer `{SHA von a}`, fuer den Beleg `{dein Satz, sonst „am Sammel-Gate
+bestaetigt"}`. Bewusst keine
+Checkboxen: `## Progress` bleibt die einzige Statusquelle. Danach je Commit
+`✔ Commit {SHA} „{Subject}" — {n} Dateien: {alle Pfade}`, zuletzt:
 `✔ Abgenommen am Sammel-Gate — Status „Abgenommen" setzt der naechste /dtb:workflow-checkpoint`.
 Den Status selbst schreibt dieser Skill nie.
 
 **`Korrekturen`** (mit Nummer): umsetzen, dann eigener Commit `fix({slug}): {was} (p{N})` ueber das
-Ritual. Beruehrt die Korrektur eine Datei aus Block a), Block a) zuerst committen (er stand schon im
+Ritual (Punkte 1, 3, 4, 6 bis 9), aber mit engerem Set: nur die Dateien, die diese Korrektur geaendert hat.
+`plan.md` und `review.md` bleiben fuer den naechsten Phasen- bzw. den Abschluss-Commit liegen, sonst enthielte
+der Fix etwas anderes als das Gate angekuendigt hat. Widerspricht die Korrektur dem Plan, gilt die Vorgabe
+des Menschen als Ja: `Abweichung: {Schritt}: {was}` in den Body. Statt der Phasen-Anzeige nur die
+`✔ Commit`-Zeile. Beruehrt die Korrektur eine Datei aus Block a), Block a) zuerst committen (er stand schon im
 Gate), sonst vermischen sich beide. Die SHA zusaetzlich an die Progress-Zeilen der betroffenen Phase:
 `` — `{SHA alt}`, `{SHA neu}` ``. Dann das Gate von vorn, ab 1.
 
@@ -663,8 +703,8 @@ Gate), sonst vermischen sich beide. Die SHA zusaetzlich an die Progress-Zeilen d
 **Wann eine Abnahme gilt.** Alle drei muessen zutreffen, sonst ist das Gate offen:
 1. **Gesichert:** `## Abnahme` steht in der committeten Fassung (`git -C '{root}' show 'HEAD:{plan.md}'`).
    Ist `plan.md` ignoriert, zaehlt die Datei. Scheiterte der Abschluss-Commit →
-   `⚠ Abnahme nicht gesichert: {Grund} — weiter: /dtb:implement {slug}`; der naechste Aufruf holt nur
-   diesen Commit nach und fragt nicht neu, solange 2. und 3. zutreffen
+   genau die Zeile `⚠ Abnahme nicht gesichert: {Grund} — weiter: /dtb:implement {slug}`; der naechste
+   Aufruf holt nur diesen Commit nach (oben, 0.)
 2. **Stand aufloesbar:** `git -C '{root}' cat-file -e '{Stand}^{commit}'` → Exit 0
 3. **Nichts danach geaendert:** kein spaeterer Commit mit Pfaden ausserhalb des Change-Ordners —
    `git -C '{root}' log --first-parent --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'`,

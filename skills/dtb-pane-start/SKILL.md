@@ -166,7 +166,8 @@ tatsaechlich gelaufenen Pruefungen des jeweiligen Zweigs (keine Behauptungen):
 | `spec.md` vorhanden, kein `plan.md` | `/dtb:impl-plan {slug}` |
 | `plan.md` mit Kopf-Status `Entwurf` (§7) | `/dtb:plan-review {slug}` |
 | `plan.md` `Reviewed`, `## Progress` teilweise/leer | `/dtb:implement {slug}` |
-| `plan.md` vollstaendig abgehakt, `spec.md` nicht `Abgenommen` | nach dem Kernsatz unten |
+| `plan.md` vollstaendig abgehakt, `spec.md` `Abgenommen` | kein eigener Tab noetig — `/dtb:archive` im Haupt-Checkout |
+| `plan.md` vollstaendig abgehakt, `spec.md` nicht `Abgenommen` | nach dem Kernsatz unten, mit `{slug}`; gilt die Abnahme schon, ist kein eigener Tab noetig — `/dtb:workflow-checkpoint` im Haupt-Checkout |
 
 **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
 - **Abnahme gilt**, wenn alle drei zutreffen: `## Abnahme` steht in `git show 'HEAD:{plan.md}'` (ist
@@ -182,6 +183,7 @@ tatsaechlich gelaufenen Pruefungen des jeweiligen Zweigs (keine Behauptungen):
 > **Wartungs-Hinweis (Format-Kopplung):** operative Kopie von `DERIVED_STATE_RULES.md` §1.2 (dort die
 > Liste der Spiegel, Grep-Anker: die fett gesetzte Zeile „Kernsatz Sammel-Gate"). Aenderung dort → hier mitziehen.
 
+Heisst es „kein eigener Tab noetig", den Befehl nennen und hier enden — kein Worktree, kein Tab. Sonst:
 Zeige den Vorschlag mit einem Satz Begruendung und lass ihn bestaetigen oder ersetzen. Der
 Skill entscheidet die Schiene nie selbst — er richtet den Arbeitsplatz ein, die Schiene
 waehlt der Mensch.
