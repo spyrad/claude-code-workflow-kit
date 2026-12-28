@@ -250,14 +250,14 @@ Der Skill wirkt nach `dtb:kit-sync` sofort in allen Projekten. Zurück geht es p
 - [x] 1.1 Auswerte-Skript Teil messen — `6ebde9f`
 - [x] 1.2 Messen und einordnen — `6ebde9f`
 - [x] 1.3 Nebenwirkungen auflisten — `6ebde9f`
-- [x] 2.1 Einstieg ohne Dreiwahl
-- [x] 2.2 Drei Durchgänge
-- [x] 2.3 Später, Fehlschlag, Lektion
-- [x] 2.4 Restlichen Skilltext angleichen
-- [x] 2.5 Kanon nachziehen
-- [ ] 3.1 Testaufbau
-- [ ] 3.2 Verhaltensprobe
-- [ ] 3.3 Protokoll und Vergleich
+- [x] 2.1 Einstieg ohne Dreiwahl — `3c4d4d1`
+- [x] 2.2 Drei Durchgänge — `3c4d4d1`
+- [x] 2.3 Später, Fehlschlag, Lektion — `3c4d4d1`
+- [x] 2.4 Restlichen Skilltext angleichen — `3c4d4d1`
+- [x] 2.5 Kanon nachziehen — `3c4d4d1`
+- [x] 3.1 Testaufbau
+- [x] 3.2 Verhaltensprobe
+- [x] 3.3 Protokoll und Vergleich
 
 ---
 
