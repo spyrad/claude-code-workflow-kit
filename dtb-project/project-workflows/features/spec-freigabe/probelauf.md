@@ -115,3 +115,23 @@ Bleiben offen:
 Beim ersten echten Lauf nach Merge und `kit-sync` prüfen (Hand-off):
 - Lauf über die installierten Skills
 - Inbox- und Backlog-Einträge im Haupt-Checkout (im Worktree überspringt sie der Teil-Guard)
+
+## Verweis-Sweep
+
+**Stand:** 2026-12-28, nach dem Merge von `origin/master` (`747a262`, enthält #242). Grep auf `feature-discover` und `feature-plan` über `skills/`, `agents/`, `output-styles/`, `CLAUDE.md`, `README.md`; in `agents/` und `output-styles/` kein Treffer.
+
+| Fundstelle | Ergebnis |
+|---|---|
+| `README.md`, Zeile `/dtb:feature-discover` | geändert: Freigabe, danach `spec.md` und `plan.md` im selben Lauf |
+| `README.md`, Zeile `/dtb:feature-plan` | bleibt richtig |
+| `CLAUDE.md`, Punkt „Work" | geändert: `feature-discover` als Weg zum Plan ergänzt, Rest gekürzt |
+| `CLAUDE.md`, Skill-Liste | bleibt richtig (nur Namen) |
+| `skills/CLAUDE.md`, Zuordnung (v1) | geändert: Zeile K |
+| `skills/CLAUDE.md`, „Drei Klassen je Frage-Stelle" | geändert: F12, F60, Ergänzungssatz, Summen |
+| `skills/CLAUDE.md`, F8 und F9 | bleiben richtig: Fragerunden und die Frage bei unfertiger Discovery (Marker ungleich `done`) sind unverändert |
+| `skills/CLAUDE.md`, Hard-Gate-Zuordnung, Duplikat-Schutz, Teil-Guard | bleiben richtig: `feature-discover` erzeugt Spec und Plan nur über `feature-plan`, die Redirects zeigen weiter auf den direkten Erzeuger |
+| `dtb-plan-review`, `after` | in Phase 1 ergänzt; Redirect-Text bleibt richtig |
+| `dtb-impl-plan`, `dtb-feature-fast` (Anker, Wartungs-Hinweise) | bleiben richtig, Anker unverändert |
+| `dtb-workflow-next`, `dtb-workflow-status`, `dtb-pane-start`, `dtb-archive`, `dtb-idea-rank`, `dtb-project-health` („`discovery.md` vorhanden, kein `spec.md`" → `/dtb:feature-plan`) | bleiben richtig: `feature-plan` hat keine Sperre, der getippte Befehl gilt als Zustimmung. Bei Freigabe `offen` nennen sie den Weg zurück zur Freigabe nicht |
+| `dtb-pipeline-graph`, Feature-Kette | bleibt richtig: Reihenfolge der Stationen unverändert |
+| `dtb-idea`, `dtb-idea-review`, `dtb-greenfield-prd`, `dtb-greenfield-roadmap`, `dtb-backlog-status`, `dtb-project-init`, `dtb-implement`, `dtb-impl-review`, `dtb-meeting-dump`, `dtb-open-question` | bleiben richtig: nennen nur den Einstieg oder den Erzeuger |

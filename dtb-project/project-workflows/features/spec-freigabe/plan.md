@@ -191,12 +191,12 @@ Autoren-Regeln und Übersichten beschreiben das erprobte Verhalten.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Discovery-Vorlage und Frontmatter
-- [x] 1.2 Schritte Spec-Freigabe, Durchlauf, Abschluss
-- [x] 1.3 feature-plan und plan-review anpassen
-- [x] 1.4 Probelauf gegen die Repo-Fassung
-- [ ] 2.1 Kanon in skills/CLAUDE.md
-- [ ] 2.2 Übersichten und Verweis-Sweep
+- [x] 1.1 Discovery-Vorlage und Frontmatter — `0c15d9d`
+- [x] 1.2 Schritte Spec-Freigabe, Durchlauf, Abschluss — `0c15d9d`
+- [x] 1.3 feature-plan und plan-review anpassen — `0c15d9d`
+- [x] 1.4 Probelauf gegen die Repo-Fassung — `0c15d9d`
+- [x] 2.1 Kanon in skills/CLAUDE.md
+- [x] 2.2 Übersichten und Verweis-Sweep
 
 ---
 
