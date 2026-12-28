@@ -72,7 +72,7 @@ cd <dein-projekt>
 | `/dtb:idea-rank` | Read-only ranking of open ideas as one table sorted by importance (effort as time range, Schiene task / fast-track / full lane with worker suitability for tasks, remark with blockers and dependencies) |
 | `/dtb:bug-report` | Capture bug report with severity and reproduction steps |
 | `/dtb:debug-plan` | Root-cause analysis and fix strategy for an existing bug |
-| `/dtb:feature-discover` | Analyze idea, scan codebase, gather requirements before spec writing |
+| `/dtb:feature-discover` | Analyze idea, scan codebase, gather requirements; ends with one approval of the scope, then creates `spec.md` and `plan.md` via `feature-plan` in the same run (or stops there) |
 | `/dtb:feature-plan` | Create structured feature specifications (with inbox integration), then the implementation plan `plan.md` via `impl-plan` in the same run (`nur-spec` stops after the spec) |
 | `/dtb:feature-start` | Start an analyzed bug fix or an open task (features start directly with `/dtb:implement`) |
 | `/dtb:impl-plan` | Create implementation plan from feature spec |
