@@ -229,7 +229,10 @@ verbindliche Regeln in `{config.paths.rules}/DERIVED_STATE_RULES.md`
    Abgenommene Features sind NICHT aktiv (kein Fall A/B), verschwinden aber nicht still: im
    Resume-Report als genau 1 Zeile zeigen — `{N} Feature(s) abgenommen — warten auf /dtb:archive`
    (nur wenn N > 0). `Abgenommen` bei unvollstaendigem Progress (< Y/Y) → ⚠ Feld-Konflikt melden
-   (Artefakt gewinnt, 1 Zeile), nicht als abgenommen zeigen
+   (Artefakt gewinnt, 1 Zeile), nicht als abgenommen zeigen.
+   Ebenso nicht still: Features mit `plan.md`, alle Schritte abgehakt und nicht `Abgenommen` → genau 1 Zeile
+   `{N} Feature(s) warten auf Review, Abnahme oder Checkpoint — /dtb:workflow-next` (nur wenn N > 0; den Befehl je
+   Feature leitet `dtb:workflow-next` ab)
 5. **Bei Behind > 0 aus Schritt 3:** Die Ableitung liest die Artefakte im **Arbeitsbaum**, ist
    also nur so aktuell wie der letzte Pull. Betreffen die ungepullten Commits Dateien unter
    `{config.paths.workflows}/` (Plan/Spec/Backlog/Status/`archive/`), dann den abgeleiteten Stand
@@ -311,6 +314,7 @@ Halte den Report **kompakt** (max 60 Zeilen Output). Fokus auf Actionable Info.
 {Falls Kollisionsrisiko: "⚠ Ungepullte Commits fassen dieselben Dateien an wie lokale Aenderungen: {Dateien}"}
 {Falls Remote nicht erreichbar: "Remote nicht erreichbar — Stand nur lokal"}
 {Falls abgenommen: "{N} Feature(s) abgenommen — warten auf /dtb:archive"}
+{Falls Gate offen: "{N} Feature(s) warten auf Review, Abnahme oder Checkpoint — /dtb:workflow-next"}
 
 ## In Worktrees
 
@@ -348,6 +352,7 @@ Bereit? Sage "Los" oder stelle Fragen.
 {Falls Kollisionsrisiko: "⚠ Ungepullte Commits fassen dieselben Dateien an wie lokale Aenderungen: {Dateien}"}
 {Falls Remote nicht erreichbar: "Remote nicht erreichbar — Stand nur lokal"}
 {Falls abgenommen: "{N} Feature(s) abgenommen — warten auf /dtb:archive"}
+{Falls Gate offen: "{N} Feature(s) warten auf Review, Abnahme oder Checkpoint — /dtb:workflow-next"}
 
 ## In Worktrees
 
@@ -391,6 +396,7 @@ Welches Feature moechtest du fortsetzen?
 {Falls Kollisionsrisiko: "⚠ Ungepullte Commits fassen dieselben Dateien an wie lokale Aenderungen: {Dateien}"}
 {Falls Remote nicht erreichbar: "Remote nicht erreichbar — Stand nur lokal"}
 {Falls abgenommen: "{N} Feature(s) abgenommen — warten auf /dtb:archive"}
+{Falls Gate offen: "{N} Feature(s) warten auf Review, Abnahme oder Checkpoint — /dtb:workflow-next"}
 
 ## In Worktrees
 

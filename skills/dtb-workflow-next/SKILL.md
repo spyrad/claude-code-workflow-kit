@@ -13,7 +13,7 @@ pipeline:
   stage: monitoring
   after: null
   next: null
-  consumes: [INBOX.md, features/*/discovery.md, features/*/spec.md, features/*/plan.md, features/*/bug.md, features/*/task.md, features/*/worker-report.md, BACKLOG.md, WORKFLOW_STATUS.md, project-rules/DERIVED_STATE_RULES.md, workflow.config.yaml]
+  consumes: [INBOX.md, features/*/discovery.md, features/*/spec.md, features/*/plan.md, features/*/bug.md, features/*/task.md, features/*/review.md, features/*/worker-report.md, BACKLOG.md, WORKFLOW_STATUS.md, project-rules/DERIVED_STATE_RULES.md, workflow.config.yaml]
   produces: []
 ---
 
@@ -63,7 +63,7 @@ Statusfelder in BACKLOG.md dienen nur der Konflikterkennung (siehe Schritt 3).
   Aenderung dort → hier mitziehen.
 - `{config.paths.workflows}/features/*/bug.md`, `task.md` — Checkliste in der Datei zaehlen (`## Fix-Schritte` bzw. `## Schritte`)
 - `{config.paths.workflows}/BACKLOG.md` — NUR fuer Konflikterkennung und Prio
-- Verlinkte Git-Worktrees — Schritt 2b (Bash ausschliesslich fuer die dort gelisteten lesenden Git-Kommandos)
+- Verlinkte Git-Worktrees — Schritt 2b (Bash ausschliesslich fuer die dort und unter „Kernsatz Sammel-Gate" gelisteten lesenden Git-Kommandos)
 
 **Pipeline-Position pro Feature ermitteln (abgeleitet):**
 
@@ -79,19 +79,43 @@ Statusfelder in BACKLOG.md dienen nur der Konflikterkennung (siehe Schritt 3).
 | `plan.md` Status `Reviewed`, 0/Y Checkboxen | Start ausstehend | `/dtb:implement [NAME]` |
 | `plan.md` teilweise abgehakt (X/Y) | In Entwicklung | `/dtb:implement [NAME]` — Schritt {erster nicht abgehakter N.M} |
 | `spec.md`/`task.md` `**Status:** Abgenommen`, alle Checkboxen abgehakt | Abgenommen | `/dtb:archive` — Abnahme liegt vor, KEIN erneuter Abnahme-Vorschlag |
-| `plan.md` alle Checkboxen abgehakt | Fertig zum Testen | Manuell testen, Abnahme via `/dtb:workflow-checkpoint` (Beleg-Rueckfrage), dann `/dtb:archive` |
+| `plan.md` alle Checkboxen abgehakt, `## Abnahme` gilt | Abgenommen am Sammel-Gate | `/dtb:workflow-checkpoint` (setzt „Abgenommen"), dann `/dtb:archive` |
+| `plan.md` alle Checkboxen abgehakt, `Decision: PENDING` in `review.md` | Review-Befunde offen | `/dtb:impl-review [NAME]` |
+| `plan.md` alle Checkboxen abgehakt, kein Review fuer den Endstand | Review ausstehend | `/dtb:impl-review [NAME]` |
+| `plan.md` alle Checkboxen abgehakt, sonst | Abnahme ausstehend | `/dtb:implement [NAME]` — Sammel-Gate |
 | Ordner in `archive/<slug>/` | Abgeschlossen | — |
 
 > **Checkbox-Guard (Regel-Datei §7.3):** Die `Entwurf`-Zeile greift NUR bei 0/Y Checkboxen.
 > Bei teilweise oder vollstaendig abgehaktem Progress gewinnt die Progress-Zeile (`In Entwicklung`
-> bzw. `Fertig zum Testen`) — ein plan-review-Vorschlag waere dort falsch, weil laengst
+> bzw. eine der Zeilen „alle Checkboxen abgehakt") — ein plan-review-Vorschlag waere dort falsch, weil laengst
 > implementiert wird. Zusaetzlich greift dann die Feld-Konfliktmeldung aus Schritt 3.
 
 > **Abgenommen-Zeile (Regel-Datei §1.2, gespiegelte Lese-Regel — Grep-Anker, eine Zeile):**
 > Ein gesetztes `Abgenommen` ueberschreibt die Ableitung „Fertig zum Testen" und ist KEIN Konflikt nach §1.3 (analog `Pausiert`).
-> Die Zeile steht bewusst VOR der Y/Y-Zeile (Erst-Treffer-Auswertung) — sie greift nur bei
+> Die Zeile steht bewusst VOR den Y/Y-Zeilen (Erst-Treffer-Auswertung) — sie greift nur bei
 > vollstaendigem Progress; `Abgenommen` bei unvollstaendigem Progress ist ein Feld-Konflikt
 > (Schritt 3), kein Pipeline-Zustand.
+
+**Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
+- `{root}` ist der Git-Root (`git rev-parse --show-toplevel`), alle Pfade relativ dazu. **Mehrere Repos:**
+  `Stand` und `Geprueft bis` tragen je Root eine SHA mit Praefix (`repo-name@SHA`, Root ueber
+  `config.repos`) — Praefix abtrennen, jede Bedingung im zugehoerigen Root pruefen, alle muessen zutreffen.
+  Den Abschnitt `## Abnahme` gibt es nur im Root von `plan.md`; je Root zaehlen dessen eigene Phasen-Commits
+- **Abnahme gilt**, wenn alle drei zutreffen: `## Abnahme` steht in `git -C '{root}' show 'HEAD:{plan.md}'`,
+  `{Stand}` stammt von dort (ist `plan.md` ignoriert: beides aus der Datei);
+  `git -C '{root}' cat-file -e '{Stand}^{commit}'` → Exit 0 (leerer `{Stand}` → gilt nicht); danach wurde nichts geaendert —
+  `git -C '{root}' log --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'` nennt
+  keinen Commit des Changes (auf `feature/{slug}` mit `--first-parent`, dort zaehlt jeder; sonst nur die
+  mit `({slug})` im Subject), und die Dateien der Phasen-Commits ausserhalb des Change-Ordners sind
+  inhaltsgleich: `git -C '{root}' diff --quiet {Stand} -- {Dateien}` → Exit 0 (`{Dateien}` aus
+  `git -C '{root}' show --name-only --format= {SHA}` je Phasen-Commit; erfasst committete und
+  uncommittete Aenderungen, egal mit welchem Subject). Sonst fehlt sie oder ist verfallen
+- **Review fuer den Endstand**, wenn `review.md` existiert, keinen `Teil-Scope:` im Kopf traegt und
+  `git -C '{root}' merge-base --is-ancestor {SHA der letzten Phase} {Geprueft-bis-SHA}` → Exit 0 (erste
+  SHA je Progress-Zeile, letzte Phase mit SHA in diesem Root). Das Gesamt-Verdikt zaehlt nie
+
+> **Wartungs-Hinweis (Format-Kopplung):** operative Kopie von `DERIVED_STATE_RULES.md` §1.2 (dort die
+> Liste der Spiegel, Grep-Anker: die fett gesetzte Zeile „Kernsatz Sammel-Gate"). Aenderung dort → hier mitziehen.
 
 **Bug-Pipeline** (Checkliste = `## Fix-Schritte` im Bug-Report):
 
@@ -233,7 +257,7 @@ Der Worktree-Block steht am Ende und entfaellt still (Schritt 2b). Zeilen mit `g
 
 ## Richtlinien
 
-- **Read-Only**: Dieser Skill aendert keine Dateien; Bash nur fuer die lesenden Git-Kommandos aus Schritt 2b
+- **Read-Only**: Dieser Skill aendert keine Dateien; Bash nur fuer die lesenden Git-Kommandos aus Schritt 2b und unter „Kernsatz Sammel-Gate"
 - **Kompakt**: Max 15 Zeilen Output (ohne Argument, zuzueglich Worktree-Block und „Change fehlt"-Sammelzeile), max 12 Zeilen (mit Argument)
 - **Keine Rueckfragen**: Sofort Output liefern
 - **Deutsch**: Alle Texte auf Deutsch

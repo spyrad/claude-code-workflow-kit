@@ -233,7 +233,8 @@ Ok zum Schreiben? (Ok / Korrekturen / Voll-Schiene / Abbruch)
    **Technical-Leak-Lint**: Wende die Lint-Sektion der installierten feature-plan-Kopie an
    (Referenz, keine Kopie; Treffer → Hard-Block und korrigieren, wie dort definiert).
 4. **plan.md** nach dem Plan-Template der impl-plan-Kopie: max. 2 Phasen, Automated/
-   Manual-Checkpoint-Kriterien Pflicht, `## Progress` mit genau einer Zeile pro Schritt
+   Manual-Checkpoint-Kriterien Pflicht (Manual bestaetigt der Mensch gebuendelt am Sammel-Gate;
+   baut Phase 2 auf einem davon auf, `**Vor Phase 2:**` davor setzen), `## Progress` mit genau einer Zeile pro Schritt
    (§2), Kopfzeile `**Status:** Entwurf` im 10-Zeilen-Fenster (§7 — Pfleger ist und
    bleibt `dtb:plan-review`; dieser Skill fasst das Feld nach der Anlage NIE wieder an).
 5. **Zwischenspeicher aufraeumen:** `fast-draft.md` loeschen — ihr Zweck ist erfuellt:
@@ -296,4 +297,4 @@ Ok zum Schreiben? (Ok / Korrekturen / Voll-Schiene / Abbruch)
 - `/dtb:idea` / `/dtb:idea-review` — erfassen und triagieren die Idee (Weiche hierher)
 - `/dtb:feature-discover` — Voll-Schiene (Eskalationsziel bei Nicht-Kleinfaellen)
 - `/dtb:plan-review` — reviewt den erzeugten Plan (Nachfolger, unveraendert)
-- `/dtb:implement` — setzt den reviewten Plan um (3x3 + Phasen-Ende-Ritual)
+- `/dtb:implement` — setzt den reviewten Plan um (gruene Phasen laufen durch, ein Sammel-Gate am Ende)
