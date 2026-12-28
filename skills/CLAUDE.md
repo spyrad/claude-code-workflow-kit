@@ -352,6 +352,7 @@ nicht beschrieben, der Backlog-Eintrag geht in den Hand-off) — diese Konventio
 Z = Zeile der Festlegung 2026-09-22; A–E = Zusaetze der Discovery 2026-09-30; F = Zusatz
 `triage-vorsortierung` 2026-10-16; G = Zusatz `pane-session-neustart` 2026-10-21; H = Zusatz
 `lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03, `checkpoint-auto-commit` 2026-12-09); J = Zusatz `implement-ohne-feature-start` 2026-11-10; K = Zusatz `spec-freigabe` 2026-12-27.
+Zeile 13 erweitert durch `impl-review-weniger-rueckfragen` 2026-12-28.
 
 Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit (unten:
 „Drei Klassen je Frage-Stelle").
@@ -365,7 +366,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige, im Halt-Fall im Halt-Gate (D): Datei-Set aus Touched-Set, `plan.md` und eigenem Change-Ordner, vollstaendig gelistet; Fremdes als `↷ nicht gestagt (…)`, nie mitcommittet (Commit per Pfadangabe); steht ein fremder Pfad in den `Dateien:`-Zeilen der Phase → Halt-Gate |
 | 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige (Subject), im Halt-Gate (D) vollstaendig, Aenderung dort ueber `Korrekturen` |
 | 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando; Kriterium `**Vor Phase {M}:**` im Plan → **Knopf** vor Phase M |
-| 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | Einzel-Findings (`S:Hoch`, FAIL-Achse oder zwei Fix-Optionen) einzeln; Rest als **Sammelliste**, fremde Zweit-Pruefer-Findings darin als eigene Gruppe, vorbelegt auf Skip, nie ohne Frage uebernommen; Achsen-Verdikte stehen im Snapshot (Resume) |
+| 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | startet ohne Dreiwahl direkt nach dem Report. Schwere Findings (`S:Hoch` oder FAIL-Achse) mit einer Fix-Option als **Block**: **Knopf** `Alle wie vorgeschlagen` / `Einzeln durchgehen` / `Später`, hoechstens 6 je Frage, Problem und Fix je Finding im Fragetext (Grund wie bei K); einzeln mit Vorschau nur zwei Fix-Optionen, schwere Findings nur vom Zweit-Pruefer, seit dem Review geaenderter Code, frueher nicht anwendbare Fixes und ein einzelnes schweres Finding; Rest als **Sammelliste** im Fragetext, zusaetzlich `Später`, fremde Zweit-Pruefer-Findings darin als eigene Gruppe, vorbelegt auf Skip, nie ohne Frage uebernommen; Achsen-Verdikte stehen im Snapshot (Resume), das Fortsetzen fragt nicht |
 | 14 | `feature-discover` Schritt 2 · `impl-plan` 2b — Scan-Liste | „Stimmt das so?" | **Textzeile** |
 | 15 | `feature-start` Abschluss (Feature) | „Bereit? Starte …" | seit 2026-11-10 entfallen — Feature-Weg fuehrt direkt in `implement` (feature-start nur noch Bug/Aufgabe, siehe E) |
 | 16 | `impl-plan` · `debug-plan` — Lektion-Kandidat | ja/nein | **Stille Anzeige** (Vormerk-Zeile), siehe C |
@@ -420,7 +421,8 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
   `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
-  (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`) und `F61` (`manual-gate-am-ende`) am 2026-12-28.
+  (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`), `F61` (`manual-gate-am-ende`) und
+  `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28.
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -463,11 +465,11 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F22 | `implement` Ritual Punkt 2 — Halt-Gate, Punkt 11 — vorgezogene Pruefung (D, Z11) | Knopf | Mensch | — | nur in den Halt-Faellen: ohne maschinellen Beleg, bei unsicherem Datei-Set oder Treffer der Pruefung entscheidet der Mensch |
 | F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Stille Anzeige in der Phasen-Anzeige bzw. im Halt-Gate (F22) | Code | erfuellt | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
 | F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Stille Anzeige in der Phasen-Anzeige bzw. im Halt-Gate (F22) | Code | erfuellt | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
-| F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (Nachtrag zu INBOX #180) | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |
-| F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
-| F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
-| F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion | Freitext-Frage | Code | fester Default „Ja" als Anzeige-Zeile; „Pflicht-Rueckfrage" in `impl-review` geaendert | eine Lektion ersetzt keinen Fix |
-| F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur) |
+| F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | entfallen, `Später` steht in den Triage-Fragen | Code | erfuellt | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |
+| F26 | `impl-review` Schritt 9 Durchgang 1 — schwere Findings mit einer Fix-Option (Z13) | Knopf (Block, hoechstens 6 je Frage) | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
+| F27 | `impl-review` Schritt 9 Durchgang 2 — Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
+| F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion, eine Fix-Option | Stille Anzeige | Code | erfuellt | eine Lektion ersetzt keinen Fix (Rest: F62) |
+| F29 | `impl-review` Schritt 9 Durchgang 3 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur). Entscheid 2026-12-28: Die Frage bleibt vorerst, damit die Liste einmal gesehen wird |
 | F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage; entfaellt, wenn die Abnahme am Sammel-Gate gilt (F61) | Mensch | — | zweites Tor |
 | F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl; mit `pull_request: true` laufen Hochladen, Merge und Nachziehen seit 2026-12-24 ohne Frage ueber `git-pruefung.py pr` | Code | Abschluss-Skript fuer die ganze Folge vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
 | F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf durch den Menschen gilt als Zustimmung zu Buendel 1; Abgrenzungskriterium („verteilten Code") dafuer geaendert (INBOX #238) | das Ja zur Verteilung ist der Aufruf |
@@ -500,8 +502,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
 | F60 | `feature-discover` Schritt 8 — Spec-Freigabe (K), dazu die Textfrage nach `Erst klären` bzw. `Korrekturen` | Knopf | Mensch | — | Urteil ueber das Was, erstes Tor |
 | F61 | `implement` Schritt 6 — Sammel-Gate (Z8, D) | Knopf | Mensch | — | Abnahme des ganzen Features: Urteil ueber das Ergebnis |
+| F62 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion bei zwei Fix-Optionen oder einem Finding nur vom Zweit-Pruefer | Freitext-Frage | Mensch | — | der Fix waere geraten |
 
-**Summen:** Code 21 · Modell 6 · Mensch 34
+**Summen:** Code 21 · Modell 6 · Mensch 35
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 

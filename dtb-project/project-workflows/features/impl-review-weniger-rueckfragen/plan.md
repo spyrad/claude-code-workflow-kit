@@ -247,14 +247,14 @@ Der Skill wirkt nach `dtb:kit-sync` sofort in allen Projekten. Zurück geht es p
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Auswerte-Skript Teil messen
-- [x] 1.2 Messen und einordnen
-- [x] 1.3 Nebenwirkungen auflisten
-- [ ] 2.1 Einstieg ohne Dreiwahl
-- [ ] 2.2 Drei Durchgänge
-- [ ] 2.3 Später, Fehlschlag, Lektion
-- [ ] 2.4 Restlichen Skilltext angleichen
-- [ ] 2.5 Kanon nachziehen
+- [x] 1.1 Auswerte-Skript Teil messen — `6ebde9f`
+- [x] 1.2 Messen und einordnen — `6ebde9f`
+- [x] 1.3 Nebenwirkungen auflisten — `6ebde9f`
+- [x] 2.1 Einstieg ohne Dreiwahl
+- [x] 2.2 Drei Durchgänge
+- [x] 2.3 Später, Fehlschlag, Lektion
+- [x] 2.4 Restlichen Skilltext angleichen
+- [x] 2.5 Kanon nachziehen
 - [ ] 3.1 Testaufbau
 - [ ] 3.2 Verhaltensprobe
 - [ ] 3.3 Protokoll und Vergleich
