@@ -21,7 +21,8 @@ dtb:plan-review (Schritt 3a) genannt; ARTEFAKTE spiegelt dtb:impl-review Schritt
 LEKTIONEN_IMPL spiegelt den Filter aus dtb:impl-review Schritt 3 (Legacy-Alias code-review),
 LEKTIONEN_PLAN den aus dtb:plan-review Schritt 2b. Gegen-Hinweise stehen in beiden Skills.
 GEHEIMNISSE, INHALT_MUSTER und finde_programm spiegeln dtb-commit-and-push/git-pruefung.py
-(RED_FLAG_NAMEN, INHALT_MUSTER, finde_programm) — dort ohne Gegen-Hinweis, weil git-pruefung.py der Kanon ist.
+(RED_FLAG_NAMEN, INHALT_MUSTER, finde_programm) — git-pruefung.py ist der Kanon; INHALT_MUSTER vergleicht
+scripts/tests/test_git_pruefung.py.
 Aenderung hier → beide Skills mitziehen und per Grep zaehlen.
 """
 import argparse
@@ -70,10 +71,24 @@ GEHEIMNISSE = (
 INHALT_MUSTER = {
     "privater Schluessel": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "Anthropic-Schluessel": r"sk-ant-[A-Za-z0-9_\-]{20,}",
-    "GitHub-Token": r"ghp_[A-Za-z0-9]{36}",
+    "OpenAI-Schluessel": r"(?<![A-Za-z0-9])sk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{40,}|[A-Za-z0-9]{32,})",
+    # AIza… = alte, AQ.… = neue Schluesselform (seit 2026)
+    "Google-Schluessel": r"(?<![A-Za-z0-9])(?:AIza[A-Za-z0-9_\-]{35}|AQ\.Ab[A-Za-z0-9_\-]{30,})",
+    # ghs_ seit 2026 rund 520 Zeichen lang, mit Punkten, Binde- und Unterstrichen
+    "GitHub-Token": r"gh(?:[opru]_[A-Za-z0-9]{36}|s_[A-Za-z0-9._\-]{36,})",
     "GitHub-PAT": r"github_pat_[A-Za-z0-9_]{22,}",
     "AWS-Zugangsschluessel": r"AKIA[0-9A-Z]{16}",
     "Slack-Token": r"xox[bp]-[A-Za-z0-9\-]{10,}",
+    # schema://nutzer:passwort@host - ohne Platzhalter, Passwort = Nutzer, lokale und Beispiel-Hosts
+    "Zugangsdaten in URL": (
+        r"[A-Za-z][A-Za-z0-9+.\-]{0,19}://([^\s/:@\"'`<>?#]*):"
+        r"(?!\1@|[${<*\[]|\.{3}|%(?![0-9A-Fa-f]{2})|[A-Z_]+@"
+        r"|(?i:(?:(?:your|my|dein|mein)[_\-]?)?"
+        r"(?:pass|password|passwort|passwd|pwd?|kennwort|secret|token|geheim|key|api[_\-]?key|x+)@))"
+        r"[^\s/@\"'`<>?#]{4,}@"
+        r"(?!(?i:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\]"
+        r"|(?:[a-z0-9\-]+\.)*(?:example(?:\.(?:com|org|net))?|invalid|test))(?![A-Za-z0-9.\-]))"
+        r"[A-Za-z0-9\[]\S*"),
 }
 LEKTIONEN_IMPL = ("impl-review", "code-review", "alle")
 LEKTIONEN_PLAN = ("plan-review", "alle")

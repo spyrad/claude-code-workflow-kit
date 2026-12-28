@@ -1,4 +1,5 @@
-"""Selbsttest fuer skills/dtb-commit-and-push/git-pruefung.py (Unterbefehle push und pr).
+"""Selbsttest fuer skills/dtb-commit-and-push/git-pruefung.py (Unterbefehle push und pr, dazu die
+Inhaltsmuster von commit-check).
 
 Jeder Fall arbeitet in einem Wegwerf-Repo im Temp-Ordner mit einem lokalen Bare-Repo als
 Push-Ziel - nie ein echtes Remote. `gh` ist eine Attrappe im PATH; dass das Programm wirklich
@@ -21,10 +22,12 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -34,6 +37,7 @@ sys.path.insert(0, str(HIER))
 import fake_gh
 
 PROG = HIER.parents[1] / "skills" / "dtb-commit-and-push" / "git-pruefung.py"
+ZWEIT = HIER.parents[1] / "skills" / "dtb-impl-review" / "zweit-pruefer.py"
 WINDOWS = os.name == "nt"
 
 GITHUB_URL = "https://github.com/probe/repo.git"
@@ -42,8 +46,8 @@ FREMD_URL = "https://example.invalid/probe/repo.git"
 W = {}  # Pfade und Umgebung des Laufs, gefuellt in setUpModule
 
 
-def lade_programm():
-    spec = importlib.util.spec_from_file_location("git_pruefung", PROG)
+def lade_programm(pfad=PROG):
+    spec = importlib.util.spec_from_file_location(pfad.stem.replace("-", "_"), pfad)
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
     return modul
@@ -378,6 +382,94 @@ class Push(Basis):
         r = self.pruefe(24, prog("push", "--root", d, extra={"GH_ATTRAPPE": "SCHLAF"},
                                  konstanten={"GH_TIMEOUT_S": 1}))
         self.assertIn("gh Timeout", r.out)
+
+
+class Inhalt(Basis):
+    """Schluesselmuster in commit-check. Die Beispielwerte sind zusammengesetzt, damit die Pruefung
+    nicht an dieser Datei haelt."""
+
+    ECHT = [
+        ("privater Schluessel", "-----BEGIN RSA " + "PRIVATE KEY-----"),
+        ("Anthropic-Schluessel", "sk-" + "ant-api03-" + "a1B2" * 8),
+        ("OpenAI-Schluessel", "sk-" + "a1B2" * 12),
+        ("OpenAI-Schluessel", "sk-" + "proj-" + "a1_B-" * 12),
+        ("OpenAI-Schluessel", "sk-" + "svcacct-" + "a1_B-" * 12),
+        ("OpenAI-Schluessel", "sk-" + "admin-" + "a1_B-" * 12),
+        ("Google-Schluessel", "AI" + "za" + "Sy" + "a1_B-" * 6 + "abc"),
+        ("Google-Schluessel", "AQ" + ".Ab" + "a1_B-" * 8),
+        ("GitHub-Token", "gh" + "p_" + "a1B2" * 9),
+        ("GitHub-Token", "gh" + "o_" + "a1B2" * 9),
+        ("GitHub-Token", "gh" + "u_" + "a1B2" * 9),
+        ("GitHub-Token", "gh" + "r_" + "a1B2" * 9),
+        ("GitHub-Token", "gh" + "s_" + "a1B2" * 9),
+        ("GitHub-Token", "gh" + "s_" + "123456_ey" + "a1B2" * 9 + ".ey" + "c3-_" * 9),
+        ("GitHub-PAT", "github" + "_pat_" + "a1B2" * 9),
+        ("AWS-Zugangsschluessel", "AK" + "IA" + "A1B2" * 4),
+        ("Slack-Token", "xo" + "xb-" + "1234567890-abc"),
+        ("Zugangsdaten in URL", "https://" + "anna:Xk29vTq7@" + "git.firma.ch/repo.git"),
+        ("Zugangsdaten in URL", "postgres://" + "app:p%40ss%21word9@" + "db.firma.ch:5432/kunden"),
+        ("Zugangsdaten in URL", "redis://" + ":Xk29vTq7@" + "cache.firma.ch:6379"),
+        ("Zugangsdaten in URL", "mongodb+srv://" + "app:Xk29$vTq7@" + "cluster0.abc.mongodb.net"),
+        ("Zugangsdaten in URL", "https://" + "u:Xk29vTq7@" + "localhost.firma.ch/x"),
+    ]
+    HARMLOS = [
+        "task-" + "a1B2" * 12, "disk-" + "proj-" + "umbau-der-ganzen-ablage-in-zwei-teilen",
+        "sk-kurz", "sk-" + "proj-kurz", "AIza-Praefix", "AQ.Abschnitt", "gh" + "s_kurz",
+        "https://github.com/spyrad/kit.git", "https://nutzer@github.com/a/b.git",
+        "git@github.com:a/b.git", "ssh://git@github.com:22/a/b.git",
+        "http://localhost:8080/pfad?an=a@b.ch", "http://firma.ch:8080?an=a@b.ch",
+        "https://" + "user:password@" + "firma.ch", "https://" + "nutzer:dein-passwort@" + "firma.ch",
+        "https://" + "u:${TOKEN}@" + "github.com/a/b", "https://" + "u:$TOKEN@" + "github.com/a/b",
+        "https://" + "u:%TOKEN%@" + "github.com/a/b", "https://" + "u:%s@" + "github.com/a/b",
+        "https://" + "u:{pw}@" + "github.com/a/b", "https://" + "u:<token>@" + "github.com/a/b",
+        "https://" + "u:***@" + "github.com/a/b", "https://" + "u:...@" + "github.com/a/b",
+        "https://" + "u:DB_PASSWORD@" + "firma.ch",
+        "postgres://" + "postgres:postgres@" + "db:5432/app",
+        "postgres://" + "app:Xk29vTq7@" + "localhost:5432/app",
+        "postgres://" + "app:Xk29vTq7@" + "127.0.0.1:5432/app",
+        "https://" + "u:geheimwert9@" + "api.example.com/x", "https://" + "u:geheimwert9@" + "example.invalid",
+    ]
+
+    def treffer(self, d, datei, erwartet):
+        r = self.pruefe(erwartet, prog("commit-check", "--root", d))
+        praefix = f"{datei}:"
+        return r, [z.strip()[len(praefix):] for z in r.err.splitlines() if z.strip().startswith(praefix)]
+
+    def test_jede_schluesselart_ist_genau_ein_treffer_ohne_wert(self):
+        d, _ = self.neues_repo()
+        schreibe(d / "neu.txt", "".join(f'wert = "{w}"\n' for _, w in self.ECHT))
+        r, zeilen = self.treffer(d, "neu.txt", 13)
+        self.assertEqual(zeilen, [f"{nr}: {name}" for nr, (name, _) in enumerate(self.ECHT, start=1)])
+        for _, wert in self.ECHT:
+            self.assertNotIn(wert, r.out + r.err)
+
+    def test_harmlose_werte_sind_kein_treffer(self):
+        d, _ = self.neues_repo()
+        schreibe(d / "neu.txt", "".join(f'wert = "{w}"\n' for w in self.HARMLOS))
+        r = prog("commit-check", "--root", d)
+        self.assertEqual(r.err, "")
+        self.pruefe(0, r)
+
+    def test_nur_hinzugefuegte_zeilen_zaehlen(self):
+        d, _ = self.neues_repo()
+        alt, neu = self.ECHT[2][1], self.ECHT[6][1]
+        self.commit(d, "alt.txt", f"{alt}\nzwei\n")
+        schreibe(d / "alt.txt", f"{alt}\nzwei\n{neu}\n")
+        self.assertEqual(self.treffer(d, "alt.txt", 13)[1], ["3: Google-Schluessel"])
+
+    def test_lange_zeile_bleibt_schnell(self):
+        zeile = ("a1B2" * 50_000 + "://" * 50_000 + "sk-" * 50_000)
+        start = time.perf_counter()
+        for rx in W["modul"].INHALT_MUSTER.values():
+            re.search(rx, zeile)
+        self.assertLess(time.perf_counter() - start, 5)
+
+    def test_zweiter_pruefer_traegt_dieselben_muster(self):
+        zweit = lade_programm(ZWEIT)
+        self.assertEqual(zweit.INHALT_MUSTER, W["modul"].INHALT_MUSTER)
+        for name, wert in self.ECHT:
+            if name != "privater Schluessel":  # dort steht das Geheimnis unter der Kopfzeile
+                self.assertRegex(zweit.schwaerzen(f"a {wert} b"), r"\Aa \[(?:geheim|url)\] b\Z")
 
 
 class PullRequest(Basis):
