@@ -152,7 +152,7 @@ Verwende folgende Struktur:
 #### Schritt 1.3: [Name]
 ...
 
-> **3x3-Block:** Nach Schritt 1.3 → Zusammenfassung + Feedback einholen
+> **3x3-Block:** Nach Schritt 1.3 → Zusammenfassung
 
 ### Deliverables
 - [ ] [Output 1]
@@ -163,7 +163,8 @@ Verwende folgende Struktur:
 - [ ] [Mechanisch pruefbares Kriterium] — `[Pruefkommando]` → [erwartetes Ergebnis]
 
 #### Manual
-- [ ] [Menschliches Urteil, wird am Phasen-Ende bestaetigt — Unterueberschrift weglassen, wenn nichts manuell zu pruefen ist]
+- [ ] [Menschliches Urteil, wird gebuendelt am Sammel-Gate nach der letzten Phase bestaetigt — Unterueberschrift weglassen, wenn nichts manuell zu pruefen ist]
+- [ ] **Vor Phase {M}:** [nur wenn Phase M darauf aufbaut — `dtb:implement` haelt vor Phase M an]
 
 ---
 
@@ -245,9 +246,13 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
      Pruefkommando und das erwartete Ergebnis; das Werkzeug muss im Projekt verfuegbar sein,
      sonst ein anderes Kommando waehlen. `#### Manual` nur fuer echte menschliche Urteile
      (UX-Eindruck, fachliche Abnahme) und fuer Pruefungen, zu denen sich kein Kommando angeben
-     laesst; gibt es keine, die Unterueberschrift weglassen. Alt-Plaene ohne Pruefkommando
+     laesst; gibt es keine, die Unterueberschrift weglassen. Der Mensch bestaetigt sie **einmal am Ende**
+     (Sammel-Gate in `dtb:implement`), am fertigen Feature — so formulieren, dass sie dann noch pruefbar
+     sind. Muesste eine spaetere Phase M bei einem Nein neu gebaut werden, das Kriterium mit
+     `**Vor Phase {M}:**` beginnen ({M} = Nummer dieser Phase); sparsam, jede Marke haelt den Lauf an. Alt-Plaene ohne Pruefkommando
      bleiben gueltig.
-     Diese Kriterien speisen das Verifikations-Gate (§2 Flip-Bedingung, Ritual in `dtb:implement`)
+     Nur gruene Automated-Kriterien lassen eine Phase ohne Rueckfrage durchlaufen; sie speisen die
+     Flip-Bedingung (§2) und das Phasen-Ende-Ritual in `dtb:implement`
    - Technische Entscheidungen: Optionen auflisten, Entscheidung kann "Offen" sein
    - **3x3-Blockung:** Nummeriere Schritte fortlaufend pro Phase (1.1, 1.2, 1.3, 1.4 ...) und setze nach jedem 3. Schritt einen `> 3x3-Block`-Hinweis. Jeder Schritt soll ein konkretes, testbares Ergebnis liefern.
    - **Kopf-Statusfeld:** Immer mit `Entwurf` anlegen (die `**Status:**`-Zeile gehoert in die

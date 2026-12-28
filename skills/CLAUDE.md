@@ -319,22 +319,22 @@ Menschen. Massstab sind die **Ruecknahmekosten der Folge**, nicht die Haeufigkei
 | **Textzeile** (Einzel-Vorschlag) | Vorschlag ohne Commit-Folge | Vorschlag zeigen, darunter `→ weiter = uebernehmen · oder {Alternative} nennen`; „weiter" (oder leere Zustimmung) uebernimmt, Freitext korrigiert |
 | **Knopf** (Einzel-Vorschlag) | Vorschlag mit Commit-Folge | blockierende Auswahl (`AskUserQuestion`); **erste Option = Vorschlag**, markiert `(Vorschlag)`; weitere Optionen = die bisherigen Alternativen |
 | **Sammelliste** | viele gleichartige Entscheidungen mit Default | alle Eintraege nummeriert und vorbelegt, je Zeile Gegenstand + geplante Wirkung; Knopf `alle uebernehmen` / `Nummern streichen` / `einzeln durchgehen` |
-| **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung). Darf auch im Block eines Knopfs stehen, der ohnehin gestellt wird (Z9, Z10 im Manual-Gate) — dann so viele Zeilen, wie der Inhalt braucht |
+| **Stille Anzeige** | Default ohne Informationsgewinn einer Frage | keine Frage; genau eine Zeile im Abschluss, beginnend mit `→ ` (bzw. `⚠ ` bei Ausfall, `💡 ` bei Vormerkung). Darf auch im Block eines Knopfs oder in der Phasen-Anzeige von `implement` stehen (Z9, Z10) — dann so viele Zeilen, wie der Inhalt braucht |
 
 **Bedienregel:** Knopf bei allem, was zu einem Commit fuehrt — hoechstens einer je Commit; ein Knopf
 darf mehrere Commits ausloesen, wenn er jeden vollstaendig zeigt (Umfang und Message). Einzige Ausnahme:
-Weicht der fertige Commit vom Gezeigten ab, kommt derselbe Knopf noch einmal (D). Textzeile bei
-Kleinem ohne Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
+Weicht der fertige Commit vom Gezeigten ab, kommt derselbe Knopf noch einmal (D). Ohne Knopf laufen
+nur die beiden Commits aus der Form-Auflage unten. Textzeile bei Kleinem ohne Commit-Folge. Ausnahme: die Frage „mitnehmen?" im Kontrollpunkt von `workflow-checkpoint` bleibt
 eine nummerierte ja/nein-Zeile der einen Rueckfrage-Runde, kein Knopf — die Commit-Message steht
 sichtbar in der Frage, `ja, Message: …` korrigiert sie (Zeile I).
 **Form-Auflage:** jeder Vorschlag ist sichtbar und hat ein eindeutiges „weiter";
-ein stiller Default ohne Anzeige ist nie zulaessig, und keiner loest einen Commit aus — einzige erklaerte Ausnahme: der Checkpoint-Commit der eigenen Pfade (`workflow-checkpoint` Schritt 5b: feste Message, auf die eigenen Pfade beschraenkt, Ergebnis als `✔ Commit`-Zeile in der Bestaetigung; Zeile I).
+ein stiller Default ohne Anzeige ist nie zulaessig, und keiner loest einen Commit aus — genau zwei erklaerte Ausnahmen: (1) der Checkpoint-Commit der eigenen Pfade (`workflow-checkpoint` Schritt 5b: feste Message, auf die eigenen Pfade beschraenkt, Ergebnis als `✔ Commit`-Zeile in der Bestaetigung; Zeile I); (2) der Phasen-Commit von `implement` bei gruenen Automated-Kriterien ohne Halt-Fall (nur lokal, Pruefprogramm davor, Pfadangabe, jede Datei beim Namen in der Phasen-Anzeige; freigegeben durch den Aufruf, abgenommen am Sammel-Gate; Zeile D).
 Ein stiller Default darf aber den **Inhalt** eines Commits festlegen, wenn der Knopf, der ihn ausloest,
-ihn vollstaendig zeigt: Im Manual-Gate von `implement` stehen Dateien und Message (Z9, Z10), den
-Commit loest das Ja des Menschen aus (D), nicht der Default.
+ihn vollstaendig zeigt: Im Halt-Gate und am Sammel-Gate von `implement` stehen Dateien und Message
+(Z9, Z10), den Commit loest dort das Ja des Menschen aus (D), nicht der Default.
 (Lehre 2026-07-30: eine Freitext-Bestaetigung ohne Default wurde uebersehen, der Lauf versandete
-still. Die Ausnahme haelt das ein: nichts daran ist ein Vorschlag, den man uebersehen koennte —
-Umfang und Message sind fest, das Ergebnis steht sichtbar in der Bestaetigung.)
+still. Die Ausnahmen halten das ein: nichts daran ist ein Vorschlag, den man uebersehen koennte —
+Umfang und Message sind fest, das Ergebnis steht sichtbar in der Bestaetigung bzw. Phasen-Anzeige.)
 
 ### Feste Zeilen (woertlich in jede Anwender-Stelle)
 
@@ -362,9 +362,9 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | 2 | `task` Schritt 5 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | 3 | `feature-plan` Schritt 10 · `feature-fast` Schritt 5.7 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | 7 | `plan-review` Schritt 5 — „Anpassungen? (Ja/Nein)" | Ja/Nein | bei REVISE/RETHINK **Stille Anzeige** + direkt in die Finding-Runde; bei SOUND unveraendert |
-| 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** im Manual-Gate (D): Datei-Set aus Touched-Set, `plan.md` und eigenem Change-Ordner, vollstaendig gelistet; Fremdes als `↷ nicht gestagt (…)`, nie mitcommittet (Commit per Pfadangabe) |
-| 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** im Manual-Gate (D): Message vollstaendig, Aenderung ueber `Korrekturen` |
-| 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando |
+| 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige, im Halt-Fall im Halt-Gate (D): Datei-Set aus Touched-Set, `plan.md` und eigenem Change-Ordner, vollstaendig gelistet; Fremdes als `↷ nicht gestagt (…)`, nie mitcommittet (Commit per Pfadangabe); steht ein fremder Pfad in den `Dateien:`-Zeilen der Phase → Halt-Gate |
+| 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige (Subject), im Halt-Gate (D) vollstaendig, Aenderung dort ueber `Korrekturen` |
+| 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando; Kriterium `**Vor Phase {M}:**` im Plan → **Knopf** vor Phase M |
 | 13 | `impl-review` Schritt 9 — Triage | eine Frage je Finding | Einzel-Findings (`S:Hoch`, FAIL-Achse oder zwei Fix-Optionen) einzeln; Rest als **Sammelliste**, fremde Zweit-Pruefer-Findings darin als eigene Gruppe, vorbelegt auf Skip, nie ohne Frage uebernommen; Achsen-Verdikte stehen im Snapshot (Resume) |
 | 14 | `feature-discover` Schritt 2 · `impl-plan` 2b — Scan-Liste | „Stimmt das so?" | **Textzeile** |
 | 15 | `feature-start` Abschluss (Feature) | „Bereit? Starte …" | seit 2026-11-10 entfallen — Feature-Weg fuehrt direkt in `implement` (feature-start nur noch Bug/Aufgabe, siehe E) |
@@ -372,7 +372,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | A | `bug-report` Schritt 5 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | B | Slug-Default (zu Z1) | kit-spezifisch | „Liefert das Feature etwas mit festem Namen (Skill, Datei, Befehl), uebernimmt der Slug diesen Namen" — inline, NICHT in `DERIVED_STATE_RULES.md` (Klasse-B-Seed) |
 | C | Lektion-Kandidat (zu Z16) | Rueckfrage | Ablage unter `## Lektion-Kandidaten` in `plan.md`/`bug.md` (status-neutral, ueberlebt Kompression/Worktree) + Vormerk-Zeile im Chat; `no-loss-check` liest beide Quellen als sichere Kandidaten, `workflow-checkpoint` erfasst; Spiegel in `lesson` („Zwei Eingangskanaele") |
-| D | `implement` Ritual Punkt 2 — Manual-Gate | Freitext „passt" | **Knopf** `passt — Phasen-Commit` / `passt — Commit, dann Stopp` / `Korrekturen` / `Abbrechen`; Entscheidung bleibt beim Menschen, je Phase; seit 2026-12-27 der einzige Knopf am Phasen-Ende, er zeigt auch Dateien, Message und Pruefergebnis; `Abbrechen` = Stopp mit Wiedereinstiegs-Zeile; bei einem Treffer der Pruefung nur `Korrekturen` / `Abbrechen`; weicht der Commit danach vom Gezeigten ab (z.B. umformatierender Hook), derselbe Knopf noch einmal, erste Option `passt — so uebernehmen` |
+| D | `implement` Ritual Punkt 2 — Halt-Gate · Schritt 6 — Sammel-Gate | Freitext „passt", 2026-10-01 bis 2026-12-28 **Knopf** je Phase | **Durchlauf ohne Knopf**, solange die Automated-Kriterien gruen sind und kein Halt-Fall zutrifft · **Halt-Gate** nur in den Halt-Faellen der Tabelle in Punkt 2: **Knopf** `passt — Phasen-Commit` / `passt — Commit, dann Stopp` / `Korrekturen` / `Abbrechen`, zeigt Dateien, Message und Pruefergebnis; bei einem Treffer der Pruefung nur `Korrekturen` / `Abbrechen`; weicht der Commit vom Geprueften ab (z.B. umformatierender Hook), erste Option `passt — so uebernehmen` · **Sammel-Gate** einmal je Feature nach `impl-review`: **Knopf** `passt` / `Korrekturen` / `Spaeter`, zeigt alle manuellen Pruefungen aller Phasen und die Abschluss-Commits; die Entscheidung bleibt beim Menschen, nur ihr Zeitpunkt ist gebuendelt |
 | E | `feature-start` Abschluss (Bug, Aufgabe) | „Bereit? Sage Los" | **Stille Anzeige** `→ Weiter mit: …` (passender Einstieg) |
 | F | `idea-triage` Schritt 5 — Vorschlaege der Vorsortierung | eine Frage je Befund | **Sammelliste** (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`); Einzelfaelle (`Unklar`, Verwerfen unter `hoch` oder ohne pruefbaren Ort, Dublette eines Funds oder Nachtrag an einen Fund im selben Lauf, ohne Vorschlag) einzeln in Schritt 6; gestrichen = einzeln, nie verworfen |
 | G | `workflow-checkpoint` Sende-Seite (verlinkter Worktree) — Weiche Wechsel/Ende · `workflow-resume` Schritt 2a — Orchestrator-Adresse | — (neu) | **Textzeile**, Vorschlag abgeleitet (Checkliste des Changes vollstaendig und keine Zeile `^Decision: PENDING` in `review.md` → Ende, sonst Wechsel; Fehlwahl kostet nur einen erneuten Checkpoint) — benannte Abweichung von der Textzeilen-Form: Antwort nur `„Wechsel"`/`„Ende"`, KEIN `weiter = uebernehmen` (Abnahme 2026-10-22: „weiter" wurde als „Arbeit geht weiter" gelesen und landete in „Ende"); fehlende bzw. nicht erreichbare Adresse → **Textzeile** `weiter = ohne (Block manuell tragen)` |
@@ -381,7 +381,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | J | `implement` Schritt 1 — Auswahl ohne Argument, genau ein Kandidat | — (neu) | **Textzeile** `→ {Feature-Name} ({slug}) — weiter = uebernehmen · oder anderen Namen nennen`; mehrere Kandidaten → nummerierte Liste, keiner → Meldung und Stopp |
 
 **Bewusst beim Menschen (nie automatisch, unveraendert):** Kleinfall-Weiche (Z5), Escape-Hatch
-„trotzdem fortfahren" (Z6), Manual-Gate als Entscheidung (Z8 — nur die Form aendert sich, D),
+„trotzdem fortfahren" (Z6), Abnahme der Manual-Kriterien (Z8 — seit 2026-12-28 gebuendelt am Sammel-Gate, D),
 Mismatch-Dialog (Z12), Ueberschreib-Fragen, Kernfragen von `feature-fast` (Z17: Sammelvorlage
 unveraendert). **Nicht gebaut:** Pane-/Worktree-Stand-Nachfrage (Z4).
 
@@ -419,7 +419,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
   `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
-  (`kit-nur-per-pull-request`).
+  (`kit-nur-per-pull-request`), `F60` am 2026-12-28 (`manual-gate-am-ende`).
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -459,9 +459,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F20 | `implement` Schritt 1 — genau ein Kandidat (J) | Textzeile | Code | Kanon J auf Stille Anzeige geaendert | eindeutig abgeleitet |
 | F21 | `implement` Schritt 2 Punkt 2 — `## Progress` nachruesten | Freitext-Frage | Code | Zeilen aus dem Plan abgeleitet (§1.4), Anzeige-Zeile | aus dem Plan ableitbar |
-| F22 | `implement` Ritual Punkt 2 — Manual-Gate (Z8, D) | Knopf | Mensch | — | Urteil bleibt, zeigt auch Dateien und Message (F23, F24) und kommt nach einem abweichenden Commit erneut (Ritual Punkt 8); Buendelung am Ende geplant, liegt quer zu „Kein autonomer Durchlauf" (INBOX #243) |
-| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
-| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Stille Anzeige im Manual-Gate (F22) | Code | erfuellt | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
+| F22 | `implement` Ritual Punkt 2 — Halt-Gate, Punkt 11 — vorgezogene Pruefung (D, Z11) | Knopf | Mensch | — | nur in den Halt-Faellen: ohne maschinellen Beleg, bei unsicherem Datei-Set oder Treffer der Pruefung entscheidet der Mensch |
+| F23 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden (Z9) | Stille Anzeige in der Phasen-Anzeige bzw. im Halt-Gate (F22) | Code | erfuellt | Staging-Set lokal umkehrbar; immer „nur geplantes Set" (Inventur) |
+| F24 | `implement` Ritual Punkt 6 — Commit-Message (Z10) | Stille Anzeige in der Phasen-Anzeige bzw. im Halt-Gate (F22) | Code | erfuellt | immer der Vorschlag (Inventur), vor dem Push umkehrbar |
 | F25 | `impl-review` Schritt 8 — Dreiwahl nach dem Report | Knopf | Code | fester Ausgang „Triage jetzt" (Nachtrag zu INBOX #180) | Ausgang jederzeit umkehrbar; immer „Triage jetzt" (Inventur) |
 | F26 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit einer Fix-Option (Z13) | Knopf | Modell | Eval-Set belegt das Urteil; Kanon Z13 geaendert | Fix im Arbeitsbaum umkehrbar; immer „Fix anwenden" (Inventur) |
 | F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
@@ -480,7 +480,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F40 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F41 | `archive` Schritt 3 — „Alles archivieren?" | Optionsfrage | Code | Abnahme liegt vor; Regel „Immer bestaetigen" in `archive` geaendert (INBOX #238) | `git mv` umkehrbar |
 | F42 | `implement` Schritt 3 — Mismatch-Dialog (Z12) | Optionsfrage | Mensch | — | Plan weicht von der Realitaet ab |
-| F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Freitext-Frage | Mensch | — | Feedback zum Block |
+| F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Stille Anzeige | Code | erfuellt | reine Zwischenmeldung, „Stopp" jederzeit moeglich |
 | F44 | `commit-and-push` Schritt 6 Edge Cases — non-fast-forward | Freitext-Frage | Mensch | — | Rebase oder Merge |
 | F45 | `commit-and-push` Schritt 6 Edge Cases — kein Tracking-Branch | Freitext-Frage | Mensch | — | Push-Ziel nicht gesetzt |
 | F46 | `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt |
@@ -497,8 +497,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
 | F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
+| F60 | `implement` Schritt 6 — Sammel-Gate (Z8, D) | Knopf | Mensch | — | Abnahme des ganzen Features: Urteil ueber das Ergebnis |
 
-**Summen:** Code 20 · Modell 6 · Mensch 33
+**Summen:** Code 21 · Modell 6 · Mensch 33
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
@@ -552,6 +553,10 @@ Task-Branch (Traeger-Weiche: `skills/dtb-worker/SKILL.md`). Die Deckelung
 Anweisungs-Ebene — kein harter Timer; der Bericht weist die Laufzeit je Versuch aus.
 Die Worktree-Grenze der Worker ist die Worker-Instanz der kitweiten
 **Schreibgrenzen-Regel** (naechste Sektion) — dort ist sie kanonisch formuliert.
+
+**Abgrenzung `dtb:implement`:** Der Durchlauf gruener Phasen folgt demselben Grundsatz — Freigabe ist
+der Aufruf durch den Menschen, Abnahme das Sammel-Gate. Deckelung und Berichtspflicht des Workers
+gelten dort nicht; begrenzt wird durch die Halt-Faelle und die Schwelle von 2 Phasen je Session.
 
 **Abgrenzung `dtb:pane-start`:** Der interaktive Pane-Start faellt NICHT unter diese Regel —
 er stellt keinen autonomen Auftrag zu, sondern einen Begruessungstext an eine Session, in der

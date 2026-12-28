@@ -77,7 +77,7 @@ cd <dein-projekt>
 | `/dtb:feature-start` | Start an analyzed bug fix or an open task (features start directly with `/dtb:implement`) |
 | `/dtb:impl-plan` | Create implementation plan from feature spec |
 | `/dtb:plan-review` | Structured review with Architekt, Pragmatiker + Senior Dev — each role runs as its own isolated subagent (optional model per role); optionally a second reviewer from another model family adds marked concerns and recommendations without touching the verdict |
-| `/dtb:implement` | Drive the reviewed plan phase by phase (3x3 rhythm, verification gate per phase); without an argument it offers the features with open plan steps — the one entry into implementation after plan-review |
+| `/dtb:implement` | Drive the reviewed plan phase by phase (green phases are committed locally without asking, one acceptance gate for all manual checks at the end, after `/dtb:impl-review`); without an argument it offers the features with open plan steps or an open gate — the one entry into implementation after plan-review |
 | `/dtb:build-check` | Build verification |
 | `/dtb:impl-review` | Review an implemented feature across plan drift, craft and project rules, with `review.md` and a triage; optionally a second reviewer from another model family checks the same diff, its findings marked (`beide` / `nur Claude` / `nur {Modell}`) without touching the verdict |
 | `/dtb:generate-rules` | Generate coding rules/guidelines from codebase analysis |

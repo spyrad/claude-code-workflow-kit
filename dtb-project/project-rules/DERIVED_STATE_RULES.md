@@ -49,7 +49,8 @@ Diese Zustaende sind bewusste Nutzer-Entscheidungen und ueberschreiben die Ablei
 
 - **Pausiert** — manuelle Markierung (WORKFLOW_STATUS "Pausierte Themen" oder BACKLOG-Anmerkung)
 - **Abgenommen** — getestet & freigegeben. Einziger Schreiber ist `dtb:workflow-checkpoint`
-  (Schritt 2.3, Beleg-Rueckfrage als Verifikations-Gate — nie auf blossen Zuruf). Traegerfeld
+  (Schritt 2.3 — nie auf blossen Zuruf: Beleg ist eine gueltige `## Abnahme` in `plan.md`, sonst die
+  Beleg-Rueckfrage im Checkpoint). Traegerfeld
   ist die `**Status:**`-Zeile im Kopf von `spec.md` (bei reinen Tasks/Bugs: `task.md`/`bug.md`,
   §1.5). Der Change bleibt unter `features/` (Vorbehalte/Beleg-Luecken bleiben im aktiven
   Bereich sichtbar) und ist damit Archiv-Kandidat (`dtb:archive` Kandidat-Regel)
@@ -72,6 +73,27 @@ Diese Zustaende sind bewusste Nutzer-Entscheidungen und ueberschreiben die Ablei
   `⚠ {Item}: Feld sagt "Abgenommen", ## Progress zeigt "{X/Y}"`.
   Jede andere Kombination ist kein Konflikt.
 - **Still-Regel:** Feld fehlt oder traegt den (mit der Ableitung uebereinstimmenden) Wert → still; jeder andere Nicht-`Abgenommen`-Wert faellt unter die normale Konfliktregel §1.3.
+
+**Sammel-Gate (Abnahme eines Changes mit `plan.md`):** `dtb:implement` stellt die manuellen
+Pruefungen aller Phasen einmal am Ende, nach `dtb:impl-review`. Der Abschnitt `## Abnahme` in `plan.md`
+ist der Beleg — **status-neutral**, keine Checkboxen, einziger Schreiber `dtb:implement`. Er setzt
+„Abgenommen" nicht selbst, das tut weiter nur der Checkpoint.
+
+- **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
+- **Abnahme gilt**, wenn alle drei zutreffen: der Abschnitt ist committet (bei ignoriertem `plan.md`
+  zaehlt die Datei); der Commit hinter `Stand:` ist aufloesbar; seither gibt es weder einen Commit des
+  Changes mit Pfaden ausserhalb des Change-Ordners noch uncommittete Aenderungen an Dateien der
+  Phasen-Commits. Sonst fehlt sie oder ist **verfallen** — beides heisst: Gate offen
+- **Review fuer den Endstand**, wenn `review.md` existiert, keinen `Teil-Scope:` im Kopf traegt und
+  `Geprueft bis` die letzte Phase mit SHA enthaelt (erste SHA je Progress-Zeile). Das Gesamt-Verdikt
+  zaehlt nie, es bleibt nach der Triage stehen
+- `**Status:** Abgenommen` geht allem vor (→ `/dtb:archive`)
+
+> **Wartungs-Hinweis (Format-Kopplung):** Die Kernsatz-Zeile steht woertlich in `dtb:implement`,
+> `dtb:impl-review`, `dtb:workflow-checkpoint`, `dtb:workflow-next` und `dtb:pane-start` (Autarkie: Seed
+> erreicht Bestandsprojekte nicht). Aenderung hier → alle fuenf mitziehen, Grep-Anker
+> `**Kernsatz Sammel-Gate:**`: genau 1 Treffer je Datei, 6 Dateien. Die Pruefkommandos stehen in
+> `dtb:implement` Schritt 6.
 
 ### 1.3 Konfliktregel
 
@@ -139,15 +161,18 @@ Jedes `plan.md` enthaelt eine `## Progress`-Sektion (erzeugt von `dtb:impl-plan`
    es rot, bis der Mensch es akzeptiert; dann laeuft es wie nicht ausfuehrbar weiter
    (Mismatch-Dialog in `dtb:implement` — dort steht die operative Kopie dieser Einstufung,
    Aenderungen beidseitig mitziehen). Nicht ausfuehrbar ist weder gruen noch ausstehend noch verletzt: der Flip bleibt erlaubt, das Kriterium wandert mit
-   Grund zu den manuellen Pruefungen des Phasen-Endes. Checkpoint-Kriterien einer Phase sind
+   Grund zu den manuellen Pruefungen des Sammel-Gates. Checkpoint-Kriterien einer Phase sind
    unterteilt in **Automated** (mechanisch pruefbar: Kommando, Grep, Datei-Existenz) und
-   **Manual** (menschliches Urteil, am Phasen-Ende bestaetigt — Ritual in `dtb:implement`).
+   **Manual** (menschliches Urteil, gebuendelt am Sammel-Gate bestaetigt — §1.2, `dtb:implement`
+   Schritt 6; Kriterien der Form `**Vor Phase {M}:**` zusaetzlich vor Beginn dieser Phase).
    Fehlen Kriterien oder sind sie ungeteilt (Alt-Plan): alle als Manual behandeln —
    das Gate entfaellt nie, es wandert zum Menschen (kein Abbruch, vgl. §1.4)
 4. **Commit-SHA als Verifikations-Beleg:** nach ` — ` als Inline-Code (`` `a1b2c3d` ``,
    Kurzform 7 Zeichen). Die SHA wird NICHT beim Abhaken gesetzt, sondern beim
    Phasen-Ende-Commit in alle waehrend der Phase geflippten Zeilen nachgetragen —
-   sie belegt damit die verifizierte Phase, nicht nur den Commit. Eine geflippte Zeile
+   sie belegt damit die maschinell gepruefte Phase, nicht nur den Commit; das Urteil des Menschen
+   belegt `## Abnahme`. Eine Korrektur am Sammel-Gate haengt ihre SHA an die Zeilen der Phase an
+   (`` `a1b2c3d`, `e4f5a6b` ``), die erste bleibt die des Phasen-Commits. Eine geflippte Zeile
    ohne SHA ist mid-phase ein gueltiger Zwischenzustand. Schritte/Phasen ohne Commit
    (reine Doku/Verifikation, leerer Diff) bleiben dauerhaft SHA-los
 5. **Multi-Repo:** Die SHA einer Zeile stammt aus dem Repo des jeweiligen Schritts;
@@ -677,3 +702,6 @@ vgl. INBOX #22)
 traegt nur noch Zuordnungs- und Abgangsfragen, dazu moegliche Duplikate unter den Verlustfunden):** Feature checkpoint-ohne-rueckfragen, 2026-11-03 —
 Grund: die Vorlage war eine Bestaetigung ohne Informationsgewinn (INBOX #173, Becken #185)
 (Seed-Aenderung — der Checkpoint traegt die operative Kopie, vgl. INBOX #22)
+**§1.2 Sammel-Gate und `## Abnahme` ergaenzt, §2 Regeln 3 und 4 angepasst (Manual-Kriterien am Ende statt
+je Phase):** Feature manual-gate-am-ende, 2026-12-28 (Seed-Aenderung — die Konsumenten tragen operative
+Kopien, vgl. INBOX #22)
