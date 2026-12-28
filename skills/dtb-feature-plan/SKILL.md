@@ -49,6 +49,8 @@ Falls nicht vorhanden: Verwende Fallback-Pfad `dtb-project/project-workflows/`.
 > **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template (und der
 > Technical-Leak-Lint unten) werden von `dtb:feature-fast` referenziert (Grep auf
 > `## Template fuer spec.md`). Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
+> Diese Sektion wird ausserdem
+> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9) — dort ebenso.
 
 Verwende folgende Struktur:
 
@@ -120,14 +122,57 @@ Verwende folgende Struktur:
 
 ## Wichtig - Anweisungen fuer die Ausfuehrung
 
+> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion wird
+> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9).
+> Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
+
 ### Beim Ausfuehren des Commands:
 
 1. **Discovery pruefen (optional):**
    - Suche `{config.paths.workflows}/features/{slug}/discovery.md` (Slug aus dem Feature-Namen, §4)
    - Falls vorhanden: Lies die Discovery-Datei und uebernimm Scope, betroffene Module, Anforderungen und Abhaengigkeiten als Ausgangsbasis fuer die Feature-Spec
    - Falls nicht vorhanden: Ueberspringe diesen Schritt ohne Hinweis
+   - **Freigegebene Discovery** — steht in `**Spec-Freigabe:**` ein Datum, hat der Mensch das „Was"
+     freigegeben. Dann gilt, mit Vorrang vor Punkt 5 bis 7:
+     - Umfang, Nicht-Umfang und Erfolgskriterien inhaltlich unveraendert uebernehmen
+     - Eintraege aus `## Offene Punkte` woertlich uebernehmen, samt Tag und Checkbox (ein
+       umformulierter Punkt gaelte im Durchlauf der Discovery als neue Luecke). Gibt es offene
+       (`[x]` und „— keine —" zaehlen nicht), genau eine Zeile ausgeben, ohne Sperre und Rueckfrage:
+       `⚠ {N} offene Punkte in der freigegebenen Discovery — werden in die Spec uebernommen`
+     - Was der Mensch in der Discovery sonst beantwortet hat (gewuenschtes Verhalten, Randfaelle,
+       Einschraenkungen, Integrationspunkte, Abhaengigkeiten), gilt als beantwortet: uebernehmen, nicht
+       erneut fragen. Platz: Unterabschnitt `### Geklaerte Anforderungen` am Ende von
+       `## Scope / Abgrenzung` (Abhaengigkeiten unter `## Dependencies`)
+     - **Nichts hinzufuegen:** Umfang, Verhalten oder Kriterien, die nicht in `discovery.md` stehen, kommen
+       nie still in die Spec
+     - **Offene Frage nur bei echter Luecke:** wenn ein freigegebener Punkt ohne die Antwort nicht umsetzbar
+       oder nicht pruefbar ist (z.B. nennt er eine „vereinbarte Liste", die niemand beschreibt) → eine
+       Frage unter `## Offene Punkte`. Ebenso, wenn eine erledigte Antwort (`[x]` mit `→ Antwort:`) einem
+       freigegebenen Punkt widerspricht oder ihn aendert: nicht still anpassen, sondern fragen. Je neue
+       Frage vor der Bestaetigung eine Zeile `⚠ Neue offene Frage in der Spec: {Frage}` — im Durchlauf der
+       Discovery entfaellt sie, dort nennt der Stopp-Block die Fragen
+     - **Alles andere ist keine Luecke:** Nicht genannte Details (Verhalten an einer Grenze, Dateiname,
+       Rechte, nach denen niemand gefragt hat, ein fehlendes „Warum") weder in die Spec schreiben noch als
+       Frage stellen. Braucht der Plan so ein Detail (Punkt 8a), entscheidet er es und weist es unter
+       `## Technische Entscheidungen` aus, Begruendung beginnt mit `Annahme, nicht in der Discovery:`. Das
+       gilt fuer alles, was ein Benutzer merkt oder der Code nicht belegt; rein technische Entscheidungen
+       bleiben ohne diesen Satz. Gibt es solche Annahmen, vor der Bestaetigung genau eine Zeile ausgeben:
+       `📝 {N} Annahme(n) im Plan — bitte ansehen: plan.md → Technische Entscheidungen`
+     - Ausnahme: Prioritaet und Risiko-Einstufung (Wahrscheinlichkeit, Impact) erhebt die Discovery
+       nicht — als Wert mit Marke „(Vorschlag)" eintragen, nie als offenen Punkt
+     - Trifft der Technical-Leak-Lint einen freigegebenen Punkt, bleibt der Wortlaut und bekommt den
+       Marker `<!-- Lint-Override: freigegeben {Datum} -->`
+   - Fehlt die Zeile oder steht dort `offen`: wie bisher, ohne Sperre — der getippte Befehl ist die
+     Zustimmung
+
+   > **Wartungs-Hinweis (Struktur-Anker):** Die Uebernahme-Regel wird
+   > von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9);
+   > der Struktur-Check dort sucht den Text der Freigabe-Zeile.
 
 2. **Inbox pruefen:**
+   - **Idee schon bekannt:** Enthaelt `discovery.md` die Zeile `**Idee-Referenz:** Inbox #{N}`,
+     entfaellt die Auswahl — genau eine Zeile `→ Idee #{N} aus discovery.md uebernommen`. Die Idee
+     gilt fuer Punkt 9 und 10 als gewaehlt; weiter mit Punkt 3. Ohne diese Zeile:
    - Lies `{config.paths.workflows}/INBOX.md`
    - Filtere alle Eintraege mit Status `Offen`
    - Falls offene Ideen vorhanden, zeige:
@@ -250,7 +295,8 @@ Verwende folgende Struktur:
 
    **Teil-Guard (Worktree):** Laeuft dieser Skill in einem verlinkten Worktree
    (die Guard-Pruefung aus `skills/CLAUDE.md` → „Worktree-Guard (kanonische Vorlage)"
-   meldet `WORKTREE`), Schritt 9 UND 10 NICHT ausfuehren — stattdessen genau eine
+   meldet `WORKTREE`), Punkt 9 und Punkt 10 dieses Skills (Inbox, Backlog) NICHT
+   ausfuehren — stattdessen genau eine
    Hinweiszeile `↷ INBOX.md-/BACKLOG.md-Update uebersprungen (Worktree) — in den Hand-off
    aufnehmen` und normal weiterarbeiten (Schreibgrenzen-Regel: `skills/CLAUDE.md` →
    „Parallele Sessions"). Gilt auch fuer den Status-Flip in Schritt 2 (Inbox-Auswahl).
@@ -334,6 +380,10 @@ Spec beschreibt das **Was/Warum**, nicht das **Wie**. Ein Treffer bricht den Wri
 > je eine eigenstaendige SKILL.md. Aenderst du die Kategorien hier, den Lint in
 > `greenfield-prd` mitdenken (dort steht der Gegen-Hinweis). Unterschied dort: der
 > Redirect zeigt auf `TECH-STACK.md` statt auf loesungsneutrale Formulierung.
+
+> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion wird
+> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9).
+> Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
 
 **7 Leck-Kategorien** (je 1 Beispiel → loesungsneutrale Alternative):
 

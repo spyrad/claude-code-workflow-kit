@@ -351,7 +351,7 @@ nicht beschrieben, der Backlog-Eintrag geht in den Hand-off) — diese Konventio
 
 Z = Zeile der Festlegung 2026-09-22; A–E = Zusaetze der Discovery 2026-09-30; F = Zusatz
 `triage-vorsortierung` 2026-10-16; G = Zusatz `pane-session-neustart` 2026-10-21; H = Zusatz
-`lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03, `checkpoint-auto-commit` 2026-12-09); J = Zusatz `implement-ohne-feature-start` 2026-11-10.
+`lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03, `checkpoint-auto-commit` 2026-12-09); J = Zusatz `implement-ohne-feature-start` 2026-11-10; K = Zusatz `spec-freigabe` 2026-12-27.
 
 Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit (unten:
 „Drei Klassen je Frage-Stelle").
@@ -379,6 +379,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | H | `lesson-curate` Schritt 4/5 — Ausmusterungs-Vorschlaege der Voranalyse | — (neu) | **Sammelliste** wie F (`Alle uebernehmen` / `Nummern streichen` / `Einzeln durchgehen`), nur Sicherheit `hoch` mit pruefbarem Ort; Einzelfaelle (`mittel`, ohne Ort, Ketten/Kreise bei `doppelt`) einzeln mit Knopf `Ausmustern` / `Behalten` (bei `doppelt` zusaetzlich `Die andere ausmustern`); gestrichen = einzeln, nie ausgemustert; unklare Antwort → behalten |
 | I | `workflow-checkpoint` Schritt 5b/6 — Commit nach dem Checkpoint · Schritt 0 — Verlustfunde · Schritt 1 „⏳ Alter" und `#### Kontrollpunkt (eine Rueckfrage-Runde)` | Commit: vom Modell ungefragt angeboten (in keinem Skill verlangt), 2026-11-03 bis 2026-12-09 **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` · drei Runden nacheinander (Verlust-Sammelvorlage, Zuordnungsfragen, ⏳-Vorlage), 2026-11-02 gebuendelt zu einem Kontrollpunkt mit drei Teilen | Commit: **Auto-Commit der eigenen Pfade** im Haupt-Checkout (Schritt 5b, feste Message `docs(session): …`, pfadbeschraenkt, Pruefprogramm `git-pruefung.py` davor; Ergebnis `✔ Commit …` in der Bestaetigung), ausdruecklich keine Commit-Rueckfrage; fremde Aenderungen nur ueber die Mitnehmen-Frage im Kontrollpunkt (eigener zweiter Commit); Push nur per Opt-in `auto_push: true` am Repo-Eintrag (`pull_request: true` schlaegt es: kein Push; ebenso keiner, solange nicht abgenommene Phasen-Commits dabei sind); ohne Programm, nach einem Stopp oder ohne Push-Opt-in **Stille Anzeige** `→ Weiter mit: /dtb:commit-and-push` bzw. `→ Push: /dtb:commit-and-push` · Verlustfunde: Schritt 0 erfasst ohne Rueckfrage, sichtbar im Erfassungs-Block der Bestaetigung (je Lektion der gekuerzte Regelsatz, Korrekturweg `/dtb:lesson-curate`); mehr als 10 Funde → nichts erfassen, Befehle bleiben im Report · ⏳: **Stille Anzeige** (eine Zeile in der Bestaetigung), keine Frage, kein `· behalten`-Stempel · Kontrollpunkt: EINE Nachricht nur noch fuer moegliche Duplikate (unscharfer Vergleich, Kopplungsregel „Meldeform folgt Vergleichsschaerfe"), unsichere Aufgaben-Zuordnung bzw. Abgang ohne Beleg und je Root mit fremden Aenderungen die Frage „mitnehmen?" (Message in der Frage; `ja` / `ja, Message: …` / `nein`), fortlaufend nummeriert, je Nummer ja/nein; ohne solche Frage keine Runde; ohne Angabe genau eine Fallback-Rueckfrage (sonst stille Dublette); Abnahme-Frage und fehlende Hand-off-Pflichtfelder bleiben eigene Fragen (Messung 2026-11-02: Warten = 39 % der Checkpoint-Zeit, Commit-Frage allein 35 % der Wartezeit; Bestaetigungen ohne Informationsgewinn entfernt 2026-11-03, `checkpoint-ohne-rueckfragen`) |
 | J | `implement` Schritt 1 — Auswahl ohne Argument, genau ein Kandidat | — (neu) | **Textzeile** `→ {Feature-Name} ({slug}) — weiter = uebernehmen · oder anderen Namen nennen`; mehrere Kandidaten → nummerierte Liste, keiner → Meldung und Stopp |
+| K | `feature-discover` Schritt 8 — Spec-Freigabe | — (neu) | **Knopf** — benannte Abweichung von der Bedienregel, weil kein Commit folgt: Es ist die Freigabe des „Was" und startet Spec und Plan, sie muss sicher anhalten und hat mehrere Ausgaenge. Die Kurzfassung (Umfang, Nicht-Umfang, Erfolgskriterien, offene Punkte) steht vollstaendig **im Fragetext**, nicht davor im Chat (Probelauf 2026-12-28: Text vor dem Dialog kam gekuerzt an); Frage „Soll es so gebaut werden?". Ohne offene Punkte `Ja — Spec und Plan erstellen (Vorschlag)` / `Ja — hier stoppen` / `Korrekturen`, mit offenen Punkten `Erst klären (Vorschlag)` / `Ja — trotzdem Spec und Plan erstellen` / `Korrekturen`; jedes Ja schreibt das Datum in `**Spec-Freigabe:**`, eine unklare Antwort ist nie ein Ja |
 
 **Bewusst beim Menschen (nie automatisch, unveraendert):** Kleinfall-Weiche (Z5), Escape-Hatch
 „trotzdem fortfahren" (Z6), Abnahme der Manual-Kriterien (Z8 — seit 2026-12-28 gebuendelt am Sammel-Gate, D),
@@ -419,7 +420,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
   `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
-  (`kit-nur-per-pull-request`), `F60` am 2026-12-28 (`manual-gate-am-ende`).
+  (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`) und `F61` (`manual-gate-am-ende`) am 2026-12-28.
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -449,7 +450,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F9 | `feature-discover` Schritt 3 — Wiederaufnahme anbieten | Freitext-Frage | Code | Resume-Marker in `discovery.md` entscheidet, Anzeige-Zeile | Marker ist eindeutig |
 | F10 | `feature-discover` Schritt 5 — Feature-Name/Slug (Z1) | Textzeile | Code | Kanon Z1 auf Stille Anzeige geaendert | `git mv` umkehrbar, Zaehlung in der Inventur |
 | F11 | `feature-discover` Schritt 5 · `feature-plan` Punkt 3 — Slug-Kollision | Freitext-Frage | Mensch | — | selten, echte Rueckfrage (§4) |
-| F12 | `feature-plan` Punkt 2 — Idee aus der Inbox waehlen | Optionsfrage | Code | Idee-Referenz aus `discovery.md` uebernommen, Anzeige-Zeile | nach einer Discovery ableitbar |
+| F12 | `feature-plan` Punkt 2 — Idee aus der Inbox waehlen | Stille Anzeige mit Idee-Referenz in `discovery.md`, ohne sie Optionsfrage | Code | erfuellt | nach einer Discovery ableitbar |
 | F13 | `feature-plan` Punkt 4 · `impl-plan` Punkt 4 · `impl-review` Schritt 8 — Ueberschreib-Fragen | Optionsfrage | Mensch | — | Datenverlust, selten |
 | F14 | `impl-plan` · `implement` Eligibility-Gate · `plan-review` Schritt 1 · `impl-review` Schritt 1c — Escape-Hatch (Z6) | Freitext-Frage | Mensch | — | nie genutzt (Erhebung) |
 | F15 | `impl-plan` Codebase-Research 2b — Scan bestaetigen (Z14) | Textzeile | Code | Kanon Z14 auf Stille Anzeige geaendert | wie F7 |
@@ -467,7 +468,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F27 | `impl-review` Schritt 9 Durchgang 1 — Einzel-Finding mit zwei Fix-Optionen (Z13) | Knopf | Mensch | — | echte Abwaegung |
 | F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion | Freitext-Frage | Code | fester Default „Ja" als Anzeige-Zeile; „Pflicht-Rueckfrage" in `impl-review` geaendert | eine Lektion ersetzt keinen Fix |
 | F29 | `impl-review` Schritt 9 Durchgang 2 — Sammelliste (Z13) | Sammelliste | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur) |
-| F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage; entfaellt, wenn die Abnahme am Sammel-Gate gilt (F60) | Mensch | — | zweites Tor |
+| F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage; entfaellt, wenn die Abnahme am Sammel-Gate gilt (F61) | Mensch | — | zweites Tor |
 | F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl; mit `pull_request: true` laufen Hochladen, Merge und Nachziehen seit 2026-12-24 ohne Frage ueber `git-pruefung.py pr` | Code | Abschluss-Skript fuer die ganze Folge vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
 | F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf durch den Menschen gilt als Zustimmung zu Buendel 1; Abgrenzungskriterium („verteilten Code") dafuer geaendert (INBOX #238) | das Ja zur Verteilung ist der Aufruf |
 | F33 | `kit-sync` sync Sequenz — Buendel 2 (einzeln) | Optionsfrage | Mensch | — | potenziell zerstoerend |
@@ -483,7 +484,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Stille Anzeige | Code | erfuellt | reine Zwischenmeldung, „Stopp" jederzeit moeglich |
 | F44 | `commit-and-push` Schritt 6 Edge Cases — non-fast-forward | Freitext-Frage | Mensch | — | Rebase oder Merge |
 | F45 | `commit-and-push` Schritt 6 Edge Cases — kein Tracking-Branch | Freitext-Frage | Mensch | — | Push-Ziel nicht gesetzt |
-| F46 | `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt |
+| F46 | `feature-discover` Schritt 1 (mehrere Ordner zur Idee) · `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F47 | `impl-plan` Codebase-Research 2b — Scan ohne Treffer, Frage nach den Modulen | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F48 | `feature-discover` Schritt 5 — Scope-Schnitt bei einer Sammelidee | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F49 | `implement` Schritt 2 Punkt 4 — „Nachruesten?" bei fehlenden Kriterien | Freitext-Frage | Mensch | — | Alt-Plan |
@@ -497,9 +498,10 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
 | F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
-| F60 | `implement` Schritt 6 — Sammel-Gate (Z8, D) | Knopf | Mensch | — | Abnahme des ganzen Features: Urteil ueber das Ergebnis |
+| F60 | `feature-discover` Schritt 8 — Spec-Freigabe (K), dazu die Textfrage nach `Erst klären` bzw. `Korrekturen` | Knopf | Mensch | — | Urteil ueber das Was, erstes Tor |
+| F61 | `implement` Schritt 6 — Sammel-Gate (Z8, D) | Knopf | Mensch | — | Abnahme des ganzen Features: Urteil ueber das Ergebnis |
 
-**Summen:** Code 21 · Modell 6 · Mensch 33
+**Summen:** Code 21 · Modell 6 · Mensch 34
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
