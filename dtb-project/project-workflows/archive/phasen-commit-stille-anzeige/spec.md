@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-27
 **Ziel:** Der Mensch bestätigt am Phasen-Ende einmal statt bis zu dreimal, und nichts Ungesehenes gerät in den Commit
 **Prioritaet:** Mittel
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

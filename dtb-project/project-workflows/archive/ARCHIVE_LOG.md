@@ -157,3 +157,12 @@
 | 2026-12-24 | Feature | git-sperren-settings | features/git-sperren-settings/ | Abgenommen 2026-12-23 (Beleg: Praxisprobe 32 von 32, Hinweis im echten `kit-sync check`, Sperre im Wegwerf-Repo; 9 Review-Findings behoben) |
 | 2026-12-24 | Idee | #264 "Kit-Umbau Etappe 1, Teil 3 (#259): Änderungen am Kit nur noch per Pull Request nach `master`" | INBOX.md | Ausgearbeitet → archive/kit-nur-per-pull-request/ |
 | 2026-12-24 | Feature | kit-nur-per-pull-request | features/kit-nur-per-pull-request/ | Abgenommen 2026-12-24 (Beleg: neue Texte verständlich, Sperren gesetzt, kein Handgriff auf GitHub nötig; Grün- und Rot-Test bestanden, 10 Review-Findings behoben) |
+| 2026-12-28 | Idee | #180 "Kette straffen (4/4): Rückfragen in `dtb:impl-review` weiter senken" | INBOX.md | Ausgearbeitet → archive/impl-review-weniger-rueckfragen/ |
+| 2026-12-28 | Feature | impl-review-weniger-rueckfragen | features/impl-review-weniger-rueckfragen/ | Abgenommen 2026-12-28 (Beleg: 15 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 12 Review-Findings behoben; Nachmessen offen bis 2027-01-27) |
+| 2026-12-28 | Idee | #242 "`dtb:implement`: Commit-Message und Staging am Phasen-Ende nur noch als stille Anzeige" | INBOX.md | Ausgearbeitet → archive/phasen-commit-stille-anzeige/ |
+| 2026-12-28 | Feature | phasen-commit-stille-anzeige | features/phasen-commit-stille-anzeige/ | Abgenommen 2026-12-28 (Beleg: 16 von 18 Automated-Kriterien grün, 2 überholte akzeptiert, 2 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
+| 2026-12-28 | Idee | #243 "`dtb:implement`: Manual-Gate gebündelt am Ende des Features statt je Phase" | INBOX.md | Ausgearbeitet → archive/manual-gate-am-ende/ |
+| 2026-12-28 | Feature | manual-gate-am-ende | features/manual-gate-am-ende/ | Abgenommen 2026-12-28 (Beleg: 28 von 28 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 11 Review-Findings behoben) |
+| 2026-12-28 | Idee | #244 "Spec-Freigabe als ein Ja am Ende der Discovery" | INBOX.md | Ausgearbeitet → archive/spec-freigabe/ |
+| 2026-12-28 | Feature | spec-freigabe | features/spec-freigabe/ | Abgenommen 2026-12-28 (Beleg: 21 von 22 Automated-Kriterien grün, 1 überholtes akzeptiert, 1 manuelle Prüfung am Sammel-Gate; 10 Review-Findings behoben) |
+| 2026-12-28 | Bug | skill-argument-ersetzung | features/skill-argument-ersetzung/bug.md | Behoben |

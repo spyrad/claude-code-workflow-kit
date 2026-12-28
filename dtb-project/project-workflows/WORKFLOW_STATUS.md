@@ -9,11 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| Weniger Rückfragen in impl-review (#180) | Abgenommen | 11/11 | /dtb:archive |
-| Manual-Gate am Ende (#243) | Abgenommen | 12/12 | /dtb:archive |
-| Spec-Freigabe am Ende der Discovery (#244) | Abgenommen | 6/6 | /dtb:archive |
-| Phasen-Commit mit stiller Anzeige (#242) | Abgenommen | 4/4 | /dtb:archive |
-| Bug: Skill-Argument-Ersetzung | Behoben | 4/4 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -29,7 +26,7 @@
 ## Offene Aufgaben
 
 - [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: #242, #243, #244 und #180 übernommen, installiert und abgenommen (2026-12-28); offen ist #238 (Abschluss als Skript, Empfehlung: klein zuschneiden, erste Fassung bis zum Abbau, Archiv später); fertig, wenn ein echtes Feature mit höchstens zwei planmäßigen Rückfragen durchläuft, #180 lag noch darüber (Freigabe, Plan-Review, 5 im impl-review mit der Repo-Fassung, Abnahme); Entscheid offen, ob #238 der Nachweis sein soll; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
-- [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/features/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-28` (nach dem Archivieren unter `archive/`); danach sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
+- [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/archive/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-29` (erst ab dem Tag nach der Verteilung, die Läufe vom 2026-12-28 nutzten noch die alte Fassung); nach dem 2027-01-27 sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
 - [ ] **#243: Reste aufräumen** — Kontext: `spec.md` führt „Änderung nach der Abnahme“ noch als offenen Punkt, `discovery.md` die alte Hook-Regel, beides ist in `plan.md` entschieden; Probe-Ordner in den Temp-Ordnern der Sitzungen `752996025350` (`scratchpad/probe`) und `386626399762` (`scratchpad`) können laut Hand-off weg (seit 2026-12-28)
 - [ ] **Becken #261, #140 und #220 abräumen, #166 prüfen** — Kontext: #261 behoben und installiert (`fa949cb`), Benennen im echten Lauf belegt (#244, #243), Schließen am 2026-12-28 bei den Tabs von #244, #243 und #180 ebenso; #140 und #220 durch #242 erledigt; #166 misst denselben Gegenstand wie #242; bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
 - [ ] **#265 abräumen** — Kontext: behoben, übernommen (`c03fa42`) und installiert; Bug-Ordner `skill-argument-ersetzung` per `/dtb:archive`, Eintrag #265 im Becken bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
@@ -84,6 +81,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:pane-start 238`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 171 ungesichtet → /dtb:idea-triage

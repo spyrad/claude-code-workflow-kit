@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-28
 **Ziel:** `dtb:impl-review` stellt nach dem Report im Schnitt höchstens 3 Auswahlfragen je Lauf, ohne dass ein Finding ungesehen gefixt wird oder verloren geht.
 **Prioritaet:** Mittel (Vorschlag)
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

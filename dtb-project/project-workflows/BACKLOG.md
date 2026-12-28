@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-28 (#242, #243 und #244 abgenommen)
+**Letzte Aktualisierung:** 2026-12-28 (vier Features und ein Bug archiviert)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,11 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 180 | Weniger Rückfragen in impl-review | Abgenommen | Mittel | features/impl-review-weniger-rueckfragen/spec.md | Der Mensch beantwortet nach einem Review höchstens drei Fragen je Lauf statt gut fünf, ohne dass ein schwerer Fund untergeht |
-| 243 | Manual-Gate am Ende | Abgenommen | Mittel | features/manual-gate-am-ende/spec.md | Der Mensch nimmt ein Feature einmal am Ende ab, nach dem Review, statt nach jeder Phase |
-| 244 | Spec-Freigabe am Ende der Discovery | Abgenommen | Mittel | features/spec-freigabe/spec.md | Ein ausdrückliches Ja zum „Was“ am Ende der Discovery, danach entstehen Spec und Plan ohne weiteren Befehl |
-| 242 | Phasen-Commit mit stiller Anzeige | Abgenommen | Mittel | features/phasen-commit-stille-anzeige/spec.md | Der Mensch bestätigt am Phasen-Ende einmal statt bis zu dreimal, und nichts Ungesehenes gerät in den Commit |
-| — | Bug: Skill-Argument-Ersetzung | Behoben | Mittel | features/skill-argument-ersetzung/bug.md | Skill-Befehle mit `$0` bis `$9` gehen kaputt, sobald der Skill mit Argumenten aufgerufen wird |
 
 ---
 
