@@ -195,8 +195,8 @@ Autoren-Regeln und Übersichten beschreiben das erprobte Verhalten.
 - [x] 1.2 Schritte Spec-Freigabe, Durchlauf, Abschluss — `0c15d9d`
 - [x] 1.3 feature-plan und plan-review anpassen — `0c15d9d`
 - [x] 1.4 Probelauf gegen die Repo-Fassung — `0c15d9d`
-- [x] 2.1 Kanon in skills/CLAUDE.md
-- [x] 2.2 Übersichten und Verweis-Sweep
+- [x] 2.1 Kanon in skills/CLAUDE.md — `ac916cb`
+- [x] 2.2 Übersichten und Verweis-Sweep — `ac916cb`
 
 ---
 

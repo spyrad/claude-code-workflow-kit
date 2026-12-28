@@ -20,7 +20,7 @@ pipeline:
 
 # Feature Discovery
 
-Du fuehrst eine strukturierte Discovery-Phase durch, bevor ein Feature spezifiziert wird. Ziel: Anforderungen klaeren, betroffene Codebase-Bereiche identifizieren und offene Fragen abarbeiten. Am Ende gibt der Mensch das „Was" einmal ausdruecklich frei (Schritt 8); nach dem Ja entstehen `spec.md` und `plan.md` im selben Lauf (Schritt 9).
+Du fuehrst eine strukturierte Discovery-Phase durch, bevor ein Feature spezifiziert wird. Ziel: Anforderungen klaeren, betroffene Codebase-Bereiche identifizieren und offene Fragen abarbeiten. Am Ende gibt der Mensch das „Was" einmal ausdruecklich frei (Schritt 8); nach dem Ja entstehen `spec.md` und `plan.md` im selben Lauf (Schritt 9), ausser er waehlt „hier stoppen".
 
 ## Schritt 0: Config laden
 
@@ -49,9 +49,22 @@ Zeige die gefundene Idee:
 Discovery fuer Idee #{N}: "{Idee-Text}"
 ```
 
-**Zuerst die Wiederaufnahme pruefen** (Regeln in Schritt 3): Gibt es zu dieser Idee schon eine
-`discovery.md` (Ordner ueber `**Idee-Referenz:** Inbox #{N}` finden), geht sie der Kleinfall-Weiche
-und dem Codebase-Scan vor.
+**Zuerst die Wiederaufnahme pruefen** (Zustandstabelle in Schritt 3): Gibt es zu dieser Idee schon eine
+`discovery.md`, geht sie der Kleinfall-Weiche und dem Codebase-Scan vor.
+- **Suche:** Zeile `**Idee-Referenz:** Inbox #{N}` in `{config.paths.workflows}/features/*/discovery.md`,
+  nie in `archive/`. Nummer exakt vergleichen, nach `{N}` folgt keine Ziffer (Grep: `Inbox #{N}([^0-9]|$)`) —
+  sonst trifft #24 auch #244
+- **Kein Treffer** → normal weiter
+- **Ein Treffer** → dieser Ordner, Weg nach der Zustandstabelle
+- **Mehrere Treffer** (zerlegte Sammelidee) → nummeriert zeigen und waehlen lassen:
+  ```
+  Zu Idee #{N} gibt es mehrere Features:
+    1. {slug} — {Freigabe offen | freigegeben YYYY-MM-DD | Spec vorhanden | unfertig}
+    2. ...
+  Welches fortsetzen? (Nummer, oder „neu" fuer ein weiteres Teil-Feature)
+  ```
+  Nummer → dieser Ordner, Weg nach der Zustandstabelle. `neu` → normal weiter, ohne Zustandstabelle; die
+  vorhandenen Ordner bleiben unberuehrt
 
 **Kleinfall-Weiche:** Wirkt die geladene Idee klein (wenige Module, absehbar max. 2
 Plan-Phasen, keine neuen Konzepte), biete VOR dem Codebase-Scan die Umleitung an —
@@ -104,14 +117,23 @@ Gehe Kategorie fuer Kategorie durch. Stelle pro Kategorie die Fragen und warte a
 DISCOVERY-Entwurf (Schritt-6-Template, so weit befuellt) mit einem Resume-Marker als
 **HTML-Kommentar** direkt unter dem Header: `<!-- resume: {zuletzt beantwortete Kategorie, z.B. 3c} -->`.
 Bewusst ein Kommentar statt YAML-Frontmatter — so ignorieren project-health und pipeline-graph
-den DISCOVERY-Konsum unveraendert. Wird der Skill fuer eine Idee erneut gestartet und existiert
-bereits `{config.paths.workflows}/features/<slug>/discovery.md` mit einem Marker ungleich `done`,
-biete an, ab der naechsten Kategorie fortzusetzen (bereits beantwortete Kategorien nicht erneut fragen).
+den DISCOVERY-Konsum unveraendert.
 
-**Wiedereinstieg zur Freigabe:** Traegt `discovery.md` den Marker `done` und die Zeile
-`**Spec-Freigabe:** offen` und existiert keine `spec.md` im selben Ordner → ohne Fragerunden, Scan
-und erneutes Speichern direkt zu Schritt 8. Eine Discovery ohne Freigabe-Zeile (Altbestand)
-verhaelt sich wie bisher.
+Wird der Skill fuer eine Idee erneut gestartet und existiert bereits
+`{config.paths.workflows}/features/<slug>/discovery.md`, entscheidet der Zustand (von oben nach unten,
+die erste passende Zeile gilt):
+
+| Zustand | Weg |
+|---------|-----|
+| `spec.md` im selben Ordner vorhanden | nichts aendern, Zeile ausgeben und enden: `→ Spec existiert schon — weiter mit /dtb:impl-plan {slug}`; gibt es auch `plan.md`: `→ Spec und Plan existieren schon — naechster Schritt: /dtb:workflow-next` (der Plan kann ungeprueft, geprueft oder begonnen sein). Darunter `  (weiteres Teil-Feature dieser Idee? „neu" sagen)` — sagt der Mensch das, wie `neu` in Schritt 1 |
+| Marker ungleich `done` | anbieten, ab der naechsten Kategorie fortzusetzen (bereits beantwortete Kategorien nicht erneut fragen) |
+| Marker `done`, `**Spec-Freigabe:** offen` | direkt zu Schritt 8 |
+| Marker `done`, `**Spec-Freigabe:**` mit Datum | nichts aendern, direkt zu Schritt 10 — die Freigabe gilt, sie wird nie durch einen neuen Entwurf ueberschrieben. Unter die Ausgabe von Schritt 10 `  (Umfang aendern? „aendern" sagen · weiteres Teil-Feature dieser Idee? „neu" sagen)`, dann enden. `aendern` → Ausgang **Korrekturen** in Schritt 8; `**Spec-Freigabe:**` erst auf `offen` setzen, wenn die Aenderung bekannt ist — bricht der Mensch vorher ab, gilt die alte Freigabe. `neu` wie in Schritt 1 |
+| sonst (Altbestand ohne Freigabe-Zeile) | normal weiter mit Kleinfall-Weiche und Scan |
+
+„Direkt" heisst: ohne Fragerunden, Scan und erneutes Speichern des Entwurfs; Antworten arbeitet Schritt 8
+trotzdem ein. Vor jedem direkten Weg genau eine Zeile:
+`→ Discovery vorhanden: features/{slug}/ (Freigabe: {offen | YYYY-MM-DD}) — setze dort fort`.
 
 ### 3a: Scope
 
@@ -309,10 +331,14 @@ Erfolgskriterien:
 - {Kriterium, ggf. mit „(Vorschlag)"}
 Offene Punkte: {nummerierte Liste oder „keine"}
 
-Nach dem Ja entstehen Spec und Plan, noch kein Code.
+„Spec und Plan erstellen" erzeugt beide Dateien, noch keinen Code.
 ```
 
 Jeder Punkt der drei Listen erscheint, keiner wird weggelassen oder zusammengezogen.
+
+**Vor dem Dialog:** Antworten an erledigten Punkten (`[x]` mit `→ Antwort:`, z.B. aus
+`dtb:meeting-dump`), die Umfang, Nicht-Umfang oder Erfolgskriterien aendern, zuerst in `discovery.md` in
+diese Listen einarbeiten — erledigte Punkte erscheinen im Dialog nicht, ihre Folge muss sichtbar sein.
 
 **Offener Punkt** = jeder Eintrag in `## Offene Punkte`, mit und ohne `[Fach]`. Erledigte `[x]` und
 „— keine —" zaehlen nicht.
@@ -329,9 +355,14 @@ ausdrueckliche „trotzdem". Wer aufhoeren will, waehlt `Erst klären`.
 - **Ja (jede Form)** → in `discovery.md` das heutige Datum in `**Spec-Freigabe:**` schreiben und die
   Marken „(Vorschlag)" an den Erfolgskriterien entfernen. Dann `Ja — hier stoppen` → Schritt 10,
   sonst → Schritt 9
-- **Korrekturen** → `discovery.md` aendern, erneut fragen (der Dialog zeigt wieder die ganze Kurzfassung)
-- **Erst klären** → die Freigabe bleibt `offen`. Beantwortet der Mensch Punkte sofort: Antworten in
-  `discovery.md` eintragen, geklaerte Punkte entfernen, erneut fragen. Sonst → Schritt 10
+- **Korrekturen** → hat der Mensch die Aenderung nicht schon mitgeschrieben, als Text fragen: `Was soll
+  anders sein?` und warten. Dann `discovery.md` aendern, erneut fragen (der Dialog zeigt wieder die ganze
+  Kurzfassung)
+- **Erst klären** → die Freigabe bleibt `offen`. Hat der Mensch die Antworten (oder `später`) nicht schon mitgeschrieben, die
+  offenen Punkte nummeriert zeigen, als Text fragen: `Antworten je Nummer — oder „später"` und warten.
+  Antworten (auch nur zu einzelnen Punkten) in `discovery.md` eintragen, auch in die Listen, die sie
+  aendern. `[Fach]`-Punkte dabei abhaken und `→ Antwort: … ({YYYY-MM-DD})` als Fortsetzungszeile anhaengen,
+  sie bleiben als Beleg stehen (`DERIVED_STATE_RULES.md` §6.1); nur Punkte ohne Tag entfernen. Erneut fragen. Nur `später` → Schritt 10
 - **Jede andere oder unklare Antwort** → keine Freigabe; nachfragen, nie als Ja deuten
 
 (Form-Kanon fuer Autoren: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", Zeile K.)
@@ -394,7 +425,17 @@ wie bei `nur-spec` (Ausgang dort: **nur Spec**) und nennst die Punkte:
 ```
 ⚠ {N} neue offene Punkte in der Spec — Plan nicht erstellt
   - {Punkt}
+  → zuerst klaeren: Antwort hier nennen oder in features/{slug}/spec.md unter „## Offene Punkte" eintragen,
+    dann /dtb:impl-plan {slug}
 ```
+
+`dtb:impl-plan` prueft offene Punkte nicht — ohne die Klaerung entstuende der Plan auf genau dieser Luecke.
+Deshalb lautet in der Bestaetigung von `dtb:feature-plan` die letzte Zeile dann
+`Naechster Schritt: offene Punkte oben klaeren, dann /dtb:impl-plan {slug}`.
+
+Nennt der Mensch die Antwort hier: in `spec.md` in die Listen einarbeiten, die sie aendert, und die Frage
+wie bei **Erst klären** (Schritt 8) entfernen bzw. abhaken; Unbeantwortetes bleibt stehen. Danach den Stand
+in einer Zeile nennen und auf `/dtb:impl-plan {slug}` verweisen, den Plan nicht selbst starten.
 
 > **Wartungs-Hinweis (Kopplung):** Dieser Schritt fuehrt `dtb:feature-plan` per Referenz aus. Die vier
 > Anker oben tragen dort je einen Gegen-Hinweis. Wird dort ein Abschnitt oder die Uebernahme-Regel

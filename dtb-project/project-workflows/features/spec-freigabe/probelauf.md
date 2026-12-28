@@ -104,17 +104,64 @@
 - `spec.md` mit der Frage „Welche Skills stehen auf der ‚vereinbarten Ausnahmeliste'?" unter `## Offene Punkte`, kein `plan.md`, ⚠-Zeile mit der Frage
 - Umfang 2/2, Nicht-Umfang 2/2, Erfolgskriterien 2/2 wortgleich in der Spec
 
+### Wiederholung nach dem Review (2026-12-28)
+
+**Ablauf, abweichend vom Plan und vom Menschen angenommen:** frische Subagenten statt Sessions von Hand, je Fall ein eigenes Wegwerf-Repo (Haupt-Checkout) ohne dieses Protokoll. An jeder Frage hielt der Lauf an, die Antwort kam erst danach. Neue Testdaten, Einstieg über den ganzen Skill ab Schritt 1. Die Dialoge erschienen als Text, die Anzeige des echten Dialogs ist damit nicht geprüft.
+
+**Runde 1 (Stand nach den Fixes F1–F10):**
+
+| Lauf | Antworten | Ergebnis |
+|---|---|---|
+| A, Idee 24 neben 244 | Ja — Spec und Plan | **nicht bestanden:** richtiger Ordner, aber kein Plan. Zwei nicht genannte Details wurden zu offenen Fragen und stoppten den Lauf |
+| B | Erst klären → Antwort nur zu Punkt 1 → „später" | bestanden: Meeting-Antwort und Teilantwort in den Listen, `[Fach]`-Punkt abgehakt statt gelöscht, Freigabe `offen` |
+| C | hier stoppen; erneuter Aufruf ohne Argument | bestanden: Der erneute Aufruf ändert nichts und verweist auf `/dtb:feature-plan` (F1) |
+| C, `feature-plan` einzeln nach neuer `[Fach]`-Frage | keine | bestanden: ⚠-Zeile, Spec und Plan; zwei zusätzliche Fragen aus derselben zu weiten Regel wie in A |
+| D | Ja — Spec und Plan; danach Antworten auf die Fragen | bestanden: Stopp, Antworten landen in der Spec; drei Fragen, zwei davon unnötig |
+| E, zwei Ordner zu einer Idee | 2 | bestanden: Auswahl erscheint, freigegebene Discovery unverändert |
+
+**Entscheidung des Menschen (2026-12-28):** Eine offene Frage entsteht nur bei echter Lücke, also wenn ein freigegebener Punkt sonst nicht umsetzbar oder prüfbar ist. Andere Details entscheidet der Plan und weist sie als Annahme aus. Das ist enger als die Spec dieses Features („was darüber hinausgeht, wird ein offener Punkt").
+
+**Runde 2 (Stand mit dieser Regel):**
+
+| Lauf | Antworten | Ergebnis |
+|---|---|---|
+| A | Ja — Spec und Plan | bestanden: Spec und Plan, 7 Annahmen im Plan ausgewiesen, keine offene Frage |
+| B, Fortsetzung | Korrekturen → „PDF soll raus" → Ja — trotzdem | bestanden: Rückfrage nach dem Inhalt, neue Kurzfassung, Spec und Plan; offener Punkt wortgleich |
+| C, freigegeben | „ändern: …" | bestanden: Freigabe wieder `offen`, ganze Kurzfassung mit dem neuen Punkt |
+| D | Ja — Spec und Plan | bestanden: Stopp mit genau einer Frage (Ausnahmeliste), letzte Zeile nennt zuerst die Klärung |
+| F, Spec und Plan vorhanden | keine | bestanden: nichts geändert |
+
+**Runde 3 (letzte Textkorrekturen):**
+
+| Lauf | Ergebnis |
+|---|---|
+| „aendern" ohne Text | bestanden: Rückfrage, die alte Freigabe bleibt bis zur bekannten Änderung gültig |
+| `feature-plan` mit Meeting-Antwort, die der Freigabe widerspricht | bestanden: Umfang unverändert, Widerspruch als offene Frage; die Frage stand nicht in der Ausgabe, dafür danach eine Zeile ergänzt |
+
+**Lange Kurzfassung (F10):** Ein echter Dialog mit 20 erfundenen Punkten, vom Menschen am 2026-12-28 angesehen: alle 20 sichtbar.
+
+Umfang, Nicht-Umfang und Erfolgskriterien wurden für A, B und D (Runde 2) und C (`feature-plan`, Runde 1) per Skript verglichen: überall wortgleich. Inbox und Backlog wurden im Haupt-Checkout richtig geschrieben.
+
+## Weitere Abweichungen vom Plan
+
+Im Review am 2026-12-28 gefunden (`review.md`, F8), bis dahin nicht festgehalten:
+- Nach „Korrekturen" zeigt der Dialog wieder die ganze Kurzfassung, nicht nur das Geänderte. Folge der angenommenen Abweichung aus Fall A: Freigegeben wird nur, was im Dialog steht.
+- Die Frage zeigt die Liste der offenen Punkte bzw. „keine" statt ihrer Anzahl. Die Erwartungen in Fall A und D („0 offene Punkte") nennen noch die Fassung aus dem Plan.
+- Die Prüfung der Wiederaufnahme in Schritt 1 stand nicht im Plan. Ohne sie liefen Kleinfall-Weiche und Codebase-Scan vor dem Weg zurück zur Freigabe.
+- Fall A nennt Summen (3/3 wortgleich) statt eines Ergebnisses je Punkt. Die Testordner sind gelöscht, das lässt sich nicht nachholen.
+
 ## Nicht geprüft
 
 Bleiben offen:
+- Nach dem letzten Lauf geändert und nicht erneut gelaufen: Zeile `⚠ Neue offene Frage in der Spec` in `feature-plan`; Verweis auf `/dtb:workflow-next` statt `/dtb:plan-review`, wenn schon ein Plan existiert
+- „neu" für ein weiteres Teil-Feature, und eine Discovery, die mitten in den Fragerunden abgebrochen wurde
+- Vorrang der installierten Skill-Kopie vor der im Projekt
 - Fehlerpfade des Struktur-Checks (Datei fehlt, Anker fehlt)
 - Stopp bei erkennbar verdichtetem Verlauf
-- Antwort „Korrekturen"
-- Wiederaufnahme-Prüfung in Schritt 1 (vor Kleinfall-Weiche und Scan); die Fortsetzung von Fall B steigt erst bei Schritt 3 ein
 
 Beim ersten echten Lauf nach Merge und `kit-sync` prüfen (Hand-off):
 - Lauf über die installierten Skills
-- Inbox- und Backlog-Einträge im Haupt-Checkout (im Worktree überspringt sie der Teil-Guard)
+- Inbox- und Backlog-Einträge im Haupt-Checkout mit den echten Dateien (im Wegwerf-Repo richtig)
 
 ## Verweis-Sweep
 
@@ -130,6 +177,9 @@ Beim ersten echten Lauf nach Merge und `kit-sync` prüfen (Hand-off):
 | `skills/CLAUDE.md`, „Drei Klassen je Frage-Stelle" | geändert: F12, F60, Ergänzungssatz, Summen |
 | `skills/CLAUDE.md`, F8 und F9 | bleiben richtig: Fragerunden und die Frage bei unfertiger Discovery (Marker ungleich `done`) sind unverändert |
 | `skills/CLAUDE.md`, Hard-Gate-Zuordnung, Duplikat-Schutz, Teil-Guard | bleiben richtig: `feature-discover` erzeugt Spec und Plan nur über `feature-plan`, die Redirects zeigen weiter auf den direkten Erzeuger |
+| `skills/CLAUDE.md`, Zeilen Z1, Z3, Z14 sowie F6, F7, F10, F11, F13, F48 | bleiben richtig: die beschriebenen Stellen sind unverändert |
+| `skills/CLAUDE.md`, F46 und F60 | nach dem Review ergänzt: Auswahl bei mehreren Ordnern, Textfragen nach „Erst klären" und „Korrekturen" |
+| `dtb-feature-discover`, `dtb-feature-plan` | in Phase 1 und nach dem Review geändert |
 | `dtb-plan-review`, `after` | in Phase 1 ergänzt; Redirect-Text bleibt richtig |
 | `dtb-impl-plan`, `dtb-feature-fast` (Anker, Wartungs-Hinweise) | bleiben richtig, Anker unverändert |
 | `dtb-workflow-next`, `dtb-workflow-status`, `dtb-pane-start`, `dtb-archive`, `dtb-idea-rank`, `dtb-project-health` („`discovery.md` vorhanden, kein `spec.md`" → `/dtb:feature-plan`) | bleiben richtig: `feature-plan` hat keine Sperre, der getippte Befehl gilt als Zustimmung. Bei Freigabe `offen` nennen sie den Weg zurück zur Freigabe nicht |

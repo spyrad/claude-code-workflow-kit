@@ -484,7 +484,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Freitext-Frage | Mensch | — | Feedback zum Block |
 | F44 | `commit-and-push` Schritt 6 Edge Cases — non-fast-forward | Freitext-Frage | Mensch | — | Rebase oder Merge |
 | F45 | `commit-and-push` Schritt 6 Edge Cases — kein Tracking-Branch | Freitext-Frage | Mensch | — | Push-Ziel nicht gesetzt |
-| F46 | `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt |
+| F46 | `feature-discover` Schritt 1 (mehrere Ordner zur Idee) · `feature-plan` Punkt 3 · `impl-plan` Punkt 1 · `plan-review` Schritt 1 · `impl-review` Schritt 1a — Feature-Name erfragen, falls unklar | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F47 | `impl-plan` Codebase-Research 2b — Scan ohne Treffer, Frage nach den Modulen | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F48 | `feature-discover` Schritt 5 — Scope-Schnitt bei einer Sammelidee | Optionsfrage | Mensch | — | Urteil ueber das Was |
 | F49 | `implement` Schritt 2 Punkt 4 — „Nachruesten?" bei fehlenden Kriterien | Freitext-Frage | Mensch | — | Alt-Plan |
@@ -498,7 +498,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
 | F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
-| F60 | `feature-discover` Schritt 8 — Spec-Freigabe (K) | Knopf | Mensch | — | Urteil ueber das Was, erstes Tor |
+| F60 | `feature-discover` Schritt 8 — Spec-Freigabe (K), dazu die Textfrage nach `Erst klären` bzw. `Korrekturen` | Knopf | Mensch | — | Urteil ueber das Was, erstes Tor |
 
 **Summen:** Code 20 · Modell 6 · Mensch 34
 

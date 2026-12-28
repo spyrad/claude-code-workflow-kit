@@ -136,9 +136,28 @@ Verwende folgende Struktur:
      freigegeben. Dann gilt, mit Vorrang vor Punkt 5 bis 7:
      - Umfang, Nicht-Umfang und Erfolgskriterien inhaltlich unveraendert uebernehmen
      - Eintraege aus `## Offene Punkte` woertlich uebernehmen, samt Tag und Checkbox (ein
-       umformulierter Punkt gaelte im Durchlauf der Discovery als neue Luecke)
-     - Was ueber die drei freigegebenen Listen hinausginge, kommt als Frage unter `## Offene Punkte`,
+       umformulierter Punkt gaelte im Durchlauf der Discovery als neue Luecke). Gibt es offene
+       (`[x]` und „— keine —" zaehlen nicht), genau eine Zeile ausgeben, ohne Sperre und Rueckfrage:
+       `⚠ {N} offene Punkte in der freigegebenen Discovery — werden in die Spec uebernommen`
+     - Was der Mensch in der Discovery sonst beantwortet hat (gewuenschtes Verhalten, Randfaelle,
+       Einschraenkungen, Integrationspunkte, Abhaengigkeiten), gilt als beantwortet: uebernehmen, nicht
+       erneut fragen. Platz: Unterabschnitt `### Geklaerte Anforderungen` am Ende von
+       `## Scope / Abgrenzung` (Abhaengigkeiten unter `## Dependencies`)
+     - **Nichts hinzufuegen:** Umfang, Verhalten oder Kriterien, die nicht in `discovery.md` stehen, kommen
        nie still in die Spec
+     - **Offene Frage nur bei echter Luecke:** wenn ein freigegebener Punkt ohne die Antwort nicht umsetzbar
+       oder nicht pruefbar ist (z.B. nennt er eine „vereinbarte Liste", die niemand beschreibt) → eine
+       Frage unter `## Offene Punkte`. Ebenso, wenn eine erledigte Antwort (`[x]` mit `→ Antwort:`) einem
+       freigegebenen Punkt widerspricht oder ihn aendert: nicht still anpassen, sondern fragen. Je neue
+       Frage vor der Bestaetigung eine Zeile `⚠ Neue offene Frage in der Spec: {Frage}` — im Durchlauf der
+       Discovery entfaellt sie, dort nennt der Stopp-Block die Fragen
+     - **Alles andere ist keine Luecke:** Nicht genannte Details (Verhalten an einer Grenze, Dateiname,
+       Rechte, nach denen niemand gefragt hat, ein fehlendes „Warum") weder in die Spec schreiben noch als
+       Frage stellen. Braucht der Plan so ein Detail (Punkt 8a), entscheidet er es und weist es unter
+       `## Technische Entscheidungen` aus, Begruendung beginnt mit `Annahme, nicht in der Discovery:`. Das
+       gilt fuer alles, was ein Benutzer merkt oder der Code nicht belegt; rein technische Entscheidungen
+       bleiben ohne diesen Satz. Gibt es solche Annahmen, vor der Bestaetigung genau eine Zeile ausgeben:
+       `📝 {N} Annahme(n) im Plan — bitte ansehen: plan.md → Technische Entscheidungen`
      - Ausnahme: Prioritaet und Risiko-Einstufung (Wahrscheinlichkeit, Impact) erhebt die Discovery
        nicht — als Wert mit Marke „(Vorschlag)" eintragen, nie als offenen Punkt
      - Trifft der Technical-Leak-Lint einen freigegebenen Punkt, bleibt der Wortlaut und bekommt den
