@@ -211,3 +211,11 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2026-12-27)
+
+## Abnahme
+
+- Datum: 2026-12-28
+- Stand: `97477d0`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Summen stimmen — `grep -cF "**Summen:** Code 20 · Modell 6 · Mensch 34" skills/CLAUDE.md` und `grep -cE "^\| F[0-9]+ \|" skills/CLAUDE.md` (0 und 62 statt 1 und 60, Summe jetzt 21/6/35 durch #243 und #180)

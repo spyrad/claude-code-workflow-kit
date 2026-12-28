@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-28
 **Ziel:** Der Mensch nimmt ein Feature einmal am Ende ab, nach dem Review, statt nach jeder Phase
 **Prioritaet:** Mittel
-**Status:** Fertig zum Testen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

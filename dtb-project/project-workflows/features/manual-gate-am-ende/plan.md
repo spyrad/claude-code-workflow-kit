@@ -370,3 +370,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2026-12-28
+- Stand: `60bd07c`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 3 manuelle Pruefungen, davon 0 nicht ausfuehrbar
