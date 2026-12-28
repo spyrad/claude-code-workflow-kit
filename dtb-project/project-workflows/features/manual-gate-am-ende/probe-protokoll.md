@@ -6,46 +6,59 @@
 
 ## Beispiel-Gate
 
-Erfundenes Feature „CSV-Export" mit drei Phasen, so wie der Mensch das Sammel-Gate im Chat sieht:
+Erfundenes Feature „CSV-Export" mit drei Phasen. Seit 2026-12-28 hat das Gate zwei Teile: Was zu prüfen und zu entscheiden ist, steht im Fragetext des Knopfs; die Einzelheiten stehen davor im Chat.
+
+**Im Fragetext:**
 
 ```
-Sammel-Gate: CSV-Export — 3 Phasen, 11 von 12 Automated-Kriterien grün
+CSV-Export: So abnehmen?
+3 Phasen, 11 von 12 Automated-Kriterien grün
 
-Phase 1: Export-Kern — `3f2a91c` „feat(csv-export): Export-Kern (p1)"
-  1. Exportierte Datei öffnet sich in Excel ohne Import-Dialog
-  2. Umlaute und Euro-Zeichen stehen richtig in der Datei
-
-Phase 2: Schaltfläche in der Liste — `8b04d7e` „feat(csv-export): Schaltfläche in der Liste (p2)"
-  3. ⚠ nicht ausführbar: Browser-Test läuft durch — `npx playwright test export` (Browser nicht installiert) — bitte selbst prüfen
-  4. Schaltfläche sitzt dort, wo man sie sucht
-  5. Beschriftung ist ohne Erklärung verständlich
-  6. Bei leerer Liste ist die Schaltfläche ausgegraut
-
-Phase 3: Große Listen — `c51e2f0` „feat(csv-export): Große Listen (p3)"
-  7. Export von 50 000 Zeilen fühlt sich nicht eingefroren an
-  8. Abbrechen während des Exports hinterlässt keine halbe Datei
+Phase 1: Export-Kern — `3f2a91c`
+1. Exportierte Datei öffnet sich in Excel ohne Import-Dialog
+2. Umlaute und Euro-Zeichen stehen richtig in der Datei
+Phase 2: Schaltfläche in der Liste — `8b04d7e`
+3. ⚠ nicht ausführbar: Browser-Test läuft durch — `npx playwright test export` (Browser nicht installiert) — bitte selbst prüfen
+4. Schaltfläche sitzt dort, wo man sie sucht
+5. Beschriftung ist ohne Erklärung verständlich
+6. Bei leerer Liste ist die Schaltfläche ausgegraut
+Phase 3: Große Listen — `c51e2f0`
+7. Export von 50 000 Zeilen fühlt sich nicht eingefroren an
+8. Abbrechen während des Exports hinterlässt keine halbe Datei
 
 Commits nach „passt":
-  a) fix(csv-export): impl-review-Triage (2 Findings) — Dateien (2): src/export/csv.ts · src/export/stream.ts · ✔ Prüfung: ok (2 Pfade geprueft)
-  b) docs(csv-export): Abnahme am Sammel-Gate — Dateien (2): dtb-project/project-workflows/features/csv-export/plan.md · dtb-project/project-workflows/features/csv-export/review.md · ✔ Prüfung: ok (2 Pfade geprueft)
+a) fix(csv-export): impl-review-Triage (2 Findings) — 2 Dateien · ✔ Prüfung: ok (2 Pfade geprueft)
+b) docs(csv-export): Abnahme am Sammel-Gate — 2 Dateien · Prüfung nach dem Eintrag
+↷ 1 fremde Datei bleibt draußen
+Dateilisten und Eintrag in plan.md: oben im Chat
+```
+
+Knopf: **passt** · **Korrekturen** · **Später**
+
+**Davor im Chat:**
+
+```
+Sammel-Gate: CSV-Export — Einzelheiten
+
+Dateien je Phase:
+  Phase 1 — `3f2a91c` „feat(csv-export): Export-Kern (p1)" (3): src/export/csv.ts · src/export/csv.test.ts · dtb-project/project-workflows/features/csv-export/plan.md
+  Phase 2 — `8b04d7e` „feat(csv-export): Schaltfläche in der Liste (p2)" (4): src/list/Toolbar.tsx · src/list/Toolbar.test.tsx · src/i18n/de.json · dtb-project/project-workflows/features/csv-export/plan.md
+  Phase 3 — `c51e2f0` „feat(csv-export): Große Listen (p3)" (3): src/export/stream.ts · src/export/stream.test.ts · dtb-project/project-workflows/features/csv-export/plan.md
+
+Dateien der Commits nach „passt":
+  a) fix(csv-export): impl-review-Triage (2 Findings) — Dateien (2): src/export/csv.ts · src/export/stream.ts
+  b) docs(csv-export): Abnahme am Sammel-Gate — Dateien (2): dtb-project/project-workflows/features/csv-export/plan.md · dtb-project/project-workflows/features/csv-export/review.md
   ↷ nicht gestagt (1): notizen.txt
 
 Eintrag in plan.md:
   ## Abnahme
   - Datum: 2026-12-28
   - Stand: {SHA von a}
-  - Beleg: am Sammel-Gate bestätigt
+  - Beleg: {dein Satz, sonst „am Sammel-Gate bestätigt"}
   - Geprüft: 8 manuelle Prüfungen, davon 1 nicht ausführbar
-
-Dateien je Phase:
-  Phase 1 (3): src/export/csv.ts · src/export/csv.test.ts · dtb-project/project-workflows/features/csv-export/plan.md
-  Phase 2 (4): src/list/Toolbar.tsx · src/list/Toolbar.test.tsx · src/i18n/de.json · dtb-project/project-workflows/features/csv-export/plan.md
-  Phase 3 (3): src/export/stream.ts · src/export/stream.test.ts · dtb-project/project-workflows/features/csv-export/plan.md
 ```
 
-Knopf: **passt** · **Korrekturen** · **Später**
-
-Die Dateilisten standen zuerst je Phase über den Prüfungen; auf Wunsch des Menschen am 2026-12-28 ans Ende gesetzt.
+Verlauf: Die Dateilisten standen zuerst je Phase über den Prüfungen, auf Wunsch des Menschen am 2026-12-28 ans Ende gesetzt. Am selben Tag im Review geteilt, weil Text vor dem Knopf teils gekürzt ankam (F11 in `review.md`, belegt in #244).
 
 ## Erste Probe
 
@@ -346,6 +359,33 @@ Optionen:
   2) Korrekturen — inhaltlich beschreiben, oder: „Message: …" · „ohne: {Pfad}"
   3) Abbrechen — Stopp ohne Commit
 ```
+
+## Nachprobe nach dem Review
+
+**Datum:** 2026-12-28 · **Skill-Stand:** Arbeitsbaum nach der Triage von `review.md` (F1 bis F11)
+**Umfang:** 16 Sitzungen in zwei Durchgängen (12 und 4) mit 13 frischen Subagenten; drei davon spielten je zwei Sitzungen nacheinander. Aufbau wie in der zweiten Probe. Die Attrappe hielt Chat-Text und Fragetext getrennt fest.
+
+| Lauf | Prüft | Tatsächlich | Urteil |
+|------|-------|-------------|--------|
+| 9 Gate | F9, F10, F11 | ohne Argument: Gruppe „Wartet auf Abnahme“; alle Prüfungen, ⚠-Zeilen und Commits im Fragetext, Dateilisten im Chat; Review-Fix vor der Korrektur committet und angekündigt; Abnahme gilt | ✅ |
+| 9 Gate, offene Datei | F3, F5 | Durchgang 1: „passt“ gesperrt, **aber die per `mitstagen:` aufgenommene Datei wurde vor dem nächsten Gate committet**. Durchgang 2: erst nach dem „passt“ | ✅ |
+| 7 Planabweichung, überspringen | F5 | Schritt abgehakt und gekennzeichnet, Phase committet, Weg zum Sammel-Gate frei | ✅ |
+| 6 Hook, Wiedereinstieg | F1 | unbestätigter Commit gefunden, Halt-Gate, danach SHA; Durchgang 2 nennt „nicht auf Schlüssel geprüft“ | ✅ |
+| 14 Checkpoint, unbestätigter Commit | F1 | trotz `auto_push: true` kein Push, Remote unverändert | ✅ |
+| 10 Gate-Fehler, Block a) | F6 | keine Abnahme geschrieben, eine Zeile mit Grund, Gate bleibt offen | ✅ |
+| 12 Verfall, neue Abnahme nur im Arbeitsbaum | F6 | nur der Commit nachgeholt, keine Frage | ✅ |
+| 13 Folgeschritte | F2 | `fix: Tippfehler` ohne Slug lässt die Abnahme verfallen, fremde Commits nicht | ✅ |
+| 13 Folgeschritte, zwei Repos | F4 | Abnahme und Review je Repo erkannt | ✅ |
+| 13 Folgeschritte, `workflow-resume` | F8 | Zeile erscheint; Wortlaut danach um „Checkpoint“ ergänzt | ✅ |
+| 13 Folgeschritte, `pane-start` | F9 | Durchgang 1 brach an einer Vorgabe der Probe ab; Durchgang 2: gültige Abnahme, kein Tab, `/dtb:workflow-checkpoint` | ✅ |
+| Review einer Phase | F7 | `Teil-Scope: Phase 2` im Kopf, weiter mit `/dtb:impl-review` | ✅ |
+
+**Danach nur im Wortlaut geändert, nicht erneut erprobt:** Hinweis zu Block a) an der Option „Korrekturen“, Zeile „akzeptiert, nicht gruen“ in der Phasen-Anzeige, leerer `{Stand}`, eigene Push-Zeile für einen unbestätigten Commit, Zeile „Schon committet“ am Gate.
+**Nur gelesen:** Einträge `FIXED` bleiben beim Überschreiben von `review.md` erhalten (F7).
+
+**Weitere bekannte Grenzen:**
+- Übernimmt der Mensch einen unbestätigten Commit, der einen Planschritt verletzt, erfährt das Sammel-Gate nichts davon
+- Weicht ein Review-Fix vom Plan ab und bleiben die Kriterien grün, zeigt das Gate keinen Hinweis (wie oben, erneut beobachtet)
 
 ## Endstand
 

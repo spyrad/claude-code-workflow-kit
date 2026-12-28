@@ -205,7 +205,7 @@ flowchart LR
 | Impl-Plan (Entwurf, 0/Y) | {n} | {aeltester} | `/dtb:plan-review` |
 | Backlog (Geplant) | {n} | {aeltester} | `/dtb:implement` |
 | In Arbeit | {n} | {aeltester} | `/dtb:implement` |
-| Fertig zum Testen | {n} | {aeltester} | — |
+| Fertig zum Testen | {n} | {aeltester} | Review oder Abnahme offen → `/dtb:workflow-next` |
 | Abgenommen | {n} | {aeltester} | `/dtb:workflow-checkpoint` |
 | **Bug-Pipeline** | | | |
 | Bugs (Offen) | {n} | {aeltester} | `/dtb:debug-plan` |

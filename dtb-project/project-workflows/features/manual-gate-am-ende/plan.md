@@ -353,8 +353,8 @@ Belegen, dass der Text wirkt, nicht nur dasteht.
 - [x] 2.1 Review-Nachweis und Rückweg — `e6ed0c5`
 - [x] 2.2 Checkpoint — `e6ed0c5`
 - [x] 2.3 Folgeschritt-Anzeigen — `e6ed0c5`
-- [x] 3.1 Läufe im Wegwerf-Repo
-- [x] 3.2 Befunde beheben
+- [x] 3.1 Läufe im Wegwerf-Repo — `fd86d1e`
+- [x] 3.2 Befunde beheben — `fd86d1e`
 
 ---
 

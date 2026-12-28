@@ -81,12 +81,14 @@ ist der Beleg — **status-neutral**, keine Checkboxen, einziger Schreiber `dtb:
 
 - **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
 - **Abnahme gilt**, wenn alle drei zutreffen: der Abschnitt ist committet (bei ignoriertem `plan.md`
-  zaehlt die Datei); der Commit hinter `Stand:` ist aufloesbar; seither gibt es weder einen Commit des
-  Changes mit Pfaden ausserhalb des Change-Ordners noch uncommittete Aenderungen an Dateien der
-  Phasen-Commits. Sonst fehlt sie oder ist **verfallen** — beides heisst: Gate offen
+  zaehlt die Datei); der Commit hinter `Stand:` ist aufloesbar; seither gibt es keinen Commit des
+  Changes mit Pfaden ausserhalb des Change-Ordners, und die Dateien der Phasen-Commits sind noch
+  inhaltsgleich mit `Stand` (committet wie uncommittet). Sonst fehlt sie oder ist **verfallen** — beides heisst: Gate offen
 - **Review fuer den Endstand**, wenn `review.md` existiert, keinen `Teil-Scope:` im Kopf traegt und
   `Geprueft bis` die letzte Phase mit SHA enthaelt (erste SHA je Progress-Zeile). Das Gesamt-Verdikt
   zaehlt nie, es bleibt nach der Triage stehen
+- **Mehrere Repos:** `Stand` und `Geprueft bis` tragen je Git-Root eine SHA mit Praefix (§2 Regel 5); die
+  Bedingungen gelten je Root, alle muessen zutreffen
 - `**Status:** Abgenommen` geht allem vor (→ `/dtb:archive`)
 
 > **Wartungs-Hinweis (Format-Kopplung):** Die Kernsatz-Zeile steht woertlich in `dtb:implement`,
@@ -149,7 +151,8 @@ Jedes `plan.md` enthaelt eine `## Progress`-Sektion (erzeugt von `dtb:impl-plan`
 **Regeln:**
 
 1. **Eine Zeile pro Plan-Schritt**, Nummerierung identisch zu den Schritten im Plan (N.M)
-2. **Checkbox-Syntax:** `- [ ]` offen, `- [x]` erledigt — keine anderen Marker
+2. **Checkbox-Syntax:** `- [ ]` offen, `- [x]` erledigt — keine anderen Marker. Vom Menschen uebersprungen:
+   `- [x] N.M Kurzname (uebersprungen: {Grund})`, zaehlt als abgehakt und steht am Sammel-Gate als ⚠-Zeile
 3. **Flip-Bedingung (Verifikations-Gate):** Eine Checkbox darf erst geflippt werden, wenn der
    Schritt umgesetzt ist UND kein **Automated**-Checkpoint-Kriterium seiner Phase verletzt ist
    (rotes Kriterium → erst fixen, dann abhaken). Kriterien, die erst spaetere Schritte der

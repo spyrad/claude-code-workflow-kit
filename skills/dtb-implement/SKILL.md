@@ -134,8 +134,9 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (keine Umsetzung ohne P
    Schritte einer Phase geflippt und mindestens eine Zeile ohne SHA, direkt ins Phasen-Ende-Ritual —
    mit `phase N` immer. Ohne `phase N` nur fuer die letzte Phase mit geflippten Zeilen — nie fuer eine
    fruehere, sonst landete neuer Code unter ihrem Namen — und nur, wenn `git status` einen Pfad aus
-   ihren `Dateien:`-Zeilen meldet, bei mehreren Repos in irgendeinem ihrer Git-Roots (sonst war es eine
-   Phase ohne Commit).
+   ihren `Dateien:`-Zeilen meldet, bei mehreren Repos in irgendeinem ihrer Git-Roots, oder die Suche aus
+   Ritual Punkt 3 („Wiedereinstieg mit leerem Set") einen nicht bestaetigten Commit findet (sonst war es
+   eine Phase ohne Commit).
    Sonst, wenn alle Checkboxen abgehakt sind:
    - `**Status:** Abgenommen` in `spec.md` → melden („Abgenommen — nichts umzusetzen"), Verweis auf
      `/dtb:archive`
@@ -216,13 +217,17 @@ Abweichung in Schritt {N.M}:
 Optionen: (1) anpassen und fortfahren  (2) Schritt ueberspringen  (3) stoppen und neu planen (/dtb:impl-plan)
 ```
 
-Als **Knopf** (`AskUserQuestion`, blockierend) — der Nutzer entscheidet:
+Als **Knopf** (`AskUserQuestion`, blockierend), der ganze Block im Fragetext — der Nutzer entscheidet:
 - **(1)** Die Frage nennt die konkrete Anpassung (welche Datei oder welches Kriterium, wie geaendert),
   nie nur „anpassen". Nach dem Ja die Anpassung in der Phasen-Anzeige nennen und in den Body des Phasen-Commits schreiben
   (`Abweichung: {Schritt}: {was, warum}`). War das Kriterium selbst falsch, gilt es als vom Menschen
   akzeptiert (Pflichtzeile, ⚠-Zeile am Sammel-Gate), nie als gruen; der Plan bleibt unveraendert
-- **(2)** Die Zeile bleibt offen, die Phase geht ohne den Schritt weiter; Kriterien, die nur er liefert,
-  gelten als akzeptiert. Der Rest-Scan in Schritt 5 legt die offene Zeile noch einmal vor
+- **(2)** Die Zeile abhaken und kennzeichnen: `- [x] N.M Kurzname (uebersprungen: {Grund})`; die Phase geht
+  ohne den Schritt weiter, Kriterien, die nur er liefert, gelten als akzeptiert. In den Body des
+  Phasen-Commits: `Uebersprungen: {N.M Kurzname} ({Grund})` und je Kriterium
+  `Akzeptiert, nicht gruen: {Kriterium samt Pruefkommando} ({Ist} statt {Soll}), vom Menschen akzeptiert`.
+  Phasen-Anzeige und Sammel-Gate zeigen ihn als ⚠-Zeile. Die SHA bekommt die Zeile trotzdem (Punkt 9),
+  sonst saehe die Phase unvollendet aus
 - **(3)** Umsetzung beenden, nichts committen, geschriebene Dateien liegen lassen und nennen:
   `⚠ Phase {N} gestoppt in Schritt {N.M} — uncommittet: {Pfade} · neu planen: /dtb:impl-plan {slug} · danach: /dtb:implement {slug} phase {N}`
 
@@ -272,15 +277,11 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    Mismatch-Dialog (Schritt 3).
 
    Fuer das Halt-Gate stehen Datei-Set samt Pruefung (Punkt 3) und Message (Punkt 6) schon fest; beides
-   wird mit demselben Knopf bestaetigt. Ohne Bestaetigung kein Commit:
+   wird mit demselben Knopf bestaetigt. Ohne Bestaetigung kein Commit. Das Gate hat zwei Teile.
+   **Im Chat** die Einzelheiten:
    ```
-   ⏸ Halt nach Phase {N}: {Halt-Fall in einem Satz}
-   Phase {N} umgesetzt — {G} von {A} Automated-Kriterien gruen:
+   ⏸ Halt nach Phase {N} — {G} von {A} Automated-Kriterien gruen:
    - {gruenes Kriterium: Ergebnis}
-
-   Manuelle Pruefungen:
-   - [ ] ⚠ nicht ausfuehrbar: {Automated-Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
-   - [ ] {Manual-Kriterium laut Plan}
 
    Commit nach „passt":
      {Message vollstaendig: Subject und Body}
@@ -288,13 +289,30 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
      ↷ nicht gestagt ({m}): {bis 5 fremde Pfade}{ +N weitere}
      ✔ Pruefung: {kurzgrund}
    ```
-   **Manuelle Pruefungen** stehen hier nur, wenn der maschinelle Beleg fehlt (Kriterien fehlen,
+   **Im Fragetext des Knopfs** alles, was der Mensch pruefen und entscheiden muss, mit Zeilenumbruechen.
+   Text vor einem Werkzeugaufruf kommt bei ihm teils gekuerzt an, dann bestaetigte er etwas Ungesehenes:
+   ```
+   Phase {N}: {Halt-Fall in einem Satz}. Passt es so?
+
+   Pruefungen:
+   1. ⚠ nicht ausfuehrbar: {Automated-Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
+   2. {Manual-Kriterium laut Plan}
+
+   {⚠ jede weitere ⚠-Zeile dieses Gates, mit Pfad bzw. Fundstelle}
+   Commit: „{Subject}" — {n} Dateien · ✔ Pruefung: {kurzgrund}
+   ↷ {m} fremde Dateien bleiben draussen
+   Dateiliste und ganze Message: oben im Chat
+   ```
+   Keine Pruefung und keine ⚠-Zeile weglassen oder zusammenziehen; nicht zutreffende Zeilen entfallen.
+   Nur die Dateiliste und der Body der Message duerfen allein im Chat stehen. Gibt es den Commit schon
+   (Punkt 8), lautet die Commit-Zeile `Commit {SHA} „{Subject}" — {n} Dateien, schon vorhanden`.
+   **Pruefungen** stehen hier nur, wenn der maschinelle Beleg fehlt (Kriterien fehlen,
    ungeteilt oder keines gruen). In den uebrigen Halt-Faellen steht statt der Liste
    `{k} manuelle Pruefungen fuer das Sammel-Gate vorgemerkt`. Das Sammel-Gate zeigt am Ende **alle**
    Pruefungen, auch hier schon bestaetigte — so muss sich der Skill nichts merken.
-   Die ⚠-Zeilen stehen in der Liste oben und nur, wenn es solche Kriterien gibt; die Verschiebung ist reine Anzeige, `plan.md` bleibt
-   unveraendert. Bei A = 0 (Alt-Plan) lautet die Kopfzeile
-   `Phase {N} umgesetzt — keine Automated-Kriterien, alles manuell:`. Der Knopf deckt die
+   Nicht ausfuehrbare Kriterien stehen in der Liste oben und nur, wenn es solche gibt; die Verschiebung ist reine Anzeige, `plan.md` bleibt
+   unveraendert. Bei A = 0 (Alt-Plan) lautet die Kopfzeile im Chat
+   `⏸ Halt nach Phase {N} — keine Automated-Kriterien, alles manuell`. Der Knopf deckt die
    ⚠-Zeilen mit ab — keine eigene Rueckfrage.
 
    **Commit-Block:**
@@ -317,8 +335,9 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    bleibt beim Menschen — der Knopf ersetzt nur die Form, nie das Urteil. Danach folgt bis zum
    Commit keine weitere Frage.
 
-   Solange ein Treffer „passt" sperrt, heisst die Kopfzeile `Commit gesperrt, bis der Treffer geklaert ist:`.
-   Bei `13` steht unter dem Block zusaetzlich der **Rueckweg-Satz**: `Liegt ein echter
+   Solange ein Treffer „passt" sperrt, heisst die Kopfzeile des Commit-Blocks und im Fragetext die
+   Commit-Zeile `Commit gesperrt, bis der Treffer geklaert ist:`.
+   Bei `13` steht im Fragetext zusaetzlich der **Rueckweg-Satz**: `Liegt ein echter
    Schluessel schon in einem frueheren Commit: nicht pushen, Schluessel erneuern, die Historie bereinigt
    der Mensch.` Der Skill schreibt die Historie nie selbst um.
 
@@ -366,8 +385,10 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    - **Wiedereinstieg mit leerem Set:** Es kann schon einen Commit geben, den niemand bestaetigt hat
      (Abbruch nach einer Abweichung, Session-Ende vor Punkt 9). Suchen mit
      `git -C '{root}' log -1 --format=%h -G'^- \[x\] {N}\.' -- '{plan.md}'` — der letzte Commit, der
-     Zeilen dieser Phase geflippt hat. Treffer → statt „Kein Commit" das Halt-Gate aus Punkt 8 mit
+     Zeilen dieser Phase geflippt hat. Ein Treffer mit Subject `docs(session)` ist ein Checkpoint-Commit und
+     zaehlt nicht. Treffer → statt „Kein Commit" das Halt-Gate aus Punkt 8 mit
      `⚠ Commit {SHA} nicht bestaetigt: {Dateien} — Abweichung nicht mehr messbar, bitte ansehen: git show {SHA}`;
+     dahinter `Inhalt nicht auf Schluessel geprueft`, und verletzt er einen Planschritt, auch das dazuschreiben;
      nach dem Ja weiter mit Punkt 9, nicht 5. Kein Treffer → „Kein Commit"
    - **Pruefung** des Sets auf Schluessel, Secrets-Namen und Grossdateien (leeres Set → entfaellt).
      `push` prueft spaeter keinen Inhalt mehr, hier ist die einzige Barriere:
@@ -445,8 +466,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
      erneut stellen (das erste Ja galt dem alten Stand). Aendert sie keine → neuer Commit mit demselben Set
    - sonst oder Ursache ausserhalb des Repos (Netz, Dienst, fehlendes Werkzeug) →
      `⚠ Commit gescheitert: {erste Fehlerzeile}`, keine SHA (mehrere Repos: Schritt 5, „Teilfehler"),
-     Wiedereinstiegs-Zeile, Stopp ohne Abschluss. Am Sammel-Gate gilt stattdessen die Zeile „nicht
-     gesichert" aus Schritt 6
+     Wiedereinstiegs-Zeile, Stopp ohne Abschluss. Am Sammel-Gate gelten stattdessen die
+     beiden Zeilen aus Schritt 6 („nicht committet" fuer Block a), „nicht gesichert" fuer den Abschluss-Commit)
 
    **Restluecke:** Aendert eine andere Session eine Datei des Sets zwischen Pruefung und Commit,
    committet git ihren neuen Inhalt — es gibt kein Locking. Punkt 8 bemerkt es, verhindert es nicht.
@@ -468,7 +489,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
    Subject und alle Dateien des Commits. Verletzt der neue Inhalt einen Schritt des Plans oder aendert ein
    Hook bei jedem Commit erneut (dann hilft keine Korrektur), das dazuschreiben. Die Optionen
    gelten dann fuer den schon vorhandenen Commit: **passt — so uebernehmen** (SHA eintragen, kein
-   weiterer Commit; in der Phasen-Anzeige `✔ Pruefung: {kurzgrund} (vor dem Commit)` und
+   weiterer Commit; in der Phasen-Anzeige `✔ Pruefung: {kurzgrund} (vor dem Commit)`, beim Wiedereinstieg
+   `⚠ Inhalt nicht auf Schluessel geprueft`, und
    `✔ Commit {SHA} uebernommen — {n} Dateien: {alle Pfade}`) · **Korrekturen** (umsetzen,
    NEUER Commit ueber das Ritual) · **Abbrechen** (Commit bleibt, Zeilen bleiben SHA-los; statt der
    ueblichen Wiedereinstiegs-Zeile
@@ -494,6 +516,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
     ⚠ nicht per Phasen-Commit moeglich: {Pfad} (Versionierung aufheben) — danach getrennt committen
     ↷ nicht gestagt ({m}): {bis 5 fremde Pfade}{ +N weitere}
     ⚠ nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — fuer das Sammel-Gate vorgemerkt
+    ⚠ uebersprungen: {N.M Kurzname} ({Grund})
+    ⚠ akzeptiert, nicht gruen: {Kriterium samt Pruefkommando} → {Ist} statt {Soll}
     {k} manuelle Pruefungen fuer das Sammel-Gate vorgemerkt
     ```
     - `{k}` zaehlt nur die `#### Manual`-Kriterien der Phase, auch `**Vor Phase {M}:**` (bei ungeteilten
@@ -509,10 +533,10 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
     Schwelle statt einer Frage:
     - **Zuerst: vorgezogene Pruefung.** Traegt irgendeine Phase unter `#### Manual` Kriterien der Form
       `- [ ] **Vor Phase {M}:** {Kriterium}` mit {M} = {N+1}, vor dem ersten Schritt von Phase {M}
-      genau diese vorlegen und warten:
+      genau diese vorlegen und warten, vollstaendig im Fragetext (Grund: Punkt 2):
       ```
-      ⏸ Vor Phase {M}: Darauf baut die naechste Phase auf.
-        1. {Kriterium}
+      Vor Phase {M}: Darauf baut die naechste Phase auf. Passt es so?
+      1. {Kriterium}
       ```
       als Knopf **passt — weiter mit Phase {M}** · **Korrekturen** · **Stopp**; beim Einstieg in neuer
       Session davor eine Zeile mit Feature-Name und Stand. Stopp → Zeile „Stopp gewaehlt" unten. Korrekturen → umsetzen,
@@ -542,7 +566,7 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
 **Multi-Repo (`config.repos` mit mehr als einem Eintrag):**
 - Automated-Kriterien laufen im Repo des jeweiligen Schritts (`git -C '{repo.path}' …`)
 - **Ein Commit je Phase und eindeutigem Git-Root** mit nicht leerem Set, je Root eine Zeile in der
-  Phasen-Anzeige. Im Halt-Fall ein Halt-Gate fuer alle Roots mit je einem Commit-Block. Zwei
+  Phasen-Anzeige. Im Halt-Fall ein Halt-Gate fuer alle Roots mit je einem Commit-Block, im Fragetext je Root eine Commit-Zeile. Zwei
   Eintraege koennen dasselbe `.git` teilen: Root je Eintrag mit
   `git -C '{repo.path}' rev-parse --show-toplevel` bestimmen und gleiche zusammenfassen
   (Laufwerksbuchstabe ohne Gross-/Kleinschreibung). Set, Pruefung, Message, Commit und Abgleich je
@@ -562,7 +586,8 @@ vor 5). Die Nummern bleiben, weil andere Stellen sie zitieren.
 
 **Nach der letzten Phase (alle Checkboxen geflippt):**
 1. **Rest-Scan:** `## Progress` final auf offene `- [ ]`-Zeilen pruefen — Treffer einzeln
-   listen und fragen (pausieren vs. bewusst offen lassen), nie still verlieren
+   listen und fragen (nachholen, ueberspringen mit Kennzeichnung wie im Mismatch-Dialog, oder pausieren),
+   nie still verlieren — mit einer offenen Zeile oeffnet das Sammel-Gate nicht
 2. Zusammenfassung ausgeben (Phasen, Commits, Kern-Dateien, Zahl der vorgemerkten Pruefungen), dann
    genau diese zwei Zeilen und **stoppen** — das Sammel-Gate oeffnet hier nie von selbst, sonst
    pruefte der Mensch einen Stand, den das Review noch aendert:
@@ -595,7 +620,8 @@ nachholen (Pruefung, Commit, Abgleich), ohne Neulauf und ohne Frage. Sonst weite
 **1. Kriterien neu laufen lassen.** Alle `#### Automated`-Kriterien **aller** Phasen, denn
 Review-Fixes koennen sie gebrochen haben. Dieser Lauf allein bestimmt, was gruen, rot oder nicht
 ausfuehrbar ist (Einstufung: Schritt 3 Punkt 2); die Pflichtzeilen in den Commits liefern nur den
-frueheren Grund. Rot → fixen und erneut pruefen, dann erst das Gate. Zwei Ausnahmen:
+frueheren Grund. Rot → fixen und erneut pruefen, dann erst das Gate; der Fix bekommt vorher einen eigenen
+Commit nach den Regeln von „Korrekturen" (unten), sonst gehoerte er zu keinem Commit-Block. Zwei Ausnahmen:
 - Der Mensch hat genau dieses Kriterium schon akzeptiert (Commit-Zeile endet auf „vom Menschen
   akzeptiert", oder Zeile `Akzeptiert, nicht gruen` in einem vorhandenen `## Abnahme`) → nicht erneut fragen, ⚠-Zeile am Gate
 - Eine spaetere Phase hat es gewollt ueberholt, oder es laesst sich nicht fixen → Mismatch-Dialog
@@ -606,7 +632,8 @@ frueheren Grund. Rot → fixen und erneut pruefen, dann erst das Gate. Zwei Ausn
 
 **2. Review-Stand bestimmen.** Das Review gilt als **gelaufen**, wenn `features/{slug}/review.md`
 existiert, im Kopf keinen `Teil-Scope:` traegt und die SHA hinter `Geprueft bis` die letzte Phase mit
-SHA enthaelt: `git -C '{root}' merge-base --is-ancestor {SHA der Phase} {Geprueft-bis-SHA}` → Exit 0.
+SHA enthaelt: `git -C '{root}' merge-base --is-ancestor {SHA der Phase} {Geprueft-bis-SHA}` → Exit 0
+(mehrere Repos: je Root mit dessen SHA aus `Geprueft bis` und der letzten Phase, die dort committet hat).
 Massgeblich ist die **erste** SHA je Progress-Zeile, sonst entwertete jede Korrektur am Gate das
 Review. **Offen** ist es bei Zeilen, die mit `Decision: PENDING` beginnen. Das Gesamt-Verdikt zaehlt
 nie: `REJECTED` bleibt auch nach erledigter Triage stehen.
@@ -624,35 +651,58 @@ Halt-Faelle der Pruefung gelten auch hier:
   entfaellt der Commit: `Kein Abschluss-Commit — plan.md ist von Git ignoriert`
 - Ohne Review-Fixes entfaellt a), der Abschluss-Commit steht dann ohne Buchstaben. Schlusszeilen der
   Umgebung stehen unter der jeweiligen Message
-- alles andere steht in der ↷-Zeile, `mitstagen:`/`ohne:` wie im Halt-Gate. Unklar, ob eine Datei zu den
+- alles andere steht in der ↷-Zeile. `mitstagen: {Pfad}` nimmt die Datei in Block a) auf (ohne Review-Fixes
+  entsteht er dafuer, Message `fix({slug}): {was}`), `ohne: {Pfad}` nimmt sie heraus; danach das Gate erneut
+  zeigen, committet wird erst mit „passt". Weicht ihr Inhalt von einem Planschritt ab, eine ⚠-Zeile. Unklar, ob eine Datei zu den
   Review-Fixes gehoert → ↷-Zeile mit ⚠, nie still aufnehmen
+- **Gesperrt:** Bleibt eine geaenderte Datei der Phasen-Commits in der ↷-Zeile, waere die Abnahme sofort
+  verfallen (Bedingung 3 unten). Dann entfaellt „passt", oben im Fragetext steht
+  `⚠ Abnahme gesperrt: {Pfade} geaendert, aber in keinem Commit — mitstagen: {Pfad}, oder selbst sichern bzw. verwerfen`,
+  und der Knopf bietet nur **Korrekturen** und **Später**; statt der Commit-Zeilen steht
+  `Kein Commit, bis die Sperre geklaert ist`
+- **Schon committete Review-Fixes** (vor einer Korrektur oder nach einem Teilfehler): Commits mit Subject
+  `fix({slug}): impl-review-Triage` seit der letzten Phase stehen im Fragetext als Zeile
+  `Schon committet: {SHA} „{Subject}" — {n} Dateien`, ihre Dateien im Chat
 
-**4. Gate zeigen:**
+**4. Gate zeigen**, in zwei Teilen wie das Halt-Gate (Schritt 4 Punkt 2). **Im Chat** die Einzelheiten:
 ```
-Sammel-Gate: {Feature-Name} — {P} Phasen, {G} von {A} Automated-Kriterien gruen
-{⚠ kein Review fuer den Endstand — /dtb:impl-review {slug}}
-{⚠ {n} Befunde nicht entschieden — /dtb:impl-review {slug}}
+Sammel-Gate: {Feature-Name} — Einzelheiten
 
-Phase 1: {Titel} — `{SHA}` „{Subject}"
-  1. ⚠ nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
-  2. {Manual-Kriterium laut Plan}
-Phase 2: {Titel} — `{SHA}` „{Subject}"
-  3. {Manual-Kriterium laut Plan}
+Dateien je Phase:
+  Phase 1 — `{SHA}` „{Subject}" ({n}): {alle Pfade}
+  Phase 2 — `{SHA}` „{Subject}" ({n}): {alle Pfade}
 
-Commits nach „passt":
-  a) {Message} — Dateien ({n}): {alle Pfade} · ✔ Pruefung: {kurzgrund}
-  b) {Message} — Dateien ({n}): {alle Pfade} · Pruefung nach dem Eintrag
+Dateien der Commits nach „passt":
+  a) {Message} — Dateien ({n}): {alle Pfade}
+  b) {Message} — Dateien ({n}): {alle Pfade}
   ↷ nicht gestagt ({m}): {bis 5 fremde Pfade}{ +N weitere}
 
 Eintrag in plan.md:
   {Text von `## Abnahme` wie unten}
-
-Dateien je Phase:
-  Phase 1 ({n}): {alle Pfade}
-  Phase 2 ({n}): {alle Pfade}
 ```
-- Oben steht, was der Mensch pruefen muss; die Dateilisten stehen am Ende, je Phase eine Zeile, nie
-  gekappt (`git show --name-only`)
+**Im Fragetext des Knopfs** alles, was der Mensch pruefen und entscheiden muss:
+```
+{Feature-Name}: So abnehmen?
+{P} Phasen, {G} von {A} Automated-Kriterien gruen
+{⚠ kein Review fuer den Endstand — /dtb:impl-review {slug}}
+{⚠ {n} Befunde nicht entschieden — /dtb:impl-review {slug}}
+{⚠ uebersprungen: {N.M Kurzname} ({Grund})}
+{⚠ jede weitere ⚠-Zeile dieses Gates}
+
+Phase 1: {Titel} — `{SHA}`
+1. ⚠ nicht ausfuehrbar: {Kriterium samt Pruefkommando} ({Grund}) — bitte selbst pruefen
+2. {Manual-Kriterium laut Plan}
+Phase 2: {Titel} — `{SHA}`
+3. {Manual-Kriterium laut Plan}
+
+Commits nach „passt":
+a) {Subject} — {n} Dateien · ✔ Pruefung: {kurzgrund}
+b) {Subject} — {n} Dateien · Pruefung nach dem Eintrag
+↷ {m} fremde Dateien bleiben draussen
+Dateilisten und Eintrag in plan.md: oben im Chat
+```
+- Keine Pruefung, keine ⚠-Zeile und keinen Commit im Fragetext weglassen oder zusammenziehen, auch nicht
+  bei langen Listen. Die Dateilisten stehen im Chat, je Phase eine Zeile, nie gekappt (`git show --name-only`)
 - Nummern laufen ueber alle Phasen durch, damit „Korrekturen 3" eindeutig ist; in jeder Phase die
   ⚠-Zeilen zuerst. **Jede** Pruefung steht genau einmal da, auch am Halt-Gate schon bestaetigte und
   solche mit `**Vor Phase {M}:**`
@@ -664,7 +714,8 @@ Dateien je Phase:
   Punkt 3) bekommen auch hier ihre ⚠-Zeile
 - Faellt hier ein Schluessel in einem schon vorhandenen Commit auf → Rueckweg-Satz aus Schritt 4 Punkt 2
 
-Danach als **Knopf** (`AskUserQuestion`, blockierend): **passt** · **Korrekturen** · **Später**.
+Danach als **Knopf** (`AskUserQuestion`, blockierend): **passt** · **Korrekturen** · **Später**. Gibt es
+Block a), sagt die Option „Korrekturen" dazu: `betrifft sie eine Datei aus a), wird a) vorher committet`.
 
 **`passt`** (ein mitgeschickter Satz ist der Beleg, sonst `am Sammel-Gate bestaetigt`; keine
 Nachfrage): erst Block a) committen, dann diesen Abschnitt ans Ende von `plan.md` schreiben, einen
@@ -678,8 +729,8 @@ vorhandenen `## Abnahme`-Abschnitt ersetzen, zuletzt den Abschluss-Commit:
 - Geprueft: {n} manuelle Pruefungen, davon {m} nicht ausfuehrbar
 - Akzeptiert, nicht gruen: {Kriterium samt Pruefkommando} ({Grund})
 ```
-Die letzte Zeile je akzeptiertem Kriterium, sonst entfaellt sie. `{n}` zaehlt alle Nummern am Gate, auch
-die ⚠-Zeilen (sie sind mitnummeriert).
+Die Zeile `Akzeptiert, nicht gruen` je akzeptiertem Kriterium, sonst entfaellt sie. `{n}` zaehlt alle
+Nummern am Gate, auch die nummerierten ⚠-Zeilen.
 `Stand` ist der letzte Commit **vor** dem Abschluss-Commit (`rev-parse --short HEAD`); gibt es
 Block a), steht im Gate dafuer `{SHA von a}`, fuer den Beleg `{dein Satz, sonst „am Sammel-Gate
 bestaetigt"}`. Bewusst keine
@@ -687,6 +738,8 @@ Checkboxen: `## Progress` bleibt die einzige Statusquelle. Danach je Commit
 `✔ Commit {SHA} „{Subject}" — {n} Dateien: {alle Pfade}`, zuletzt:
 `✔ Abgenommen am Sammel-Gate — Status „Abgenommen" setzt der naechste /dtb:workflow-checkpoint`.
 Den Status selbst schreibt dieser Skill nie.
+Scheitert Block a), weder den Abschnitt schreiben noch den Abschluss-Commit machen, genau eine Zeile:
+`⚠ Review-Fixes nicht committet: {Grund} — Sammel-Gate bleibt offen: /dtb:implement {slug}`.
 
 **`Korrekturen`** (mit Nummer): umsetzen, dann eigener Commit `fix({slug}): {was} (p{N})` ueber das
 Ritual (Punkte 1, 3, 4, 6 bis 9), aber mit engerem Set: nur die Dateien, die diese Korrektur geaendert hat.
@@ -694,7 +747,8 @@ Ritual (Punkte 1, 3, 4, 6 bis 9), aber mit engerem Set: nur die Dateien, die die
 der Fix etwas anderes als das Gate angekuendigt hat. Widerspricht die Korrektur dem Plan, gilt die Vorgabe
 des Menschen als Ja: `Abweichung: {Schritt}: {was}` in den Body. Statt der Phasen-Anzeige nur die
 `✔ Commit`-Zeile. Beruehrt die Korrektur eine Datei aus Block a), Block a) zuerst committen (er stand schon im
-Gate), sonst vermischen sich beide. Die SHA zusaetzlich an die Progress-Zeilen der betroffenen Phase:
+Gate), sonst vermischen sich beide; davor die Zeile
+`→ Review-Fixes zuerst committet, die Korrektur betrifft dieselbe Datei: {Pfade}`. Die SHA zusaetzlich an die Progress-Zeilen der betroffenen Phase:
 `` — `{SHA alt}`, `{SHA neu}` ``. Dann das Gate von vorn, ab 1.
 
 **`Später`**: nichts schreiben, nichts committen, genau eine Zeile
@@ -702,17 +756,20 @@ Gate), sonst vermischen sich beide. Die SHA zusaetzlich an die Progress-Zeilen d
 
 **Wann eine Abnahme gilt.** Alle drei muessen zutreffen, sonst ist das Gate offen:
 1. **Gesichert:** `## Abnahme` steht in der committeten Fassung (`git -C '{root}' show 'HEAD:{plan.md}'`).
-   Ist `plan.md` ignoriert, zaehlt die Datei. Scheiterte der Abschluss-Commit →
+   Ist `plan.md` ignoriert, zaehlt die Datei. `{Stand}` fuer 2. und 3. stammt aus derselben Fassung, nie aus
+   einem uncommitteten neuen Abschnitt (nur Punkt 0 oben prueft genau diesen). Scheiterte der Abschluss-Commit →
    genau die Zeile `⚠ Abnahme nicht gesichert: {Grund} — weiter: /dtb:implement {slug}`; der naechste
    Aufruf holt nur diesen Commit nach (oben, 0.)
-2. **Stand aufloesbar:** `git -C '{root}' cat-file -e '{Stand}^{commit}'` → Exit 0
+2. **Stand aufloesbar:** `git -C '{root}' cat-file -e '{Stand}^{commit}'` → Exit 0; ein leerer `{Stand}`
+   gilt als nicht aufloesbar (`log` und `diff` meldeten damit faelschlich „nichts geaendert")
 3. **Nichts danach geaendert:** kein spaeterer Commit mit Pfaden ausserhalb des Change-Ordners —
    `git -C '{root}' log --first-parent --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'`,
    auf dem Branch `feature/{slug}` zaehlt jeder, sonst nur mit `({slug})` im Subject (dort ohne
-   `--first-parent`) — und keine uncommittete Aenderung an Dateien der Phasen-Commits ausserhalb des
-   Change-Ordners
+   `--first-parent`) — und die Dateien der Phasen-Commits ausserhalb des Change-Ordners sind noch
+   inhaltsgleich: `git -C '{root}' diff --quiet {Stand} -- {Dateien}` → Exit 0. Das erfasst committete und
+   uncommittete Aenderungen, egal mit welchem Subject oder ueber welchen Merge sie kamen
 
-Trifft 2. oder 3. nicht zu, ist die Abnahme **verfallen**: Gate erneut, oberste Zeile
+Trifft 2. oder 3. nicht zu, ist die Abnahme **verfallen**: Gate erneut, oberste ⚠-Zeile im Fragetext
 `⚠ Abnahme vom {Datum} verfallen: {Commits oder Dateien}`; ein neues `passt` ersetzt den Abschnitt.
 
 **Mehrere Repos:** Block a) je Git-Root, der Abschluss-Commit nur im Root von `plan.md`. `Stand` traegt

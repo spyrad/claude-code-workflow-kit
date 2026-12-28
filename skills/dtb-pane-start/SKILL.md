@@ -170,15 +170,22 @@ tatsaechlich gelaufenen Pruefungen des jeweiligen Zweigs (keine Behauptungen):
 | `plan.md` vollstaendig abgehakt, `spec.md` nicht `Abgenommen` | nach dem Kernsatz unten, mit `{slug}`; gilt die Abnahme schon, ist kein eigener Tab noetig — `/dtb:workflow-checkpoint` im Haupt-Checkout |
 
 **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
-- **Abnahme gilt**, wenn alle drei zutreffen: `## Abnahme` steht in `git show 'HEAD:{plan.md}'` (ist
-  `plan.md` ignoriert: in der Datei); `git cat-file -e '{Stand}^{commit}'` → Exit 0; danach wurde nichts
-  geaendert — `git log --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'` nennt
+- `{root}` ist der Git-Root (`git rev-parse --show-toplevel`), alle Pfade relativ dazu. **Mehrere Repos:**
+  `Stand` und `Geprueft bis` tragen je Root eine SHA mit Praefix (`repo-name@SHA`, Root ueber
+  `config.repos`) — Praefix abtrennen, jede Bedingung im zugehoerigen Root pruefen, alle muessen zutreffen.
+  Den Abschnitt `## Abnahme` gibt es nur im Root von `plan.md`; je Root zaehlen dessen eigene Phasen-Commits
+- **Abnahme gilt**, wenn alle drei zutreffen: `## Abnahme` steht in `git -C '{root}' show 'HEAD:{plan.md}'`,
+  `{Stand}` stammt von dort (ist `plan.md` ignoriert: beides aus der Datei);
+  `git -C '{root}' cat-file -e '{Stand}^{commit}'` → Exit 0 (leerer `{Stand}` → gilt nicht); danach wurde nichts geaendert —
+  `git -C '{root}' log --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'` nennt
   keinen Commit des Changes (auf `feature/{slug}` mit `--first-parent`, dort zaehlt jeder; sonst nur die
-  mit `({slug})` im Subject), und keine Datei der Phasen-Commits ausserhalb des Change-Ordners ist
-  uncommittet geaendert. Sonst fehlt sie oder ist verfallen
+  mit `({slug})` im Subject), und die Dateien der Phasen-Commits ausserhalb des Change-Ordners sind
+  inhaltsgleich: `git -C '{root}' diff --quiet {Stand} -- {Dateien}` → Exit 0 (`{Dateien}` aus
+  `git -C '{root}' show --name-only --format= {SHA}` je Phasen-Commit; erfasst committete und
+  uncommittete Aenderungen, egal mit welchem Subject). Sonst fehlt sie oder ist verfallen
 - **Review fuer den Endstand**, wenn `review.md` existiert, keinen `Teil-Scope:` im Kopf traegt und
-  `git merge-base --is-ancestor {SHA der letzten Phase} {Geprueft-bis-SHA}` → Exit 0 (erste SHA je
-  Progress-Zeile, letzte Phase mit SHA). Das Gesamt-Verdikt zaehlt nie
+  `git -C '{root}' merge-base --is-ancestor {SHA der letzten Phase} {Geprueft-bis-SHA}` → Exit 0 (erste
+  SHA je Progress-Zeile, letzte Phase mit SHA in diesem Root). Das Gesamt-Verdikt zaehlt nie
 
 > **Wartungs-Hinweis (Format-Kopplung):** operative Kopie von `DERIVED_STATE_RULES.md` §1.2 (dort die
 > Liste der Spiegel, Grep-Anker: die fett gesetzte Zeile „Kernsatz Sammel-Gate"). Aenderung dort → hier mitziehen.

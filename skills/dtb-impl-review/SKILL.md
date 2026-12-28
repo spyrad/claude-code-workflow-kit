@@ -448,7 +448,8 @@ markierten Vorlagenzeilen unten:
 **0 Findings** → Konsolen-Verdikt (APPROVED) zeigen und eine kurze `features/{slug}/review.md` schreiben,
 ohne Dreiwahl und ohne Triage — sie ist der Nachweis, dass das Review fuer diesen Stand gelaufen ist
 (sonst schickten die Folgeschritt-Anzeigen immer wieder hierher). Der Ueberschreib-Schutz unten gilt auch
-hier. Inhalt: der Kopf des Snapshots (Titel, `Scope:`-Zeile, `Gesamt-Verdikt: APPROVED`), dann
+hier. Inhalt: der Kopf des Snapshots (Titel, `Scope:`-Zeile, bei einem Lauf mit `phase N` die Zeile
+`Teil-Scope: Phase {N}`, `Gesamt-Verdikt: APPROVED`), dann
 `Keine Findings.`; danach weiter mit „Abschluss" am Ende von Schritt 9.
 Bei Schalter an stehen die Zweit-Pruefer-Zeilen aus Schritt 7 (Kopf-, Ausfall- bzw.
 Kontrollpunkt-Zeile) auch hier — wohin gesendet wurde, bleibt in jedem Lauf sichtbar.
@@ -480,7 +481,8 @@ Fix: {Vorschlag}
 Decision: PENDING
 ```
 
-`Geprueft bis` ist die juengste SHA des geprueften Stands. Ein Lauf mit `phase N` traegt die Zeile
+`Geprueft bis` ist die juengste SHA des geprueften Stands, bei mehreren Repos je Git-Root eine mit Praefix
+(`` `repo-a@SHA`, `repo-b@SHA` ``). Ein Lauf mit `phase N` traegt die Zeile
 `Teil-Scope: Phase {N}` und zaehlt damit nie als Review fuer den Endstand.
 
 Jedes Finding traegt `Decision: PENDING` (spaeter `FIXED` / `SKIPPED` / `LESSON` durch die Triage).
@@ -493,6 +495,10 @@ Marke den Snapshot und eine Triage in neuer Session.
 ⚠ features/{slug}/review.md hat {N} offene PENDING-Findings. Ueberschreiben verwirft den
   Triage-Stand. Ueberschreiben / Erst Triage fortsetzen / Abbrechen?
 ```
+
+**Behobene Befunde behalten:** Traegt die alte `review.md` Findings mit `Decision: FIXED`, deren Dateien noch
+uncommittet sind, sie unveraendert unter `## Findings (frueherer Lauf)` ans Ende der neuen Datei
+uebernehmen, auch bei 0 neuen Findings. Aus ihnen ordnet das Sammel-Gate die Review-Fixes ihrem Commit zu.
 
 **Resume:** steht in Schritt 1d (vor Review und Versand).
 
@@ -561,13 +567,16 @@ Finding eine **Abschluss-Summary**: `{X} Fixed · {Y} Lesson · {Z} Skipped`.
 eigenen Commit-Block und committet sie mit dem „passt".
 
 **Abschluss (auch bei 0 Findings)** — genau eine Zeile zum naechsten Schritt:
-- Lauf mit `phase N` oder noch offene Schritte in `## Progress` →
-  `→ Weiter mit: /dtb:implement {slug}` (naechste Phase)
-- alle Schritte abgehakt, noch `Decision: PENDING` offen →
-  `→ {n} Befunde offen — weiter: /dtb:impl-review {slug}`
-- alle Schritte abgehakt, nichts offen → `→ Weiter mit: /dtb:implement {slug}` (Sammel-Gate: alle
-  manuellen Pruefungen und die Abnahme). Traegt `plan.md` schon ein `## Abnahme` und hat dieser Lauf Code
-  geaendert, davor `⚠ Abnahme verfallen — der Code hat sich geaendert`
+- noch offene Schritte in `## Progress` → `→ Weiter mit: /dtb:implement {slug}` (naechste Phase)
+- alle Schritte abgehakt → nach dem Kernsatz unten, der erste Treffer gilt:
+  - `plan.md` traegt schon ein `## Abnahme` und dieser Lauf hat keinen Code geaendert →
+    `→ Weiter mit: /dtb:workflow-checkpoint` (der prueft, ob sie noch gilt); sind noch Befunde offen, davor
+    `⚠ {n} Befunde offen`
+  - noch `Decision: PENDING` offen → `→ {n} Befunde offen — weiter: /dtb:impl-review {slug}`
+  - Lauf mit `phase N` → `→ Weiter mit: /dtb:impl-review {slug}` (das Review fuer den Endstand fehlt noch)
+  - sonst → `→ Weiter mit: /dtb:implement {slug}` (Sammel-Gate: alle manuellen Pruefungen und die
+    Abnahme). Traegt `plan.md` schon ein `## Abnahme`, davor
+    `⚠ Abnahme verfallen — der Code hat sich geaendert`
 - kein `plan.md` (Review ohne Plan) → `→ Weiter mit: /dtb:workflow-checkpoint`
 
 **Kernsatz Sammel-Gate:** Sind alle Schritte abgehakt, gilt der Reihe nach: Abnahme gilt → `/dtb:workflow-checkpoint`; `Decision: PENDING` offen oder kein Review fuer den Endstand → `/dtb:impl-review`; sonst Sammel-Gate offen → `/dtb:implement`.
