@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-27
 **Ziel:** Ein ausdrückliches Ja zum „Was" am Ende der Discovery, danach entstehen Spec und Plan ohne weiteren Befehl.
 **Prioritaet:** Mittel
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Fertig zum Testen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
