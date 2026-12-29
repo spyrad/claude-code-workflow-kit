@@ -648,9 +648,12 @@ PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
 "$PY" -I "$PROG" abbauen --root "{haupt-checkout}" --slug "{slug}"
 ```
 
+`PYTHON-FEHLT`/`PROGRAMM-FEHLT` wie in Lauf 1, kein Abbau von Hand. `{kurzgrund}` ist der ganze Text nach
+`CODE {n} `; „Tab keiner" darin heisst: Es lief kein Terminal dieses Namens, nichts war zu schliessen.
+
 | Code | Verhalten |
 |------|-----------|
-| `0` | `✔ Abbau {slug}: {kurzgrund}` — die genannte Spitze stellt den Zweig bei Bedarf wieder her (`git branch {branch} {spitze}`) |
+| `0` | Zeile `✔ Abbau {slug}: {kurzgrund}` zeigen, mehr nicht. Fuer den Bedarfsfall: `git branch {branch} {spitze}` stellt den Zweig aus der genannten Spitze wieder her |
 | `60` nicht uebernommen | es gibt Commits, die nicht im Standard-Branch sind (z.B. nach der Abnahme) → zeigen, neue Diff-Abnahme und Lauf 1; nie `git branch -D` |
 | `61` offene Aenderungen | Dateien aus stderr zeigen; der Mensch entscheidet, ob der Tab sie committet (dann neue Abnahme) oder verwirft; nie `git worktree remove --force` |
 | `62` Tab nicht geschlossen | Kurzgrund zeigen. „kein von dieser Session gestartetes Terminal" → die beim Start gemeldete Adresse (`🔭 gestartet`) per `hc get {adresse}` gegenpruefen. Der Mensch schliesst den Tab bzw. das weitere Terminal von Hand, danach derselbe Aufruf |

@@ -1022,7 +1022,8 @@ Diff-Abnahme in `dtb:worker`; der Schritt stellt nie eine Frage und committet ni
      gestoppten oder gescheiterten Checkpoint-Commit → Punkt 3. Grund: Der Abbau ist nicht umkehrbar, der
      Hand-off muss vorher gesichert sein. `↷ nichts zu committen` zaehlt nicht als Stopp
    - sonst (Altbestand, von Hand uebernommen, Hand-off in einem frueheren Lauf, Commit gestoppt) → nur die
-     Zeile `→ Abbau möglich: {slug}`. Nie im Session-Log nach einem alten Hand-off suchen
+     Zeile `→ Abbau möglich: {slug} (auf Zuruf: dtb:worker „Abschluss", Lauf 2)`. Nie im Session-Log nach
+     einem alten Hand-off suchen
 3. **Abbauen**, je Slug ein eigener Bash-Aufruf mit fester Zeitgrenze 300 Sekunden (`timeout: 300000`):
    ```bash
    PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
@@ -1030,7 +1031,7 @@ Diff-Abnahme in `dtb:worker`; der Schritt stellt nie eine Frage und committet ni
    [ -f "$PROG" ] || PROG="skills/dtb-worker/abschluss.py"
    "$PY" -I "$PROG" abbauen --root "{root}" --slug "{slug}"
    ```
-   - `CODE 0` → `✔ Abbau {slug}: {kurzgrund}`
+   - `CODE 0` → `✔ Abbau {slug}: {kurzgrund}` (`{kurzgrund}` = der ganze Text nach `CODE {n} `)
    - anderer Code → `⚠ Abbau {slug}: {kurzgrund} → dtb:worker „Abschluss", Lauf 2`. Nichts selbst
      nachhelfen, nie `--bestaetigt`, nie `--force` oder `git branch -D`
    - keine `CODE`-Zeile (Zeitgrenze, Absturz) → `⚠ Abbau {slug}: keine Meldung des Programms → dtb:worker

@@ -318,13 +318,13 @@ Die Wegwerf-Repos der Probe liegen im Scratchpad und brauchen keinen Rückbau.
 - [x] 1.2 Gerüst, Ausgabevertrag, Arbeitsplatz finden — `a36aee2`
 - [x] 1.3 Lauf 1 `uebernehmen` — `a36aee2`
 - [x] 1.4 Lauf 2 `abbauen`, dazu `stand` — `a36aee2`
-- [x] 2.1 `dtb:worker` „Abschluss" umbauen
-- [x] 2.2 `dtb:workflow-checkpoint` löst Lauf 2 aus
-- [x] 2.3 Verweise nachziehen
-- [x] 2.4 Kanon in `skills/CLAUDE.md` und Root-`CLAUDE.md`
-- [ ] 3.1 Probelauf am Wegwerf-Change
-- [ ] 3.2 Text-Probe mit frischer Session
-- [ ] 3.3 Protokoll abschließen, Hand-off-Notiz
+- [x] 2.1 `dtb:worker` „Abschluss" umbauen — `c915b43`
+- [x] 2.2 `dtb:workflow-checkpoint` löst Lauf 2 aus — `c915b43`
+- [x] 2.3 Verweise nachziehen — `c915b43`
+- [x] 2.4 Kanon in `skills/CLAUDE.md` und Root-`CLAUDE.md` — `c915b43`
+- [x] 3.1 Probelauf am Wegwerf-Change
+- [x] 3.2 Text-Probe mit frischer Session
+- [x] 3.3 Protokoll abschließen, Hand-off-Notiz
 
 ---
 
