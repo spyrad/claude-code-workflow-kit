@@ -57,3 +57,28 @@ abfängt:
 | 6 | Im Arbeitsordner läuft noch ein zweites Terminal (Server, von Hand geöffnete Shell) | Code 62, neue Zeile der Tabelle. Ohne sie entfernte git erst die Registrierung und scheiterte dann am Ordner (Code 63) |
 | 7 | Ein Text ist getippt, aber nicht abgeschickt | nichts, er geht verloren (Entscheid 2026-12-28) |
 | 8 | Der Gesprächsverlauf wird noch gebraucht | nichts, das Ja zur Abnahme deckt das Schließen (Abschnitt „Rueckweg" im Plan) |
+
+## Bewusst unverändert
+
+Treffer der Suche nach `nach menschlicher Diff-Abnahme`, `Abschluss Punkt`, `git-pruefung.py pr` und
+`worktree remove` über `skills/`, `agents/`, `CLAUDE.md` und `scripts/`, die stehen bleiben:
+
+| Stelle | Grund |
+|--------|-------|
+| `dtb-backlog-status`, `dtb-workflow-next`, `dtb-workflow-resume`: `gemergt → aufraeumen (git worktree remove …)` | Hinweis an den Menschen, gilt auch für Worktrees ohne `dtb`-Abschluss. Drei wortgleiche Kopien von `DERIVED_STATE_RULES.md` §10 |
+| `DERIVED_STATE_RULES.md` §10.3 | derselbe Hinweis, der Text ist ein Seed und erreicht Bestandsprojekte nicht |
+| `dtb-worker` Schritt 9: `git worktree remove {Pfad}` (`--force` bei verworfenem Stand) | Subagenten-Träger, außerhalb dieser Fassung |
+| `dtb-worker` (Auftragsdatei, Restrisiko), `dtb-workflow-checkpoint` (Pfad der Notiz) | beschreiben nur, was beim Entfernen verschwindet |
+| `dtb-commit-and-push`: Notweg `git-pruefung.py pr --root .` | gilt für die Notizen des Haupt-Checkouts, nicht für einen Arbeitsplatz |
+| Root-`CLAUDE.md`, Absatz „Pull requests only" | stimmt weiter: `abschluss.py` übernimmt über `git-pruefung.py pr` |
+
+Mitgezogen außerhalb der drei Dateien des Schritts: der Kopplungs-Hinweis zum Notiz-Format in
+`dtb-workflow-checkpoint` (der Leser ist jetzt `abschluss.py`) und fünf Stellenangaben in
+`skills/CLAUDE.md` (`worker` „Uebernahme per Pull Request" heißt jetzt „Abschluss, Lauf 1").
+
+## Kürzung CLAUDE.md
+
+Gestrichen im Absatz „There are no build steps …": „internal providers are set per machine in
+`~/.claude/dtb-zweit-pruefer.json`, never in the repo". Fundort derselben Aussage:
+`skills/dtb-project-init/SKILL.md`, Zeile 149 („Ob ein Anbieter **intern** ist, steht nie im Repo, sondern
+lokal je Rechner in …").

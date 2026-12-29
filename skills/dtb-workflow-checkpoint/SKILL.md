@@ -297,13 +297,13 @@ Naechster Befehl: {/dtb:… — der Wiedereinstieg der Folgesession}
 ```
 
 > **Kopplungs-Hinweis (Format-Leser):** Gelesen wird die Notiz von `dtb:workflow-resume`
-> (Schritt 2a, Report-Abschnitt `## Pane-Uebergabe`) und von der Abbau-Warnung in
-> `dtb:worker` → `#### Abschluss`. Dateiname, Ueberschriften `## Wechsel` /
+> (Schritt 2a, Report-Abschnitt `## Pane-Uebergabe`) und von der Notiz-Pruefung in
+> `skills/dtb-worker/abschluss.py` (`notiz_stand`). Dateiname, Ueberschriften `## Wechsel` /
 > `## Ende-Block erzeugt` und Feldnamen hier aendern → beide Leser im selben Zug mitziehen
-> (Grep `dtb-session-uebergabe.md` ueber `skills/dtb-*/SKILL.md`). Die Entscheidung
+> (Grep `dtb-session-uebergabe.md` ueber `skills/dtb-*/`). Die Entscheidung
 > „offen oder erzeugt" faellt an allen drei Stellen mit derselben Fallunterscheidung auf die
 > letzte `## `-Ueberschrift — Grep `"## Ende-Block erzeugt"\*)` ueber `skills/dtb-*/SKILL.md`,
-> Zielzahl 3 (Sende-Seite hier, Resume Schritt 2a, Worker `#### Abschluss`).
+> Zielzahl 2 (Sende-Seite hier, Resume Schritt 2a), dazu `notiz_stand` in `abschluss.py`.
 
 ---
 
@@ -995,6 +995,53 @@ sich fuer Schritt 6.
 8. **Kurz-SHA je Commit** (`git -C {root} rev-parse --short HEAD` direkt nach dem jeweiligen Commit)
    und Dateizahl fuer Schritt 6 merken
 
+### Schritt 5c: Abbau uebernommener Arbeitsplaetze
+
+Nach dem Sichern und vor der Bestaetigung: Ein Arbeitsplatz, dessen Arbeit uebernommen und dessen
+Hand-off gerade ins Log gegangen ist, wird abgebaut (Tab, Worktree, Zweig). Das deckt das Ja zur
+Diff-Abnahme in `dtb:worker`; der Schritt stellt nie eine Frage und committet nichts.
+
+1. **Nur bei Guard `HAUPT-CHECKOUT`.** `{root}` = eigener Root aus Schritt 1, dort legen `dtb:worker` und
+   `dtb:pane-start` ihre Arbeitsplaetze an; weitere Repos aus `config.repos` prueft der Schritt nicht.
+   In EINEM Bash-Block (eigene Shell, Aufloesung bewusst wiederholt):
+   ```bash
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+   PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/abschluss.py"; }
+   [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+   "$PY" -I "$PROG" stand --root "{root}"
+   ```
+   - `PYTHON-FEHLT`, `PROGRAMM-FEHLT` oder `CODE 0 abbaubereit: keiner` → der Schritt entfaellt still
+   - `CODE 0 abbaubereit: {slug}, …` → weiter mit Punkt 2
+   - anderer Code → Zeile `⚠ Abbau nicht geprueft: {kurzgrund}`; gar keine `CODE`-Zeile →
+     `⚠ Abbau nicht geprueft: keine Meldung des Programms`. In beiden Faellen kein Abbau
+2. **Je genanntem Slug entscheiden:**
+   - Dieser Lauf hat den Hand-off-Block des Slugs verarbeitet (Empfangsseite in Schritt 1, Kopfzeile
+     `WORKTREE-HANDOFF (dtb) — Quelle: {slug} …`) **und** Schritt 5b meldet fuer den eigenen Root keinen
+     gestoppten oder gescheiterten Checkpoint-Commit → Punkt 3. Grund: Der Abbau ist nicht umkehrbar, der
+     Hand-off muss vorher gesichert sein. `↷ nichts zu committen` zaehlt nicht als Stopp
+   - sonst (Altbestand, von Hand uebernommen, Hand-off in einem frueheren Lauf, Commit gestoppt) → nur die
+     Zeile `→ Abbau möglich: {slug}`. Nie im Session-Log nach einem alten Hand-off suchen
+3. **Abbauen**, je Slug ein eigener Bash-Aufruf mit fester Zeitgrenze 300 Sekunden (`timeout: 300000`):
+   ```bash
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
+   [ -f "$PROG" ] || PROG="skills/dtb-worker/abschluss.py"
+   "$PY" -I "$PROG" abbauen --root "{root}" --slug "{slug}"
+   ```
+   - `CODE 0` → `✔ Abbau {slug}: {kurzgrund}`
+   - anderer Code → `⚠ Abbau {slug}: {kurzgrund} → dtb:worker „Abschluss", Lauf 2`. Nichts selbst
+     nachhelfen, nie `--bestaetigt`, nie `--force` oder `git branch -D`
+   - keine `CODE`-Zeile (Zeitgrenze, Absturz) → `⚠ Abbau {slug}: keine Meldung des Programms → dtb:worker
+     „Abschluss", Lauf 2`, danach kein weiterer Slug in diesem Lauf
+
+   Alle Zeilen sammeln sich fuer Schritt 6.
+
+> **Wartungs-Hinweis (Kopplung):** Programm, Aufloesungsblock und Codes gehoeren `dtb:worker`
+> („Abschluss", Lauf 2). Aenderung dort → hier mitziehen. Dieser Skill ruft nur `stand` und `abbauen`
+> auf, nie `uebernehmen`.
+
 ### Schritt 6: Bestaetigung
 
 ```
@@ -1032,6 +1079,11 @@ Fuer naechste Session: /dtb:workflow-resume
 {Ohne Push-Opt-in oder bei `pull_request: true`: "→ Push: /dtb:commit-and-push"}
 {Mit Push-Opt-in, aber nicht abgenommenen Phasen-Commits: "→ Push wartet auf die Abnahme von {slug}: /dtb:implement {slug} · trotzdem: /dtb:commit-and-push"}
 {Nach jeder ⚠-Zeile dieses Blocks, einmal am Ende: "→ Weiter mit: /dtb:commit-and-push"}
+
+{Abbau-Block aus Schritt 5c — nur mit mindestens einer Zeile:}
+✔ Abbau {slug}: {kurzgrund} | ⚠ Abbau {slug}: {kurzgrund} → dtb:worker „Abschluss", Lauf 2
+→ Abbau möglich: {slug} (auf Zuruf: dtb:worker „Abschluss", Lauf 2)
+⚠ Abbau nicht geprueft: {kurzgrund}
 ```
 
 **Sicherungs-Block:** zeigt das Ergebnis von Schritt 5b — der Commit ist schon geschehen, deshalb
@@ -1042,6 +1094,10 @@ die eigenen Zeilen. `→ Weiter mit: /dtb:commit-and-push` erscheint nur nach ei
 Fehlschlag (dort ist es der Rueckfallweg), `→ Push: /dtb:commit-and-push` nur ohne Push-Opt-in
 oder bei `pull_request: true`.
 Guard `DURCHLASS-NOGIT` → der Block entfaellt ganz.
+
+**Abbau-Block:** Ergebnis von Schritt 5c, je Arbeitsplatz eine Zeile. Der Abbau ist schon geschehen
+oder hat angehalten, deshalb steht auch hier keine Frage; `→ Weiter mit: /dtb:commit-and-push` gilt nie
+fuer eine ⚠-Zeile dieses Blocks.
 
 **Erfassungs-Block:** sammelt die Meldungen aus Schritt 0 und dem Kontrollpunkt — die Erfassung laeuft
 ohne Vorab-Bestaetigung, also muss das Ergebnis hier sichtbar sein; je Lektion der gekuerzte Regelsatz,

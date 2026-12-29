@@ -1,6 +1,7 @@
 """Tab lookup in skills/dtb-worker/SKILL.md, run against a sample of `herdr-app ls`.
 
-The awk programs are read from the skill text, so the test checks what sessions execute.
+The awk program (start sequence) is read from the skill text, so the test checks what sessions
+execute. Closing a tab is covered by test_abschluss.py.
 """
 
 import json
@@ -56,8 +57,8 @@ class TabLookupTests(unittest.TestCase):
             )
         return result.stdout.strip()
 
-    def test_both_lookups_are_found(self):
-        self.assertEqual(len(self.programs), 2)
+    def test_lookup_is_found(self):
+        self.assertEqual(len(self.programs), 1)
 
     def test_terminal_maps_to_its_own_tab(self):
         expected = {
@@ -68,11 +69,6 @@ class TabLookupTests(unittest.TestCase):
             for terminal, tab_id in expected.items():
                 with self.subTest(program=number, terminal=terminal):
                     self.assertEqual(self.lookup(program, terminal), tab_id)
-
-    def test_close_skips_tab_shared_with_other_terminals(self):
-        for terminal in ("t3", "t34"):
-            with self.subTest(terminal=terminal):
-                self.assertEqual(self.lookup(self.programs[1], terminal), "")
 
 
 if __name__ == "__main__":

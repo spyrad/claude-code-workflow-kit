@@ -314,14 +314,14 @@ Die Wegwerf-Repos der Probe liegen im Scratchpad und brauchen keinen Rückbau.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Werkzeug-Belege und Liste zur Tab-Frage
-- [x] 1.2 Gerüst, Ausgabevertrag, Arbeitsplatz finden
-- [x] 1.3 Lauf 1 `uebernehmen`
-- [x] 1.4 Lauf 2 `abbauen`, dazu `stand`
-- [ ] 2.1 `dtb:worker` „Abschluss" umbauen
-- [ ] 2.2 `dtb:workflow-checkpoint` löst Lauf 2 aus
-- [ ] 2.3 Verweise nachziehen
-- [ ] 2.4 Kanon in `skills/CLAUDE.md` und Root-`CLAUDE.md`
+- [x] 1.1 Werkzeug-Belege und Liste zur Tab-Frage — `a36aee2`
+- [x] 1.2 Gerüst, Ausgabevertrag, Arbeitsplatz finden — `a36aee2`
+- [x] 1.3 Lauf 1 `uebernehmen` — `a36aee2`
+- [x] 1.4 Lauf 2 `abbauen`, dazu `stand` — `a36aee2`
+- [x] 2.1 `dtb:worker` „Abschluss" umbauen
+- [x] 2.2 `dtb:workflow-checkpoint` löst Lauf 2 aus
+- [x] 2.3 Verweise nachziehen
+- [x] 2.4 Kanon in `skills/CLAUDE.md` und Root-`CLAUDE.md`
 - [ ] 3.1 Probelauf am Wegwerf-Change
 - [ ] 3.2 Text-Probe mit frischer Session
 - [ ] 3.3 Protokoll abschließen, Hand-off-Notiz
