@@ -1,7 +1,7 @@
 # Feature: plan-review-buendeln
 
 **Erstellt:** 2026-12-29
-**Ziel:** `dtb:plan-review` stellt nach dem Report im Schnitt höchstens 3 Fragen, ohne dass eine Empfehlung ungesehen eingearbeitet wird oder verloren geht.
+**Ziel:** `dtb:plan-review` stellt nach dem Report höchstens ein Drittel so viele Fragen wie Empfehlungen, ohne dass eine Empfehlung ungesehen eingearbeitet wird oder verloren geht.
 **Prioritaet:** Mittel
 **Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
@@ -62,7 +62,7 @@
 |--------|-------------------|--------|------------|
 | Eine schlechte Empfehlung geht im Block mit durch | Mittel | Mittel | Claude prüft jede Empfehlung vorher und zeigt Änderungen in der Zeile; Umfangs-Änderungen kommen einzeln, Ablehnungen im Entscheidungs-Block mit Folge |
 | Claude stuft eine Umfangs-Änderung falsch als Block-Fall ein | Mittel | Mittel | Vergleich mit der Spec als feste Regel, im Zweifel einzeln; eigener Testfall in der Probe |
-| Zu viele Einzelfälle, das Ziel von 3 Fragen wird verfehlt | Mittel | Niedrig | Vorab ausgezählt (2026-12-29): mit den ersten fünf Einzelfällen 10 Fragen, mit der jetzigen Einteilung 3,00 ohne Reserve; Probe an zwei echten Listen |
+| Zu viele Fragen bei langen Empfehlungen, das Ziel von einem Drittel wird verfehlt | Mittel | Niedrig | In der Probe höchstens 4 von 14 und 6 von 21; die Zeichengrenze je Dialog macht die Zahl von der Länge der Empfehlungen abhängig, deshalb Nachmessen an echten Läufen |
 | Konflikt mit #238 im Kanon | Hoch | Niedrig | #238 wird zuerst übernommen, der Branch danach nachgezogen und die Summen werden neu gezählt |
 
 ---
@@ -83,7 +83,7 @@
 ## Success Criteria
 
 **Das Feature gilt als erfolgreich wenn:**
-- [ ] An zwei echten Listen (14 und 21 Empfehlungen) stellt der neue Ablauf im Schnitt höchstens 3 Fragen
+- [ ] An zwei echten Listen (14 und 21 Empfehlungen) stellt der neue Ablauf je Liste höchstens ein Drittel so viele Fragen wie Empfehlungen, also höchstens 4 und 7
 - [ ] Jede Empfehlung wird in genau einer Frage entschieden und ist vorher sichtbar, keine geht verloren
 - [ ] Änderungen am freigegebenen Umfang werden immer einzeln gefragt
 - [ ] Einzelne Nummern lassen sich im Block ablehnen oder ändern, die übrigen werden übernommen
@@ -97,6 +97,6 @@
 
 ---
 
-**Geändert:** 2026-12-29, Einzelfälle von fünf auf drei, dazu der Entscheidungs-Block (vom Menschen bestätigt nach der Auszählung in `probe-protokoll.md`)
+**Geändert:** 2026-12-29, Einzelfälle von fünf auf drei, dazu der Entscheidungs-Block (vom Menschen bestätigt nach der Auszählung in `probe-protokoll.md`); Ziel von „im Schnitt höchstens 3 Fragen" auf „höchstens ein Drittel" (vom Menschen bestätigt nach der Probe)
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2026-12-29)

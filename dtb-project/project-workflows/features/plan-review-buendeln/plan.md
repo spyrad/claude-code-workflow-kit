@@ -272,12 +272,12 @@ Der Skill wirkt nach `dtb:kit-sync` in allen Projekten. Zur Laufzeit zählt nur 
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Echte Listen vorab einteilen
-- [x] 1.2 Schritt 5 neu fassen
-- [x] 1.3 Restlichen Skilltext angleichen
-- [ ] 2.1 Testaufbau
-- [ ] 2.2 Läufe mit frischen Agenten
-- [ ] 2.3 Protokoll und Vergleich
+- [x] 1.1 Echte Listen vorab einteilen — `ce9a2e5`
+- [x] 1.2 Schritt 5 neu fassen — `ce9a2e5`
+- [x] 1.3 Restlichen Skilltext angleichen — `ce9a2e5`
+- [x] 2.1 Testaufbau
+- [x] 2.2 Läufe mit frischen Agenten
+- [x] 2.3 Protokoll und Vergleich
 - [ ] 3.1 Branch nachziehen
 - [ ] 3.2 Kanon nachziehen
 
