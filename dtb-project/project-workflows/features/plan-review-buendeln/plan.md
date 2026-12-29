@@ -275,9 +275,9 @@ Der Skill wirkt nach `dtb:kit-sync` in allen Projekten. Zur Laufzeit zählt nur 
 - [x] 1.1 Echte Listen vorab einteilen — `ce9a2e5`
 - [x] 1.2 Schritt 5 neu fassen — `ce9a2e5`
 - [x] 1.3 Restlichen Skilltext angleichen — `ce9a2e5`
-- [x] 2.1 Testaufbau
-- [x] 2.2 Läufe mit frischen Agenten
-- [x] 2.3 Protokoll und Vergleich
+- [x] 2.1 Testaufbau — `92c90fc`
+- [x] 2.2 Läufe mit frischen Agenten — `92c90fc`
+- [x] 2.3 Protokoll und Vergleich — `92c90fc`
 - [ ] 3.1 Branch nachziehen
 - [ ] 3.2 Kanon nachziehen
 
