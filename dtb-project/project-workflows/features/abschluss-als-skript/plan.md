@@ -322,9 +322,9 @@ Die Wegwerf-Repos der Probe liegen im Scratchpad und brauchen keinen Rückbau.
 - [x] 2.2 `dtb:workflow-checkpoint` löst Lauf 2 aus — `c915b43`
 - [x] 2.3 Verweise nachziehen — `c915b43`
 - [x] 2.4 Kanon in `skills/CLAUDE.md` und Root-`CLAUDE.md` — `c915b43`
-- [x] 3.1 Probelauf am Wegwerf-Change
-- [x] 3.2 Text-Probe mit frischer Session
-- [x] 3.3 Protokoll abschließen, Hand-off-Notiz
+- [x] 3.1 Probelauf am Wegwerf-Change — `72054b1`
+- [x] 3.2 Text-Probe mit frischer Session — `72054b1`
+- [x] 3.3 Protokoll abschließen, Hand-off-Notiz — `72054b1`
 
 ---
 
@@ -339,3 +339,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2026-12-29
+- Stand: `2f811d0`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 3 manuelle Pruefungen, davon 0 nicht ausfuehrbar
