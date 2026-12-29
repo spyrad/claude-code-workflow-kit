@@ -397,8 +397,9 @@ die Datei bleibt liegen, der Orchestrator liest sie auf „Stand?".
   Begruessungstext angekuendigt); die Uebergabe-Notiz im Git-Verwaltungsordner traegt den
   Startkontext, und erst „Ende" schickt EINEN kumulierten Block an den Orchestrator.
 - **Abschluss (Merge, Diff-Abnahme, Abbau des Arbeitsplatzes):** gehoert NICHT in diesen
-  Skill. Der Merge-Zeitpunkt einer Voll-Schienen-Arbeit ist beim Start unbekannt. Muster und
-  Reihenfolge (Notiz-Pruefung → Merge → Klasse-A-Check → Checkpoint → Worktree/Branch entfernen): `dtb:worker`
-  → `#### Abschluss (nach menschlicher Diff-Abnahme)`; bei `pull_request: true` am Repo-Eintrag
-  laeuft der Merge dort ueber den Pull Request, der Tab committet auch dann nur lokal. Der Mensch
-  fuehrt den Abschluss aus, wenn die Arbeit abgenommen ist.
+  Skill. Der Merge-Zeitpunkt einer Voll-Schienen-Arbeit ist beim Start unbekannt. Nach dem
+  Ja zur Diff-Abnahme faehrt das Programm `abschluss.py` zwei Laeufe: Lauf 1 (Notiz-Pruefung, Merge,
+  Klasse-A-Check) startet die Orchestrator-Session, Lauf 2 (Tab schliessen, Worktree und Branch
+  entfernen) der Checkpoint, der den Hand-off-Block verarbeitet — Aufruf und Codes: `dtb:worker`
+  → `#### Abschluss (nach menschlicher Diff-Abnahme)`. Bei `pull_request: true` am Repo-Eintrag
+  laeuft der Merge dort ueber den Pull Request, der Tab committet auch dann nur lokal.

@@ -433,7 +433,7 @@ Turn-Ende; das faengt die Meldepflicht des Auftrags, und wo der Worker sie vergi
 - **(e) Meldung der App `<hc>{adresse} {terminal-name} exited (exit N)…</hc>`** (Session
   beendet oder Tab geschlossen) → pruefen, ob in DIESER Session ein
   `WORKTREE-HANDOFF (dtb) — Quelle: {slug}`-Block eingetroffen ist:
-  - **Selbst geschlossen** (Abschluss Punkt 4 lief in dieser Session fuer `{slug}`) →
+  - **Selbst geschlossen** (Lauf 2 des Abschlusses lief in dieser Session fuer `{slug}`) →
     erwartete Meldung, keine Ausgabe, keine git-Abfrage (Worktree und Branch werden gerade
     entfernt)
   - **Block da** → genau eine Bestaetigungszeile:
@@ -560,134 +560,119 @@ liegen lassen).
 
 #### Abschluss (nach menschlicher Diff-Abnahme)
 
-Reihenfolge (entschieden 2026-08-16 — der Worktree bleibt bis nach dem Checkpoint als
-Beweismittel lesbar; KEIN Auto-Merge, die Abnahme ist eine explizite Auswahlfrage):
+Das Programm `abschluss.py` faehrt die feste Folge in zwei Laeufen. Dazwischen liegt der Checkpoint:
+Der Worktree bleibt bis dahin als Beweismittel lesbar (entschieden 2026-08-16). Die Abnahme selbst ist
+eine explizite Auswahlfrage und bleibt beim Menschen; ihr Ja deckt beide Laeufe ab, auch das Schliessen
+des Tabs. Beide Laeufe sind wiederholbar, Erledigtes wird uebersprungen. Gilt fuer `dtb:worker`
+(Traeger `pane`, Zweig `task/{slug}`) und `dtb:pane-start` (Zweig `feature/{slug}`); der Subagenten-Traeger
+hat keinen Zweig und endet in Schritt 9.
 
-**Vor Punkt 1 — ungesendete Uebergabe-Notiz?** (betrifft interaktive Arbeitsplaetze von
-`dtb:pane-start`, die diesen Abschluss per Referenz nutzen; Format:
-`dtb:workflow-checkpoint` → `### Uebergabe-Notiz (Format — die eine Quelle)`). Vor Merge
-und Checkpoint, damit die letzte Session noch in Abnahme und Log eingeht. In EINEM
-selbstaendigen Bash-Block:
+> **Kopplungs-Hinweis:** Programm und Codes gehoeren hierher; `dtb:workflow-checkpoint` Schritt 5c nutzt
+> `stand` und `abbauen` mit. Das Programm laedt `git-pruefung.py` aus `dtb:commit-and-push`, dessen Codes
+> kommen bei `--weg pr` unveraendert durch — Aenderung dort → hier mitziehen.
 
-```bash
-G=$(git -C "{pfad}" rev-parse --git-dir 2>/dev/null) && G=$(cd "{pfad}" && cd "$G" 2>/dev/null && pwd) || { echo "NOTIZ-UNGEPRUEFT {pfad}"; exit 0; }
-N="$G/dtb-session-uebergabe.md"
-[ -f "$N" ] || { echo KEINE-NOTIZ; exit 0; }
-case "$(grep '^## ' "$N" | tail -1)" in "## Ende-Block erzeugt"*) echo ERZEUGT;; *) echo "UNGESENDET $N";; esac
-```
-
-`UNGESENDET` → `⚠ Ungesendete Uebergabe-Notiz in {pfad} — erst im Tab /dtb:workflow-checkpoint → „Ende", den Block hier checkpointen, dann abnehmen und abbauen`
-`NOTIZ-UNGEPRUEFT` (Pfad nicht aufloesbar — nie still als „keine Notiz" werten; typisch:
-Worktree-Ordner von Hand geloescht, Verwaltungsordner steht bis zum `prune` noch) →
-`⚠ Uebergabe-Notiz in {pfad} nicht pruefbar — vor dem Abbau von Hand nachsehen: $(git rev-parse --git-common-dir)/worktrees/$(basename "{pfad}")/dtb-session-uebergabe.md (Name meist = Ordnername)`
-`ERZEUGT` → nur dann ohne Warnung, wenn in DIESER Orchestrator-Session ein
-`WORKTREE-HANDOFF (dtb) — Quelle: {slug} …`-Block eingetroffen ist (Verlauf; derselbe
-Anker wie in der Stand-Pruefung) — oder die Hand-off-Datei liegt vor (Pruefpunkt 1 der
-Stand-Pruefung meldet `HANDOFF-DATEI`) → Ausgang (f), ebenfalls ohne Warnung. Sonst
-`⚠ Ende-Block fuer {slug} erzeugt, aber hier nicht eingetroffen — im Tab erneut /dtb:workflow-checkpoint → „Ende" und senden`
-(der Marker belegt nur das Erzeugen, nicht die Zustellung).
-— alle Warnungen: kein Abbruch, der Mensch entscheidet (die Notiz liegt im Git-Verwaltungsordner und
-verschwindet mit dem Entfernen in Punkt 4). Bewusstes Restrisiko: ein Abbau an diesem
-Abschluss vorbei (`git worktree remove`/`prune` von Hand) loescht sie still.
-
-1. **Uebernehmen** — aus dem Haupt-Checkout, `{branch}` = `task/{slug}` (Arbeitsplatz von
-   `dtb:pane-start`: `feature/{slug}`). Den Weg bestimmt `pull_request` am
-   `config.repos`-Eintrag des Repos (fehlend = `false`):
-   - **`false`:** `git merge --no-ff --no-edit {branch}` — gelingt auch, wenn der
-     Haupt-Checkout inzwischen weitergelaufen ist (z.B. durch einen Checkpoint). Konflikt oder
-     Ablehnung → anhalten und zeigen, der Mensch entscheidet (loesen oder
-     `git merge --abort`), NIE `--force`/`--no-verify`
-   - **`true`:** ueber den Pull Request → `##### Uebernahme per Pull Request` unten, immer mit
-     der Kennung des **abgenommenen Commits**. Das Ja zur Diff-Abnahme ist zugleich die
-     Zustimmung zum Hochladen, keine zweite Frage. Punkte 2–4 erst nach Code `0`; bis dahin
-     bleiben Tab und Worktree stehen
-2. **Klasse-A-Check:** Liegen im Diff Dateien der kit-sync-Klassen
-   (`skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`, `agents/*.md`, `commands/dtb-*.md`,
-   `output-styles/dtb-*.md`) → Hinweiszeile „Nachlauf: Commit → Push →
-   `/dtb:kit-sync sync`" (#51-Muster), bei `pull_request: true` nur „Nachlauf:
-   `/dtb:kit-sync sync`" (der Stand liegt dann schon auf GitHub)
-3. Hinweis auf `/dtb:workflow-checkpoint` — der Mensch checkpointet mit dem Block
-   (Empfangsseite schreibt den Log-Eintrag mit Quell-Kennzeichnung)
-4. NACH dem Checkpoint: **Tab schliessen anbieten** — nie von selbst, nie vor der Abnahme,
-   nur fuer Terminals, die dieser Skill gestartet hat. Textzeile
-   `Tab von {slug} schliessen? · ja = schliessen · sonst bleibt er offen`. Bei „ja" in
-   EINEM selbstaendigen Bash-Block (Schliessen beendet die Session; danach den beendeten
-   Eintrag entfernen):
-
-   ```bash
-   N=$(printf '%s' "{slug}" | cut -c1-32)
-   T=$(hc ls --all 2>/dev/null | tr '}' '\n' | grep "\"name\":\"$N\"" | grep "\"parent\":\"$HC_TERMINAL_ID\"" | tail -1 | grep -o '"address":"[^"]*"' | cut -d'"' -f4)
-   [ -n "$T" ] || { echo "TAB-OFFEN (kein von dieser Session gestartetes Terminal $N — von Hand schliessen)"; exit 0; }
-   TB=$(herdr-app ls 2>/dev/null | awk -v t="\"$T\"" '/^ *"id":/ {if (hit) exit; gsub(/[",\r]/,"",$(2)); id=$(2); n=0} /"terminal":/ {n++; if (index($(0),t)) hit=1} END {if (hit && n==1) print id}')
-   [ -n "$TB" ] && herdr-app do tab.close --id "$TB" --confirmed true >/dev/null 2>&1 && echo "TAB-ZU $TB" || echo "TAB-OFFEN (kein Tab nur mit diesem Terminal gefunden oder Schliessen gescheitert)"
-   hc rm "$T" >/dev/null 2>&1 && echo "ENTFERNT $T" || echo "NICHT-ENTFERNT $T (laeuft noch — erst im Tab beenden)"
-   ```
-
-   Der Filter auf `"parent"` setzt die Regel „nur selbst gestartete Terminals" durch — der
-   Name allein ist nicht eindeutig (gekuerzter Slug, beendete Alt-Eintraege, von Hand gleich
-   benannter Tab). Meldet der Block `TAB-OFFEN (kein von dieser Session …)`, nichts
-   schliessen und die Zeile dem Menschen zeigen.
-
-   Die Tab-Suche liest jede `"id"`-Zeile, nicht nur Kennungen mit `tb` am Anfang: uebernommene
-   Tabs heissen `adopt:tb:…`, Tabs anderer Rechner `{rechner}/tb…`. Ein Filter auf `tb` lieferte den
-   Tab davor, also den des Orchestrators (Befund #261, 2026-12-23). Geschlossen wird nur ein Tab,
-   der ausschliesslich das Ziel-Terminal enthaelt.
-
-   Danach `git worktree remove {pfad}` + `git branch -d {branch}` — unter Windows ggf.
-   kurz warten (Datei-Lock des eben geschlossenen Tabs) und mit `git worktree prune`
-   nachraeumen. Keine verwaisten Registrierungen zuruecklassen. Auftrags- und
-   Hand-off-Datei (`dtb-auftrag.md`/`dtb-handoff.md`) liegen im Git-Verwaltungsordner und
-   verschwinden mit `git worktree remove` — keine eigene Aufraeumung noetig
-
-##### Uebernahme per Pull Request (`pull_request: true`)
-
-> **Kopplungs-Hinweis:** Programm, Aufloesungsblock und Codes gehoeren `dtb:commit-and-push`
-> (`git-pruefung.py`, Schritt 6) — Aenderung dort → hier mitziehen.
-
-**`{abgenommener-commit}`** ist der Commit, dessen Diff der Mensch abgenommen hat — nie einfach die
-aktuelle Spitze, der Tab kann inzwischen weiter committet haben. Die Kennung mit
+**`{abgenommener-commit}`** (fuer beide Wege Pflicht) ist der Commit, dessen Diff der Mensch abgenommen
+hat — nie einfach die aktuelle Spitze, der Tab kann inzwischen weiter committet haben. Die Kennung mit
 `git rev-parse {branch}` lesen, **bevor** der Diff gezeigt wird, den Diff genau bis dorthin zeigen und
 sie in der Abnahme-Frage nennen (so steht sie im Verlauf). Jede Wiederholung nutzt dieselbe Kennung, eine
 neue gibt es nur durch eine neue Abnahme. Ist sie nicht bekannt (z.B. Abnahme in einer frueheren
 Session) → Spitze und Diff zeigen und neu abnehmen lassen.
 
-In EINEM Bash-Aufruf aus dem Haupt-Checkout, **Zeitgrenze fest 600 Sekunden** (`timeout: 600000`);
-`--deploy-on-push` nur anhaengen, wenn `deploy_on_push: true` am Repo-Eintrag steht:
+##### Lauf 1: uebernehmen (direkt nach dem Ja zur Diff-Abnahme)
+
+Prueft die Uebergabe-Notiz, uebernimmt den Zweig und nennt Klasse-A-Dateien. Das Ja zur Diff-Abnahme ist
+zugleich die Zustimmung zum Hochladen, keine zweite Frage. In EINEM Bash-Aufruf aus dem Haupt-Checkout,
+**Zeitgrenze fest 600 Sekunden** (`timeout: 600000`):
 
 ```bash
 PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
 [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
-PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
-[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
+PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/abschluss.py"; }
 [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-"$PY" -I "$PROG" pr --root "{haupt-checkout}" --branch "{branch}" --stand "{abgenommener-commit}" --ohne-sichtbarkeit
+"$PY" -I "$PROG" uebernehmen --root "{haupt-checkout}" --slug "{slug}" --stand "{abgenommener-commit}" --weg {pr|merge}
 ```
 
-Das Programm laedt den Branch hoch, legt den Pull Request an oder verwendet den offenen weiter,
-merkt die Uebernahme vor, wartet hoechstens 5 Minuten und zieht den Haupt-Checkout nach.
-`PYTHON-FEHLT`/`PROGRAMM-FEHLT` → `⛔ Pruefprogramm fehlt (git-pruefung.py) → /dtb:kit-sync`,
-kein Merge von Hand. Sonst die Zeile `CODE {n} …` uebersetzen, nie die Ausgabe von `git` oder
-`gh` selbst deuten; Details (Link, Dateien, Stopp-Befehl) stehen auf stderr:
+- `--weg` aus dem `config.repos`-Eintrag des Repos: `pull_request: true` → `pr`, sonst (auch fehlend) →
+  `merge`. Ohne Angabe bricht das Programm ab, es raet nie
+- `--deploy-on-push` nur anhaengen, wenn dort `deploy_on_push: true` steht
+- `--block-eingetroffen` nur anhaengen, wenn in DIESER Session ein
+  `WORKTREE-HANDOFF (dtb) — Quelle: {slug} …`-Block eingetroffen ist (Verlauf; derselbe Anker wie in der
+  Stand-Pruefung). Eine vorhandene Hand-off-Datei erkennt das Programm selbst und nennt sie (Zeile `0`)
+
+`pr` laedt den Zweig hoch, legt den Pull Request an oder verwendet den offenen weiter, merkt die Uebernahme
+vor, wartet hoechstens 5 Minuten und zieht den Haupt-Checkout nach. `merge` macht `git merge --no-ff` im
+Haupt-Checkout. `PYTHON-FEHLT`/`PROGRAMM-FEHLT` → `⛔ Pruefprogramm fehlt (abschluss.py) → /dtb:kit-sync`,
+kein Merge von Hand. Sonst die Zeile `CODE {n} …` uebersetzen, nie die Ausgabe von `git` oder `gh` selbst
+deuten; Details (Link, Dateien, Stopp-Befehl) stehen auf stderr. „Derselbe Aufruf" meint immer
+`uebernehmen` mit denselben Angaben:
 
 | Code | Verhalten |
 |------|-----------|
-| `0` | uebernommen und lokal nachgezogen → weiter mit Punkt 2 |
+| `0` | uebernommen und lokal nachgezogen → genau die Befehle hinter `weiter:` nennen (`/dtb:kit-sync sync` nur bei Klasse-A-Dateien, davor bei `merge` `/dtb:commit-and-push`; zuletzt `/dtb:workflow-checkpoint` mit dem Hand-off-Block). Steht auf stderr `Hand-off-Datei: {pfad}`, zuerst Ausgang (f): Der Block kam nie an, der Checkpoint braucht ihn aus der Datei, und mit dem Abbau ist sie weg. Mehr nicht: Tab und Worktree bleiben stehen, Lauf 2 startet der Checkpoint |
 | `30` | nichts zu uebernehmen: der Branch enthaelt nichts Eigenes → melden, kein Abbau ohne Nachsehen |
 | `40` Pruefung rot | Nichts ist uebernommen, die Vormerkung bleibt aber **aktiv**: Was jetzt in diesen Branch hochgeladen wird, uebernimmt GitHub bei Gruen. Deshalb committet der Tab nur lokal, hochgeladen wird allein durch diesen Aufruf. Name, Link und Stopp-Befehl zeigen, Grund per `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), dann den Diff der Korrektur zeigen; nach dem Ja derselbe Aufruf mit der neuen Kennung — gleicher Pull Request. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja in dieser Reihenfolge: Zahl aus `gh run view {run-id} -R {owner/repo} --json attempt` merken → `gh run rerun {run-id} -R {owner/repo} --failed` → dieselbe Abfrage, bis die Zahl hoeher ist → erst dann derselbe Aufruf |
-| `41` Konflikt | anhalten, Kurzgrund **und** stderr zeigen („Merge laeuft noch, von Hand abbrechen" steht nur im Kurzgrund), der Mensch entscheidet; nichts selbst aufloesen |
+| `41` Konflikt | anhalten, Kurzgrund **und** stderr zeigen („Merge laeuft noch, von Hand abbrechen" steht nur im Kurzgrund), der Mensch entscheidet; nichts selbst aufloesen, nie `--force` oder `--no-verify` |
 | `42` wartet noch | die Uebernahme bleibt vorgemerkt, der Tab laedt bis dahin nichts hoch; Link und Stopp-Befehl zeigen, dazu `aelterer roter Lauf`, falls genannt (er kann der Grund fuers Warten sein); spaeter derselbe Aufruf |
 | `43` GitHub nicht erreichbar, nicht angemeldet oder Aufruf abgelehnt | melden, kein Ausweichweg, spaeter derselbe Aufruf. Beginnt der Kurzgrund mit „GitHub nicht erreichbar", ist **in diesem Aufruf** nichts hochgeladen; der Stand eines frueheren Aufrufs kann noch vorgemerkt oder schon uebernommen sein. Sonst liegt der Branch **schon auf GitHub**, evtl. mit offenem Pull Request — das so sagen, Link zeigen |
 | `44` Voraussetzung fehlt | Grund melden; Einstellungen auf GitHub aendert nur der Mensch |
 | `45` uebernommen, Haupt-Checkout nicht nachgezogen | Kurzgrund **und** stderr zeigen (z.B. offene Aenderungen); ist er behoben, derselbe Aufruf |
 | `46` gestoppt: Pull Request geschlossen oder mit einem anderen Stand uebernommen, Vormerkung zurueckgenommen oder offener Pull Request nicht vorgemerkt; dieser Stand nicht uebernommen | melden mit Kurzgrund und Link, der Mensch klaert; nur nach seinem Ja derselbe Aufruf mit `--bestaetigt 46`, das merkt wieder vor |
 | `47` Notizen noch nicht hochgeladen | der Branch enthaelt Commits des Haupt-Checkouts, die noch nicht auf GitHub sind → erst `/dtb:commit-and-push`, dann derselbe Aufruf |
-| `48` Branch steht nicht auf dem abgenommenen Commit | Nichts ist hochgeladen. Commits aus stderr und ihren Diff zeigen → neue Diff-Abnahme, danach derselbe Aufruf mit der neuen Kennung. Lehnt der Mensch ab, bleibt der Branch stehen |
+| `48` Branch steht nicht auf dem abgenommenen Commit | Nichts ist uebernommen. Commits aus stderr und ihren Diff zeigen → neue Diff-Abnahme, danach derselbe Aufruf mit der neuen Kennung. Lehnt der Mensch ab, bleibt der Branch stehen |
+| `50` ungesendete Uebergabe-Notiz | `⚠ Ungesendete Uebergabe-Notiz in {pfad} — erst im Tab /dtb:workflow-checkpoint → „Ende", den Block hier checkpointen, dann abnehmen und abbauen`. Nur nach dem Ja des Menschen derselbe Aufruf mit `--bestaetigt 50` (die Notiz verschwindet mit dem Abbau) |
+| `51` Notiz nicht pruefbar | nie als „keine Notiz" werten (typisch: Worktree-Ordner von Hand geloescht): `⚠ Uebergabe-Notiz in {pfad} nicht pruefbar — vor dem Abbau von Hand nachsehen: $(git rev-parse --git-common-dir)/worktrees/$(basename "{pfad}")/dtb-session-uebergabe.md (Name meist = Ordnername)`. Nur nach dem Ja derselbe Aufruf mit `--bestaetigt 51` |
+| `52` Ende-Block erzeugt, aber nicht eingetroffen | `⚠ Ende-Block fuer {slug} erzeugt, aber hier nicht eingetroffen — im Tab erneut /dtb:workflow-checkpoint → „Ende" und senden` (der Marker belegt nur das Erzeugen, nicht die Zustellung). Nur nach dem Ja derselbe Aufruf mit `--bestaetigt 52` |
+| `53` Pruefprogramm fehlt | `git-pruefung.py` fehlt oder passt nicht zu dieser Fassung → `/dtb:kit-sync`, danach derselbe Aufruf; kein Merge von Hand |
 | `27` | kommt nur beim direkten Push von `dtb:commit-and-push` vor, hier nicht |
-| uebrige (`2`, `11`, `12`, `21`, `22`, `24`, `25`, `26`) | anhalten, Kurzgrund und stderr zeigen; Rueckfrage und Bestaetigung wie `dtb:commit-and-push` Schritt 6, wiederholt wird mit `pr`, nie mit eigenem `git push` |
+| uebrige (`2`, `11`, `12`, `21`, `22`, `24`, `25`, `26`) | anhalten, Kurzgrund und stderr zeigen; Rueckfrage und Bestaetigung wie `dtb:commit-and-push` Schritt 6, wiederholt wird mit demselben Aufruf, nie mit eigenem `git push` |
 
-**Verbote:** nie `gh pr merge --admin`, nie Schutz oder Regeln auf GitHub aendern, nie
-`git merge` in den Standard-Branch als Ersatz. Der einzige Notweg (Programm defekt) steht in
+**Verbote:** nie `gh pr merge --admin`, nie Schutz oder Regeln auf GitHub aendern, bei `pull_request: true`
+nie `git merge` in den Standard-Branch als Ersatz. Der einzige Notweg (Programm defekt) steht in
 `dtb:commit-and-push` Schritt 6 und braucht das Ja des Menschen.
+
+##### Lauf 2: abbauen (im Checkpoint, nach dem Sichern)
+
+Schliesst den Tab, entfernt den Worktree und loescht den Zweig — ohne Frage, vom Ja zur Diff-Abnahme
+gedeckt, aber erst wenn der Checkpoint Log und Status geschrieben und gesichert hat. Den Aufruf macht
+`dtb:workflow-checkpoint` Schritt 5c fuer den Arbeitsplatz, dessen Hand-off-Block er gerade verarbeitet
+hat. Hier laeuft er nur auf Zuruf des Menschen (Zeile `→ Abbau möglich: {slug}` oder ein Halt im
+Checkpoint). In EINEM Bash-Aufruf aus dem Haupt-Checkout, Zeitgrenze 300 Sekunden (`timeout: 300000`):
+
+```bash
+PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+[ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/abschluss.py"; }
+[ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+"$PY" -I "$PROG" abbauen --root "{haupt-checkout}" --slug "{slug}"
+```
+
+`PYTHON-FEHLT`/`PROGRAMM-FEHLT` wie in Lauf 1, kein Abbau von Hand. `{kurzgrund}` ist der ganze Text nach
+`CODE {n} `; „Tab keiner" darin heisst: Es lief kein Terminal dieses Namens, nichts war zu schliessen.
+
+| Code | Verhalten |
+|------|-----------|
+| `0` | Zeile `✔ Abbau {slug}: {kurzgrund}` zeigen, mehr nicht. Fuer den Bedarfsfall: `git branch {branch} {spitze}` stellt den Zweig aus der genannten Spitze wieder her |
+| `60` nicht uebernommen | `git log --oneline {default-branch}..{branch}` zeigen. **Commits da** (z.B. nach der Abnahme) → neue Diff-Abnahme und Lauf 1. **Leer** → es fehlt nichts, nur die Uebernahme ist nicht belegt (leerer Zweig, von Hand per Fast-Forward, Reflog weg): so melden, der Mensch entscheidet. Keine neue Abnahme, ein weiterer Lauf 1 meldete nur `30`. Will er abbauen: Er schliesst den Tab, die Uebergabe-Notiz wie bei `51` von Hand nachsehen, dann `git worktree remove "{pfad}"` und `git branch -d {branch}`. Nie `--force` oder `git branch -D` |
+| `61` offene Aenderungen | Dateien aus stderr zeigen; der Mensch entscheidet, ob der Tab sie committet (dann neue Abnahme) oder verwirft; nie `git worktree remove --force` |
+| `62` Tab nicht geschlossen | Kurzgrund zeigen. „kein von dieser Session gestartetes Terminal" → die beim Start gemeldete Adresse (`🔭 gestartet`) per `hc get {adresse}` gegenpruefen. „gehoert zu einem anderen Ordner" → nichts schliessen lassen, der Tab gehoert zu einem anderen Arbeitsplatz mit gleichem Namensanfang; derselbe Aufruf, sobald er beendet ist. Sonst: Der Mensch schliesst den Tab bzw. das weitere Terminal von Hand, danach derselbe Aufruf |
+| `63` Worktree-Ordner steht noch | Kurzgrund und stderr zeigen. Endet er auf `(gesperrt)`: Ein Programm haelt den Ordner offen → schliessen, danach derselbe Aufruf, der dort weitermacht. Jeder andere Grund (z.B. „nicht aus dem Zweig": dort liegt Arbeit, evtl. eines anderen Repos) → der Mensch sieht im Ordner nach und entscheidet, nichts selbst loeschen. Jetzt klaeren: Als `→ Abbau möglich` taucht so ein Rest meist nicht wieder auf |
+| `64` Zweig nicht geloescht | Kurzgrund und stderr zeigen, der Mensch entscheidet; nie `git branch -D`. Auch hier jetzt klaeren, der Zweig wird nicht wieder gemeldet |
+| `50`, `51`, `53` und uebrige | wie in Lauf 1, wiederholt wird `abbauen` (`--bestaetigt` nimmt hier nur 50 und 51) |
+
+Bis 2026-12-29 fragte dieser Schritt vor dem Schliessen des Tabs. Was dem Menschen dabei auffiel, faengt
+jetzt ein Code ab: Session arbeitet noch oder wartet, falscher oder fremder Tab, weiteres Terminal im
+Arbeitsordner (`62`) · nicht committete Aenderungen (`61`) · Commits nach der Abnahme (`60`) · Wechsel nach
+der Uebernahme (`50`). Nicht abgefangen: ein getippter, nicht abgeschickter Text und der Gespraechsverlauf
+gehen mit dem Tab verloren.
+
+Auftrags- und Hand-off-Datei (`dtb-auftrag.md`/`dtb-handoff.md`) liegen im Git-Verwaltungsordner und
+verschwinden mit dem Worktree. Bewusstes Restrisiko: ein Abbau an diesem Programm vorbei
+(`git worktree remove`/`prune` von Hand) loescht eine ungesendete Notiz still.
+
+**Notbremse:** die installierte Datei `~/.claude/skills/dtb-worker/abschluss.py` entfernen. Der Checkpoint
+laesst den Abbau dann still aus, Lauf 1 uebernimmt nichts.
 
 #### Warteschlange (mehrere freigegebene Aufgaben)
 
@@ -703,7 +688,7 @@ als Warteschlange ab:
   ein EIGENER Worktree + Task-Branch (nie einen Worktree wiederverwenden). **Je Aufgabe
   auch ein NEUER Tab** (Start-Sequenz ab Schritt 2): eine Worker-Session wird nicht fuer
   eine zweite Aufgabe weiterverwendet. Der alte Tab bleibt bis zum Abschluss seiner
-  Aufgabe stehen (Punkt 4 dort)
+  Aufgabe stehen (Lauf 2 dort)
 - **Kollidierende Aufgabe wartet**, bis die blockierende gemergt ist; danach entsteht
   ihr Worktree vom frischen `{default-branch}`-Stand (enthaelt den Vorgaenger-Merge)
 - **Abschluss je Aufgabe einzeln** (Verifikation → Abnahme → Merge) — kein
