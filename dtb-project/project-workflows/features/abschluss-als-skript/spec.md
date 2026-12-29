@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-28
 **Ziel:** Nach dem Ja zur Diff-Abnahme läuft der Abschluss eines Arbeitsplatzes bis zum Abbau über ein Programm statt über Handbefehle.
 **Prioritaet:** Hoch (Vorschlag)
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

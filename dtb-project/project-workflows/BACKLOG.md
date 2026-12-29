@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-28 (vier Features und ein Bug archiviert)
+**Letzte Aktualisierung:** 2026-12-29 (#238 übernommen und abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 238 | Abschluss als Skript | Abgenommen | Hoch | features/abschluss-als-skript/spec.md | Nach dem Ja zur Diff-Abnahme fährt ein Programm Übernahme und Abbau eines Arbeitsplatzes, ohne Handbefehle |
 
 ---
 
