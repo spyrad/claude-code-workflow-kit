@@ -278,8 +278,8 @@ Der Skill wirkt nach `dtb:kit-sync` in allen Projekten. Zur Laufzeit zählt nur 
 - [x] 2.1 Testaufbau — `92c90fc`
 - [x] 2.2 Läufe mit frischen Agenten — `92c90fc`
 - [x] 2.3 Protokoll und Vergleich — `92c90fc`
-- [ ] 3.1 Branch nachziehen
-- [ ] 3.2 Kanon nachziehen
+- [x] 3.1 Branch nachziehen
+- [x] 3.2 Kanon nachziehen
 
 ---
 

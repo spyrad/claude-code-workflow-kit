@@ -352,7 +352,8 @@ nicht beschrieben, der Backlog-Eintrag geht in den Hand-off) — diese Konventio
 Z = Zeile der Festlegung 2026-09-22; A–E = Zusaetze der Discovery 2026-09-30; F = Zusatz
 `triage-vorsortierung` 2026-10-16; G = Zusatz `pane-session-neustart` 2026-10-21; H = Zusatz
 `lektionen-kuratieren` 2026-10-28; I = Zusatz `checkpoint-schneller` 2026-11-02 (erweitert `checkpoint-ohne-rueckfragen` 2026-11-03, `checkpoint-auto-commit` 2026-12-09); J = Zusatz `implement-ohne-feature-start` 2026-11-10; K = Zusatz `spec-freigabe` 2026-12-27.
-Zeile 13 erweitert durch `impl-review-weniger-rueckfragen` 2026-12-28.
+Zeile 13 erweitert durch `impl-review-weniger-rueckfragen` 2026-12-28, Zeile 7 durch
+`plan-review-buendeln` 2026-12-29.
 
 Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit (unten:
 „Drei Klassen je Frage-Stelle").
@@ -362,7 +363,7 @@ Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel
 | 1 | `feature-discover` Schritt 5 · `feature-fast` Schritt 1 Punkt 3 — Slug | discover: Optionsliste · fast: still abgeleitet | discover: **Textzeile** · fast: **keine eigene Frage** — Veto ueber die Kopfzeile `Ordner: …` der Sammelvorlage (Schritt 4); Kollision bleibt echte Rueckfrage (§4) |
 | 2 | `task` Schritt 5 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
 | 3 | `feature-plan` Schritt 10 · `feature-fast` Schritt 5.7 — Backlog | Ja/Nein | **Stille Anzeige**, Testordner-Ausnahme |
-| 7 | `plan-review` Schritt 5 — „Anpassungen? (Ja/Nein)" | Ja/Nein | bei REVISE/RETHINK **Stille Anzeige** + direkt in die Finding-Runde; bei SOUND unveraendert |
+| 7 | `plan-review` Schritt 5 — „Anpassungen? (Ja/Nein)" und Finding-Runde | Ja/Nein, danach eine Frage je Empfehlung | bei REVISE/RETHINK **Stille Anzeige** + direkt in die Finding-Runde; bei SOUND unveraendert, nach „Ja" dieselbe Runde. Runde: zuerst einzeln als **Knopf** `Wie vorgeschlagen` / `Ablehnen` / `Später` nur, was ein FAIL behebt, den Umfang aendert oder keinen klaren Vorschlag hat; danach alles uebrige als **Block**, erst der Teil Entscheidungen (strittig, haengt an einer Rollen-Frage, beruehrt einen Satz der Spec, laesst einen WARN offen, Nachtrag der Gegenprobe), dann der Teil Handwerk: **Knopf** `Alle wie vorgeschlagen` / `Einzeln durchgehen` / `Später`, Abweichung je Nummer als Text. Je Empfehlung eine Zeile mit dem Vorschlag im Fragetext (Grund wie bei K), jeder Fragetext hoechstens 1.800 Zeichen (wie Z13), sonst auf weitere Fragen verteilt; Ziel hoechstens ein Drittel so viele Fragen wie Empfehlungen. Empfehlungen nur vom Zweit-Pruefer als eigene Gruppe am Ende des Blocks, vorbelegt auf „nicht übernehmen", nie ohne Zutun uebernommen |
 | 9 | `implement` Ritual Punkt 3 — Staging bei fremden Pfaden | 1/2/3, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige, im Halt-Fall im Halt-Gate (D): Datei-Set aus Touched-Set, `plan.md` und eigenem Change-Ordner, vollstaendig gelistet; Fremdes als `↷ nicht gestagt (…)`, nie mitcommittet (Commit per Pfadangabe); steht ein fremder Pfad in den `Dateien:`-Zeilen der Phase → Halt-Gate |
 | 10 | `implement` Ritual Punkt 6 — Commit-Message | Freitext-Korrektur, 2026-10-01 bis 2026-12-27 eigener Knopf | **Stille Anzeige** in der Phasen-Anzeige (Subject), im Halt-Gate (D) vollstaendig, Aenderung dort ueber `Korrekturen` |
 | 11 | `implement` Ritual Punkt 11 — Naechste Phase | 1/2/3 | **Stille Anzeige** „weiter mit Phase N+1"; Schwelle 2 Phasen je Session oder Kontext verdichtet → Wiedereinstiegs-Kommando; Kriterium `**Vor Phase {M}:**` im Plan → **Knopf** vor Phase M |
@@ -422,8 +423,8 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
   `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
   (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`), `F61` (`manual-gate-am-ende`) und
-  `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28, `F63`–`F64` am 2026-12-29
-  (`abschluss-als-skript`).
+  `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28, `F63`–`F64`
+  (`abschluss-als-skript`) und `F65` (`plan-review-buendeln`) am 2026-12-29.
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -457,7 +458,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F13 | `feature-plan` Punkt 4 · `impl-plan` Punkt 4 · `impl-review` Schritt 8 (bei „neu" schon in Schritt 1d) — Ueberschreib-Fragen | Optionsfrage | Mensch | — | Datenverlust, selten |
 | F14 | `impl-plan` · `implement` Eligibility-Gate · `plan-review` Schritt 1 · `impl-review` Schritt 1c — Escape-Hatch (Z6) | Freitext-Frage | Mensch | — | nie genutzt (Erhebung) |
 | F15 | `impl-plan` Codebase-Research 2b — Scan bestaetigen (Z14) | Textzeile | Code | Kanon Z14 auf Stille Anzeige geaendert | wie F7 |
-| F16 | `plan-review` Schritt 5 — Empfehlungen je Finding (Z7) | Freitext-Frage | Modell | Eval-Set belegt das Urteil; Satz „Die Finding-Entscheidungen selbst bleiben einzeln beim Menschen" geaendert; Abgrenzungskriterium (Scope) geaendert oder Urteil auf Findings ohne Scope-Wirkung begrenzt | 4 von 4 angenommen (Inventur); Vorbehalt: Findings koennen Scope festlegen |
+| F16 | `plan-review` Schritt 5 Durchgang 2 — Empfehlungen im Block (Z7) | Knopf (Block, hoechstens 1.800 Zeichen je Frage) | Modell | Eval-Set belegt das Urteil; Abgrenzungskriterium (Scope) geaendert oder Urteil auf Findings ohne Scope-Wirkung begrenzt | 4 von 4 angenommen (Inventur); Vorbehalt: Findings koennen Scope festlegen, erkannte Umfangs-Aenderungen laufen deshalb einzeln (F65) |
 | F17 | `plan-review` Schritt 5 — „Anpassungen?" bei SOUND (Z7) | Optionsfrage | Code | fester Default „Nein" als Anzeige-Zeile; Kanon Z7 („bei SOUND unveraendert") geaendert | SOUND kam in der Erhebung nie vor |
 | F18 | `plan-review` Runde 4 — Fragen der Rollen | Freitext-Frage | Mensch | — | echte Entscheidungsfragen |
 | F19 | `implement` Schritt 1 — Auswahl bei mehreren Kandidaten | Optionsfrage | Mensch | — | Urteil ueber das Was |
@@ -506,8 +507,9 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F62 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion bei zwei Fix-Optionen oder einem Finding nur vom Zweit-Pruefer | Freitext-Frage | Mensch | — | der Fix waere geraten |
 | F63 | `worker` Abschluss — Uebergabe-Notiz ungesendet, nicht pruefbar oder nicht eingetroffen (Codes 50–52): trotzdem weiter? | Freitext-Frage | Mensch | — | die Notiz geht mit dem Abbau verloren |
 | F64 | `worker` Abschluss, Lauf 2 — Halt im Abbau (Codes 60–64): nicht uebernommen, offene Aenderungen, Tab, Ordner oder Zweig bleibt | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet; der Abbau ist nicht umkehrbar |
+| F65 | `plan-review` Schritt 5 Durchgang 1 — jede Einzelfrage: behebt ein FAIL, aendert den Umfang, kein klarer Vorschlag, eine einzelne Entscheidung allein, Einarbeiten verlangt mehr als gezeigt, auf Wunsch (Z7) | Knopf | Mensch | — | legt den Umfang fest oder ist eine echte Abwaegung bzw. ein Sonderfall, den der Mensch einzeln sehen muss |
 
-**Summen:** Code 21 · Modell 6 · Mensch 37
+**Summen:** Code 21 · Modell 6 · Mensch 38
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
