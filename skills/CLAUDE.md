@@ -422,7 +422,8 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   (`checkpoint-auto-commit`), `F55` am 2026-12-11 (dessen Impl-Review),
   `F56` am 2026-12-15 (`review-fremde-modellfamilie`), `F57`–`F59` am 2026-12-24
   (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`), `F61` (`manual-gate-am-ende`) und
-  `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28.
+  `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28, `F63`–`F64` am 2026-12-29
+  (`abschluss-als-skript`).
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" oben (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -436,7 +437,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   `kit-sync`, `commit-and-push`, `archive`). Alle uebrigen Skills gelten als noch nicht eingestuft
   — bekannte Frage-Stellen haben u. a. `feature-fast`, `task`, `bug-report`, `debug-plan`,
   `worker`, `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`;
-  `worker` steht nur mit dem Abschluss (`F31`, `F40`, `F54`, `F55`, `F57`–`F59`) in der Tabelle. Ein Skill der Restmenge bekommt
+  `worker` steht nur mit dem Abschluss (`F31`, `F40`, `F54`, `F55`, `F57`–`F59`, `F63`, `F64`) in der Tabelle. Ein Skill der Restmenge bekommt
   seine Zeilen, wenn er das naechste Mal geaendert wird.
 
 | # | Skill · Stelle | Heute | Ziel | Bedingung | Grund |
@@ -471,7 +472,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F28 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion, eine Fix-Option | Stille Anzeige | Code | erfuellt | eine Lektion ersetzt keinen Fix (Rest: F62) |
 | F29 | `impl-review` Schritt 9 Durchgang 3 — Sammelliste (Z13) | Sammelliste, zusaetzlich `Später` | Code | Kanon Z13 geaendert: Liste ohne Frage angewendet (Nachtrag zu INBOX #180) — gilt nicht fuer fremde Zweit-Pruefer-Findings: vorbelegt auf Skip, nie ohne Frage | Fixes im Arbeitsbaum umkehrbar; immer „Alle uebernehmen" (Inventur). Entscheid 2026-12-28: Die Frage bleibt vorerst, damit die Liste einmal gesehen wird |
 | F30 | `workflow-checkpoint` Schritt 2 — Abnahme-Frage mit Beleg-Rueckfrage (I) | Optionsfrage; entfaellt, wenn die Abnahme am Sammel-Gate gilt (F61) | Mensch | — | zweites Tor |
-| F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | Handbefehl; mit `pull_request: true` laufen Hochladen, Merge und Nachziehen seit 2026-12-24 ohne Frage ueber `git-pruefung.py pr` | Code | Abschluss-Skript fuer die ganze Folge vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
+| F31 | Abschluss nach der Abnahme (Merge, Push, Tab, Worktree, Zweig) — kein Skill; nur `worker` „Abschluss (nach menschlicher Diff-Abnahme)" | seit 2026-12-29 ohne Frage ueber `abschluss.py` in zwei Laeufen: Lauf 1 (Notiz-Pruefung, Uebernahme, Klasse-A-Check) nach dem Ja zur Diff-Abnahme, Lauf 2 (Tab, Worktree, Zweig) aus dem Checkpoint. Die Tab-Frage ist entfallen, das Ja zur Diff-Abnahme deckt sie. Handbefehl bleiben `kit-sync`, Checkpoint und Archiv | Code | Abschluss-Skript fuer die ganze Folge vorhanden, stoppt bei Konflikt; Autonomie-Regel („zwischen Freigabe und Abnahme") erweitert (INBOX #238) | feste Folge von Handbefehlen |
 | F32 | `kit-sync` sync Sequenz — Buendel 1 (unkritisch) | Sammelliste | Code | Aufruf durch den Menschen gilt als Zustimmung zu Buendel 1; Abgrenzungskriterium („verteilten Code") dafuer geaendert (INBOX #238) | das Ja zur Verteilung ist der Aufruf |
 | F33 | `kit-sync` sync Sequenz — Buendel 2 (einzeln) | Optionsfrage | Mensch | — | potenziell zerstoerend |
 | F34 | `kit-sync` install Sequenz Punkt 2 — bestehendes Lock | Freitext-Frage | Mensch | — | selten, baut das Lock neu auf |
@@ -480,7 +481,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F37 | `workflow-checkpoint` Schritt 1 — Kontrollpunkt (I) | Optionsfrage | Modell | Eval-Set belegt das Urteil; Kopplungsregel „Meldeform folgt Vergleichsschaerfe" geaendert | Dubletten- und Zuordnungs-Urteil |
 | F38 | `commit-and-push` Schritt 3 — Red-Flag-Treffer | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F39 | `commit-and-push` Schritt 4 — „Committen & pushen" | Knopf | Code | Form-Auflage „keiner loest einen Commit aus" und „Kein Commit ohne Bestaetigung" im Skill geaendert (INBOX #199) | Commit lokal umkehrbar, Push nicht — nur mit Opt-in (#199); immer der Vorschlag (Inventur). Mit `pull_request: true` fuehrt der Push auf den Standard-Branch ueber den Pull Request, die Frage bleibt (das Repo kann oeffentlich sein) |
-| F40 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
+| F40 | `commit-and-push` Schritt 6 · `worker` Abschluss, Lauf 1 — Auffaelligkeits-Stopp (fremdes oder mehrere Remotes) | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
 | F41 | `archive` Schritt 3 — „Alles archivieren?" | Optionsfrage | Code | Abnahme liegt vor; Regel „Immer bestaetigen" in `archive` geaendert (INBOX #238) | `git mv` umkehrbar |
 | F42 | `implement` Schritt 3 — Mismatch-Dialog (Z12) | Optionsfrage | Mensch | — | Plan weicht von der Realitaet ab |
 | F43 | `implement` Schritt 3 Punkt 6 — Stopp nach dem 3x3-Block | Stille Anzeige | Code | erfuellt | reine Zwischenmeldung, „Stopp" jederzeit moeglich |
@@ -494,17 +495,19 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F51 | `impl-review` Schritt 2 Punkt 4 — Review-Scope erfragen | Freitext-Frage | Mensch | — | Scope nicht ableitbar |
 | F52 | `workflow-checkpoint` Schritt 1 Empfangsseite — fehlende Hand-off-Pflichtfelder (I) | Freitext-Frage | Mensch | — | Angabe fehlt |
 | F53 | `workflow-checkpoint` `#### Kontrollpunkt` — „mitnehmen?" je Root mit fremden Aenderungen (I) | Optionsfrage | Mensch | — | Absicht ueber fremde Arbeit, legt den Commit-Umfang fest |
-| F54 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
-| F55 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
+| F54 | `commit-and-push` Schritt 6 · `worker` Abschluss, Lauf 1 — Live-Deploy (Code 25) | Freitext-Frage | Mensch | — | Push loest ein Deploy aus |
+| F55 | `commit-and-push` Schritt 6 · `worker` Abschluss, Lauf 1 — umgeleitete Push-URL (Code 24) | Freitext-Frage | Mensch | — | Push geht an ein anderes Ziel als eingetragen |
 | F56 | `impl-review` Schritt 3b · `plan-review` Schritt 3a — Freigabe eines externen Zweit-Pruefers, einmal je Repo | Knopf | Mensch | — | Code, Plan, Spec und Lektionen verlassen das Haus; Default extern, nie aus dem Repo |
-| F57 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
+| F57 | `commit-and-push` Schritt 6 · `worker` Abschluss, Lauf 1 — Pruefung rot (Code 40): beheben oder neu starten | Freitext-Frage | Mensch | — | Inhaltsfehler oder gestoerte Infrastruktur ist ein Urteil; die Korrektur aendert verteilten Code |
 | F58 | `commit-and-push` Schritt 6 · `worker` Abschluss — Konflikt (Code 41, abgelehnter Upload-Branch, Merge ohne Schalter) | Freitext-Frage | Mensch | — | welche Seite gilt, ist ein Urteil |
-| F59 | `commit-and-push` Schritt 6 · `worker` Uebernahme per Pull Request — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
+| F59 | `commit-and-push` Schritt 6 · `worker` Abschluss, Lauf 1 — gestoppter Pull Request (Code 46), schon vorgemerkter Branch (Code 27, nur `commit-and-push`), Commits nach der Abnahme (Code 48, nur `worker`), Notweg bei defektem Programm | Freitext-Frage | Mensch | — | Absicht unbekannt, Abnahme fehlt bzw. einzige Ausnahme vom Programm |
 | F60 | `feature-discover` Schritt 8 — Spec-Freigabe (K), dazu die Textfrage nach `Erst klären` bzw. `Korrekturen` | Knopf | Mensch | — | Urteil ueber das Was, erstes Tor |
 | F61 | `implement` Schritt 6 — Sammel-Gate (Z8, D) | Knopf | Mensch | — | Abnahme des ganzen Features: Urteil ueber das Ergebnis |
 | F62 | `impl-review` Schritt 9 — „Fix trotzdem anwenden?" nach einer Lektion bei zwei Fix-Optionen oder einem Finding nur vom Zweit-Pruefer | Freitext-Frage | Mensch | — | der Fix waere geraten |
+| F63 | `worker` Abschluss — Uebergabe-Notiz ungesendet, nicht pruefbar oder nicht eingetroffen (Codes 50–52): trotzdem weiter? | Freitext-Frage | Mensch | — | die Notiz geht mit dem Abbau verloren |
+| F64 | `worker` Abschluss, Lauf 2 — Halt im Abbau (Codes 60–64): nicht uebernommen, offene Aenderungen, Tab, Ordner oder Zweig bleibt | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet; der Abbau ist nicht umkehrbar |
 
-**Summen:** Code 21 · Modell 6 · Mensch 35
+**Summen:** Code 21 · Modell 6 · Mensch 37
 
 ## Zwei-Becken-Regel (wer schreibt wohin)
 
@@ -562,6 +565,12 @@ Die Worktree-Grenze der Worker ist die Worker-Instanz der kitweiten
 **Abgrenzung `dtb:implement`:** Der Durchlauf gruener Phasen folgt demselben Grundsatz — Freigabe ist
 der Aufruf durch den Menschen, Abnahme das Sammel-Gate. Deckelung und Berichtspflicht des Workers
 gelten dort nicht; begrenzt wird durch die Halt-Faelle und die Schwelle von 2 Phasen je Session.
+
+**Abgrenzung Abschluss-Programm:** Nach der Abnahme arbeitet kein Agent weiter, sondern Code:
+`skills/dtb-worker/abschluss.py` faehrt eine feste Folge (Uebernahme, spaeter Abbau). Es urteilt nicht,
+haelt bei jedem Zweifel mit einem Code an und beruehrt nur den abgenommenen Commit und den Arbeitsplatz,
+aus dem er stammt. Auftrag ist das Ja zur Diff-Abnahme; den Abbau loest erst der Checkpoint aus, der den
+Hand-off gesichert hat. Die Grundregel bleibt: Kein Modell entscheidet, DASS uebernommen oder abgebaut wird.
 
 **Abgrenzung `dtb:pane-start`:** Der interaktive Pane-Start faellt NICHT unter diese Regel —
 er stellt keinen autonomen Auftrag zu, sondern einen Begruessungstext an eine Session, in der

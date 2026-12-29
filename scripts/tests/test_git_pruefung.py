@@ -472,6 +472,14 @@ class Inhalt(Basis):
                 self.assertRegex(zweit.schwaerzen(f"a {wert} b"), r"\Aa \[(?:geheim|url)\] b\Z")
 
 
+class Vertrag(unittest.TestCase):
+    def test_namen_fuer_abschluss(self):
+        """abschluss.py (dtb:worker) laedt dieses Programm als Modul - Umbenennen faellt hier auf."""
+        namen = lade_programm(HIER.parents[1] / "skills" / "dtb-worker" / "abschluss.py").VERTRAG
+        self.assertGreater(len(namen), 5)
+        self.assertEqual([n for n in namen if not hasattr(W["modul"], n)], [])
+
+
 class PullRequest(Basis):
     """Unterbefehl pr gegen das nachgebaute GitHub aus fake_gh.py."""
 

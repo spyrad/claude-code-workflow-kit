@@ -60,7 +60,8 @@ Zielprojekt wird eine Datei an diesem Pfad nie ausgefuehrt. Python: zuerst `pyth
 im Text, nie ein Commit ohne Pruefung.
 
 > **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b,
-> `dtb:worker` („Abschluss", Unterbefehl `pr`) und `dtb:implement` (Ritual Punkt 3, Unterbefehl
+> `dtb:worker` („Abschluss", Unterbefehl `pr`, aufgerufen von `skills/dtb-worker/abschluss.py`, das
+> das Programm als Modul laedt — die genutzten Namen stehen dort in `VERTRAG`) und `dtb:implement` (Ritual Punkt 3, Unterbefehl
 > `commit-check`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
 > nur dieser Skill und `dtb:worker` (der Mensch hat den Push selbst aufgerufen, die Arbeit
 > abgenommen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
