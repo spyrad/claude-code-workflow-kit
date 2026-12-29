@@ -598,7 +598,7 @@ PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
 - `--deploy-on-push` nur anhaengen, wenn dort `deploy_on_push: true` steht
 - `--block-eingetroffen` nur anhaengen, wenn in DIESER Session ein
   `WORKTREE-HANDOFF (dtb) — Quelle: {slug} …`-Block eingetroffen ist (Verlauf; derselbe Anker wie in der
-  Stand-Pruefung). Eine vorhandene Hand-off-Datei erkennt das Programm selbst → dann Ausgang (f)
+  Stand-Pruefung). Eine vorhandene Hand-off-Datei erkennt das Programm selbst und nennt sie (Zeile `0`)
 
 `pr` laedt den Zweig hoch, legt den Pull Request an oder verwendet den offenen weiter, merkt die Uebernahme
 vor, wartet hoechstens 5 Minuten und zieht den Haupt-Checkout nach. `merge` macht `git merge --no-ff` im
@@ -609,7 +609,7 @@ deuten; Details (Link, Dateien, Stopp-Befehl) stehen auf stderr. „Derselbe Auf
 
 | Code | Verhalten |
 |------|-----------|
-| `0` | uebernommen und lokal nachgezogen → genau die Befehle hinter `weiter:` nennen (`/dtb:kit-sync sync` nur bei Klasse-A-Dateien, davor bei `merge` `/dtb:commit-and-push`; zuletzt `/dtb:workflow-checkpoint` mit dem Hand-off-Block). Mehr nicht: Tab und Worktree bleiben stehen, Lauf 2 startet der Checkpoint |
+| `0` | uebernommen und lokal nachgezogen → genau die Befehle hinter `weiter:` nennen (`/dtb:kit-sync sync` nur bei Klasse-A-Dateien, davor bei `merge` `/dtb:commit-and-push`; zuletzt `/dtb:workflow-checkpoint` mit dem Hand-off-Block). Steht auf stderr `Hand-off-Datei: {pfad}`, zuerst Ausgang (f): Der Block kam nie an, der Checkpoint braucht ihn aus der Datei, und mit dem Abbau ist sie weg. Mehr nicht: Tab und Worktree bleiben stehen, Lauf 2 startet der Checkpoint |
 | `30` | nichts zu uebernehmen: der Branch enthaelt nichts Eigenes → melden, kein Abbau ohne Nachsehen |
 | `40` Pruefung rot | Nichts ist uebernommen, die Vormerkung bleibt aber **aktiv**: Was jetzt in diesen Branch hochgeladen wird, uebernimmt GitHub bei Gruen. Deshalb committet der Tab nur lokal, hochgeladen wird allein durch diesen Aufruf. Name, Link und Stopp-Befehl zeigen, Grund per `gh run view {run-id} -R {owner/repo} --log-failed` (beide Werte stehen im Link: `github.com/{owner/repo}/actions/runs/{run-id}`). **Inhalt falsch** → es korrigiert der Tab, der die Aenderung gebaut hat, als neuer Commit in seinem Worktree (Auftrag auf Wunsch des Menschen per `hc send {adresse}`), dann den Diff der Korrektur zeigen; nach dem Ja derselbe Aufruf mit der neuen Kennung — gleicher Pull Request. **Infrastruktur gestoert** (z.B. `pip install`) → nach dem Ja in dieser Reihenfolge: Zahl aus `gh run view {run-id} -R {owner/repo} --json attempt` merken → `gh run rerun {run-id} -R {owner/repo} --failed` → dieselbe Abfrage, bis die Zahl hoeher ist → erst dann derselbe Aufruf |
 | `41` Konflikt | anhalten, Kurzgrund **und** stderr zeigen („Merge laeuft noch, von Hand abbrechen" steht nur im Kurzgrund), der Mensch entscheidet; nichts selbst aufloesen, nie `--force` oder `--no-verify` |
@@ -654,11 +654,11 @@ PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
 | Code | Verhalten |
 |------|-----------|
 | `0` | Zeile `✔ Abbau {slug}: {kurzgrund}` zeigen, mehr nicht. Fuer den Bedarfsfall: `git branch {branch} {spitze}` stellt den Zweig aus der genannten Spitze wieder her |
-| `60` nicht uebernommen | es gibt Commits, die nicht im Standard-Branch sind (z.B. nach der Abnahme) → zeigen, neue Diff-Abnahme und Lauf 1; nie `git branch -D` |
+| `60` nicht uebernommen | `git log --oneline {default-branch}..{branch}` zeigen. **Commits da** (z.B. nach der Abnahme) → neue Diff-Abnahme und Lauf 1. **Leer** → es fehlt nichts, nur die Uebernahme ist nicht belegt (leerer Zweig, von Hand per Fast-Forward, Reflog weg): so melden, der Mensch entscheidet. Keine neue Abnahme, ein weiterer Lauf 1 meldete nur `30`. Will er abbauen: Er schliesst den Tab, die Uebergabe-Notiz wie bei `51` von Hand nachsehen, dann `git worktree remove "{pfad}"` und `git branch -d {branch}`. Nie `--force` oder `git branch -D` |
 | `61` offene Aenderungen | Dateien aus stderr zeigen; der Mensch entscheidet, ob der Tab sie committet (dann neue Abnahme) oder verwirft; nie `git worktree remove --force` |
-| `62` Tab nicht geschlossen | Kurzgrund zeigen. „kein von dieser Session gestartetes Terminal" → die beim Start gemeldete Adresse (`🔭 gestartet`) per `hc get {adresse}` gegenpruefen. Der Mensch schliesst den Tab bzw. das weitere Terminal von Hand, danach derselbe Aufruf |
-| `63` Worktree-Ordner steht noch | Pfad zeigen; meist haelt ein Programm den Ordner offen → schliessen, danach derselbe Aufruf. Der macht dort weiter |
-| `64` Zweig nicht geloescht | Kurzgrund und stderr zeigen, der Mensch entscheidet; nie `git branch -D` |
+| `62` Tab nicht geschlossen | Kurzgrund zeigen. „kein von dieser Session gestartetes Terminal" → die beim Start gemeldete Adresse (`🔭 gestartet`) per `hc get {adresse}` gegenpruefen. „gehoert zu einem anderen Ordner" → nichts schliessen lassen, der Tab gehoert zu einem anderen Arbeitsplatz mit gleichem Namensanfang; derselbe Aufruf, sobald er beendet ist. Sonst: Der Mensch schliesst den Tab bzw. das weitere Terminal von Hand, danach derselbe Aufruf |
+| `63` Worktree-Ordner steht noch | Kurzgrund und stderr zeigen. Endet er auf `(gesperrt)`: Ein Programm haelt den Ordner offen → schliessen, danach derselbe Aufruf, der dort weitermacht. Jeder andere Grund (z.B. „nicht aus dem Zweig": dort liegt Arbeit, evtl. eines anderen Repos) → der Mensch sieht im Ordner nach und entscheidet, nichts selbst loeschen. Jetzt klaeren: Als `→ Abbau möglich` taucht so ein Rest meist nicht wieder auf |
+| `64` Zweig nicht geloescht | Kurzgrund und stderr zeigen, der Mensch entscheidet; nie `git branch -D`. Auch hier jetzt klaeren, der Zweig wird nicht wieder gemeldet |
 | `50`, `51`, `53` und uebrige | wie in Lauf 1, wiederholt wird `abbauen` (`--bestaetigt` nimmt hier nur 50 und 51) |
 
 Bis 2026-12-29 fragte dieser Schritt vor dem Schliessen des Tabs. Was dem Menschen dabei auffiel, faengt

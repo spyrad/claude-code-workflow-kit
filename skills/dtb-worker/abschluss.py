@@ -55,6 +55,9 @@ Exit-Codes
   64  der Zweig laesst sich nicht loeschen
   Mit --weg pr kommen alle Codes von `git-pruefung.py pr` unveraendert durch (siehe dort).
 
+Unter Windows mit Python 3.7 loescht das Programm keinen Ordnerrest (Code 63): rmtree folgte dort
+Junctions und loeschte deren Ziel.
+
 Bekannte Luecke: Ein leerer, per Fast-Forward nachgezogener Zweig gilt als uebernommen, wenn genau
 dieser Commit spaeter ueber einen anderen Zweig hineinkam. Verloren geht dabei nichts.
 
@@ -74,6 +77,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.dont_write_bytecode = True  # der Skill ruft ohne -B auf; kein __pycache__ neben git-pruefung.py
@@ -81,8 +85,8 @@ sys.dont_write_bytecode = True  # der Skill ruft ohne -B auf; kein __pycache__ n
 PRUEF_PFAD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "dtb-commit-and-push", "git-pruefung.py")
 # Was dieses Programm aus git-pruefung.py nutzt. Fehlt etwas (halber kit-sync) -> Code 53.
-VERTRAG = ("finde_programm", "git", "git_root", "pfad_aufloesen", "sonderzustaende", "commits",
-           "abgenommen_pruefen", "melde", "Stopp", "main")
+VERTRAG = ("finde_programm", "git", "git_root", "pfad_aufloesen", "sonderzustaende", "enthalten",
+           "commits", "abgenommen_pruefen", "melde", "Stopp", "main")
 
 CODES = {
     0: "ok", 2: "Aufruffehler", 11: "Sonderzustand im Haupt-Checkout", 12: "detached HEAD",
@@ -253,16 +257,22 @@ def rest_finden(ort, slug):
 # ---------------------------------------------------------------------------
 
 def merge_commit(ort, spitze):
-    """(Merge-Commit, sein erster Elternteil) auf der Erst-Eltern-Kette des Standard-Zweigs, der
-    genau diese Spitze hereingeholt hat, sonst None. Beide Wege erzeugen einen."""
-    r = P.git(ort.haupt, "rev-list", "--first-parent", "--merges", "--parents",
-              f"refs/heads/{ort.standard}")
-    if r.returncode != 0:
-        raise P.Stopp(2, "Aufruffehler", zeilen(r.stderr))
-    for zeile in r.stdout.splitlines():
-        teile = zeile.split()
-        if len(teile) > 2 and teile[2] == spitze:
-            return teile[0], teile[1]
+    """(Merge-Commit, sein erster Elternteil), der genau diese Spitze in den Standard-Zweig geholt
+    hat, sonst None. Beide Wege erzeugen einen auf der Erst-Eltern-Kette. Bei --weg pr ist es die Kette
+    auf GitHub: Hat der Haupt-Checkout eigene Commits, wird er per Merge nachgezogen, und der Commit
+    liegt lokal auf der zweiten Seite. Er zaehlt nur, wenn der lokale Zweig ihn schon enthaelt."""
+    lokal, fern = f"refs/heads/{ort.standard}", f"refs/remotes/origin/{ort.standard}"
+    ketten = [lokal]
+    if P.git(ort.haupt, "rev-parse", "--verify", "-q", fern).returncode == 0:
+        ketten.append(fern)
+    for kette in ketten:
+        r = P.git(ort.haupt, "rev-list", "--first-parent", "--merges", "--parents", kette)
+        if r.returncode != 0:
+            raise P.Stopp(2, "Aufruffehler", zeilen(r.stderr))
+        for zeile in r.stdout.splitlines():
+            teile = zeile.split()
+            if len(teile) > 2 and teile[2] == spitze and P.enthalten(ort.haupt, teile[0], lokal):
+                return teile[0], teile[1]
     return None
 
 
@@ -303,14 +313,18 @@ def notiz_stand(pfad):
 
 
 def notiz_pruefen(ort, pfad, bestaetigt, codes, block_eingetroffen=False):
+    """Stopp oder Hinweise fuer stderr: Liegt der Ende-Block nur als Datei vor, muss die Session sie lesen."""
     code, ordner = notiz_stand(pfad)
     if code == 52:
         datei = os.path.join(ordner, "dtb-handoff.md")
-        if block_eingetroffen or (os.path.isfile(datei) and os.path.getsize(datei) > 0):
-            return
+        if block_eingetroffen:
+            return []
+        if os.path.isfile(datei) and os.path.getsize(datei) > 0:
+            return [f"Hand-off-Datei: {datei}"]
     if code in codes and code not in bestaetigt:
         raise P.Stopp(code, f"{NOTIZ_TEXT[code]} in {ort.anzeige(pfad)}",
                       [f"Verwaltungsordner: {ordner}"] if ordner else [])
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +390,8 @@ def per_merge(ort, platz, args):
         return f"{kurz}, war schon uebernommen", []
     if not P.commits(ort.haupt, f"refs/heads/{ort.standard}..{spitze}"):
         raise P.Stopp(30, "nichts zu uebernehmen")
-    m = P.git(ort.haupt, "merge", "--no-ff", "--no-edit", "--no-autostash", platz.zweig)
+    # Die gepruefte Kennung, nie der Name: der Tab kann weiter committen, ein Tag kann gleich heissen
+    m = P.git(ort.haupt, "merge", "--no-ff", "--no-autostash", "-m", f"Merge branch '{platz.zweig}'", spitze)
     if m.returncode == 0:
         return kurz, []
     details = zeilen(m.stderr)
@@ -386,9 +401,10 @@ def per_merge(ort, platz, args):
     details = [f"Konflikt: {d}" for d in dateien] or details
     ab = P.git(ort.haupt, "merge", "--abort")
     if ab.returncode != 0:
-        raise P.Stopp(41, "Konflikt, Merge laeuft noch, von Hand abbrechen: git merge --abort",
+        raise P.Stopp(41, "Merge laeuft noch, von Hand abbrechen: git merge --abort",
                       details + zeilen(ab.stderr, 3))
-    raise P.Stopp(41, f"Konflikt mit {ort.standard}, Merge abgebrochen", details)
+    raise P.Stopp(41, f"Konflikt mit {ort.standard}, Merge abgebrochen" if dateien
+                  else "Merge abgelehnt, abgebrochen (Hook?)", details)
 
 
 def uebernehmen(args):
@@ -398,7 +414,7 @@ def uebernehmen(args):
     if platz is None:
         raise P.Stopp(2, f"Aufruffehler (unbekannter Slug {args.slug})")
     bestaetigt = set(args.bestaetigt or [])
-    notiz_pruefen(ort, platz.pfad, bestaetigt, (50, 51, 52), args.block_eingetroffen)
+    hinweise = notiz_pruefen(ort, platz.pfad, bestaetigt, (50, 51, 52), args.block_eingetroffen)
     if args.weg == "pr":
         grund, details = per_pr(ort, platz, args, bestaetigt)
     else:
@@ -410,7 +426,7 @@ def uebernehmen(args):
         if args.weg == "merge":  # kit-sync holt den Stand von GitHub
             weiter.insert(0, "/dtb:commit-and-push")
     return P.melde(0, f"uebernommen: {grund} · weiter: {', dann '.join(weiter)}",
-                   details + [f"Klasse A: {t}" for t in treffer])
+                   details + hinweise + [f"Klasse A: {t}" for t in treffer])
 
 
 # ---------------------------------------------------------------------------
@@ -489,6 +505,9 @@ def tab_schliessen(slug, pfad):
             raise tab_stopp("eigene Session unbekannt, HC_TERMINAL_ID ist leer", [f"Terminal: {adresse}"])
         if t.get("parent") != ich:
             raise tab_stopp(f"kein von dieser Session gestartetes Terminal {name}", [f"Terminal: {adresse}"])
+        # Der Name ist gekuerzt: zwei lange Slugs koennen denselben tragen
+        if not t.get("cwd") or not innerhalb(str(t["cwd"]), pfad):
+            raise tab_stopp(f"Terminal {name} gehoert zu einem anderen Ordner", [f"Terminal: {adresse}"])
         if t.get("status") not in ("done", "idle"):
             raise tab_stopp(f"Terminal {name} meldet {t.get('status') or 'keinen Zustand'}",
                             [f"Terminal: {adresse}"])
@@ -523,6 +542,8 @@ def tab_schliessen(slug, pfad):
 
 def baum_loeschen(pfad):
     def entsperren(func, p, _info):  # schreibgeschuetzte Dateien (z.B. .git/objects in einem Klon)
+        if func not in (os.unlink, os.rmdir):
+            raise  # der urspruengliche Fehler; rmtree meldet auch os.open und os.scandir hierher
         os.chmod(p, stat.S_IWRITE)
         func(p)
     if sys.version_info >= (3, 12):
@@ -531,9 +552,31 @@ def baum_loeschen(pfad):
         shutil.rmtree(pfad, onerror=entsperren)
 
 
-def rest_loeschen(ort, slug, platz):
-    """Ordnerrest ohne Registrierung loeschen - nur genau der Pfad des Arbeitsplatzes. Was hier noch
-    liegt, haette git selbst geloescht; dass der Zweig uebernommen ist, hat abbauen() geprueft."""
+def nicht_aus_dem_zweig(ort, pfad, spitze):
+    """Dateien im Ordnerrest, die git nicht selbst geloescht haette: geaenderte und unbekannte. Fehlende
+    und ignorierte zaehlen nicht. Verglichen wird mit einem Index auf Zeit, .dtb-worktrees/ gehoert allen
+    Repos des Ordners, und ein Ordner kann nach `git worktree prune` mit Arbeit zurueck sein."""
+    with tempfile.TemporaryDirectory() as ordner:
+        def git(*args):
+            r = P.git(pfad, "--git-dir", verwaltung, "--work-tree", pfad, *args,
+                      env_extra={"GIT_INDEX_FILE": os.path.join(ordner, "index")})
+            if r.returncode != 0:
+                raise P.Stopp(63, f"Worktree-Ordner steht noch: {ort.anzeige(pfad)} (Inhalt nicht pruefbar)",
+                              [pfad] + zeilen(r.stderr))
+            return [z for z in r.stdout.split("\0") if z]
+        verwaltung = P.git(ort.haupt, "rev-parse", "--absolute-git-dir").stdout.strip()
+        git("read-tree", spitze)
+        # Eine schon geloeschte .gitignore liest git nur mit dieser Marke aus dem Index
+        regeln = git("ls-files", "--deleted", "-z", "--", ":(glob)**/.gitignore")
+        if regeln:
+            git("update-index", "--skip-worktree", "--", *regeln)
+        return (git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z")
+                + git("ls-files", "--others", "--exclude-standard", "-z"))
+
+
+def rest_loeschen(ort, slug, platz, spitze):
+    """Ordnerrest ohne Registrierung loeschen - nur genau der Pfad des Arbeitsplatzes und nur, was aus
+    dem Zweig stammt; dass der uebernommen ist, hat abbauen() geprueft."""
     pfad = platz.pfad
     grund = None
     if not any(gleich(pfad, ort.konvention(art, slug)) for art in ARTEN):
@@ -546,6 +589,10 @@ def rest_loeschen(ort, slug, platz):
         grund = "Python 3.8 noetig"  # davor folgte rmtree Junctions und loeschte deren Ziel
     if grund:
         raise P.Stopp(63, f"Worktree-Ordner steht noch: {ort.anzeige(pfad)} ({grund})", [pfad])
+    fremd = nicht_aus_dem_zweig(ort, pfad, spitze)
+    if fremd:
+        raise P.Stopp(63, f"Worktree-Ordner steht noch: {ort.anzeige(pfad)} ({len(fremd)} Datei(en) "
+                          "nicht aus dem Zweig, von Hand pruefen)", [pfad] + fremd[:20])
     fehler = ""
     for versuch in range(LOESCH_VERSUCHE):
         if versuch:
@@ -559,7 +606,7 @@ def rest_loeschen(ort, slug, platz):
     raise P.Stopp(63, f"Worktree-Ordner steht noch: {ort.anzeige(pfad)} (gesperrt)", [pfad] + zeilen(fehler))
 
 
-def worktree_entfernen(ort, slug, platz):
+def worktree_entfernen(ort, slug, platz, spitze):
     """Genau ein `git worktree remove`: git loescht die Registrierung auch dann, wenn der Ordner an
     einer Sperre scheitert - ein zweiter Aufruf liefe ins Leere (Beleg: probelauf.md)."""
     if platz.registriert:
@@ -567,7 +614,7 @@ def worktree_entfernen(ort, slug, platz):
         if r.returncode != 0 and ort.registriert(platz.pfad):
             raise P.Stopp(63, f"Worktree nicht entfernt: {ort.anzeige(platz.pfad)}", zeilen(r.stderr))
     if os.path.lexists(platz.pfad):
-        rest_loeschen(ort, slug, platz)
+        rest_loeschen(ort, slug, platz, spitze)
     # Kein `git worktree prune`: die eigene Registrierung ist hier schon weg, und prune raeumte auch
     # fremde Arbeitsplaetze samt ihrer Uebergabe-Notiz ab, deren Ordner gerade fehlt.
 
@@ -586,13 +633,13 @@ def abbauen(args):
     stand_da = os.path.lexists(platz.pfad)
     if platz.registriert:
         if os.path.isdir(platz.pfad):
-            r = P.git(platz.pfad, "status", "--porcelain")
+            r = P.git(platz.pfad, "status", "--porcelain", "--untracked-files=all")
             if r.returncode != 0 or r.stdout.strip():
                 raise P.Stopp(61, f"offene Aenderungen in {ort.anzeige(platz.pfad)}",
                               zeilen(r.stdout or r.stderr, 20))
         notiz_pruefen(ort, platz.pfad, set(args.bestaetigt or []), (50, 51))
     tab = tab_schliessen(args.slug, platz.pfad)
-    worktree_entfernen(ort, args.slug, platz)
+    worktree_entfernen(ort, args.slug, platz, spitze)
     b = P.git(ort.haupt, "branch", "-d", platz.zweig)
     if b.returncode != 0:
         raise P.Stopp(64, f"Zweig {platz.zweig} nicht geloescht", zeilen(b.stderr))

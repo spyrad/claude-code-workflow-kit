@@ -7,7 +7,7 @@ Gegen-Hinweis (Kopplung): Dieses Programm gehoert `dtb:commit-and-push` und wird
 `dtb:workflow-checkpoint` Schritt 5b, `dtb:worker` („Abschluss") und `dtb:implement` (Ritual
 Punkt 3) mitgenutzt - Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern.
 `dtb:worker` ruft `pr` ueber `../dtb-worker/abschluss.py` auf, das dieses Programm als Modul laedt und
-diese Namen nutzt: finde_programm, git, git_root, pfad_aufloesen, sonderzustaende, commits,
+diese Namen nutzt: finde_programm, git, git_root, pfad_aufloesen, sonderzustaende, enthalten, commits,
 abgenommen_pruefen, melde, Stopp, main (Selbsttest: test_namen_fuer_abschluss).
 
 Aufruf

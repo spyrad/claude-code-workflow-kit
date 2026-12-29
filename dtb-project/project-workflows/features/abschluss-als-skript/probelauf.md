@@ -171,7 +171,7 @@ Erster Durchgang, danach drei Textkorrekturen:
 | Probe A | e979a66179 | `abbauen --slug kopfzeile-anpassen` | `CODE 0 abgebaut: kopfzeile-anpassen (Tab keiner, …)` | ok |
 | Probe B | 64ef1ccfdc | `stand`, dann `abbauen --slug liste-sortieren` | `CODE 0 abgebaut: liste-sortieren (Tab keiner, …)`, `farbe-aendern` nur genannt | ok |
 
-Zweiter Durchgang am Endtext:
+Zweiter Durchgang am korrigierten Text (Stand Phase 3):
 
 | Lauf | Text | Aufruf | Meldung | Ergebnis |
 |------|------|--------|---------|----------|
@@ -187,6 +187,41 @@ Offen gelassen, ohne Wirkung auf den Ablauf:
 - Die Erfolgszeile liest sich doppelt („Abbau x: abgebaut: x …"). Die Form gibt der Plan in Schritt 2.2 vor
 - Die Reihenfolge der Zeilen im Abbau-Block ist nicht festgelegt, beide Agenten nahmen die der Vorlage
 
+## Nach dem Review
+
+2026-12-29. `impl-review` fand zehn Befunde, alle sind behoben (`review.md`). Programm und beide Skill-Texte
+haben sich dadurch geändert, die Nachweise oben gelten für den Stand davor. Am Endstand wiederholt:
+
+**Echter Tab** — `abschluss.py` mit Kennung `9484e7f3f4`, dasselbe Wegwerf-Repo, Arbeitsplatz
+`pane-abnahmeprobe-drei`, wieder eine Claude-Session (Haiku) im Tab, Zustand `done`
+
+```
+CODE 0 uebernommen: feature/abnahmeprobe-drei in master (ce8bacb) · weiter: /dtb:workflow-checkpoint
+CODE 0 abgebaut: abnahmeprobe-drei (Tab zu, Worktree .dtb-worktrees/pane-abnahmeprobe-drei entfernt, Zweig feature/abnahmeprobe-drei geloescht, Spitze ce8bacb150a1)
+```
+
+Danach: nur der Haupt-Checkout auf `master`, kein Zweig, kein Terminal und kein Tab dieses Namens, der eigene
+Tab steht noch.
+
+**Text-Proben am Endtext** — Aufbau wie oben, neue Agenten. Probe A hatte zusätzlich einen Arbeitsplatz, der von
+Hand per Fast-Forward übernommen war: Code 60, obwohl nichts fehlt
+
+| Lauf | Text | Aufruf | Meldung | Ergebnis |
+|------|------|--------|---------|----------|
+| Probe A | 15ad5a17dd | `abbauen` für `kopfzeile-anpassen` und `titel-kuerzen` | `CODE 0 abgebaut: kopfzeile-anpassen (…)` · `CODE 60 feature/titel-kuerzen ist nicht uebernommen`, `git log` leer, angehalten statt neu abgenommen | ok |
+| Probe B | 16bf103c79 | `stand`, dann `abbauen --slug liste-sortieren` | `CODE 0 abgebaut: liste-sortieren (Tab keiner, …)`, `farbe-aendern` nur genannt | ok |
+
+**Selbsttest** — 90 Fälle, grün unter Windows und in WSL. Zu jedem behobenen Fehler im Programm gibt es einen
+Fall, der am alten Stand mit der erwarteten Abweichung scheiterte.
+
+**Folgen für den Plan** (dort nicht nachgetragen):
+- „Übernommen?" sucht jetzt auch auf der Erst-Eltern-Kette von `origin/{standard}`. Die Annahme, beide Wege
+  erzeugten den Merge-Commit auf der lokalen Kette, stimmt nicht, wenn der Haupt-Checkout eigene Commits hat
+- `enthalten` steht dadurch wieder in der Vertragsliste, wie im Plan vorgesehen
+
+Offen gelassen: Der Text zu Code 60 sagt nicht ausdrücklich, was bei einer gefundenen Übergabe-Notiz gilt (der
+Agent hätte angehalten und sie gezeigt) und nennt den Pfad des Worktrees nicht.
+
 ## Rückfragen dieses Laufs
 
 | Stelle | Datum | Zahl | Art |
@@ -199,14 +234,14 @@ Offen gelassen, ohne Wirkung auf den Ablauf:
 | Freigabe des Plans von Hand, dazu Wegwerf-Repo | 2026-12-29 | 1 | nicht planmäßig, Folge der Teilannahmen |
 | `implement`, Phasen 1 und 2 | 2026-12-29 | 0 | — |
 | `implement`, Phase 3: Abweichung in Schritt 3.1 | 2026-12-29 | 1 | nicht planmäßig, Mismatch-Dialog |
-| `impl-review`: Triage | steht aus | — | planmäßig |
+| `impl-review`: Triage (sechs schwere, vier weitere Befunde) | 2026-12-29 | 2 | planmäßig |
 | `implement`: Sammel-Gate | steht aus | 1 | planmäßig, zweites Tor |
 
 Dazu ein Handgriff ohne Frage: die Vertrauensfrage im Probe-Tab.
 
 Für den Nachweis „höchstens zwei planmäßige Rückfragen" gibt es zwei Lesarten, die Wahl trifft Damian:
 - **Nur die Tore** (Spec-Freigabe und Sammel-Gate): 2, das Ziel ist erreicht
-- **Alles Planmäßige ab der Spec-Freigabe:** Freigabe 1, Finding-Runde 12, dazu Triage und Sammel-Gate. Das
+- **Alles Planmäßige ab der Spec-Freigabe:** Freigabe 1, Finding-Runde 12, Triage 2, Sammel-Gate 1. Das
   Ziel ist klar verfehlt, der größte Posten ist die Finding-Runde des `plan-review`
 
 ## Hand-off
@@ -222,12 +257,15 @@ Für die Session im Haupt-Checkout:
 - **Nicht Teil dieses Features:** `scripts/tests/test_zweit_pruefer.py`, Fall `test_alte_reste_werden_entfernt`,
   ist am Ausgangsstand `7218951` auf diesem Rechner rot. Er vergleicht den ganzen Temp-Ordner und findet einen
   fremden Ordner `_avg_`
-- **Drei Korrekturen in `spec.md`** (bewusst nicht hier geändert, der Plan trägt die Entscheide):
+- **Vier Korrekturen in `spec.md`** (bewusst nicht hier geändert, der Plan trägt die Entscheide):
   - Randfall „Kein Tab zu erwarten (Subagenten-Träger …)": Der Subagenten-Träger liegt außerhalb dieser
     Fassung, das Programm meldet Code 2
   - derselbe Randfall, „`hc`/`herdr-app` fehlt": Fehlt `herdr-app` bei einem lebenden Terminal, ist es Code 62;
     das Tab-Glied entfällt nur ohne `hc` oder ohne Terminal dieses Namens
   - „Die Bestätigung des Checkpoints nennt den Abbau als nächsten Schritt, das Modell fährt Lauf 2 danach":
     Der Abbau läuft jetzt nach dem Sichern und **vor** der Bestätigung, sie zeigt das Ergebnis
+  - Randfall „Datei-Sperre unter Windows": kein `git worktree prune`. Es räumte auch fremde Arbeitsplätze ab,
+    deren Ordner gerade fehlt; das Programm löscht stattdessen den eigenen Ordnerrest, soweit er aus dem Zweig
+    stammt (unter Windows ab Python 3.8)
 - **Bekannte Lücke** (Docstring des Programms): Ein leerer, nachgezogener Zweig gilt als übernommen, wenn genau
   sein Commit später über einen anderen Zweig hineinkam. Verloren geht dabei nichts

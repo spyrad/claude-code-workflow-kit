@@ -1027,8 +1027,10 @@ Diff-Abnahme in `dtb:worker`; der Schritt stellt nie eine Frage und committet ni
 3. **Abbauen**, je Slug ein eigener Bash-Aufruf mit fester Zeitgrenze 300 Sekunden (`timeout: 300000`):
    ```bash
    PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
    PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
-   [ -f "$PROG" ] || PROG="skills/dtb-worker/abschluss.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/abschluss.py"; }
+   [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
    "$PY" -I "$PROG" abbauen --root "{root}" --slug "{slug}"
    ```
    - `CODE 0` → `✔ Abbau {slug}: {kurzgrund}` (`{kurzgrund}` = der ganze Text nach `CODE {n} `)

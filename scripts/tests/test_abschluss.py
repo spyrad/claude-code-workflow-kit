@@ -60,11 +60,13 @@ FAELLE = {
 # Jede Zeichenkette im Programm, die mit - beginnt. Bewusst nicht darin: --force, -f, -D,
 # --no-verify, --admin.
 ERLAUBTE_SCHALTER = {
-    "-", "-C", "-d", "-q", "-z", "--absolute-git-dir", "--abort", "--all", "--bestaetigt",
+    "-", "--", "-C", "-d", "-m", "-q", "-z", "--absolute-git-dir", "--abort", "--all", "--bestaetigt",
     "--bestaetigt-ziel", "--block-eingetroffen", "--branch", "--confirmed", "--deploy-on-push",
-    "--diff-filter=U", "--first-parent", "--format=%H", "--id", "--merges", "--name-only",
-    "--no-autostash", "--no-edit", "--no-ff", "--no-renames", "--ohne-sichtbarkeit", "--parents",
-    "--porcelain", "--root", "--slug", "--stand", "--verify", "--weg",
+    "--deleted", "--diff-filter=U", "--diff-filter=d", "--exclude-standard", "--first-parent",
+    "--format=%H", "--git-dir", "--id", "--merges", "--name-only",
+    "--no-autostash", "--no-ff", "--no-renames", "--ohne-sichtbarkeit", "--others",
+    "--parents", "--porcelain", "--root", "--skip-worktree", "--slug", "--stand", "--untracked-files=all",
+    "--verify", "--weg", "--work-tree",
 }
 
 
@@ -200,7 +202,9 @@ class Basis(unittest.TestCase):
                                               for k, v in tabs.items()]}]})
 
     def terminal(self, adresse="t5", name="x", state="live", status="done", parent=SITZUNG, cwd=None):
-        t = {"address": adresse, "agent": "claude-code", "cwd": str(cwd or self.haupt), "state": state,
+        """Wie von der Start-Sequenz: Ein Terminal x laeuft im Worktree von x, jedes andere im Haupt-Checkout."""
+        cwd = cwd or (self.platz_pfad() if name == "x" else self.haupt)
+        t = {"address": adresse, "agent": "claude-code", "cwd": str(cwd), "state": state,
              "turn": 1, "where": "probe", "name": name, "status": status, "parent": parent}
         return {k: v for k, v in t.items() if v is not None}
 
@@ -430,10 +434,19 @@ class Notiz(Basis):
 
     def test_ende_block_eingetroffen(self):
         pfad = self.platz()
-        self.notiz(pfad, "Ende-Block erzeugt 2")
-        self.pruefe(0, self.uebernehmen("--block-eingetroffen"))
         self.notiz(pfad, "Ende-Block erzeugt 2", handoff="WORKTREE-HANDOFF (dtb)\n")
-        self.pruefe(0, self.uebernehmen())
+        r = self.uebernehmen("--block-eingetroffen")
+        self.pruefe(0, r)
+        self.assertNotIn("Hand-off-Datei", r.err)
+
+    def test_ende_block_nur_als_datei(self):
+        """Das Senden ist gescheitert: Die Session muss die Datei selbst lesen, also nennt Lauf 1 sie."""
+        pfad = self.platz()
+        self.notiz(pfad, "Ende-Block erzeugt 2", handoff="WORKTREE-HANDOFF (dtb)\n")
+        r = self.uebernehmen()
+        self.pruefe(0, r)
+        zeile, = [z for z in r.err.splitlines() if z.startswith("Hand-off-Datei: ")]
+        self.assertTrue(Path(zeile[len("Hand-off-Datei: "):]).samefile(self.verwaltung(pfad) / "dtb-handoff.md"))
 
     def test_ungesendet_nach_der_uebernahme(self):
         pfad = self.uebernommen()
@@ -497,6 +510,31 @@ class Merge(Basis):
         self.assertEqual(sha(self.haupt), vorher)
         self.assertEqual(g(self.haupt, "status", "--porcelain").stdout, "")
 
+    def test_uebernommen_wird_genau_der_gepruefte_commit(self):
+        """Ein Tag mit dem Namen des Zweigs geht bei git vor - gemergt wird die Kennung, nicht der Name."""
+        pfad = self.platz()
+        g(self.haupt, "checkout", "-q", "-b", "anders")
+        self.commit(self.haupt, "falsch.txt")
+        g(self.haupt, "tag", "feature/x")
+        g(self.haupt, "checkout", "-q", "main")
+        self.pruefe(0, self.uebernehmen())
+        self.assertFalse((self.haupt / "falsch.txt").exists())
+        self.assertEqual(g(self.haupt, "log", "-1", "--format=%P %s").stdout.split(" ", 1)[1],
+                         f"{sha(pfad)} Merge branch 'feature/x'\n")
+
+    def test_hook_lehnt_den_merge_ab(self):
+        self.platz()
+        hook = self.haupt / ".git" / "hooks" / "commit-msg"
+        schreibe(hook, "#!/bin/sh\necho nein >&2\nexit 1\n")
+        hook.chmod(0o755)
+        vorher = sha(self.haupt)
+        r = self.uebernehmen()
+        self.pruefe(41, r)
+        self.assertIn("CODE 41 Merge abgelehnt, abgebrochen", r.out)
+        self.assertIn("nein", r.err)
+        self.assertEqual(sha(self.haupt), vorher)
+        self.assertEqual(g(self.haupt, "status", "--porcelain").stdout, "")
+
     def test_offene_aenderung_verhindert_den_merge(self):
         self.platz(dateien=("a.txt",))
         schreibe(self.haupt / "a.txt", "offen\n")
@@ -552,6 +590,29 @@ class PerPullRequest(Basis):
         self.assertEqual(self.stand(), "x")
         self.pruefe(0, self.abbauen())
         self.assertEqual(self.zweige(), ["main"])
+
+    def test_haupt_checkout_mit_eigenen_commits(self):
+        """Der Checkpoint committet Notizen, ohne sie hochzuladen: nachgezogen wird dann per Merge, und
+        der Merge-Commit von GitHub liegt nicht auf der Erst-Eltern-Kette des lokalen Zweigs."""
+        self.platz(dateien=("agents/a.md",))
+        self.commit(self.haupt, "notiz.txt")
+        for neu in (True, False):
+            r = self.pr(neu=neu)
+            self.pruefe(0, r)
+            self.assertIn("weiter: /dtb:kit-sync sync, dann /dtb:workflow-checkpoint\n", r.out)
+            self.assertEqual([z for z in r.err.splitlines() if z.startswith("Klasse A")],
+                             ["Klasse A: agents/a.md"])
+        self.assertEqual(self.stand(), "x")
+        self.pruefe(0, self.abbauen())
+        self.assertEqual(self.zweige(), ["main"])
+
+    def test_uebernommen_aber_nicht_nachgezogen(self):
+        """Auf GitHub uebernommen, lokal noch nicht: kein Abbau, der Zweig waere hier nirgends enthalten."""
+        self.platz(dateien=("a.txt",))
+        schreibe(self.haupt / "a.txt", "offen\n")
+        self.pruefe(45, self.pr())
+        self.assertEqual(self.stand(), "keiner")
+        self.pruefe(60, self.abbauen())
 
     def test_ohne_klasse_a(self):
         self.platz()
@@ -619,6 +680,15 @@ class Abbauen(Basis):
         self.assertTrue((pfad / "offen.txt").exists())
         self.assertEqual(self.geschlossen(), [])
 
+    def test_neue_datei_trotz_git_einstellung(self):
+        pfad = self.uebernommen()
+        g(self.haupt, "config", "status.showUntrackedFiles", "no")
+        schreibe(pfad / "tief" / "neu.txt", "x\n")
+        r = self.abbauen()
+        self.pruefe(61, r)
+        self.assertIn("tief/neu.txt", r.err)
+        self.assertTrue((pfad / "tief" / "neu.txt").exists())
+
     def test_ignorierte_dateien_halten_nicht_auf(self):
         pfad = self.uebernommen(dateien=(".gitignore",))
         schreibe(self.haupt / ".git" / "info" / "exclude", "bau/\n")
@@ -649,10 +719,11 @@ class Abbauen(Basis):
         self.assertEqual(self.worktrees(), ["pane-y"])
 
     def rest(self):
-        """Ordner ohne Registrierung, wie ihn git nach einer Sperre hinterlaesst."""
-        pfad = self.uebernommen()
+        """Ordner ohne Registrierung, wie ihn git nach einer Sperre hinterlaesst: ein Teil der Dateien
+        des Zweigs, schreibgeschuetzt."""
+        pfad = self.uebernommen(dateien=("tief/rest.txt", "b.txt"))
         g(self.haupt, "worktree", "remove", str(pfad))
-        schreibe(pfad / "tief" / "rest.txt", "x\n")
+        schreibe(pfad / "tief" / "rest.txt", "neu\n")
         os.chmod(pfad / "tief" / "rest.txt", 0o400)
         return pfad
 
@@ -660,6 +731,43 @@ class Abbauen(Basis):
         pfad = self.rest()
         self.pruefe(0, self.abbauen())
         self.assertFalse(pfad.exists())
+
+    def test_ordnerrest_mit_ignorierten_dateien(self):
+        """git hat die .gitignore schon geloescht, die ignorierten Dateien liegen noch."""
+        pfad = self.platz(dateien=("b.txt",))
+        self.commit(pfad, "tief/.gitignore", "bau/\n")
+        self.pruefe(0, self.uebernehmen())
+        g(self.haupt, "worktree", "remove", str(pfad))
+        schreibe(pfad / "tief" / "bau" / "x.o", "x\n")
+        self.pruefe(0, self.abbauen())
+        self.assertFalse(pfad.exists())
+
+    def test_ordnerrest_mit_eigener_arbeit_bleibt(self):
+        """Der Ordner war beim Entfernen der Registrierung weg (prune) und ist mit Arbeit zurueck."""
+        pfad = self.rest()
+        for datei, text in (("neu.txt", "Arbeit\n"), ("b.txt", "geaendert\n")):
+            with self.subTest(datei=datei):
+                schreibe(pfad / datei, text)
+                r = self.abbauen()
+                self.pruefe(63, r)
+                self.assertIn("nicht aus dem Zweig", r.out)
+                self.assertEqual(r.err.splitlines()[1:], [datei])
+                self.assertEqual((pfad / datei).read_text(), text)
+                self.assertIn("feature/x", self.zweige())
+                (pfad / datei).unlink()
+        self.pruefe(0, self.abbauen())
+
+    def test_arbeitsplatz_eines_nachbar_repos_bleibt(self):
+        """.dtb-worktrees/ teilen sich alle Repos eines Ordners."""
+        pfad = self.uebernommen()
+        g(self.haupt, "worktree", "remove", str(pfad))
+        nachbar = self.ordner / "nachbar"
+        shutil.copytree(W["basis"] / "v", nachbar)
+        g(nachbar, "worktree", "add", "-q", str(pfad), "-b", "feature/x")
+        self.commit(pfad, "nachbar.txt")
+        self.pruefe(63, self.abbauen())
+        self.assertTrue((pfad / "nachbar.txt").exists())
+        self.assertEqual(g(pfad, "status", "--porcelain").stdout, "")
 
     def test_ordnerrest_ohne_zweig_bleibt(self):
         pfad = self.rest()
@@ -686,6 +794,25 @@ class Abbauen(Basis):
         self.assertEqual(len(versuche), 4)
         self.assertIn("feature/x", self.zweige())
         self.pruefe(0, self.abbauen())
+
+    def test_loeschfehler_ausserhalb_des_loeschens(self):
+        """rmtree meldet auch os.open und os.scandir an die Fehlerbehandlung (Linux, Ordner ohne
+        Leserecht) - wiederholt wird nur ein Loeschen, sonst wuerde aus 63 ein Aufruffehler."""
+        pfad = self.rest()
+        echt = shutil.rmtree
+
+        def rmtree(p, *a, onerror=None, onexc=None, **k):
+            if Path(p) != pfad:  # der Index auf Zeit
+                return echt(p, *a, onerror=onerror, **k)
+            try:
+                raise PermissionError("kein Leserecht")
+            except PermissionError as e:
+                (onexc or onerror)(os.open, str(p), e if onexc else sys.exc_info())
+        with mock.patch.object(shutil, "rmtree", rmtree):
+            r = self.abbauen()
+        self.pruefe(63, r)
+        self.assertIn("kein Leserecht", r.err)
+        self.assertTrue(pfad.exists())
 
     @unittest.skipUnless(WINDOWS, "nur Windows sperrt offene Dateien")
     def test_echte_sperre(self):
@@ -777,7 +904,7 @@ class Tab(Basis):
     def test_langer_slug(self):
         slug = "a" * 40
         self.uebernommen(slug, dateien=("lang.txt",))
-        self.app([self.terminal(name="a" * 32)])
+        self.app([self.terminal(name="a" * 32, cwd=self.platz_pfad(slug))])
         self.pruefe(0, self.abbauen(slug=slug))
         self.assertEqual(self.geschlossen(), ["tbt5"])
 
@@ -800,6 +927,22 @@ class Tab(Basis):
         self.app([self.terminal(parent="")])
         self.haelt_an("HC_TERMINAL_ID", sitzung="")
         self.assertEqual(self.geschlossen(), [])
+
+    def test_terminal_eines_anderen_arbeitsplatzes(self):
+        """Zwei Slugs mit denselben ersten 32 Zeichen: Der Tab des ersten ist zu, der des zweiten wartet."""
+        eins, zwei = "a" * 32 + "-eins", "a" * 32 + "-zwei"
+        self.uebernommen(eins, dateien=("eins.txt",))
+        self.platz(zwei, dateien=("zwei.txt",))
+        self.app([self.terminal(name="a" * 32, cwd=self.platz_pfad(zwei))])
+        r = self.abbauen(slug=eins)
+        self.pruefe(62, r)
+        self.assertIn("anderen Ordner", r.out)
+        ohne = self.terminal(name="a" * 32)
+        del ohne["cwd"]
+        self.app([ohne])
+        self.pruefe(62, self.abbauen(slug=eins))
+        self.assertEqual(self.geschlossen(), [])
+        self.assertTrue(self.platz_pfad(eins).exists())
 
     def test_mehrere_laufende_terminals(self):
         self.app([self.terminal("t5"), self.terminal("t6")])
