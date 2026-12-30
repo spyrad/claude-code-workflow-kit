@@ -278,8 +278,8 @@ Der Skill wirkt nach `dtb:kit-sync` in allen Projekten. Zur Laufzeit zählt nur 
 - [x] 2.1 Testaufbau — `92c90fc`
 - [x] 2.2 Läufe mit frischen Agenten — `92c90fc`
 - [x] 2.3 Protokoll und Vergleich — `92c90fc`
-- [x] 3.1 Branch nachziehen
-- [x] 3.2 Kanon nachziehen
+- [x] 3.1 Branch nachziehen — `45e39b6`
+- [x] 3.2 Kanon nachziehen — `45e39b6`
 
 ---
 
@@ -294,3 +294,11 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2026-12-29)
+
+## Abnahme
+
+- Datum: 2026-12-30
+- Stand: `a325dc0`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 2 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Höchstens 3 Fragen im Schnitt — `grep -cE '^Schnitt neu: ([0-2],[0-9]{2}|3,00)$' dtb-project/project-workflows/features/plan-review-buendeln/probe-protokoll.md` (0 statt 1; Ziel durch „höchstens ein Drittel" ersetzt)
