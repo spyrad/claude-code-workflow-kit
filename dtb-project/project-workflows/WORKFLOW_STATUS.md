@@ -9,8 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| Abschluss als Skript | Abgenommen | 11/11 | /dtb:archive |
-| plan-review-buendeln | Abgenommen | 8/8 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -30,8 +30,8 @@
 - [ ] **#238: Restpunkte** — Kontext: vier Korrekturen in `spec.md` (Wortlaut in `probelauf.md` → Hand-off); Text zu Code 60 sagt nichts zu einer gefundenen Übergabe-Notiz und nennt den Pfad nicht; `stand` nennt nach Code 63 oder 64 den Rest nicht wieder; Lektion-Kandidat Erst-Eltern-Kette nicht erfasst (steht in `probelauf.md`) (seit 2026-12-29)
 - [ ] **#238: Wegwerf-Repos der Proben löschen** — Kontext: `probe31`, `repo-a` bis `repo-g` im Scratchpad der Sitzung `791270499622`, können laut Hand-off weg (seit 2026-12-29)
 - [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/archive/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-29` (erst ab dem Tag nach der Verteilung, die Läufe vom 2026-12-28 nutzten noch die alte Fassung); nach dem 2027-01-27 sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
-- [ ] **#276: Fragen je Lauf nachmessen, spätestens 2027-01-29** — Kontext: nach den ersten 5 echten Läufen von `dtb:plan-review`, spätestens 30 Tage nach dem `kit-sync` vom 2026-12-30 (danach sind die Sitzungs-Protokolle gelöscht); Messgrößen in `features/plan-review-buendeln/probe-protokoll.md` → Hand-off; dabei auch ansehen, ob eine Wirkung am Ende einer langen Block-Zeile überlesen wird (seit 2026-12-30)
-- [ ] **#276: fünf kleine Textpunkte** — Kontext: von den Proben gemeldet, nicht behoben, Liste in `features/plan-review-buendeln/probe-protokoll.md` → Runde 4; jede Änderung am Skilltext verlangt neue Proben (zuletzt rund 18 $), deshalb sammeln (seit 2026-12-30)
+- [ ] **#276: Fragen je Lauf nachmessen, spätestens 2027-01-29** — Kontext: nach den ersten 5 echten Läufen von `dtb:plan-review`, spätestens 30 Tage nach dem `kit-sync` vom 2026-12-30 (danach sind die Sitzungs-Protokolle gelöscht); Messgrößen in `archive/plan-review-buendeln/probe-protokoll.md` → Hand-off; dabei auch ansehen, ob eine Wirkung am Ende einer langen Block-Zeile überlesen wird (seit 2026-12-30)
+- [ ] **#276: fünf kleine Textpunkte** — Kontext: von den Proben gemeldet, nicht behoben, Liste in `archive/plan-review-buendeln/probe-protokoll.md` → Runde 4; jede Änderung am Skilltext verlangt neue Proben (zuletzt rund 18 $), deshalb sammeln (seit 2026-12-30)
 - [ ] **`/dtb:lesson-curate`** — Kontext: `lessons.md` liegt über dem Soft-Limit von 100 KB, L191 (Proben mit Subagenten) ist durch L213 teilweise überholt (seit 2026-12-30)
 - [ ] **#243: Reste aufräumen** — Kontext: in `archive/manual-gate-am-ende/` führt `spec.md` „Änderung nach der Abnahme“ noch als offenen Punkt, `discovery.md` die alte Hook-Regel, beides ist in `plan.md` entschieden; Probe-Ordner in den Temp-Ordnern der Sitzungen `752996025350` (`scratchpad/probe`) und `386626399762` (`scratchpad`) können laut Hand-off weg (seit 2026-12-28)
 - [ ] **Becken #261, #140 und #220 abräumen, #166 prüfen** — Kontext: #261 behoben und installiert (`fa949cb`), Benennen im echten Lauf belegt (#244, #243), Schließen am 2026-12-28 bei den Tabs von #244, #243 und #180 ebenso; #140 und #220 durch #242 erledigt; #166 misst denselben Gegenstand wie #242; bei der nächsten `/dtb:idea-triage` (seit 2026-12-27)
@@ -87,6 +87,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 173 ungesichtet → /dtb:idea-triage
