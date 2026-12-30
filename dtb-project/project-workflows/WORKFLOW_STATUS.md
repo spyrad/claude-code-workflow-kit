@@ -19,14 +19,14 @@ Kein aktives Feature.
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): alle fünf Teile und #276 (Plan-Review bündelt Empfehlungen) sind übernommen und abgenommen. Neues Ziel: höchstens 7 planmäßige Rückfragen, offen ist der Nachweis an einem echten Feature. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
+| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): alle fünf Teile und #276 (Plan-Review bündelt Empfehlungen) sind übernommen und abgenommen. Neues Ziel: höchstens 7 planmäßige Rückfragen, offen ist der Nachweis, den soll #231 (Eval-Set, Etappe 3) liefern. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: alle fünf Teile (#242, #243, #244, #180, #238) und #276 (Plan-Review bündelt Empfehlungen) sind übernommen, installiert und abgenommen; offen ist nur noch der Nachweis, siehe nächste Aufgabe; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
-- [ ] **Etappe 2: Ziel an einem echten Feature nachweisen** — Kontext: Ziel seit 2026-12-30 (Entscheid Damian): höchstens zwei Tore (Umfang freigeben, Ergebnis abnehmen), dazwischen nur gebündelte Fragen, zusammen höchstens 7 planmäßige Rückfragen. #238 hatte 16, #276 etwa 9, dort lief der eigene Plan-Review noch nach der alten Fassung; es zählt das nächste echte Feature. „Höchstens zwei“ wird erst mit dem Eval-Set #231 wieder zum Ziel; steht in `../mega.dev/lessons/kit-landkarte.md`, Entscheidung 5 (seit 2026-12-30)
+- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: alle fünf Teile (#242, #243, #244, #180, #238) und #276 (Plan-Review bündelt Empfehlungen) sind übernommen, installiert und abgenommen; offen ist nur noch der Nachweis, siehe nächste Aufgabe; #231 (Eval-Set, erster Baustein von Etappe 3) beginnt schon vorher, Entscheid Damian 2026-12-30 (seit 2026-12-27)
+- [ ] **Etappe 2: Ziel an einem echten Feature nachweisen** — Kontext: Ziel seit 2026-12-30 (Entscheid Damian): höchstens zwei Tore (Umfang freigeben, Ergebnis abnehmen), dazwischen nur gebündelte Fragen, zusammen höchstens 7 planmäßige Rückfragen. #238 hatte 16, #276 etwa 9, dort lief der eigene Plan-Review noch nach der alten Fassung; den Nachweis soll #231 (Eval-Set) liefern, dort alle planmäßigen Rückfragen mitzählen; sind es mehr als 7, zählt das nächste echte Feature. Der Ausbau-Stopp gilt bis zum Nachweis, #231 gehört zu Etappe 3 und fällt nicht darunter. „Höchstens zwei“ wird erst mit dem Eval-Set #231 wieder zum Ziel; steht in `../mega.dev/lessons/kit-landkarte.md`, Entscheidung 5 (seit 2026-12-30)
 - [ ] **#238: Restpunkte** — Kontext: vier Korrekturen in `spec.md` (Wortlaut in `probelauf.md` → Hand-off); Text zu Code 60 sagt nichts zu einer gefundenen Übergabe-Notiz und nennt den Pfad nicht; `stand` nennt nach Code 63 oder 64 den Rest nicht wieder; Lektion-Kandidat Erst-Eltern-Kette nicht erfasst (steht in `probelauf.md`) (seit 2026-12-29)
 - [ ] **#238: Wegwerf-Repos der Proben löschen** — Kontext: `probe31`, `repo-a` bis `repo-g` im Scratchpad der Sitzung `791270499622`, können laut Hand-off weg (seit 2026-12-29)
 - [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/archive/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-29` (erst ab dem Tag nach der Verteilung, die Läufe vom 2026-12-28 nutzten noch die alte Fassung); nach dem 2027-01-27 sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
@@ -87,6 +87,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:workflow-next`
+**Naechster Befehl:** `/dtb:pane-start 231`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 173 ungesichtet → /dtb:idea-triage
