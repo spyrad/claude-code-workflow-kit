@@ -19,14 +19,14 @@
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): alle fünf Teile und #276 (Plan-Review bündelt Empfehlungen) sind übernommen und abgenommen. Offen ist das neue Ziel der Etappe. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
+| **Notizen** | Kit-Umbau (#259), Etappe 2 (Umbau auf zwei Tore): alle fünf Teile und #276 (Plan-Review bündelt Empfehlungen) sind übernommen und abgenommen. Neues Ziel: höchstens 7 planmäßige Rückfragen, offen ist der Nachweis an einem echten Feature. Ausbau-Stopp gilt bis Ende Etappe 2; Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
 
 ---
 
 ## Offene Aufgaben
 
-- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: alle fünf Teile (#242, #243, #244, #180, #238) und #276 (Plan-Review bündelt Empfehlungen) sind übernommen, installiert und abgenommen; offen ist nur noch das Ziel, siehe nächste Aufgabe; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
-- [ ] **Etappe 2: Ziel „höchstens zwei planmäßige Rückfragen“ neu festlegen** — Kontext: Entscheid Damian 2026-12-29: alle planmäßigen Rückfragen zählen; #238 hatte 16, #276 etwa 9 (Freigabe 1, Plan-Review 2 nach Bitte um Sammel-Annahme, impl-review 3, Abnahme 3), dazu 3 ungeplante Halte. Vorschlag der Zentrale, noch nicht entschieden: höchstens zwei Tore, dazwischen nur gebündelte Fragen, zusammen höchstens acht. Zwei gehen nur ohne Fragen zwischen den Toren, das verlangt zuerst das Eval-Set #231; Ziel steht in `../mega.dev/lessons/kit-landkarte.md` (seit 2026-12-29)
+- [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: alle fünf Teile (#242, #243, #244, #180, #238) und #276 (Plan-Review bündelt Empfehlungen) sind übernommen, installiert und abgenommen; offen ist nur noch der Nachweis, siehe nächste Aufgabe; #231 (Eval-Set) erst nach Etappe 2 (seit 2026-12-27)
+- [ ] **Etappe 2: Ziel an einem echten Feature nachweisen** — Kontext: Ziel seit 2026-12-30 (Entscheid Damian): höchstens zwei Tore (Umfang freigeben, Ergebnis abnehmen), dazwischen nur gebündelte Fragen, zusammen höchstens 7 planmäßige Rückfragen. #238 hatte 16, #276 etwa 9, dort lief der eigene Plan-Review noch nach der alten Fassung; es zählt das nächste echte Feature. „Höchstens zwei“ wird erst mit dem Eval-Set #231 wieder zum Ziel; steht in `../mega.dev/lessons/kit-landkarte.md`, Entscheidung 5 (seit 2026-12-30)
 - [ ] **#238: Restpunkte** — Kontext: vier Korrekturen in `spec.md` (Wortlaut in `probelauf.md` → Hand-off); Text zu Code 60 sagt nichts zu einer gefundenen Übergabe-Notiz und nennt den Pfad nicht; `stand` nennt nach Code 63 oder 64 den Rest nicht wieder; Lektion-Kandidat Erst-Eltern-Kette nicht erfasst (steht in `probelauf.md`) (seit 2026-12-29)
 - [ ] **#238: Wegwerf-Repos der Proben löschen** — Kontext: `probe31`, `repo-a` bis `repo-g` im Scratchpad der Sitzung `791270499622`, können laut Hand-off weg (seit 2026-12-29)
 - [ ] **#180: Fragen je Lauf nachmessen, spätestens 2027-01-27** — Kontext: `python -B dtb-project/project-workflows/archive/impl-review-weniger-rueckfragen/auswertung.py messen --seit 2026-12-29` (erst ab dem Tag nach der Verteilung, die Läufe vom 2026-12-28 nutzten noch die alte Fassung); nach dem 2027-01-27 sind die Sitzungs-Protokolle gelöscht; Ausgangswert 5,50 Aufrufe je Lauf, Ziel höchstens 3; Warnsignal: wie oft „Einzeln durchgehen“ oder eine Abweichung je Nummer gewählt wird (seit 2026-12-28)
