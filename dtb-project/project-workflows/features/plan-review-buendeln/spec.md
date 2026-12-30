@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-29
 **Ziel:** `dtb:plan-review` stellt nach dem Report höchstens ein Drittel so viele Fragen wie Empfehlungen, ohne dass eine Empfehlung ungesehen eingearbeitet wird oder verloren geht.
 **Prioritaet:** Mittel
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
