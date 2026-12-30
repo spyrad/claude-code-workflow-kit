@@ -166,3 +166,7 @@
 | 2026-12-28 | Idee | #244 "Spec-Freigabe als ein Ja am Ende der Discovery" | INBOX.md | Ausgearbeitet → archive/spec-freigabe/ |
 | 2026-12-28 | Feature | spec-freigabe | features/spec-freigabe/ | Abgenommen 2026-12-28 (Beleg: 21 von 22 Automated-Kriterien grün, 1 überholtes akzeptiert, 1 manuelle Prüfung am Sammel-Gate; 10 Review-Findings behoben) |
 | 2026-12-28 | Bug | skill-argument-ersetzung | features/skill-argument-ersetzung/bug.md | Behoben |
+| 2026-12-30 | Idee | #238 "Abschluss nach der Abnahme als ein Skript statt zehn Befehle" | INBOX.md | Ausgearbeitet → archive/abschluss-als-skript/ |
+| 2026-12-30 | Feature | abschluss-als-skript | features/abschluss-als-skript/ | Abgenommen 2026-12-29 (Beleg: 29 von 29 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
+| 2026-12-30 | Idee | #276 "`dtb:plan-review`: Empfehlungen bündeln statt einzeln durchgehen" | INBOX.md | Ausgearbeitet → archive/plan-review-buendeln/ |
+| 2026-12-30 | Feature | plan-review-buendeln | features/plan-review-buendeln/ | Abgenommen 2026-12-30 (Beleg: 16 von 17 Automated-Kriterien grün, 1 ersetztes akzeptiert, 2 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
