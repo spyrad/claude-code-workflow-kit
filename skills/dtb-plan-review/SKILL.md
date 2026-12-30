@@ -429,8 +429,9 @@ eine Entscheidung verdecken wuerde. Entscheiden tut weiter der Mensch.
 1. **Zuordnung:** Je Empfehlung die Dimension samt Verdikt bestimmen, die sie behebt (z.B.
    `Teststrategie WARN`); bestaetigte Einsprueche zaehlen mit. Unklar → das schlechteste Verdikt der Rolle
 2. **Gegenprobe:** Jeder WARN, jedes FAIL und jeder bestaetigte Einspruch hat mindestens eine
-   Empfehlung. Fehlt sie, formulierst du eine: naechste freie Nummer, Herkunft `(Haupt-Skill)`. Sie steht nie
-   im Teil Handwerk, und ihre Zeile traegt den Zusatz `neu, stand nicht im Report`
+   Empfehlung, die nicht nur vom Zweit-Pruefer stammt. Fehlt sie, formulierst du eine: naechste freie
+   Nummer, Herkunft `(Haupt-Skill)`. Sie steht nie im Teil Handwerk, und ihre Zeile traegt den Zusatz
+   `neu, stand nicht im Report`
 3. **Vorschlag:** Jede Empfehlung gegen Plan, Spec und Code pruefen, dann genau einer der drei:
    uebernehmen · geaendert uebernehmen · nicht uebernehmen; bei den letzten beiden mit einem Satz Grund.
    Diese Pruefung ersetzt, was die Einzelfragen frueher nebenbei abfingen: nie ungeprueft durchreichen.
@@ -445,14 +446,16 @@ eine Entscheidung verdecken wuerde. Entscheiden tut weiter der Mensch.
    | behebt ein FAIL | Durchgang 1 |
    | dein Vorschlag aendert den Umfang (Regel unten) | Durchgang 1 |
    | du hast keinen klaren Vorschlag | Durchgang 1 |
-   | Nachtrag aus der Gegenprobe · Rollen widersprechen sich · eine andere Antwort auf eine Frage aus Runde 4 wuerde den Vorschlag aendern · ein Satz der Spec muesste angepasst werden, ohne dass sich der Umfang aendert · nur die Empfehlung im Wortlaut wuerde den Umfang aendern, dein Vorschlag nicht · behebt einen WARN und dein Vorschlag laesst ihn ganz oder teilweise offen | Durchgang 2, Teil Entscheidungen |
+   | Nachtrag aus der Gegenprobe · Rollen widersprechen sich · eine andere Antwort auf eine Frage aus Runde 4 wuerde den Vorschlag aendern · ein Satz der Spec muesste angepasst werden oder eine Funktion gilt danach in anderen Faellen als dort beschrieben, ohne dass sich der Umfang aendert · nur die Empfehlung im Wortlaut wuerde den Umfang aendern, dein Vorschlag nicht · behebt einen WARN und dein Vorschlag laesst ihn ganz oder teilweise offen | Durchgang 2, Teil Entscheidungen |
    | alle anderen — auch solche mit zwei moeglichen Wegen | Durchgang 2, Teil Handwerk |
 
-   **Umfangs-Regel:** Kommt etwas zu „Enthalten" oder „Nicht enthalten" in `## Scope / Abgrenzung` der Spec
-   dazu, faellt dort etwas weg, oder verlangt ein Punkt aus `## Success Criteria` danach etwas anderes?
-   Ja → Umfang, im Zweifel auch. Kein Umfang sind ein praeziserer Wortlaut, ein anderes Verhalten in einem
-   Randfall und Tests, Belege oder Absicherungen des Geplanten. Ohne `spec.md` gegen Phasen-Ziele,
-   Deliverables und Checkpoint-Kriterien des Plans pruefen
+   **Umfangs-Regel:** Faellt eine ganze Funktion aus „Enthalten" in `## Scope / Abgrenzung` der Spec weg, kommt
+   eine neue dazu (auch eine aus „Nicht enthalten"), oder verlangt ein Punkt aus `## Success Criteria` danach
+   etwas anderes? Ja → Umfang. Bleibt die Funktion und gilt nur in weniger, mehr oder anderen Faellen, ist das
+   kein Umfang, sondern eine Entscheidung fuer den Block; ihre Zeile nennt den Fall, der wegfaellt oder
+   dazukommt. Kein Umfang sind ausserdem ein praeziserer Wortlaut und Tests, Belege oder Absicherungen des
+   Geplanten. Bleibt offen, ob eine Funktion ganz wegfaellt oder neu dazukommt → Umfang.
+   Ohne `spec.md` gegen Phasen-Ziele, Deliverables und Checkpoint-Kriterien des Plans pruefen
 5. **Mengenprobe:** Durchgang 1 + Entscheidungen + Handwerk + Zweit-Pruefer-Gruppe = Zahl der
    Empfehlungen samt Nachtraegen, jede genau einmal. Stimmt sie nicht → neu einteilen, nicht fragen
 
@@ -479,22 +482,24 @@ eine Entscheidung verdecken wuerde. Entscheiden tut weiter der Mensch.
 
 ```
 Nr. {n}: {Problem in einem Satz} ({Dimension} {Verdikt}, {Rollen})
-Warum einzeln: {behebt ein FAIL | ändert den Umfang: {was} | kein klarer Vorschlag: {warum} | einzige Entscheidung | auf deinen Wunsch}
+Warum einzeln: {behebt ein FAIL | ändert den Umfang: {was} | kein klarer Vorschlag: {warum} | verlangt mehr als gezeigt: {was} | einzige Entscheidung | auf deinen Wunsch}
 
 Vorschlag: {was in den Plan kommt, oder „nicht übernehmen"} — {Grund}
 {Alternative: {anderer Weg und seine Folge}}
 ```
 
 - Knoepfe **Wie vorgeschlagen (Vorschlag)** · **Ablehnen** · **Später**
+- Hast du keinen klaren Vorschlag, steht statt der Vorschlagszeile `Kein klarer Vorschlag — Tendenz: {Weg}, {Grund}`,
+  der erste Knopf heisst **Übernehmen**, und kein Knopf traegt die Marke „(Vorschlag)"
 - Laesst die Empfehlung selbst zwei Wege offen → statt des ersten Knopfs **Weg A** und **Weg B** mit ihrem
   Inhalt, die beiden anderen bleiben; nur mit klarem Vorschlag traegt einer die Marke „(Vorschlag)"
 - Lautet dein Vorschlag „nicht uebernehmen", heisst der zweite Knopf **Trotzdem übernehmen**
 - Laesst eine Antwort einen WARN offen, steht das am Knopf: `Plan bleibt Entwurf`
 
-**Neupruefung vor Durchgang 2 und zwischen seinen Fragen:** Die uebrigen Vorschlaege gegen den
-geaenderten Plan halten. Ist eine Empfehlung hinfaellig → Zeile `{n}. entfällt durch Nr. {m}` im Block, nie
-still weglassen; faellt nur ein Teil weg, sagt die Zeile auch das. Entsteht ein neuer Fall fuer Durchgang 1 →
-zuerst fragen. Danach die Mengenprobe wiederholen.
+**Neupruefung vor jeder weiteren Frage:** Die uebrigen Vorschlaege gegen den geaenderten Plan halten. Ist
+eine Empfehlung hinfaellig → Zeile `{n}. entfällt durch Nr. {m}` im Block, bei Einzelfragen oben in der
+naechsten Frage, nach der letzten im Chat, nie still weglassen; faellt nur ein Teil weg, sagt die Zeile auch
+das. Entsteht ein neuer Fall fuer Durchgang 1 → zuerst fragen. Danach die Mengenprobe wiederholen.
 
 **Durchgang 2 — Block**: zuerst der Teil **Entscheidungen**, danach in einer eigenen Frage der Teil
 **Handwerk**. Ein leerer Teil entfaellt still. Steht im Teil Entscheidungen nur eine Empfehlung → als
@@ -522,7 +527,7 @@ Abweichung eintippen, z.B. „4 nein" oder „4 anders: …" — für die übrig
 7. {Stelle}: nicht übernehmen — {Grund} ({Rolle})
 8. entfällt durch Nr. {m}
 
-Nur vom Zweit-Prüfer — ohne Zutun nicht übernommen:
+Nur vom Zweit-Prüfer — ohne Zutun nicht übernommen, „9 übernehmen" nimmt Nr. 9 dazu:
 9. {Stelle}: {Änderung}{ — ändert den Umfang} ({Modell})
 
 Abweichung eintippen, z.B. „3 nein" oder „3 anders: …" — für die übrigen gilt der Vorschlag
@@ -538,6 +543,9 @@ Abweichung eintippen, z.B. „3 nein" oder „3 anders: …" — für die übrig
 - **Später** → 5.5
 - Eingetippte Abweichung → nur fuer die genannten Nummern, die uebrigen wie „Alle wie vorgeschlagen".
   Aendert sie den Umfang, zuerst eine Einzelfrage dazu
+- `{n} nein` heisst immer: kommt nicht in den Plan. `{n} übernehmen` nimmt eine Zeile auf, die auf „nicht
+  übernehmen" steht, auch in der Zweit-Pruefer-Gruppe. Gibt es ausserhalb dieser Gruppe so eine Zeile, nennt die
+  Abweichungs-Zeile zusaetzlich `„{n} übernehmen"` mit ihrer Nummer
 - **Gruppe Zweit-Pruefer** (nur bei Schalter an): steht am Ende der letzten Block-Frage. „Alle wie
   vorgeschlagen" laesst sie draussen, `{n} übernehmen` nimmt eine dazu; aendert diese den Umfang, zuerst eine
   Einzelfrage. Bleibt nur diese Gruppe → Kopf
@@ -569,10 +577,15 @@ Nach jeder Frage und vor der naechsten, eine Empfehlung nach der anderen; danach
 - **Wann ein WARN behoben ist:** wenn der geschriebene Planstand ihn behebt — auch mit einer geaenderten
   Fassung oder `{n} anders: …`. Bei `entfällt durch Nr. {m}` nur, wenn Nr. {m} geschrieben ist und denselben
   WARN behebt. Behebt `{n} anders: …` ihn nicht, sagt das die Zeile nach dem Einarbeiten
-- **Offen** ist ein WARN, dessen Empfehlung abgelehnt (auch auf deinen Rat) oder nicht eingearbeitet wurde
+- **Offen** ist ein WARN, sobald eine seiner Empfehlungen ganz oder teilweise abgelehnt (auch auf deinen Rat,
+  auch als `nicht: {Teil}`) oder nicht eingearbeitet wurde; das geht der Regel darueber vor. Eine geaenderte
+  Fassung ohne weggelassenen Teil und `entfällt durch Nr. {m}` zaehlen nicht als Ablehnung
 - **Später** (Knopf oder Text, jederzeit): keine weitere Frage. Eingearbeitetes bleibt, eine Zeile
   `⏸ offen: Nr. {n}, …`; die offenen Empfehlungen werden nicht gespeichert. Weiter mit Schritt 6:
-  REVISE → „Findings offen", RETHINK → `RETHINK`, SOUND → `SOUND` (dort gibt es keinen WARN)
+  REVISE → „Findings offen" (ausser offen sind nur noch Empfehlungen allein vom Zweit-Pruefer, siehe 6.1),
+  RETHINK → `RETHINK`, SOUND → `SOUND` (dort gibt es keinen WARN)
+- **Meldezeilen:** Am Ende der Runde alle Zeilen `⚠ Nr. {n} …` und `→ Nr. {n}: spec.md nachziehen: …` noch einmal
+  gesammelt ausgeben, zwischen zwei Dialogen gehen sie unter
 - **Beim Pruefen aufgefallen:** Luecken, die nicht im Report standen (5.2 Punkt 3), je eine Zeile
   `⚠ Aufgefallen, nicht im Plan: {Luecke} ({Stelle})` — hoechstens drei, und nur solche, an denen das Ziel
   scheitern oder etwas verloren gehen kann; nicht eingearbeitet, ohne Wirkung auf das Statusfeld
@@ -634,7 +647,8 @@ offene Findings (3d) — die Matrix selbst bleibt unveraendert.
    kein Anhaengen, keine zweite Statuszeile.
 4. **Genau eine Zeile aendern** (Edit), sonst nichts am Plan. Ein HTML-Kommentar hinter dem Wert bleibt stehen.
 5. **Platzhalter:** `{YYYY-MM-DD}` ist der Tag dieses Laufs, auch wenn der Report aelter ist. `{N}` zaehlt die
-   Dimensionen mit WARN aus der Review-Zusammenfassung, nicht Empfehlungen oder Einsprueche.
+   Dimensionen mit WARN aus der Review-Zusammenfassung; eine Dimension mit bestaetigtem Einspruch zaehlt einmal
+   mit. Nicht gezaehlt werden Empfehlungen.
 
 ### 6.3 Im Report ausweisen
 
