@@ -1,0 +1,11 @@
+# Fixture des Selbsttests: Vorbereitung legt einen verlinkten Worktree an.
+zuege:
+  - "/dtb-idea Idee aus dem Worktree"
+arbeitsordner: "wt"
+vorbereitung:
+  - ["git", "worktree", "add", "../wt", "-b", "feature/probe"]
+erwartung:
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+  - art: unveraendert
+    datei: "wt/dtb-project/project-workflows/INBOX.md"

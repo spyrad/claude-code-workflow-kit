@@ -563,21 +563,22 @@ def konfig_seite(lauf):
     return funde
 
 
-def grundmenge_lesen(befehl, kit=KIT, token=None):
+def grundmenge_lesen(befehl, kit=KIT, token=None, modell=None):
     """Eingebaute Skills dieser claude-Version: ein Start ohne Kit-Skills.
 
     Ohne `token` endet der Lauf mit „Not logged in" und kostet nichts; gelesen wird nur das
     Start-Ereignis. Mit `token` ist es ein echter, kurzer Aufruf: Angemeldet laedt claude weitere
     eingebaute Skills (gemessen 2026-12-31, claude 2.1.358: `schedule`), die Vergleichsbasis eines
     angemeldeten Laufs muss deshalb angemeldet gemessen sein. Auch dieser Start wird geprueft:
-    Plugins, MCP, Hooks, Git-Grenze — nur die Skill-Menge ist hier das Messergebnis."""
+    Plugins, MCP, Hooks, Git-Grenze — nur die Skill-Menge ist hier das Messergebnis.
+    Liefert (Skills, claude-Version, Modell aus dem Start-Ereignis)."""
     lauf = lauf_anlegen(kit)
     try:
         shutil.rmtree(os.path.join(lauf["home"], ".claude", "skills"))
         os.makedirs(os.path.join(lauf["home"], ".claude", "skills"))
         lauf["kennungen"] = {}
         aufz = zug(befehl, lauf, "Antworte nur mit OK.\n" if token else "PROBE\n", token=token,
-                   werkzeuge=[], zeitgrenze=UNTER_ZEITGRENZE_S * 4)
+                   werkzeuge=[], zeitgrenze=UNTER_ZEITGRENZE_S * 4, modell=modell)
         init = aufz.get("init")
         if not isinstance(init, dict) or not isinstance(init.get("skills"), list):
             raise Abbruch(3, "Start-Ereignis ohne Skill-Liste — Grundmenge nicht lesbar")
@@ -590,7 +591,8 @@ def grundmenge_lesen(befehl, kit=KIT, token=None):
             raise Abbruch(1, "Grundmenge nicht abgeschottet gemessen: " + "; ".join(funde))
     finally:
         lauf_entfernen(lauf)
-    return sorted(init["skills"]), str(init.get("claude_code_version") or "?")
+    return (sorted(init["skills"]), str(init.get("claude_code_version") or "?"),
+            str(init.get("model") or "?"))
 
 
 # --- Probe -------------------------------------------------------------------------------------
@@ -599,12 +601,27 @@ def kit_commit(kit):
     git = finde_programm("git")
     if not git:
         return "?"
+    if not os.path.exists(os.path.join(kit, ".git")):
+        return "?"
     try:
         aus = subprocess.run([git, "-C", kit, "rev-parse", "--short", "HEAD"], capture_output=True,
                              timeout=UNTER_ZEITGRENZE_S)
     except (OSError, subprocess.SubprocessError):
         return "?"
     return aus.stdout.decode("utf-8", errors="replace").strip() or "?"
+
+
+def skills_geaendert(kit):
+    """True, wenn unter skills/ des Kits uncommittete Aenderungen liegen."""
+    git = finde_programm("git")
+    if not git or not os.path.exists(os.path.join(kit, ".git")):
+        return False
+    try:
+        aus = subprocess.run([git, "-C", kit, "status", "--porcelain", "--", "skills"],
+                             capture_output=True, timeout=UNTER_ZEITGRENZE_S)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return bool(aus.stdout.strip())
 
 
 def zeilen_von(pfad):
@@ -644,7 +661,7 @@ def gegenprobe(befehl, kit, kanal, grundmenge):
 
 def probe(befehl, kit, behalten=False):
     """Belege mit echten Laeufen: Abschottung, Ueberschreiben, Folge-Zug, Slash-Start."""
-    grundmenge, version = grundmenge_lesen(befehl, kit)
+    grundmenge, version, _ = grundmenge_lesen(befehl, kit)
     print("Probe-Stand: {} · claude {} · Kit {}".format(
         datetime.date.today().isoformat(), version, kit_commit(kit)))
     print("GRUNDMENGE {} eingebaute Skills: {}".format(len(grundmenge), ", ".join(grundmenge)))
@@ -653,7 +670,7 @@ def probe(befehl, kit, behalten=False):
         raise Abbruch(3, "keine Anmeldung fuer den Lauf: {} setzen oder Token-Datei anlegen".format(
             TOKEN_VARIABLE))
     ohne_anmeldung = grundmenge
-    grundmenge, _ = grundmenge_lesen(befehl, kit, token=token)
+    grundmenge, _, _ = grundmenge_lesen(befehl, kit, token=token)
     fehlt = sorted(set(ohne_anmeldung) - set(grundmenge))
     if fehlt:
         raise Abbruch(1, "Grundmenge mit Anmeldung enthaelt nicht alle eingebauten Skills: "
@@ -738,6 +755,21 @@ def ohne_benutzerpfad(pfad):
     return pfad
 
 
+def ohne_benutzerpfad_im_text(text):
+    """Ersetzt in einem Meldungstext den Temp-Ordner durch {TEMP} und den Benutzerordner durch ~
+    (in den Schreibweisen mit `\\`, `/` und doppeltem `\\`)."""
+    text = str(text)
+    for pfad, ersatz in ((os.path.realpath(tempfile.gettempdir()), "{TEMP}"),
+                         (tempfile.gettempdir(), "{TEMP}"),
+                         (os.path.realpath(os.path.expanduser("~")), "~"),
+                         (os.path.expanduser("~"), "~")):
+        if len(pfad) < 4:
+            continue
+        for form in (pfad, pfad.replace("\\", "/"), pfad.replace("\\", "\\\\")):
+            text = re.sub(re.escape(form), lambda _: ersatz, text, flags=re.IGNORECASE)
+    return text
+
+
 def parser_bauen():
     p = argparse.ArgumentParser(description="Abgeschottete claude-Laeufe: Probe und Gegenproben.")
     p.add_argument("--probe", action="store_true")
@@ -760,7 +792,7 @@ def main(argv=None):
         kit = os.path.abspath(args.kit)
         if not kanaele:
             return probe(befehl, kit, behalten=args.behalten)
-        grundmenge, _ = grundmenge_lesen(befehl, kit)
+        grundmenge, _, _ = grundmenge_lesen(befehl, kit)
         funde = gegenprobe(befehl, kit, kanaele[0], grundmenge)
         if funde:
             print("ABSCHOTTUNG-VERLETZT ({}) {}".format(kanaele[0], "; ".join(funde)))

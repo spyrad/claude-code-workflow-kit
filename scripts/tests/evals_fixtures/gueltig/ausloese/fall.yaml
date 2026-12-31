@@ -1,0 +1,7 @@
+# Fixture des Selbsttests: Auslöse-Fall, bestanden nur mit genau diesem Skill-Aufruf.
+zuege:
+  - "was steht an"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb-workflow-next"
+    nur: true

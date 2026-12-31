@@ -356,14 +356,14 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Doku-Prüfung
-- [x] 1.2 Probe-Baustein
-- [x] 1.3 Gegenprobe
-- [ ] 2.1 Fall-Format und Validierung
-- [ ] 2.2 Zustandsprüfung
-- [ ] 2.3 Lauf-Programm
-- [ ] 2.4 Fake und Selbsttest
-- [ ] 2.5 Plattform-Belege
+- [x] 1.1 Doku-Prüfung — `9e9ace2`
+- [x] 1.2 Probe-Baustein — `9e9ace2`
+- [x] 1.3 Gegenprobe — `9e9ace2`
+- [x] 2.1 Fall-Format und Validierung
+- [x] 2.2 Zustandsprüfung
+- [x] 2.3 Lauf-Programm
+- [x] 2.4 Fake und Selbsttest
+- [x] 2.5 Plattform-Belege
 - [ ] 3.1 Kanon-Abschnitt
 - [ ] 3.2 Inline in die Leser fremder Inhalte
 - [ ] 3.3 Inline in die Hand-off-Leser

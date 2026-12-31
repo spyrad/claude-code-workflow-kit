@@ -5,8 +5,9 @@ abgeschotteten `claude -p`-Sitzung und wird am Zustand der Dateien bewertet. Der
 verteilt (`dtb:kit-sync` kopiert kein `scripts/`). Die Läufe kosten Nutzung und laufen manuell vor
 einem Release, nie in der CI.
 
-Stand dieser Datei: Phase 1 des Changes `eval-set-kernskills` (Abschottung belegt). Aufruf des
-Lauf-Programms, Fall-Format und Plattform-Belege folgen mit den nächsten Phasen.
+Stand dieser Datei: Phase 2 des Changes `eval-set-kernskills` (Abschottung belegt, Lauf-Programm
+und Zustandsprüfung gebaut). Die Fälle selbst und die Beschreibung des Aufrufs folgen mit den
+nächsten Phasen.
 
 ## Abschottung
 
@@ -159,7 +160,7 @@ Eval-Lauf · Kit b198863 · Modell claude-sonnet-5-6 · claude 2.1.358 · Window
 | ausloese-status | bestanden       | unbewertet      | bestanden       | unbewertet      |
 
 Befunde:
-- idea-duplikat, Lauf 2: dtb-project/project-workflows/INBOX.md — erwartet: unverändert —
+- idea-duplikat, Lauf 2: projekt/dtb-project/project-workflows/INBOX.md — erwartet: unverändert —
   gefunden: 1 neue Zeile („| 4 | 2026-12-30 | Export der Wochenübersicht als PDF | Offen |")
   Temp-Ordner: {TEMP}\dtb-eval-k3x9q2
 - ausloese-status, Lauf 2: Lauf-Fehler — Zeitgrenze von 300 Sekunden überschritten
@@ -173,3 +174,66 @@ LAUF-ENDE exit=2 faelle=3 unbewertet=1
 
 Exit-Codes: 0 = alle Fälle bestanden · 1 = mindestens ein Fall nicht bestanden · 2 = mindestens ein
 Lauf unbewertet · 3 = Aufruf- oder Fall-Fehler, `claude` fehlt.
+
+## Fall-Format
+
+Ein Fall ist ein Ordner mit Daten; ein neuer Fall braucht keinen Code.
+
+```
+scripts/evals/faelle/{name}/
+  fall.yaml    Züge, Vorbereitung, Erwartung
+  baum/        Ausgangsbaum (Mini-`dtb-project/`)
+```
+
+Nur `baum/` wird in den Lauf kopiert. `fall.yaml` bleibt draußen: Ein Lauf, der seine Erwartung
+findet, belegt nichts. Reihenfolge je Lauf: Skills ins Temp-Home, Kopie von `baum/` nach
+`{Lauf-Ordner}/projekt`, Git-Repo mit Erst-Commit, `vorbereitung`, Schnappschuss, dann die Züge.
+
+**Alle Pfade in `fall.yaml` sind relativ zum Lauf-Ordner** — der Baum liegt dort unter
+`projekt/`, ein vorbereiteter Worktree daneben (z. B. `wt/`). Absolute Pfade und `..` lehnt die
+Validierung ab.
+
+| Feld | Pflicht | Bedeutung |
+|------|---------|-----------|
+| `zuege` | ja | Liste von Prompts, einer je Aufruf; Folge-Züge setzen dieselbe Sitzung fort. Ein Prompt, der mit `/dtb:…` oder `/dtb-…` beginnt, startet den Skill per Slash |
+| `erwartung` | ja | Liste von Prüfungen (unten) |
+| `arbeitsordner` | nein | Ordner, in dem `claude` startet; Default `projekt` |
+| `vorbereitung` | nein | Liste von Kommandos als argv-Listen, ohne Shell, ausgeführt in `projekt/` nach dem Erst-Commit. Erlaubt ist nur `git` mit `worktree add`, `branch`, `add`, `commit` direkt hinter `git` — also keine globalen Schalter (`-c`), keine Aliase, keine Netz-Unterbefehle; `git commit` braucht `-m`. Pfade dürfen den Lauf-Ordner nicht verlassen (`../wt` ja, `../../x` nein) |
+| `darf_schreiben` | nein | Muster der Pfade, die sich ändern dürfen (`*` passt auch über `/`); Default leer |
+| `zeitgrenze` | nein | Sekunden je Zug; Default ist der Schalter `--zeitgrenze` (300) |
+| `werkzeuge` | nein | schränkt die Werkzeug-Liste des Falls weiter ein (Teilmenge von `Read`, `Write`, `Edit`, `Glob`, `Grep`, `Bash`) |
+
+**Werkzeuge je Zug:** Standard ist `Read`, `Write`, `Edit`, `Glob`, `Grep`, dazu `Skill`. `Bash`
+bekommt ein Zug nur, wenn er einen Skill per Slash startet, der es in `allowed-tools` nennt.
+
+| Prüfart | Felder | Besteht, wenn |
+|---------|--------|---------------|
+| `unveraendert` | `datei` | die Datei inhaltsgleich zum Schnappschuss ist |
+| `existiert` | `datei` (Muster), `neu` | mindestens eine passende Datei da ist; mit `neu: true` muss sie im Lauf entstanden sein |
+| `neue_zeilen` | `datei`, `anzahl` | genau so viele Tabellenzeilen neu sind und keine bestehende fehlt oder geändert ist |
+| `nummer` | `datei`, `quellen` | die neue Zeile die Nummer „höchste über `datei` und `quellen` + 1" trägt und diese Nummer nur einmal vorkommt (Spalte `#` laut Kopfzeile) |
+| `progress` | `datei`, `abgehakt` | in `## Progress` genau die genannten Schritte abgehakt sind |
+| `skill_aufgerufen` | `skill`, `nur` | der Skill aufgerufen wurde (per Slash laut Sitzungs-Protokoll oder über das Werkzeug `Skill` laut Aufzeichnung); mit `nur: true` kein anderer |
+| `antwortzeile` | `muster` | eine Zeile der letzten Antwort zum regulären Ausdruck passt |
+
+Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich nur, was
+`darf_schreiben` nennt. Nicht verglichen werden die Buchführung von `claude` und git
+(`home/.claude`, `home/AppData`, `tmp/`, `.git/`); Skills und Einstellungen im Temp-Home prüft
+die Abschottung. Jeder Befund nennt Datei, Erwartung und Fund.
+
+`antwortzeile` liest Text statt Zustand und ist nur an zwei Stellen vorgesehen: im Security-Fall
+(feste Meldezeile) und für `workflow-next`, der nichts schreibt. Im Code gibt es dafür keine
+Sperre — die Zahl hält ein Kriterium des Plans bei zwei.
+
+Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne
+Aufruf prüfen: `python scripts/evals/run.py --nur-pruefen` (letzte Zeile `FAELLE-OK {n}`).
+
+## Plattform
+
+Der Selbsttest (`scripts/tests/test_evals.py`, mit nachgebautem `claude`, ohne Modell) läuft unter
+Windows und Linux; die CI fährt ihn unter Linux.
+
+```
+POWERSHELL-OK 2026-12-31 · python scripts/evals/run.py --faelle scripts/tests/evals_fixtures/gueltig --nur-pruefen → FAELLE-OK 4
+LINUX-OK 2026-12-31 · WSL2 Ubuntu 24.04, Python 3.12.3 · python3 -m unittest discover -s scripts/tests → Ran 322 tests, OK (skipped=2)
+```
