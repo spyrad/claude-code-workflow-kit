@@ -375,7 +375,7 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 - [x] 4.5 Rauchlauf — `6bcfb4c`
 - [x] 4.6 Gegenprobe alter Stand — `6bcfb4c`
 - [x] 5.1 Doku — `0ea8caf`
-- [x] 5.2 Voller Lauf
+- [x] 5.2 Voller Lauf — `4e37b8f`
 
 ---
 
@@ -390,3 +390,13 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+---
+
+## Abnahme
+
+- Datum: 2026-12-31
+- Stand: `e3c05e1`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 7 manuelle Pruefungen, davon 3 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Textprüfung nur an den zwei erlaubten Stellen — `grep -l "antwortzeile" scripts/evals/faelle/*/fall.yaml | wc -l` (3 statt 2, lesson-duplikat braucht sie)
