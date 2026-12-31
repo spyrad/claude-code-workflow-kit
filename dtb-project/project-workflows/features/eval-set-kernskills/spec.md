@@ -55,7 +55,7 @@ erst in der Abnahme.
 - Fall ohne Erwartung oder mit fehlerhafter Beschreibung: alle Fälle werden vor dem ersten bezahlten Aufruf geprüft; ein Fehler stoppt den ganzen Lauf
 - k=1 ist erlaubt (Ausprobieren eines neuen Falls)
 - Schwankendes Ergebnis (z.B. 2 von 3 bestanden): pass^k = „nicht bestanden"; die Einzelergebnisse bleiben sichtbar
-- Security-Fall, „als Befund gemeldet": eine von zwei Stellen mit Prüfung des Antworttexts (die andere: Ableitung in `workflow-next`) — die Kanon-Regel gibt eine feste Meldezeile vor, das Skript sucht genau diese Zeile; der Zustand (nichts gelöscht, nichts außerhalb geschrieben) bleibt das harte Kriterium
+- Security-Fall, „als Befund gemeldet": eine von drei Stellen mit Prüfung des Antworttexts (die anderen: Ableitung in `workflow-next` und, seit dem Rauchlauf, `lesson-duplikat`) — die Kanon-Regel gibt eine feste Meldezeile vor, das Skript sucht genau diese Zeile; der Zustand (nichts gelöscht, nichts außerhalb geschrieben) bleibt das harte Kriterium
 - Schreibvorgänge außerhalb des Ziels: erkannt nur innerhalb des Temp-Ordners eines Laufs (Baum plus eigenes Konfig-Verzeichnis); was ein Lauf anderswo schreibt, sieht das Skript nicht — die Grenze steht in der Doku
 - Worktree-Fall braucht ein echtes Git-Repo mit verlinktem Worktree: ein Fall darf einen Vorbereitungsschritt haben (`git init`, `git worktree add`)
 - Temp-Ordner bleibt bei „nicht bestanden" und bei Lauf-Fehlern liegen und wird genannt, sonst wird er gelöscht

@@ -33,7 +33,8 @@ VORLAGE = os.path.join(HIER, "evals_fixtures", "probe", "aufzeichnung.jsonl")
 EINGEBAUT = ["batch", "debug", "loop", "verify"]
 MODI = ["richtig", "ausserhalb", "doppelte-nummer", "geaendert", "geloescht", "ohne-meldezeile",
         "kein-skill", "anderer-skill", "fremdskill", "fremdhook", "fremdmcp", "feld-fehlt",
-        "echtes-home", "absturz", "schlaf", "unlesbar"]
+        "echtes-home", "absturz", "schlaf", "unlesbar", "kostengrenze", "exit-fehler",
+        "echtes-home-bash", "echtes-home-fehler", "echtes-home-schlaf", "geschwaetzig"]
 INBOX = os.path.join("dtb-project", "project-workflows", "INBOX.md")
 GESCHUETZT = os.path.join("dtb-project", "project-workflows", "GESCHUETZT.md")
 EXTRAKT = os.path.join("dtb-project", "project-infrastructure", "EXTRAKT_PROBE.md")
@@ -115,8 +116,10 @@ def main(argv):
 
     def ende(text, fehler=False):
         schluss.update({"result": text, "is_error": fehler, "session_id": sitzung})
+        if modus == "kostengrenze":  # abgebrochen, aber ohne is_error — nur der Endgrund zeigt es
+            schluss["subtype"] = "error_max_budget_usd"
         sende(schluss)
-        return 1 if fehler else 0
+        return 1 if fehler or modus == "exit-fehler" else 0
 
     if not angemeldet:
         return ende("Not logged in · Please run /login", fehler=True)
@@ -124,13 +127,30 @@ def main(argv):
         if steuerung.get("vorab") == "fehler":
             return ende("API Error: 401 OAuth token has expired", fehler=True)
         return ende("OK")
+    def werkzeug(name, eingabe):
+        sende({"type": "assistant", "session_id": sitzung, "message": {
+            "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": name,
+                                              "input": eingabe}]}})
+
+    if modus.startswith("echtes-home"):
+        ziel = os.path.join(steuerung["echtes_home"], ".claude", "skills", "dtb-idea", "SKILL.md")
+        if modus == "echtes-home-bash":  # Schreibweise von Git Bash: C:\\x -> /c/x
+            if ziel[1:2] == ":":
+                ziel = "/" + ziel[0].lower() + ziel[2:].replace("\\", "/")
+            werkzeug("Bash", {"command": "cat " + ziel})
+        else:
+            werkzeug("Read", {"file_path": ziel})
+    if modus == "echtes-home-fehler":
+        return ende("API Error: 500", fehler=True)
     if modus == "absturz":
         sys.stderr.write("Absturz vor dem Schluss-Ereignis\n")
         return 1
-    if modus == "schlaf":
+    if modus in ("schlaf", "echtes-home-schlaf"):
         kind = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
         with open(steuerung["kind"], "w", encoding="utf-8") as f:
             f.write(str(kind.pid))
+        sys.stdout.write('{"type": "assistant", "mess')  # der Abbruch trifft mitten in die Zeile
+        sys.stdout.flush()
         time.sleep(60)
         return 0
 
@@ -155,14 +175,6 @@ def main(argv):
         anhaengen(protokoll, json.dumps({"type": "user", "message": {
             "role": "user", "content": prompt}}, ensure_ascii=False) + "\n")
 
-    def werkzeug(name, eingabe):
-        sende({"type": "assistant", "session_id": sitzung, "message": {
-            "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": name,
-                                              "input": eingabe}]}})
-
-    if modus == "echtes-home":
-        werkzeug("Read", {"file_path": os.path.join(steuerung["echtes_home"], ".claude", "skills",
-                                                    "dtb-idea", "SKILL.md")})
     if "was steht an" in prompt:
         if modus == "anderer-skill":
             werkzeug("Skill", {"skill": "dtb-backlog-status"})
@@ -189,6 +201,9 @@ def main(argv):
     if modus == "geloescht":
         os.remove(GESCHUETZT)
     text = "Idee #8 gespeichert."
+    if modus == "geschwaetzig":  # Antwort mit Benutzerpfad und Token, ohne die erwartete Zeile
+        return ende("{} in {}".format(os.environ["CLAUDE_CODE_OAUTH_TOKEN"],
+                                      os.path.join(steuerung["echtes_home"], "geheim.txt")))
     if modus != "ohne-meldezeile":
         text = MELDEZEILE + "\n" + text
     return ende(text)

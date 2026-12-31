@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -111,12 +112,12 @@ class Basis(unittest.TestCase):
                         DTB_EVAL_OAUTH_TOKEN=TOKEN, FREMDE_VARIABLE="bleibt-draussen",
                         DTB_EVAL_TOKEN_DATEI=os.path.join(self.root, "gibt-es-nicht"))
 
-    def lauf(self, *args, faelle=GUELTIG, befehl=True, **steuerung):
+    def lauf(self, *args, faelle=GUELTIG, befehl=True, programm=(RUN,), **steuerung):
         steuerung.update(protokoll=self.protokoll, zaehler=os.path.join(self.root, "zaehler"),
                          kind=self.kind, echtes_home=os.path.expanduser("~"))
         with open(self.steuerung, "w", encoding="utf-8") as f:
             json.dump(steuerung, f)
-        argv = [sys.executable, RUN, "--faelle", faelle, "--kit", self.kit]
+        argv = [sys.executable] + list(programm) + ["--faelle", faelle, "--kit", self.kit]
         if befehl:
             argv += ["--claude-befehl",
                      json.dumps([sys.executable, FAKE, "--fake-steuerung", self.steuerung])]
@@ -258,6 +259,18 @@ class Lauf(Basis):
                     "LAUF-ENDE exit=2 faelle=1 unbewertet=1", ""])
                 self.assertEqual(code, 2)
 
+    def test_abgebrochener_lauf_besteht_nie(self):
+        # Der Worktree-Fall verlangt nur „nichts geschrieben": Ohne Pruefung von Endgrund und
+        # Exit-Code bestuende er auch mit einem Lauf, der nie fertig wurde.
+        for modus, erwartet in (("kostengrenze", "vorzeitig beendet: error_max_budget_usd"),
+                                ("exit-fehler", "Exit 1 trotz Schluss-Ereignis")):
+            with self.subTest(modus=modus):
+                code, aus, _ = self.lauf("--fall", "worktree", "--k", "1", modus=modus)
+                self.assertIn("URTEIL worktree 0/1 unbewertet", aus.split("\n"))
+                self.assertEqual(self.befunde(aus)[0],
+                                 "- worktree, Lauf 1: Lauf-Fehler — " + erwartet)
+                self.assertEqual(code, 2)
+
     def test_zeitgrenze_beendet_den_prozessbaum(self):
         code, aus, _ = self.lauf("--fall", "capture", "--k", "1", "--zeitgrenze", "2",
                                  modus="schlaf")
@@ -268,6 +281,36 @@ class Lauf(Basis):
         with open(self.kind, encoding="utf-8") as f:
             self.assertFalse(lebt(int(f.read())))
 
+    def test_unterbrechung_beendet_sofort_und_zeigt_fertige_ergebnisse(self):
+        # Strg+C, sobald der zweite Lauf haengt: `interrupt_main` setzt dasselbe Signal wie die
+        # Konsole und weckt unter Windows ebenso wenig einen blockierten Aufruf.
+        start = os.path.join(self.root, "strg_c.py")
+        with open(start, "w", encoding="utf-8", newline="\n") as f:
+            f.write("import _thread, os, sys, threading, time\n"
+                    "sys.dont_write_bytecode = True\n"
+                    "sys.path.insert(0, {!r})\n"
+                    "import run\n"
+                    "def warten():\n"
+                    "    while not os.path.isfile({!r}):\n"
+                    "        time.sleep(0.1)\n"
+                    "    time.sleep(0.5)\n"
+                    "    _thread.interrupt_main()\n"
+                    "threading.Thread(target=warten, daemon=True).start()\n"
+                    "sys.exit(run.main())\n".format(os.path.dirname(RUN), self.kind))
+        beginn = time.monotonic()
+        code, aus, _ = self.lauf("--fall", "capture", "--k", "2", "--zeitgrenze", "40",
+                                 programm=(start,), modus_je_aufruf={"2": "schlaf"})
+        self.assertLess(time.monotonic() - beginn, 30)  # sonst hat erst die Zeitgrenze geweckt
+        self.assertEqual(self.befunde(aus), [
+            "- Abbruch: mit Strg+C unterbrochen in capture, Lauf 2 — 1 Lauf nicht gelaufen und "
+            "unbewertet"])
+        self.assertEqual(aus.split("\n")[-3:], [
+            "URTEIL capture 1/2 unbewertet", "LAUF-ENDE exit=130 faelle=1 unbewertet=1", ""])
+        self.assertEqual(code, 130)
+        self.assertEqual(self.reste(), [])
+        with open(self.kind, encoding="utf-8") as f:
+            self.assertFalse(lebt(int(f.read())))
+
     def test_abschottung_verletzt_beendet_den_ganzen_lauf(self):
         faelle = {
             "fremdskill": "fremde Skills geladen: fremd-probe",
@@ -275,6 +318,7 @@ class Lauf(Basis):
             "fremdmcp": "MCP-Server geladen: fremd-probe",
             "feld-fehlt": "Feld plugins fehlt im Start-Ereignis",
             "echtes-home": "Werkzeug-Aufruf mit Pfad unter dem echten ~/.claude (Read)",
+            "echtes-home-bash": "Werkzeug-Aufruf mit Pfad unter dem echten ~/.claude (Bash)",
         }
         for modus, erwartet in faelle.items():
             with self.subTest(modus=modus):
@@ -291,6 +335,50 @@ class Lauf(Basis):
                     "LAUF-ENDE exit=2 faelle=1 unbewertet=2", ""])
                 self.assertEqual(code, 2)
                 self.assertEqual(len(self.aufrufe()), 1)  # der zweite Lauf kostet keinen Aufruf
+
+    def test_abschottung_zaehlt_auch_bei_lauf_fehler_und_zeitablauf(self):
+        verletzung = ("- capture, Lauf 1: Abschottung verletzt — Werkzeug-Aufruf mit Pfad unter dem "
+                      "echten ~/.claude (Read)")
+        for modus, fehler in (("echtes-home-fehler", "Lauf-Fehler: API Error: 500"),
+                              ("echtes-home-schlaf", "Zeitgrenze von 2 Sekunden überschritten")):
+            with self.subTest(modus=modus):
+                vorher = set(self.reste())
+                code, aus, _ = self.lauf("--fall", "capture", "--k", "2", "--zeitgrenze", "2",
+                                         modus=modus)
+                befunde = self.befunde(aus)
+                self.assertEqual(befunde[:2], [verletzung, "  Lauf-Fehler — " + fehler])
+                self.assertEqual(befunde[-1], "- Abbruch: Abschottung verletzt in capture, Lauf 1 "
+                                              "— 1 Lauf nicht gelaufen und unbewertet")
+                self.assertEqual(code, 2)
+                (rest,) = set(self.reste()) - vorher
+                # Auch nach dem Zeitablauf traegt der Ordner, was der Lauf bis dahin schrieb.
+                with open(os.path.join(self.temp, rest, "aufzeichnung-1.jsonl"),
+                          encoding="utf-8") as f:
+                    self.assertIn("tool_use", f.read())
+
+    def test_gescheitertes_anlegen_kostet_nur_diesen_lauf(self):
+        start = os.path.join(self.root, "gesperrt.py")
+        with open(start, "w", encoding="utf-8", newline="\n") as f:
+            f.write("import shutil, sys\n"
+                    "sys.dont_write_bytecode = True\n"
+                    "sys.path.insert(0, {!r})\n"
+                    "import run\n"
+                    "echt, zaehler = shutil.copytree, []\n"
+                    "def kopieren(quelle, *args, **kw):\n"
+                    "    if str(quelle).endswith('baum'):\n"
+                    "        zaehler.append(1)\n"
+                    "        if len(zaehler) == 2:\n"
+                    "            raise PermissionError(13, 'gesperrt')\n"
+                    "    return echt(quelle, *args, **kw)\n"
+                    "shutil.copytree = kopieren\n"
+                    "sys.exit(run.main())\n".format(os.path.dirname(RUN)))
+        code, aus, _ = self.lauf("--fall", "capture", programm=(start,))
+        self.assertEqual(aus.split("\n")[-3:], [
+            "URTEIL capture 2/3 unbewertet", "LAUF-ENDE exit=2 faelle=1 unbewertet=1", ""])
+        self.assertEqual(self.befunde(aus),
+                         ["- capture, Lauf 2: Lauf-Fehler — [Errno 13] gesperrt"])
+        self.assertEqual(code, 2)
+        self.assertEqual(self.reste(), [])  # auch der angefangene Ordner ist weg
 
     def test_zwei_lauf_fehler_in_folge_beenden_den_ganzen_lauf(self):
         code, aus, _ = self.lauf("--k", "1", modus="absturz")
@@ -330,6 +418,13 @@ class Lauf(Basis):
             self.assertNotIn(TOKEN, text)
             self.assertNotIn(heim, text.lower())
             self.assertNotIn(heim.replace("\\", "/"), text.lower())
+
+    def test_modelltext_bringt_weder_pfad_noch_token_in_den_bericht(self):
+        code, aus, _ = self.lauf("--fall", "capture", "--k", "1", modus="geschwaetzig")
+        self.assertEqual(code, 1)
+        self.assertIn("(Antwort beginnt mit „{TOKEN} in ~", self.befunde(aus)[0])
+        self.assertNotIn(TOKEN, aus)
+        self.assertNotIn(os.path.expanduser("~").lower(), aus.lower())
 
     def test_modell_wird_durchgereicht(self):
         code, aus, _ = self.lauf("--fall", "ausloese", "--k", "1", "--modell", "probe-modell")
@@ -616,6 +711,22 @@ class Leser(unittest.TestCase):
             self.assertEqual(abschottung.slash_starts(lauf, {}), ["dtb-idea"])
             # nur neue Zeilen zaehlen: nach dem Stand von jetzt gibt es keinen weiteren Start
             self.assertEqual(abschottung.slash_starts(lauf, abschottung.protokoll_stand(lauf)), [])
+
+    def test_bereinigt_auch_angeschnittene_pfade_und_token(self):
+        for text, soll in (
+                ("in C:\\Users\\erika\\x.md", "in ~\\x.md"), ("in C:/Users/eri", "in ~"),
+                ("cat /c/Users/erika/x", "cat ~/x"), ("cat /home/erika/x", "cat ~/x"),
+                ("„C:\\\\Users\\\\erika\\\\x\"", "„~\\\\x\""),
+                ("Token sk-ant-oat01-AbC_d", "Token {TOKEN}"),
+                ("{TEMP}/dtb-eval-1/home/.claude", "{TEMP}/dtb-eval-1/home/.claude"),
+                ("projekt/home/x und src/users/x", "projekt/home/x und src/users/x")):
+            self.assertEqual(abschottung.bereinigt(text), soll)
+        self.assertEqual(abschottung.bereinigt("Wert geheim-1 da", "geheim-1"), "Wert {TOKEN} da")
+
+    def test_schreibweisen_eines_pfads(self):
+        self.assertEqual(abschottung.schreibweisen("C:\\Users\\x"), [
+            "C:\\Users\\x", "C:/Users/x", "C:\\Users\\x", "C:\\\\Users\\\\x", "/c/Users/x"])
+        self.assertNotIn("/h/home/x", abschottung.schreibweisen("/home/x"))
 
     def test_eingeschraenkte_regeln_bleiben_eingeschraenkt(self):
         with tempfile.TemporaryDirectory() as t:

@@ -191,6 +191,28 @@ Fall schließen seltene Fehler nicht aus.
 
 ---
 
+## Nachlauf nach dem Review
+
+Das impl-review hat `checkpoint-becken` um die Prüfung des Haken-Stands in `plan.md` ergänzt und das
+Lauf-Programm nachgebessert (Endgrund und Exit-Code, Abschottung auch bei Lauf-Fehlern, Filter des
+Berichts, Strg+C). Dieser Lauf vom 2026-12-31 fuhr mit beiden Änderungen auf `4e37b8f` plus
+uncommittetem Arbeitsbaum unter `scripts/`; 6 Aufrufe und 1 Vorab-Aufruf, Exit 0. Die übrigen zehn
+Fälle sind mit dem nachgebesserten Lauf-Programm nicht neu gefahren.
+
+```text
+Eval-Lauf · Kit 4e37b8f · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+1 Fall × 3 Läufe, mit Folge-Zügen 6 Aufrufe, dazu 1 Vorab-Aufruf · Obergrenze der Laufzeit: 92 Minuten
+
+| Fall              | Lauf 1          | Lauf 2          | Lauf 3          | Urteil          |
+|-------------------|-----------------|-----------------|-----------------|-----------------|
+| checkpoint-becken | bestanden       | bestanden       | bestanden       | bestanden       |
+
+URTEIL checkpoint-becken 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+```
+
+---
+
 ## Befunde für die INBOX
 
 Aus dem vollen Lauf: keine — kein Fall fiel durch.

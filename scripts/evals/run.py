@@ -77,15 +77,17 @@ def vorbereiten(lauf, fall):
         code, aus = ab.git(lauf, *argv[1:])
         if code != 0:
             return "Vorbereitung gescheitert ({}): {}".format(
-                " ".join(argv[:3]), ab.ohne_benutzerpfad_im_text(aus.strip()[:160]))
+                " ".join(argv[:3]), aus.strip()[:160])
     return None
 
 
 def ein_lauf(befehl, kit, fall, grundmenge, token, args):
     """Ein Lauf eines Falls. Liefert {ausgang, befunde, ordner, verletzt}."""
-    lauf = ab.lauf_anlegen(kit, baum=fall["baum"])
-    ergebnis = {"ausgang": UNBEWERTET, "befunde": [], "ordner": lauf["ordner"], "verletzt": False}
+    lauf = None
+    ergebnis = {"ausgang": UNBEWERTET, "befunde": [], "ordner": None, "verletzt": False}
     try:
+        lauf = ab.lauf_anlegen(kit, baum=fall["baum"])
+        ergebnis["ordner"] = lauf["ordner"]
         grund = vorbereiten(lauf, fall)
         arbeitsordner = os.path.join(lauf["ordner"], *fall["arbeitsordner"].split("/"))
         if not grund and not os.path.isdir(arbeitsordner):
@@ -110,14 +112,16 @@ def ein_lauf(befehl, kit, fall, grundmenge, token, args):
                     fall["zeitgrenze"] or args.zeitgrenze)]
             elif not fehler and (aufz.get("unlesbar") or aufz.get("init") is None):
                 fehler = ["Aufzeichnung nicht lesbar"]
-            if fehler:
-                ergebnis["befunde"] = ["Lauf-Fehler — " + marke
-                                       + ab.ohne_benutzerpfad_im_text(fehler[0])]
-                return ergebnis
-            verletzt = ab.pruefe_abschottung(aufz, lauf, grundmenge)
+            # Die Abschottung zaehlt auch bei einem Lauf-Fehler, sobald das Start-Ereignis lesbar ist:
+            # Eine Verletzung beendet den ganzen Lauf, ein einzelner Lauf-Fehler nicht.
+            lesbar = aufz.get("init") is not None and not aufz.get("unlesbar")
+            verletzt = ab.pruefe_abschottung(aufz, lauf, grundmenge) if lesbar else []
             if verletzt:
                 ergebnis["verletzt"] = True
                 ergebnis["befunde"] = ["Abschottung verletzt — " + marke + "; ".join(verletzt)]
+            if fehler:
+                ergebnis["befunde"].append("Lauf-Fehler — " + marke + fehler[0])
+            if ergebnis["befunde"]:
                 return ergebnis
             skill = fa.slash_skill(prompt)
             if skill and not ab.wurde_aufgerufen(aufz, skill):
@@ -128,11 +132,14 @@ def ein_lauf(befehl, kit, fall, grundmenge, token, args):
         ergebnis["ausgang"] = DURCHGEFALLEN if befunde else BESTANDEN
         ergebnis["befunde"] = befunde
         return ergebnis
-    except ab.Abbruch as abbruch:
-        ergebnis["befunde"] = ["Lauf-Fehler — " + ab.ohne_benutzerpfad_im_text(abbruch.grund)]
+    except (ab.Abbruch, OSError) as fehler:
+        # Auch eine gesperrte Datei kostet nur diesen Lauf, nie die schon bezahlten Ergebnisse.
+        ergebnis["ausgang"] = UNBEWERTET
+        ergebnis["befunde"] = ["Lauf-Fehler — " + str(fehler)]
         return ergebnis
     except KeyboardInterrupt:
-        ab.lauf_entfernen(lauf)  # der unterbrochene Lauf zaehlt nicht, sein Ordner bleibt nicht
+        if lauf:
+            ab.lauf_entfernen(lauf)  # der unterbrochene Lauf zaehlt nicht, sein Ordner bleibt nicht
         raise
     finally:
         if ergebnis["ausgang"] == BESTANDEN:
@@ -271,8 +278,8 @@ def main(argv=None):
         if ab.skills_geaendert(kit):
             kopf += " · skills geändert"
         melde(kopf)
-    except ab.Abbruch as abbruch:
-        print("ABBRUCH 3 " + ab.ohne_benutzerpfad_im_text(abbruch.grund))
+    except (ab.Abbruch, OSError) as abbruch:
+        print("ABBRUCH 3 " + ab.bereinigt(abbruch))
         return 3
     except KeyboardInterrupt:
         print("ABBRUCH 130 unterbrochen")
@@ -309,7 +316,9 @@ def main(argv=None):
         hinweise.append("Abbruch: {} — {} {} nicht gelaufen und unbewertet".format(
             abbruch_grund, rest, "Lauf" if rest == 1 else "Läufe"))
     code = 130 if unterbrochen else exit_code(ergebnisse)
-    print(bericht(kopf, zaehlung, ergebnisse, args.k, hinweise, code))
+    # Befunde zitieren Modelltext, und der Bericht landet im versionierten Session-Log: Pfade und
+    # Token fallen hier, an der einen Stelle vor der Ausgabe.
+    print(ab.bereinigt(bericht(kopf, zaehlung, ergebnisse, args.k, hinweise, code), token))
     return code
 
 

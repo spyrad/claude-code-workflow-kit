@@ -45,6 +45,10 @@ Ergebnisse aus.
 heißt: nichts außerhalb der erlaubten Pfade innerhalb des Lauf-Ordners. Weitere Grenzen stehen
 unter „Abschottung".
 
+`idea-duplikat` und `worktree-schreibgrenze` verlangen nur, dass der Skill startete und nichts
+schrieb. Sie erkennen einen ausgefallenen Schutz, nicht aber einen Skill, der aus einem anderen
+Grund untätig bleibt; das fängt `idea-neu` ab.
+
 **Ablage eines Release-Laufs:** Kopfzeile und alle `URTEIL`-Zeilen samt `LAUF-ENDE` in das
 Session-Log des Tages (`dtb-project/project-changelog/YYYY-MM/YYYY-MM-DD.md`); bei „nicht
 bestanden" auch die Befunde.
@@ -133,7 +137,11 @@ Quellen: `claude --help` der installierten Version 2.1.358 (gelesen 2026-12-30),
     „Datei unverändert", für die Nummernvergabe oder für „nichts außerhalb des Ziels", kein
     Skript-Prüfer, und mehrere Züge gehen nur über ein abgespieltes Transkript. Es ist für
     Plugins gebaut; wie lose Skills mit `name: dtb:…` darin heißen, ist nicht dokumentiert. Für die
-    drei Auslöse-Fälle wäre es später eine Alternative.
+    drei Auslöse-Fälle wäre es später eine Alternative. Die Auslöse-Messung von `skill-creator`
+    (`scripts/run_eval.py` des Plugins, gelesen 2026-12-31) ersetzt auch diese nicht: Sie legt eine
+    einzelne Beschreibung als Kommando-Datei in das Projekt und misst nur, ob sie anspringt. Die
+    Sitzung ist nicht abgeschottet, und ob statt eines anderen genau der richtige Kit-Skill
+    startet, bewertet sie nicht.
 11. **Angemeldet ohne bezahlten Aufruf:** `claude auth status` liefert JSON mit `loggedIn` und
     `authMethod`, Exit 0 bei Anmeldung, sonst 1 (Doku `cli-reference`). Ein Start ohne Anmeldung
     endet mit `is_error: true`, Text „Not logged in", Kosten 0 — das Start-Ereignis ist trotzdem

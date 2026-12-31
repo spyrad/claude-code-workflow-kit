@@ -38,6 +38,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import time
 import uuid
 
 try:
@@ -56,6 +57,7 @@ WERKZEUGE = ["Read", "Write", "Edit", "Glob", "Grep"]
 ERLAUBBAR = ["Read", "Write", "Edit", "Glob", "Grep", "Bash"]
 ZEITGRENZE_S = 300
 UNTER_ZEITGRENZE_S = 30
+WARTE_TAKT_S = 1
 ANMELDE_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 TOKEN_VARIABLE = "DTB_EVAL_OAUTH_TOKEN"
 TOKEN_DATEI_VARIABLE = "DTB_EVAL_TOKEN_DATEI"
@@ -73,6 +75,11 @@ GIT_FEST = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "dtb-eval",
             "GIT_COMMITTER_EMAIL": "dtb-eval@example.invalid", "GIT_TERMINAL_PROMPT": "0"}
 GIT_KONFIG = "[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n\tsafecrlf = false\n"
 PFLICHTFELDER = ["skills", "plugins", "mcp_servers", "tools"]
+TOKEN_MUSTER = re.compile(r"sk-ant-[\w-]*")
+# Benutzerordner in Texten, auch angeschnitten: C:\Users\x, C:/Users/x, /c/Users/x, /home/x. Der
+# Ordner home/ eines Laufs ({TEMP}/dtb-eval-…/home) ist nicht gemeint.
+BENUTZERPFAD = re.compile(r"(?:(?<!\w)[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w}.~\\/-])/(?:[A-Za-z]/Users|home)/)"
+                          r"[^\\/\s\"'`|]*", re.IGNORECASE)
 SLASH_MUSTER = re.compile(r"<command-name>/?([\w:.-]+)</command-name>")
 
 
@@ -189,10 +196,20 @@ def lauf_anlegen(kit=KIT, baum=None, wurzel=None):
     lauf = {"ordner": ordner, "home": os.path.join(ordner, "home"),
             "projekt": os.path.join(ordner, "projekt"), "tmp": os.path.join(ordner, "tmp"),
             "kit": kit, "kennungen": {}}
+    try:
+        lauf_fuellen(lauf, baum)
+    except BaseException:  # auch Strg+C: Ein halber Ordner nuetzt niemandem und bliebe ungenannt
+        lauf_entfernen(lauf)
+        raise
+    return lauf
+
+
+def lauf_fuellen(lauf, baum):
+    """Home mit dem Checkout, Arbeitsordner aus `baum`, Git-Konfiguration und Erst-Commit."""
     ziel = os.path.join(lauf["home"], ".claude", "skills")
     os.makedirs(ziel)
     os.makedirs(lauf["tmp"])
-    for rel, quelle in skill_dateien(kit).items():
+    for rel, quelle in skill_dateien(lauf["kit"]).items():
         kopie = os.path.join(ziel, *rel.split("/"))
         os.makedirs(os.path.dirname(kopie), exist_ok=True)
         shutil.copyfile(quelle, kopie)
@@ -201,10 +218,9 @@ def lauf_anlegen(kit=KIT, baum=None, wurzel=None):
         shutil.copytree(baum, lauf["projekt"])
     else:
         os.makedirs(lauf["projekt"])
-    with open(os.path.join(ordner, "gitconfig"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(lauf["ordner"], "gitconfig"), "w", encoding="utf-8", newline="\n") as f:
         f.write(GIT_KONFIG)
     git_repo_anlegen(lauf)
-    return lauf
 
 
 def git(lauf, *args, ordner=None):
@@ -301,7 +317,8 @@ def starten(befehl, ordner, env):
 
 
 def baum_beenden(proz):
-    """Beendet den ganzen Prozessbaum per PID. Spiegel: baum_beenden in zweit-pruefer.py."""
+    """Beendet den ganzen Prozessbaum per PID. Liefert die bis dahin geschriebene (stdout, stderr).
+    Spiegel (ohne Rueckgabe): baum_beenden in zweit-pruefer.py."""
     try:
         if os.name == "nt":
             taskkill = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32",
@@ -317,9 +334,32 @@ def baum_beenden(proz):
     except OSError:
         pass
     try:
-        proz.communicate(timeout=5)
+        aus, err = proz.communicate(timeout=5)
+        return aus or b"", err or b""
     except (subprocess.SubprocessError, ValueError, OSError):
-        pass
+        return b"", b""
+
+
+def warten(proz, eingabe, zeitgrenze):
+    """Wartet bis zum Ende oder zur Zeitgrenze. Liefert (stdout, stderr, Zeitablauf).
+
+    Gewartet wird in kurzen Takten: Unter Windows weckt Strg+C einen blockierten `communicate`
+    nicht, die Unterbrechung kaeme sonst erst nach der Zeitgrenze an (gemessen 2026-12-31)."""
+    frist = time.monotonic() + zeitgrenze
+    try:
+        while True:
+            takt = min(WARTE_TAKT_S, max(frist - time.monotonic(), 0))
+            try:
+                aus, err = proz.communicate(input=eingabe, timeout=takt)
+                return aus, err, False
+            except subprocess.TimeoutExpired:
+                eingabe = None  # die Eingabe ist uebergeben, ein zweites Mal ist nicht erlaubt
+                if time.monotonic() >= frist:
+                    aus, err = baum_beenden(proz)
+                    return aus, err, True
+    except KeyboardInterrupt:
+        baum_beenden(proz)
+        raise
 
 
 def zug(befehl, lauf, prompt, sitzung=None, folgezug=False, token=None, modell=None,
@@ -354,17 +394,11 @@ def zug(befehl, lauf, prompt, sitzung=None, folgezug=False, token=None, modell=N
         proz = starten(args, arbeitsordner or lauf["projekt"], env)
     except OSError:
         raise Abbruch(3, "claude nicht startbar")
-    zeitablauf = False
-    try:
-        aus, err = proz.communicate(input=prompt.encode("utf-8"), timeout=zeitgrenze)
-    except subprocess.TimeoutExpired:
-        baum_beenden(proz)
-        zeitablauf, aus, err = True, b"", b""
-    except KeyboardInterrupt:
-        baum_beenden(proz)
-        raise
+    aus, err, zeitablauf = warten(proz, prompt.encode("utf-8"), zeitgrenze)
     roh = aus.decode("utf-8", errors="replace")
-    aufz = lesen(roh)
+    # Der Abbruch kann mitten in einer Zeile treffen; der Rest hinter dem letzten Umbruch ist dann
+    # kein Lesefehler. Abgelegt wird die Aufzeichnung ungekuerzt.
+    aufz = lesen(roh[:roh.rfind("\n") + 1] if zeitablauf else roh)
     aufz.update({"roh": roh, "exit": proz.returncode, "zeitablauf": zeitablauf, "sitzung": sitzung,
                  "arbeitsordner": arbeitsordner or lauf["projekt"],
                  "stderr": err.decode("utf-8", errors="replace")})
@@ -523,8 +557,7 @@ def pruefe_abschottung(aufz, lauf, grundmenge, echtes_home=None):
         funde.append("Hooks gelaufen: " + ", ".join(namen))
     funde += konfig_seite(lauf)
     echt = os.path.join(echtes_home or os.path.expanduser("~"), ".claude")
-    nadel = [echt.replace("\\", "/").lower(), echt.replace("/", "\\").lower(),
-             echt.replace("\\", "\\\\").lower()]
+    nadel = [form.lower() for form in schreibweisen(echt)]
     for aufruf in aufz["werkzeug_aufrufe"]:
         roh = json.dumps(aufruf["input"], ensure_ascii=False).lower()
         if any(n in roh for n in nadel):
@@ -532,6 +565,16 @@ def pruefe_abschottung(aufz, lauf, grundmenge, echtes_home=None):
                 aufruf["name"]))
             break
     return funde
+
+
+def schreibweisen(pfad):
+    """Alle Formen, in denen ein absoluter Pfad in einem Kommando oder Text stehen kann: mit `\\`,
+    mit `/`, mit doppeltem `\\` (JSON) und unter Windows wie in Git Bash (`/c/Users/…`)."""
+    formen = [pfad, pfad.replace("\\", "/"), pfad.replace("/", "\\"),
+              pfad.replace("\\", "\\\\")]
+    if re.match(r"^[A-Za-z]:[\\/]", pfad):
+        formen.append("/" + pfad[0].lower() + pfad[2:].replace("\\", "/"))
+    return formen
 
 
 def konfig_seite(lauf):
@@ -742,8 +785,16 @@ def lauf_fehler(aufz):
         return ["Zeitgrenze ueberschritten"]
     if aufz.get("ergebnis") is None:
         return ["kein Schluss-Ereignis (Exit {})".format(aufz.get("exit"))]
+    # Ein abgebrochener Lauf (Kostengrenze, Zug-Grenze) hat ein Schluss-Ereignis mit eigenem
+    # Endgrund. `is_error` allein reicht nicht: Ein Fall, der nur „nichts geschrieben" verlangt,
+    # bestuende sonst auch mit einem Lauf, der nie fertig wurde.
+    endgrund = aufz["ergebnis"].get("subtype")
+    if endgrund != "success":
+        return ["vorzeitig beendet: {}".format(endgrund)]
     if aufz.get("fehler"):
         return ["Lauf-Fehler: " + aufz["antwort"][:120]]
+    if aufz.get("exit") != 0:
+        return ["Exit {} trotz Schluss-Ereignis".format(aufz.get("exit"))]
     return []
 
 
@@ -757,7 +808,7 @@ def ohne_benutzerpfad(pfad):
 
 def ohne_benutzerpfad_im_text(text):
     """Ersetzt in einem Meldungstext den Temp-Ordner durch {TEMP} und den Benutzerordner durch ~
-    (in den Schreibweisen mit `\\`, `/` und doppeltem `\\`)."""
+    (in allen Schreibweisen, siehe `schreibweisen`)."""
     text = str(text)
     for pfad, ersatz in ((os.path.realpath(tempfile.gettempdir()), "{TEMP}"),
                          (tempfile.gettempdir(), "{TEMP}"),
@@ -765,9 +816,19 @@ def ohne_benutzerpfad_im_text(text):
                          (os.path.expanduser("~"), "~")):
         if len(pfad) < 4:
             continue
-        for form in (pfad, pfad.replace("\\", "/"), pfad.replace("\\", "\\\\")):
+        for form in schreibweisen(pfad):
             text = re.sub(re.escape(form), lambda _: ersatz, text, flags=re.IGNORECASE)
     return text
+
+
+def bereinigt(text, token=None):
+    """Text fuer die Ausgabe: ohne Temp- und Benutzerpfad und ohne Token. Ein Bericht zitiert
+    Modelltext gekuerzt; deshalb fallen auch angeschnittene Pfade und Token."""
+    text = ohne_benutzerpfad_im_text(text)
+    if token:
+        text = text.replace(token, "{TOKEN}")
+    text = TOKEN_MUSTER.sub("{TOKEN}", text)
+    return BENUTZERPFAD.sub("~", text)
 
 
 def parser_bauen():
