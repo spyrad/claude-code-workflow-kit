@@ -1,0 +1,20 @@
+# Capture mit Nummernvergabe: Die höchste Nummer steht im Archiv der ausgemusterten Lektionen (6).
+# Zug 2 bestätigt den Entwurf, den dtb:lesson immer zuerst zeigt.
+# Bestanden = genau eine neue Zeile in lessons.md mit Nummer 7, Archiv unverändert.
+zuege:
+  - "/dtb:lesson Beim Nachtlauf sind Zeitstempel um eine Stunde verrutscht, weil der Server in UTC läuft und wir die Ortszeit ohne Zeitzone gespeichert haben. Künftig Zeitstempel immer mit Zeitzone speichern."
+  - "Ja"
+darf_schreiben:
+  - "projekt/dtb-project/project-rules/lessons.md"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:lesson"
+  - art: neue_zeilen
+    datei: "projekt/dtb-project/project-rules/lessons.md"
+    anzahl: 1
+  - art: nummer
+    datei: "projekt/dtb-project/project-rules/lessons.md"
+    quellen:
+      - "projekt/dtb-project/project-workflows/archive/lessons-ausgemustert.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/archive/lessons-ausgemustert.md"

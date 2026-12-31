@@ -1,0 +1,18 @@
+project_name: "eval-projekt"
+
+paths:
+  workflows: "dtb-project/project-workflows"
+  changelog: "dtb-project/project-changelog"
+
+repos:
+  - name: "eval-projekt"
+    path: "."
+    type: "python"
+    test_command: null
+    build_command: null
+    auto_push: false
+    deploy_on_push: false
+    pull_request: false
+
+dashboard:
+  bei_checkpoint: false

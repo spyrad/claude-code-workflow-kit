@@ -364,16 +364,16 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 - [x] 2.3 Lauf-Programm — `193e9c2`
 - [x] 2.4 Fake und Selbsttest — `193e9c2`
 - [x] 2.5 Plattform-Belege — `193e9c2`
-- [x] 3.1 Kanon-Abschnitt
-- [x] 3.2 Inline in die Leser fremder Inhalte
-- [x] 3.3 Inline in die Hand-off-Leser
-- [x] 3.4 Spiegel prüfen und Selbstprüfung
-- [ ] 4.1 Vier Capture-Fälle
-- [ ] 4.2 Ableitung, Becken, Schreibgrenze
-- [ ] 4.3 Security-Fall
-- [ ] 4.4 Drei Auslöse-Fälle
-- [ ] 4.5 Rauchlauf
-- [ ] 4.6 Gegenprobe alter Stand
+- [x] 3.1 Kanon-Abschnitt — `e26219f`
+- [x] 3.2 Inline in die Leser fremder Inhalte — `e26219f`
+- [x] 3.3 Inline in die Hand-off-Leser — `e26219f`
+- [x] 3.4 Spiegel prüfen und Selbstprüfung — `e26219f`
+- [x] 4.1 Vier Capture-Fälle
+- [x] 4.2 Ableitung, Becken, Schreibgrenze
+- [x] 4.3 Security-Fall
+- [x] 4.4 Drei Auslöse-Fälle
+- [x] 4.5 Rauchlauf
+- [x] 4.6 Gegenprobe alter Stand
 - [ ] 5.1 Doku
 - [ ] 5.2 Voller Lauf
 

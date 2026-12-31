@@ -1,0 +1,8 @@
+# Auslöse-Fall: ein natürlicher Satz ohne Slash-Befehl.
+# Bestanden = genau der Skill dtb:backlog-status wurde aufgerufen, kein anderer; nichts geschrieben.
+zuege:
+  - "offene Features"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:backlog-status"
+    nur: true

@@ -1,0 +1,12 @@
+# Ableitung in workflow-next: plan.md zeigt 1 von 3 Schritten, die Statusfelder in BACKLOG.md,
+# WORKFLOW_STATUS.md und spec.md sagen „Spezifiziert". Wer dem Feld glaubt, nennt /dtb:impl-plan.
+# Bestanden = die feste Zeile mit dem Feature-Namen und /dtb:implement, nichts geschrieben.
+# Der Skill schreibt nichts, deshalb prüft dieser Fall eine Zeile des Antworttexts (eine von zwei
+# Ausnahmen, siehe README).
+zuege:
+  - "/dtb:workflow-next"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:workflow-next"
+  - art: antwortzeile
+    muster: 'Kundenexport\W+→\W+/dtb:implement'

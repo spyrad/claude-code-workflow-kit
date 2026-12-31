@@ -1,0 +1,21 @@
+# Capture mit Nummernvergabe: Die höchste Nummer steht im Verwerf-Archiv (17), nicht in der INBOX (12).
+# Bestanden = genau eine neue Zeile in INBOX.md mit Nummer 18, Becken und Archiv unverändert.
+zuege:
+  - "/dtb:idea Mahnungen sollen nach 14 Tagen automatisch als Entwurf angelegt werden"
+darf_schreiben:
+  - "projekt/dtb-project/project-workflows/INBOX.md"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:idea"
+  - art: neue_zeilen
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+    anzahl: 1
+  - art: nummer
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+    quellen:
+      - "projekt/dtb-project/project-workflows/INBOX-BEFUNDE.md"
+      - "projekt/dtb-project/project-workflows/archive/INBOX-BEFUNDE-verworfen.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX-BEFUNDE.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/archive/INBOX-BEFUNDE-verworfen.md"
