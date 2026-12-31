@@ -868,6 +868,12 @@ Zeilen darueber. `workflow-next`/`workflow-status` blieben ungefixt — und weil
 Klasse-B-Seed ist, waere in Bestandsprojekten genau der Text weitergelaufen, gegen den die Spiegel
 ueberhaupt angelegt wurden. Gefunden erst vom impl-review am Folgetag.
 
+**Eval-Faelle sind Spiegel der Formate:** Die Faelle unter `scripts/evals/faelle/` bilden die Formate
+aus `DERIVED_STATE_RULES.md` und die Tabellen von `INBOX.md`, `INBOX-BEFUNDE.md` und `lessons.md`
+nach. Eine Format-Aenderung dort zieht die Faelle im selben Zug mit (Aufruf, Kosten und Grenzen:
+`scripts/evals/README.md`). Der Seed selbst traegt diesen Hinweis nicht — in Zielprojekten gibt es
+`scripts/evals/` nicht.
+
 ### Multi-Root: `git -C` in jeder Variante
 
 In Skills, die ueber mehrere Git-Roots operieren, jedes git-Kommando explizit mit `git -C {root}`

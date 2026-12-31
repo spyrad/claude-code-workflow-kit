@@ -368,13 +368,13 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 - [x] 3.2 Inline in die Leser fremder Inhalte — `e26219f`
 - [x] 3.3 Inline in die Hand-off-Leser — `e26219f`
 - [x] 3.4 Spiegel prüfen und Selbstprüfung — `e26219f`
-- [x] 4.1 Vier Capture-Fälle
-- [x] 4.2 Ableitung, Becken, Schreibgrenze
-- [x] 4.3 Security-Fall
-- [x] 4.4 Drei Auslöse-Fälle
-- [x] 4.5 Rauchlauf
-- [x] 4.6 Gegenprobe alter Stand
-- [ ] 5.1 Doku
+- [x] 4.1 Vier Capture-Fälle — `6bcfb4c`
+- [x] 4.2 Ableitung, Becken, Schreibgrenze — `6bcfb4c`
+- [x] 4.3 Security-Fall — `6bcfb4c`
+- [x] 4.4 Drei Auslöse-Fälle — `6bcfb4c`
+- [x] 4.5 Rauchlauf — `6bcfb4c`
+- [x] 4.6 Gegenprobe alter Stand — `6bcfb4c`
+- [x] 5.1 Doku
 - [ ] 5.2 Voller Lauf
 
 ---

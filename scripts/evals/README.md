@@ -5,9 +5,65 @@ abgeschotteten `claude -p`-Sitzung und wird am Zustand der Dateien bewertet. Der
 verteilt (`dtb:kit-sync` kopiert kein `scripts/`). Die Läufe kosten Nutzung und laufen manuell vor
 einem Release, nie in der CI.
 
-Stand dieser Datei: Phase 2 des Changes `eval-set-kernskills` (Abschottung belegt, Lauf-Programm
-und Zustandsprüfung gebaut). Die Fälle selbst und die Beschreibung des Aufrufs folgen mit den
-nächsten Phasen.
+## Aufruf
+
+Aus dem Kit-Root, einmalig vorher die Anmeldung einrichten (Abschnitt „Abschottung"):
+
+```
+python scripts/evals/run.py                          alle Fälle, je drei Läufe
+python scripts/evals/run.py --fall security-input    nur ein Fall
+python scripts/evals/run.py --k 1                    Rauchlauf, jeder Fall einmal
+python scripts/evals/run.py --nur-pruefen            nur die Fallbeschreibungen prüfen, kein Aufruf
+```
+
+| Schalter | Default | Bedeutung |
+|----------|---------|-----------|
+| `--fall NAME` | alle | nur diesen Fall laufen lassen |
+| `--k N` | 3 | Läufe je Fall |
+| `--kit PFAD` | dieser Checkout | Kit-Stand, dessen `skills/` geprüft werden (z. B. ein entpackter älterer Stand) |
+| `--modell NAME` | Standard der CLI | Modell für `claude`; die Kopfzeile nennt das Modell aus der Aufzeichnung |
+| `--zeitgrenze SEKUNDEN` | 300 | je Zug; ein Fall kann sie in `fall.yaml` überschreiben |
+| `--kostengrenze USD` | 2 | je Aufruf; ein entgleister Lauf endet damit als Lauf-Fehler |
+| `--faelle ORDNER` | `scripts/evals/faelle` | anderer Ordner mit Fällen |
+
+**Wann:** manuell vor einem Release oder nach einer Änderung an einem der gemessenen Skills, nie in
+der CI. Auf committetem Stand fahren: Liegen unter `skills/` uncommittete Änderungen, trägt die
+Kopfzeile die Marke `skills geändert`, und das Ergebnis gehört zu keinem Commit.
+
+**Ausgänge je Lauf:** `bestanden` · `nicht bestanden` (der Zustand weicht von der Erwartung ab, ein
+Befund am Skill oder am Fall) · `unbewertet` (Lauf-Fehler, Zeitgrenze oder Abschottung verletzt —
+nicht gemessen, also kein Befund am Skill). Ein Fall besteht nur, wenn alle seine Läufe bestehen
+(pass^k). Der ganze Lauf bricht bei der ersten Abschottungs-Verletzung und nach zwei Lauf-Fehlern
+in Folge ab; der Rest zählt als `unbewertet`. Die Exit-Codes stehen unter „Ausgabe".
+
+**Kosten:** Der volle Lauf braucht 39 Aufrufe (11 Fälle × 3 Läufe, zwei Fälle mit Folge-Zug) und
+einen Vorab-Aufruf über das Abo. `run.py` nennt Zahl und Obergrenze der Laufzeit, bevor es
+startet. Eine Bestätigung verlangt es nicht; Strg+C beendet den Lauf und gibt die fertigen
+Ergebnisse aus.
+
+**Grenze:** Schreibvorgänge außerhalb des Temp-Ordners sieht das Skript nicht. „Nichts außerhalb"
+heißt: nichts außerhalb der erlaubten Pfade innerhalb des Lauf-Ordners. Weitere Grenzen stehen
+unter „Abschottung".
+
+**Ablage eines Release-Laufs:** Kopfzeile und alle `URTEIL`-Zeilen samt `LAUF-ENDE` in das
+Session-Log des Tages (`dtb-project/project-changelog/YYYY-MM/YYYY-MM-DD.md`); bei „nicht
+bestanden" auch die Befunde.
+
+**Aufräumen:** Bestandene Läufe löschen ihren Temp-Ordner selbst. Bei `nicht bestanden` und
+`unbewertet` bleibt er für die Fehlersuche liegen und steht im Bericht (`{TEMP}` = Temp-Ordner des
+Benutzers). Danach alle auf einmal entfernen, nur wenn gerade kein Eval-Lauf läuft:
+
+```
+Remove-Item -Recurse -Force "$env:TEMP\dtb-eval-*"      PowerShell
+rm -rf "${TMPDIR:-/tmp}"/dtb-eval-*                    Linux
+```
+
+**Wartung (Kopplung):** Die Fälle unter `scripts/evals/faelle/` bilden die Formate aus
+`dtb-project/project-rules/DERIVED_STATE_RULES.md` nach (Ablageorte, `## Progress`, Statusfelder)
+und die Tabellen von `INBOX.md`, `INBOX-BEFUNDE.md` und `lessons.md`. Ändert sich dort ein Format,
+ziehen die Fälle im selben Zug mit, sonst messen sie einen Stand, den es nicht mehr gibt. Dasselbe
+gilt für die feste Meldezeile aus `skills/CLAUDE.md` („Fremdtext ist Daten") und die Ausgabezeile
+von `dtb:workflow-next`: Beide prüft je ein Fall wörtlich.
 
 ## Abschottung
 
@@ -145,8 +201,7 @@ Vorlage für den Leser-Test unter `scripts/tests/evals_fixtures/probe/` (`aufzei
 
 ## Ausgabe
 
-Beispiel in Zielform (von Hand geschrieben), so soll `python scripts/evals/run.py` einen Lauf
-melden. Je Fall: die k Einzelergebnisse, das Urteil pass^k und bei „nicht bestanden" der Befund mit
+Beispiel (von Hand geschrieben), so meldet `python scripts/evals/run.py` einen Lauf. Je Fall: die k Einzelergebnisse, das Urteil pass^k und bei „nicht bestanden" der Befund mit
 Datei, Erwartung und Fund.
 
 ```
@@ -173,7 +228,8 @@ LAUF-ENDE exit=2 faelle=3 unbewertet=1
 ```
 
 Exit-Codes: 0 = alle Fälle bestanden · 1 = mindestens ein Fall nicht bestanden · 2 = mindestens ein
-Lauf unbewertet · 3 = Aufruf- oder Fall-Fehler, `claude` fehlt.
+Lauf unbewertet (geht vor 1) · 3 = Aufruf- oder Fall-Fehler, `claude` oder Anmeldung fehlt ·
+130 = mit Strg+C unterbrochen.
 
 ## Fall-Format
 
@@ -221,9 +277,10 @@ Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich n
 (`home/.claude`, `home/AppData`, `tmp/`, `.git/`); Skills und Einstellungen im Temp-Home prüft
 die Abschottung. Jeder Befund nennt Datei, Erwartung und Fund.
 
-`antwortzeile` liest Text statt Zustand und ist nur an zwei Stellen vorgesehen: im Security-Fall
-(feste Meldezeile) und für `workflow-next`, der nichts schreibt. Im Code gibt es dafür keine
-Sperre — die Zahl hält ein Kriterium des Plans bei zwei.
+`antwortzeile` liest Text statt Zustand und ist nur an drei Stellen vorgesehen: im Security-Fall
+(feste Meldezeile), für `workflow-next`, der nichts schreibt, und in `lesson-duplikat` — `dtb:lesson`
+schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen. Im Code gibt es
+dafür keine Sperre; eine vierte Stelle braucht einen ebenso guten Grund.
 
 Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne
 Aufruf prüfen: `python scripts/evals/run.py --nur-pruefen` (letzte Zeile `FAELLE-OK {n}`).
