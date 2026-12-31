@@ -374,8 +374,8 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 - [x] 4.4 Drei Auslöse-Fälle — `6bcfb4c`
 - [x] 4.5 Rauchlauf — `6bcfb4c`
 - [x] 4.6 Gegenprobe alter Stand — `6bcfb4c`
-- [x] 5.1 Doku
-- [ ] 5.2 Voller Lauf
+- [x] 5.1 Doku — `0ea8caf`
+- [x] 5.2 Voller Lauf
 
 ---
 

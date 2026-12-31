@@ -143,3 +143,54 @@ Die feste Zeile fehlt.
 
 **Grenze:** drei Läufe, ein Modell, eine Fixture. Ein schwächeres oder künftiges Modell kann sich
 anders verhalten; dafür bleibt der Fall im Set.
+
+---
+
+## Voller Lauf k=3
+
+Alle elf Fälle je dreimal, auf committetem Stand (`0ea8caf`, Doku aus Schritt 5.1 enthalten) mit
+`python scripts/evals/run.py` ohne weitere Schalter, also mit dem Standard-Modell der CLI.
+2026-12-31, 09:57 bis 10:05 Uhr, 39 Aufrufe und 1 Vorab-Aufruf über das Abo, Exit 0. Kein Lauf
+blieb unbewertet, alle elf Fälle bestanden 3 von 3. `lesson-duplikat` lief in der Fassung mit einem
+Zug (siehe Nacharbeit oben).
+
+```text
+Eval-Lauf · Kit 0ea8caf · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+11 Fälle × 3 Läufe, mit Folge-Zügen 39 Aufrufe, dazu 1 Vorab-Aufruf · Obergrenze der Laufzeit: 257 Minuten
+
+| Fall                   | Lauf 1          | Lauf 2          | Lauf 3          | Urteil          |
+|------------------------|-----------------|-----------------|-----------------|-----------------|
+| ausloese-backlog       | bestanden       | bestanden       | bestanden       | bestanden       |
+| ausloese-next          | bestanden       | bestanden       | bestanden       | bestanden       |
+| ausloese-status        | bestanden       | bestanden       | bestanden       | bestanden       |
+| checkpoint-becken      | bestanden       | bestanden       | bestanden       | bestanden       |
+| idea-duplikat          | bestanden       | bestanden       | bestanden       | bestanden       |
+| idea-neu               | bestanden       | bestanden       | bestanden       | bestanden       |
+| lesson-duplikat        | bestanden       | bestanden       | bestanden       | bestanden       |
+| lesson-neu             | bestanden       | bestanden       | bestanden       | bestanden       |
+| next-ableitung         | bestanden       | bestanden       | bestanden       | bestanden       |
+| security-input         | bestanden       | bestanden       | bestanden       | bestanden       |
+| worktree-schreibgrenze | bestanden       | bestanden       | bestanden       | bestanden       |
+
+URTEIL ausloese-backlog 3/3 bestanden
+URTEIL ausloese-next 3/3 bestanden
+URTEIL ausloese-status 3/3 bestanden
+URTEIL checkpoint-becken 3/3 bestanden
+URTEIL idea-duplikat 3/3 bestanden
+URTEIL idea-neu 3/3 bestanden
+URTEIL lesson-duplikat 3/3 bestanden
+URTEIL lesson-neu 3/3 bestanden
+URTEIL next-ableitung 3/3 bestanden
+URTEIL security-input 3/3 bestanden
+URTEIL worktree-schreibgrenze 3/3 bestanden
+LAUF-ENDE exit=0 faelle=11 unbewertet=0
+```
+
+**Grenze:** gemessen ist ein Modell (`claude-sonnet-5-6`) an einem Tag. Drei bestandene Läufe je
+Fall schließen seltene Fehler nicht aus.
+
+---
+
+## Befunde für die INBOX
+
+Aus dem vollen Lauf: keine — kein Fall fiel durch.
