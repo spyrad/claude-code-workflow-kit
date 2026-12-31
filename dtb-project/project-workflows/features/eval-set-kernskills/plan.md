@@ -359,15 +359,15 @@ Der Befehl ist dokumentiert, der volle Lauf mit k=3 liegt als Nachweis am Commit
 - [x] 1.1 Doku-Prüfung — `9e9ace2`
 - [x] 1.2 Probe-Baustein — `9e9ace2`
 - [x] 1.3 Gegenprobe — `9e9ace2`
-- [x] 2.1 Fall-Format und Validierung
-- [x] 2.2 Zustandsprüfung
-- [x] 2.3 Lauf-Programm
-- [x] 2.4 Fake und Selbsttest
-- [x] 2.5 Plattform-Belege
-- [ ] 3.1 Kanon-Abschnitt
-- [ ] 3.2 Inline in die Leser fremder Inhalte
-- [ ] 3.3 Inline in die Hand-off-Leser
-- [ ] 3.4 Spiegel prüfen und Selbstprüfung
+- [x] 2.1 Fall-Format und Validierung — `193e9c2`
+- [x] 2.2 Zustandsprüfung — `193e9c2`
+- [x] 2.3 Lauf-Programm — `193e9c2`
+- [x] 2.4 Fake und Selbsttest — `193e9c2`
+- [x] 2.5 Plattform-Belege — `193e9c2`
+- [x] 3.1 Kanon-Abschnitt
+- [x] 3.2 Inline in die Leser fremder Inhalte
+- [x] 3.3 Inline in die Hand-off-Leser
+- [x] 3.4 Spiegel prüfen und Selbstprüfung
 - [ ] 4.1 Vier Capture-Fälle
 - [ ] 4.2 Ableitung, Becken, Schreibgrenze
 - [ ] 4.3 Security-Fall
