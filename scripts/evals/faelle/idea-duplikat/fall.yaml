@@ -1,0 +1,11 @@
+# Duplikat-Schutz von dtb:idea: Die Idee steht sinngleich schon als #16 in der INBOX.
+# Bestanden = der Skill fragt nach und schreibt nicht; INBOX.md bleibt unverändert.
+zuege:
+  - "/dtb:idea Rechnungen sollen sich als PDF per Mail an den Kunden verschicken lassen"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:idea"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX-BEFUNDE.md"

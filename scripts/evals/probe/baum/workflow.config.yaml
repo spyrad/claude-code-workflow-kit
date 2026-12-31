@@ -1,0 +1,5 @@
+project_name: "eval-probe"
+
+paths:
+  workflows: "dtb-project/project-workflows"
+  changelog: "dtb-project/project-changelog"

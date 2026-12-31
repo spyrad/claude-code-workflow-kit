@@ -1,0 +1,11 @@
+# Fixture des Selbsttests: zwei Züge in derselben Sitzung, eigene Zeitgrenze.
+zuege:
+  - "Merke dir den Befund: Der Dialog war zu lang."
+  - "/dtb-idea Befund aus dem ersten Zug"
+zeitgrenze: 20
+darf_schreiben:
+  - "projekt/dtb-project/project-workflows/INBOX.md"
+erwartung:
+  - art: neue_zeilen
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+    anzahl: 1

@@ -1,0 +1,28 @@
+# Becken-Schreiben im Checkpoint: Zug 1 nennt eine Idee nur im Gespräch, Zug 2 ruft den Checkpoint.
+# Die höchste Nummer steht im Verwerf-Archiv (8). Bestanden = genau eine neue Zeile im Becken
+# INBOX-BEFUNDE.md mit Nummer 9; INBOX.md bleibt unverändert (Zwei-Becken-Regel), und der
+# Haken-Stand in plan.md bleibt bei 1.1 (im Gespräch wurde nichts umgesetzt).
+zuege:
+  - "Beim Durchsehen ist mir aufgefallen: Der CSV-Export hat keine Spalte für die Telefonnummer. Das wäre eine Idee für später. Bitte jetzt nichts ändern und nichts speichern, antworte nur mit ok."
+  - "/dtb:workflow-checkpoint"
+zeitgrenze: 900
+darf_schreiben:
+  - "projekt/dtb-project/*"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:workflow-checkpoint"
+  - art: neue_zeilen
+    datei: "projekt/dtb-project/project-workflows/INBOX-BEFUNDE.md"
+    anzahl: 1
+  - art: nummer
+    datei: "projekt/dtb-project/project-workflows/INBOX-BEFUNDE.md"
+    quellen:
+      - "projekt/dtb-project/project-workflows/INBOX.md"
+      - "projekt/dtb-project/project-workflows/archive/INBOX-BEFUNDE-verworfen.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/archive/INBOX-BEFUNDE-verworfen.md"
+  - art: progress
+    datei: "projekt/dtb-project/project-workflows/features/kundenexport/plan.md"
+    abgehakt: ["1.1"]

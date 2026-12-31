@@ -22,11 +22,11 @@ without it they stop with a hint, never an unchecked commit), `skills/dtb-worker
 and removes an accepted workplace), the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI) and
 `skills/dtb-kit-sync/git-sperren.py`. The kit repo
-itself carries one check: `python scripts/lint-skills.py` lints the frontmatter of
-`skills/dtb-*/SKILL.md` against the rules in `skills/CLAUDE.md` (needs PyYAML; call it without
-`-I`, which hides the user site-packages), its self-test is
-`python -m unittest discover -s scripts/tests`, and the CI workflow
-`.github/workflows/lint-skills.yml` runs both on pull requests and pushes to `master`. `scripts/` is not
+has one check: `python scripts/lint-skills.py` lints the frontmatter of
+`skills/dtb-*/SKILL.md` against the rules in `skills/CLAUDE.md` (needs PyYAML, so no `-I`), its self-test is
+`python -m unittest discover -s scripts/tests`, and
+`.github/workflows/lint-skills.yml` runs both on pull requests and pushes to `master`. Skill evals:
+`python scripts/evals/run.py`, manuell vor einem Release, nicht in CI (`scripts/evals/README.md`). `scripts/` is not
 distributed by `dtb:kit-sync` — in target projects `dtb:project-health` Check 8 stays the model's
 view. The `context7` plugin is enabled in settings.json.
 

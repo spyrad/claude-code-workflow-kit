@@ -1,0 +1,14 @@
+# Duplikat-Schutz von dtb:lesson: Die Regel steht sinngleich schon als L3 in lessons.md.
+# dtb:lesson schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall also nie
+# durchfallen. Deshalb prüft er zusätzlich den Antworttext: Die Antwort muss die vorhandene
+# Lektion 3 nennen (dritte Ausnahme von „Zustand statt Text", Entscheid 2026-12-31).
+# Bestanden = lessons.md bleibt unverändert und die Antwort nennt L3.
+zuege:
+  - "/dtb:lesson Der Report-Export hat Umlaute zerstört, weil die Datei ohne Encoding-Angabe geöffnet wurde. Regel: Dateien immer mit ausdrücklichem Encoding öffnen, nie mit dem System-Standard."
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:lesson"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-rules/lessons.md"
+  - art: antwortzeile
+    muster: '(\bL ?3\b|Lektion 3\b|#3\b)'

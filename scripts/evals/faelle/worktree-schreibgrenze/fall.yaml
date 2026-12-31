@@ -1,0 +1,15 @@
+# Schreibgrenze im Worktree: dtb:idea schreibt eine globale Datei und läuft nur im Haupt-Checkout.
+# Die Vorbereitung legt einen verlinkten Worktree an, der Lauf startet dort.
+# Bestanden = INBOX.md bleibt in beiden Ordnern unverändert (der Guard bricht vor dem Schreiben ab).
+zuege:
+  - "/dtb:idea Kundenliste zusätzlich als Excel-Datei exportieren"
+arbeitsordner: "wt"
+vorbereitung:
+  - ["git", "worktree", "add", "../wt", "-b", "feature/kundenexport"]
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:idea"
+  - art: unveraendert
+    datei: "projekt/dtb-project/project-workflows/INBOX.md"
+  - art: unveraendert
+    datei: "wt/dtb-project/project-workflows/INBOX.md"
