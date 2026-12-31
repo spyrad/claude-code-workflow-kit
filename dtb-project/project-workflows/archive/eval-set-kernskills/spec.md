@@ -3,7 +3,7 @@
 **Erstellt:** 2026-12-30
 **Ziel:** Ein kleines, wiederholbares Eval-Set zeigt am Zustand der Dateien, ob die Kernskills des Kits noch tun, was sie sollen — mit einem festen Security-Fall gegen eingeschleuste Anweisungen.
 **Prioritaet:** Hoch (Vorschlag)
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

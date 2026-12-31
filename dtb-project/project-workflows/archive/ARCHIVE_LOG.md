@@ -170,3 +170,5 @@
 | 2026-12-30 | Feature | abschluss-als-skript | features/abschluss-als-skript/ | Abgenommen 2026-12-29 (Beleg: 29 von 29 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
 | 2026-12-30 | Idee | #276 "`dtb:plan-review`: Empfehlungen bündeln statt einzeln durchgehen" | INBOX.md | Ausgearbeitet → archive/plan-review-buendeln/ |
 | 2026-12-30 | Feature | plan-review-buendeln | features/plan-review-buendeln/ | Abgenommen 2026-12-30 (Beleg: 16 von 17 Automated-Kriterien grün, 1 ersetztes akzeptiert, 2 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
+| 2026-12-31 | Idee | #231 "Kleines Eval-Set für die Kernskills, mit festem Security-Fall" | INBOX.md | Ausgearbeitet → archive/eval-set-kernskills/ |
+| 2026-12-31 | Feature | eval-set-kernskills | features/eval-set-kernskills/ | Abgenommen 2026-12-31 (Beleg: 36 von 40 Automated-Kriterien grün, 1 Kriterium und 3 nicht ausführbare akzeptiert, 7 Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
