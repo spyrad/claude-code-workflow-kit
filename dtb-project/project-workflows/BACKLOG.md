@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-31 (#231 übernommen und abgenommen)
+**Letzte Aktualisierung:** 2026-12-31 (#231 archiviert)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 231 | Eval-Set Kernskills | Abgenommen | Hoch | features/eval-set-kernskills/spec.md | Ein kleines, wiederholbares Eval-Set zeigt am Zustand der Dateien, ob die Kernskills noch tun, was sie sollen, mit festem Security-Fall |
 
 ---
 

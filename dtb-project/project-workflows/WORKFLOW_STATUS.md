@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| eval-set-kernskills (#231) | Abgenommen | 20/20 | /dtb:archive |
+
+Kein aktives Feature.
 
 
 ---
@@ -19,7 +20,7 @@
 | Kennzahl | Wert |
 |----------|------|
 | **Blocker** | Keine |
-| **Notizen** | Kit-Umbau (#259): Etappe 3 hat mit #231 (Eval-Set) begonnen, das ist übernommen, installiert und abgenommen. Der Nachweis für Etappe 2 (höchstens 7 planmäßige Rückfragen) ist damit nicht gelungen, #231 hatte rund 29 Dialoge; es zählt das nächste echte Feature, bis dahin gilt der Ausbau-Stopp. Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
+| **Notizen** | Kit-Umbau (#259): Etappe 3 hat mit #231 (Eval-Set) begonnen, das ist übernommen, installiert, abgenommen und archiviert. Der Nachweis für Etappe 2 (höchstens 7 planmäßige Rückfragen) ist damit nicht gelungen, #231 hatte rund 29 Dialoge; es zählt das nächste echte Feature, bis dahin gilt der Ausbau-Stopp. Plan in `../mega.dev/lessons/kit-landkarte.md`. Das Kit kommt nur noch per Pull Request auf `master` |
 
 ---
 
@@ -90,6 +91,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 186 ungesichtet → /dtb:idea-triage
