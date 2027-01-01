@@ -45,7 +45,8 @@ section changes the script and its self-test (`scripts/tests/`) in the same chan
 
 **Couplings between skills:** the same script keeps two registers. `ANCHORS` lists every text a skill
 looks up in another skill at runtime before it follows that skill's rules by reference (its structure
-check): reader, target, sharpness (`zeile`, `anfang` or `text`, as the reader searches), anchor, reason.
+check): reader, target, sharpness (`zeile`, `anfang` or `text`, as the reader searches; `feature-fast`
+searches unanchored, its entries are deliberately stricter), anchor, reason.
 A missing anchor is an error at the target; an entry whose reader no longer names the anchor is a
 warning. `BLOCKS` lists the blocks that must be identical in several files (worktree guard including the
 template below, "In Worktrees") and compares each with its reference. **A new structure check needs one

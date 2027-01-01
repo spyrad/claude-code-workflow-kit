@@ -437,6 +437,10 @@ class AnchorTests(CouplingCase):
         self.skills(reader="# Leser\n\n## Ziel (Regel)\n\n> `## Ziel (Regel)` nur im Hinweis\n")
         self.check(expect(self.ORPHANED), [entry()])
 
+    def test_reader_with_a_longer_anchor_warns(self):
+        self.skills(reader=READER.replace("Regel\\)`", "Regel\\) neu`"))
+        self.check(expect(self.ORPHANED), [entry()])
+
     def test_missing_reader_warns(self):
         self.skills()
         lines = self.check(expect(("WARNUNG", "dtb-gone", "anker-verwaist")),
@@ -456,12 +460,6 @@ class AnchorTests(CouplingCase):
         self.write("gamma", skill_text("gamma", body=READER))
         self.check(expect(("FEHLER", "dtb-gamma", "anker-register")), [entry()])
         self.check(expect(), [entry(), entry(reader="dtb:gamma")])
-
-    def test_author_guide_describing_structure_checks_is_no_reader(self):
-        report = self.module.Report()
-        bodies = {"dtb-alpha": READER, "dtb-beta": TARGET, self.module.AUTHOR_GUIDE: READER}
-        self.module.check_anchors(report, bodies, [entry()])
-        self.assertEqual(report.lines, [])
 
     def test_broken_frontmatter_has_no_follow_up(self):
         for short, others in (("alpha", "beta"), ("beta", "alpha")):
@@ -543,10 +541,16 @@ class BlockTests(CouplingCase):
     def test_changed_message_is_error(self):
         self.guard("alpha")
         for old, new in (("nur dort", "ueberall"), ("   und", "  und"), ("dtb:{name}", "dtb:alpha"),
-                         ("dtb:{name}", "dtb:{name}-neu"), ("     und laeuft nur dort.\n", "")):
+                         ("dtb:{name}", "dtb:{name}-neu"), ("dtb:{name}", "dtb:{skill}"), ("     und laeuft nur dort.\n", "")):
             with self.subTest(old=old, new=new):
                 self.guard("beta", GUARD.replace(old, new))
                 self.check(expect(("FEHLER", "dtb-beta", "block-abweichung")), blocks=self.blocks())
+
+    def test_difference_only_in_the_dash_stays_visible(self):
+        self.guard("alpha", GUARD.replace("# kein Titel", "# a — b"))
+        self.guard("beta", GUARD.replace("# kein Titel", "# a - b"))
+        lines = self.check(expect(("FEHLER", "dtb-beta", "block-abweichung")), blocks=self.blocks())
+        self.assertIn('"# a - b" statt "# a \\u2014 b"', lines[0])
 
     def test_deleted_block_never_compares_the_next_foreign_one(self):
         self.guard("alpha")
@@ -577,6 +581,11 @@ class BlockTests(CouplingCase):
                 self.write(broken, BROKEN)
                 self.check(expect(("FEHLER", "dtb-" + broken, "frontmatter")), blocks=self.blocks())
 
+    def test_unknown_kind_is_an_error_of_the_register(self):
+        self.guard("alpha")
+        self.guard("beta")
+        self.check(expect(("FEHLER", "lint-skills", "block-art")), blocks=self.blocks(kinds=("text",)))
+
     def test_unlisted_guard_is_compared_too(self):
         self.guard("alpha")
         self.guard("beta")
@@ -604,6 +613,13 @@ class BlockTests(CouplingCase):
         self.write_guide(GUIDE.replace("echo ja", "echo nein"))
         self.check(expect(("FEHLER", "skills/CLAUDE.md", "block-abweichung")), blocks=blocks)
 
+    def test_author_guide_describing_structure_checks_is_no_reader(self):
+        self.guard("alpha", GUARD + READER)
+        self.guard("beta", GUARD + TARGET)
+        self.write_guide(GUIDE + READER)
+        blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"), kinds=("bash",))
+        self.check(expect(), [entry()], blocks)
+
     def test_range_block_runs_from_anchor_to_the_end_of_its_code_block(self):
         self.write("alpha", skill_text("alpha", body=VIEW))
         for text, rule in ((VIEW.replace("Hinweis", "Anderer Hinweis"), None),
@@ -616,6 +632,10 @@ class BlockTests(CouplingCase):
                 self.check(expected, blocks=self.view_blocks())
 
 
+def errors_only(lines):
+    return [line for line in lines if line.startswith("FEHLER ")]
+
+
 class RealTreeTests(unittest.TestCase):
     """Belegt am echten Bestand, dass jeder Register-Eintrag wirklich etwas bewacht."""
 
@@ -623,20 +643,24 @@ class RealTreeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load_module()
         _, report = cls.module.lint(REPO)
-        if report.lines:
-            # In der CI laeuft der Selbsttest vor dem Lint: hier rot zu werden, verdeckte dessen Meldung
-            raise unittest.SkipTest("Bestand hat schon Befunde, der Lint selbst meldet sie: " + report.lines[0])
+        if report.errors:
+            # In der CI laeuft der Selbsttest vor dem Lint: hier rot zu werden, verdeckte dessen Meldung.
+            # Nur bei FEHLERN: mit blossen Warnungen bliebe die CI gruen und der Nachweis fiele still aus.
+            raise unittest.SkipTest("Bestand hat schon FEHLER, der Lint selbst meldet sie: "
+                                    + errors_only(report.lines)[0])
         skills = os.path.join(REPO, "skills")
         cls.bodies = {
             name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1]
             for name in os.listdir(skills) if name.startswith("dtb-")
         }
-        cls.bodies[cls.module.AUTHOR_GUIDE] = cls.module.read_plain(os.path.join(skills, "CLAUDE.md"))
+        guide = cls.module.read_plain(os.path.join(skills, "CLAUDE.md"))
+        cls.carriers = {**cls.bodies, cls.module.AUTHOR_GUIDE: guide}
 
-    def run_check(self, check, register, key, body):
+    def run_check(self, check, register, bodies):
         report = self.module.Report()
-        check(report, dict(self.bodies, **{key: body}), register)
-        return findings("\n".join(report.lines)), report.lines
+        check(report, bodies, register)
+        lines = errors_only(report.lines)
+        return findings("\n".join(lines)), lines
 
     def test_every_anchor_is_guarded(self):
         module = self.module
@@ -651,9 +675,11 @@ class RealTreeTests(unittest.TestCase):
                 else:
                     body = "\n".join(renamed + line[len(anchor):] if line.startswith(anchor) else line
                                      for line in body.split("\n"))
-                hits = sum(1 for item in module.ANCHORS if (item[1], item[3]) == (target, anchor))
-                got, lines = self.run_check(module.check_anchors, module.ANCHORS, key, body)
-                self.assertEqual(got, expect(*[("FEHLER", key, "anker-fehlt")] * hits), lines)
+                text = anchor.replace(" — ", " - ")
+                expected = [f'FEHLER {key}: anker-fehlt — {item[0]} sucht "{text}" in {target} ({item[2]})'
+                            for item in module.ANCHORS if (item[1], item[3]) == (target, anchor)]
+                _, lines = self.run_check(module.check_anchors, module.ANCHORS, {**self.bodies, key: body})
+                self.assertEqual(sorted(lines), sorted(expected))
 
     def test_every_block_is_guarded(self):
         module = self.module
@@ -663,11 +689,12 @@ class RealTreeTests(unittest.TestCase):
             self.assertIn(reference, keys)
             for key, (_, anchor) in zip(keys, block.traeger):
                 with self.subTest(block=block.name, carrier=key):
-                    lines = self.bodies[key].split("\n")
-                    start, _ = module.find_block(self.bodies[key], block.art, anchor)
+                    lines = self.carriers[key].split("\n")
+                    start, _ = module.find_block(self.carriers[key], block.art, anchor)
                     lines[start + 1] = lines[start + 1][:-1] + "~"
                     changed = [other for other in keys if other != reference] if key == reference else [key]
-                    got, out = self.run_check(module.check_blocks, module.BLOCKS, key, "\n".join(lines))
+                    got, out = self.run_check(module.check_blocks, module.BLOCKS,
+                                              {**self.carriers, key: "\n".join(lines)})
                     self.assertEqual(got, expect(*[("FEHLER", item, "block-abweichung") for item in changed]), out)
 
     def test_script_run_reports_both_kinds(self):
@@ -685,7 +712,7 @@ class RealTreeTests(unittest.TestCase):
                 [sys.executable, SCRIPT, root], capture_output=True, text=True, encoding="utf-8",
                 env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8"))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertEqual(findings(result.stdout), expect(
+        self.assertEqual(findings("\n".join(errors_only(result.stdout.splitlines()))), expect(
             ("FEHLER", "dtb-lesson", "anker-fehlt"), ("FEHLER", "dtb-lesson", "anker-fehlt"),
             ("FEHLER", "dtb-task", "block-abweichung")), result.stdout)
         for reader in ("dtb:idea-triage", "dtb:workflow-checkpoint"):

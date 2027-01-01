@@ -25,7 +25,7 @@ Acht Kit-Skills fuehren Regeln anderer Skills per Referenz aus und suchen dafuer
 - Dieselbe Pruefung fuer den Block „In Worktrees" in `workflow-next`, `backlog-status` und `workflow-resume`
 - Meldung, wenn ein Skill einen Struktur-Check traegt, aber keinen Eintrag im Register hat
 - Selbsttests in `scripts/tests/test_lint_skills.py`
-- Die 25 Anker-Hinweise an den Ziel-Abschnitten (10 Skills) werden auf einen Verweis auf das Register gekuerzt; Leser-Name und Warnung vor inhaltlichem Umbau bleiben
+- Die 26 Anker-Hinweise an den Ziel-Abschnitten (11 Skills) werden auf einen Verweis auf das Register gekuerzt; Leser-Name und Warnung vor inhaltlichem Umbau bleiben
 - `idea-triage` wird in der Tabelle „Skill-Kategorien" als Voll-Guard-Skill nachgetragen
 
 ### Nicht enthalten

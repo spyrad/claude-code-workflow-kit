@@ -1,7 +1,8 @@
 name: Lint Skills
 
 # Prueft bei jedem Pull Request und jedem Push auf master die mechanischen Frontmatter-Regeln der
-# Kit-Skills (skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)"). Erst der Selbsttest
+# Kit-Skills (skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)") und die Kopplungen zwischen
+# Skills (Anker und wortgleiche Bloecke). Erst der Selbsttest
 # des Pruefskripts, dann der Lint ueber den Bestand: ein manipuliertes oder kaputtes
 # Skript faellt so schon an den roten Fixtures durch. Ein Fehler-Exit macht den Lauf
 # rot — keine Fehler-Unterdrueckung in diesem Workflow. Nur Leserechte, keine Secrets.

@@ -66,7 +66,8 @@ EDGE_EXCEPTIONS = (
 
 # Laufzeit-Kopplungen: (Leser, Ziel, Schaerfe, Anker, Grund). Der Leser sucht den Anker im
 # Ziel-Skill, bevor er dessen Regeln per Referenz ausfuehrt (sein Struktur-Check).
-# Anker im Klartext, ohne Backslash und ^. Schaerfe wie beim Leser:
+# Anker im Klartext, ohne Backslash und ^. Schaerfe wie beim Leser (Ausnahme feature-fast: sucht
+# ohne Zeilenanfang, sein Eintrag ist bewusst strenger):
 #   zeile  = ganze Zeile, anfang = Zeilenanfang, text = irgendwo im Text
 # Ein neuer Struktur-Check in einem Skill braucht hier je Anker einen Eintrag.
 SHARPNESS = ("zeile", "anfang", "text")
@@ -161,6 +162,7 @@ ANCHORS = (
 # hoeherer), damit nie ein fremder Block verglichen wird. weitere_guards: auch ungelistete Skills
 # mit Worktree-Guard vergleichen; die feste Liste dient dazu, einen verlorenen Guard zu bemerken.
 Block = collections.namedtuple("Block", "name art referenz traeger weitere_guards")
+BLOCK_KINDS = ("bash", "meldung", "bereich")
 AUTHOR_GUIDE = "skills/CLAUDE.md"
 GUARD_ANCHOR = "## Worktree-Guard"
 GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
@@ -316,9 +318,9 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
         check_anchors(report, bodies, anchors)
     if blocks:
         guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
-        if guide is not None:
-            bodies[AUTHOR_GUIDE] = guide
-        check_blocks(report, bodies, blocks)
+        # eigenes Woerterbuch: der Guide beschreibt Struktur-Checks, ist aber kein Leser
+        carriers = bodies if guide is None else {**bodies, AUTHOR_GUIDE: guide}
+        check_blocks(report, carriers, blocks)
     return len(dirs), report
 
 
@@ -460,11 +462,11 @@ def names_anchor(body, anchor):
     """Nennt der Leser den Anker in Backticks? Zitat-Zeilen (Hinweise) zaehlen nicht."""
     text = "\n".join(line for line in body.split("\n") if not QUOTE_RE.match(line))
     text = text.replace("\\", "")  # Leser schreiben Anker teils als Suchmuster
-    return f"`{anchor}" in text or f"`^{anchor}" in text
+    return f"`{anchor}`" in text or f"`^{anchor}`" in text
 
 
 def check_anchors(report, bodies, anchors):
-    """bodies: Verzeichnis (oder AUTHOR_GUIDE) -> Text; None = Frontmatter-FEHLER, kein Schluessel = fehlt."""
+    """bodies: Verzeichnis -> Text; None = Frontmatter-FEHLER, fehlender Schluessel = kein Skill."""
     for reader, target, sharpness, anchor, reason in anchors:
         label = f'ANCHORS {reader} -> {target} "{anchor}"'
         if not str(reason).strip():
@@ -486,8 +488,6 @@ def check_anchors(report, bodies, anchors):
 
     readers = {body_key(entry[0]) for entry in anchors}
     for skill in sorted(bodies):
-        if skill == AUTHOR_GUIDE:
-            continue  # beschreibt Struktur-Checks, fuehrt keinen aus
         if bodies[skill] is not None and "Anker fehlt" in bodies[skill] and skill not in readers:
             report.error(skill, "anker-register",
                          "Struktur-Check ohne Eintrag in ANCHORS (je gesuchtem Anker einen ergaenzen)")
@@ -564,14 +564,19 @@ def block_lines(body, art, name, anchor):
     lines = body.split("\n")[found[0]:found[1] + 1]
     if art == "meldung":
         own = re.compile(re.escape(name) + r"(?![\w-])")
-        lines = [own.sub("dtb:{skill}", line) for line in lines]
+        # Platzhalter, der in keinem Skill steht: ein stehen gebliebenes "dtb:{skill}" bleibt so eine Abweichung
+        lines = [own.sub("dtb:<eigener Name>", line) for line in lines]
     return lines
+
+
+def quoted(lines, index):
+    """Zeile als Zitat; der Gedankenstrich ausgeschrieben, weil Report ihn sonst ersetzt."""
+    return '"' + lines[index].replace("—", "\\u2014") + '"' if index < len(lines) else "(keine Zeile)"
 
 
 def first_difference(expected, actual):
     for index in range(max(len(expected), len(actual))):
-        want = f'"{expected[index]}"' if index < len(expected) else "(keine Zeile)"
-        have = f'"{actual[index]}"' if index < len(actual) else "(keine Zeile)"
+        want, have = quoted(expected, index), quoted(actual, index)
         if want != have:
             return f"Zeile {index + 1} des Blocks: {have} statt {want}"
     return None
@@ -580,6 +585,10 @@ def first_difference(expected, actual):
 def check_blocks(report, bodies, blocks):
     """bodies wie bei check_anchors, dazu skills/CLAUDE.md unter seinem Pfad."""
     for block in blocks:
+        if block.art not in BLOCK_KINDS:
+            report.error("lint-skills", "block-art",
+                         f"BLOCKS {block.name}: '{block.art}' ist keine Art ({', '.join(BLOCK_KINDS)})")
+            continue
         ref_name, ref_anchor = block.referenz
         ref_key = body_key(ref_name)
         if ref_key in bodies and bodies[ref_key] is None:
