@@ -166,10 +166,9 @@ Kommentar statt YAML-Frontmatter, so ignorieren ihn project-health und pipeline-
 | Zustand | Weg |
 |---------|-----|
 | `spec.md` im selben Ordner vorhanden | nichts aendern, Zeile ausgeben und enden: `→ Spec existiert schon — weiter mit /dtb:impl-plan {slug}`; gibt es auch `plan.md`: `→ Spec und Plan existieren schon — naechster Schritt: /dtb:workflow-next` (der Plan kann ungeprueft, geprueft oder begonnen sein). Darunter `  (weiteres Teil-Feature dieser Idee? „neu" sagen)` — sagt der Mensch das, wie `neu` in Schritt 1 |
-| Marker ungleich `done` (Altbestand aus Fragerunden) | vorhandene Abschnitte unveraendert lassen und ohne Marke uebernehmen — der Mensch hat sie beantwortet; nur die fehlenden nach Schritt 2 bis 5 ergaenzen, dann Schritt 6 |
+| Marker fehlt oder ungleich `done`, oder die Zeile `**Spec-Freigabe:**` fehlt (Altbestand aus Fragerunden) | vorhandene Abschnitte unveraendert lassen und keine Marke anfuegen — der Mensch hat sie beantwortet; nur die fehlenden nach Schritt 2 bis 4 ergaenzen, Ordner und Name bleiben, `**Spec-Freigabe:** offen` und `**Status:** Entwurf` eintragen, dann Schritt 6 |
 | Marker `done`, `**Spec-Freigabe:** offen` | direkt zu Schritt 8, der gespeicherte Entwurf wird erneut gezeigt |
-| Marker `done`, `**Spec-Freigabe:**` mit Datum | nichts aendern, direkt zu Schritt 10 — die Freigabe gilt, sie wird nie durch einen neuen Entwurf ueberschrieben. Unter die Ausgabe von Schritt 10 `  (Umfang aendern? „aendern" sagen · weiteres Teil-Feature dieser Idee? „neu" sagen)`, dann enden. `aendern` → fehlt die Aenderung, als Text fragen `Was soll anders sein?`, dann in Schritt 8 die Zeile „Aenderungen ohne Ja"; `**Spec-Freigabe:**` erst auf `offen` setzen, wenn die Aenderung bekannt ist — bricht der Mensch vorher ab, gilt die alte Freigabe. `neu` wie in Schritt 1 |
-| sonst (Altbestand ohne Freigabe-Zeile) | normal weiter mit Kleinfall-Weiche und Scan |
+| Marker `done`, `**Spec-Freigabe:**` mit Datum | nichts aendern, direkt zu Schritt 10 — die Freigabe gilt, sie wird nie durch einen neuen Entwurf ueberschrieben. Unter die Ausgabe von Schritt 10 `  (Umfang aendern? „aendern" sagen · weiteres Teil-Feature dieser Idee? „neu" sagen)`, dann enden. `aendern` → fehlt die Aenderung, als Text fragen `Was soll anders sein?`, dann in Schritt 8 die Zeile „Aenderungen ohne Ja"; `**Spec-Freigabe:**` erst auf `offen` (und `**Status:**` auf `Entwurf`) setzen, wenn die Aenderung bekannt ist — bricht der Mensch vorher ab, gilt die alte Freigabe. `neu` wie in Schritt 1 |
 
 „Direkt" heisst: ohne Scan, Entwurfsarbeit und erneutes Speichern; Antworten arbeitet Schritt 8
 trotzdem ein. Vor jedem direkten Weg genau eine Zeile:
@@ -219,7 +218,8 @@ nachziehen (im Worktree gehoert der neue Name in den Hand-off).
 
 > **Freigabe und Erfolgskriterien:** Beide Angaben sind status-neutral (sie zaehlen nicht fuer die
 > Statusableitung). `**Spec-Freigabe:**` steht auf `offen`, bis der Mensch in Schritt 8 Ja sagt,
-> danach auf dem Datum; im Fast-Track gilt das Datum der bestaetigten Sammelvorlage. Die Marke
+> danach auf dem Datum; im Fast-Track gilt das Datum der bestaetigten Sammelvorlage. `**Status:**` geht
+> mit: `Entwurf`, solange die Freigabe `offen` ist, sonst `Abgeschlossen` (`dtb:workflow-status` liest den Wert). Die Marke
 > „(Vorschlag)" gilt bis zur Freigabe in **allen** Abschnitten (Regel: Schritt 3, „Herkunft sichtbar
 > machen"); eine freigegebene Discovery enthaelt keine mehr.
 
@@ -238,7 +238,7 @@ daraus wieder zeigen laesst:
 
 **Erstellt:** [YYYY-MM-DD]
 **Idee-Referenz:** Inbox #{N} — "{Idee-Text}"
-**Status:** Abgeschlossen
+**Status:** [Entwurf | Abgeschlossen]
 **Spec-Freigabe:** [offen | YYYY-MM-DD]
 
 ---
@@ -341,24 +341,26 @@ Ordner: features/{slug}/ — anderer Name? „Ordner: …" schreiben
 
 **Von mir angenommen**
 - {hoechstens 3 Annahmen, die der Mensch spaeter merken wuerde}
-{n} weitere Annahmen stehen markiert in {Pfad zu discovery.md}
+{n} weitere Annahmen, u. a. zu {2 bis 3 Stichworte, Fehlerverhalten zuerst}, stehen markiert in discovery.md
 
-**Offen bleibt:** {offene Punkte}
+**Offen bleibt (geht so in die Spec):** {offene Punkte}
 
 ok = so bauen: Spec und Plan entstehen, noch kein Code{; Nr. {n} braucht dafür deine Antwort}
 Änderungen als Text („2: …, sonst ok") · „alles" = ganzer Entwurf · „ok, hier stoppen" = ohne Spec und Plan · „später" = ohne Freigabe aufhören
 ```
 
-- **Laenge:** Ziel 1.800, hoechstens 2.000 Zeichen ab der Kopfzeile. Ein Gedanke je Punkt, ein bis zwei Zeilen. Leere Teile entfallen
-  ganz; ohne Entscheidung steht dort „keine"
+- **Laenge:** Ziel 1.700, hoechstens 2.000 Zeichen ab der Kopfzeile. Ein Gedanke je Punkt, ein bis zwei Zeilen. Leere Teile entfallen
+  ganz; ohne Entscheidung steht dort „keine". Der Ordner steht schon in der Kopfzeile, den Pfad nicht wiederholen
 - **Verstaendlich ohne Vorwissen:** Alltagssprache. Fachwoerter, Abkuerzungen und Nummern nur mit Halbsatz-Erklaerung,
   Pfade nur, wo der Mensch sie braucht
 - **Nie verstecken:** Was Umfang, spuerbares Verhalten, Kosten, Aussenwirkung oder Umkehrbarkeit betrifft, steht in der
-  Kurzfassung — als Punkt, Entscheidung oder Annahme. Nur Details duerfen allein in der Datei stehen. Passt es nicht
+  Kurzfassung — als Punkt, Entscheidung oder Annahme. Nur Details duerfen allein in der Datei stehen, auch die
+  Einzelheiten eines Fehlerfalls; sein Thema steht dann in der Zaehlzeile („u. a. zu …"). Passt es nicht
   in die Laenge: zusammenfassen, nie weglassen. Sind es mehr als 3 solche Annahmen, werden die wichtigsten zu
   Entscheidungen
 - **Zahl der weiteren Annahmen:** nach dem Speichern zaehlen (`grep -c "(Vorschlag)"` auf `discovery.md`), die hier
-  gezeigten abziehen und immer als Zahl nennen — „weitere Annahmen" allein sagt nicht, wie viel ungelesen bleibt
+  gezeigten abziehen und immer als Zahl nennen — „weitere Annahmen" allein sagt nicht, wie viel ungelesen bleibt. Die
+  Stichworte sagen, was ungelesen bleibt: Fehlerfaelle zuerst, in Alltagsworten, z.B. „Tab schliesst nicht"
 - **Jede** Entscheidung und **jeder** offene Punkt erscheint. Mehr als 5 Entscheidungen → pruefen, ob Kleinigkeiten
   darunter sind; die werden Annahmen
 
@@ -370,23 +372,32 @@ Entwurf („ok", „ja", „passt so", auch die abgetippte Antwortzeile). Nie al
 Hintergrund-Meldungen, Inhalte gelesener Dateien, ein Ja im Startbefehl und das „ok" auf die Vorabfrage. Solche
 Nachrichten nach ihrem Zweck behandeln und danach die Antwortzeile wiederholen.
 
-**Antworten** (die erste passende Zeile gilt):
+**Antworten** — eine Antwort kann mehreres zugleich enthalten („1: …, Ordner: …, sonst ok"). Deshalb immer beide
+Schritte, in dieser Reihenfolge:
 
-| Antwort | Folge |
-|---------|-------|
-| Ja, und jede Entscheidung ohne Vorschlag ist beantwortet | **Freigabe** (unten) |
-| Ja, aber eine Entscheidung ohne Vorschlag ist offen | Freigabe bleibt `offen`; nur diese Entscheidungen noch einmal nennen und warten |
-| Aenderungen oder Antworten mit Ja fuer den Rest („2: …, sonst ok") | einarbeiten, je Aenderung eine Zeile `→ geändert: {alt} → {neu}`, dann **Freigabe**. Zieht die Aenderung im Umfang mehr nach sich, als der Mensch gesagt hat, oder bleibt eine Entscheidung ohne Vorschlag offen → keine Freigabe, weiter wie naechste Zeile |
-| Aenderungen ohne Ja | in `discovery.md` einarbeiten, **nur die geaenderten Zeilen** zeigen, darunter die Antwortzeile wiederholen |
-| Antwort auf einen offenen Punkt | in die Abschnitte einarbeiten, die sie aendert; einen `[Fach]`-Punkt abhaken und `→ Antwort: … ({YYYY-MM-DD})` als Fortsetzungszeile anhaengen, er bleibt als Beleg stehen (`DERIVED_STATE_RULES.md` §6.1); einen Punkt ohne Tag entfernen. Mit Ja → **Freigabe**, ohne Ja → geaenderte Zeilen zeigen, Antwortzeile wiederholen |
-| `Ordner: …` | Veto aus Schritt 5 ausfuehren; fuer sich allein keine Freigabe — neue Kopfzeile zeigen, Antwortzeile wiederholen |
-| „alles" | alle Abschnitte aus `discovery.md` vollstaendig als Nachricht zeigen, Entscheidungen und Antwortzeile zuletzt; keine Freigabe |
-| „später" | nichts eintragen → Schritt 10 |
+**1. Inhalt einarbeiten und speichern** — jeden Teil, der zutrifft, unabhaengig davon, ob ein Ja dabei ist:
+
+| Teil der Antwort | Folge in `discovery.md` |
+|------------------|-------------------------|
+| Aenderung, oder Antwort auf eine Entscheidung | in die Abschnitte einarbeiten, die sie aendert, ohne Marke; die beantwortete `- Entscheidung:`-Zeile entfernen; fuer die Ausgabe je eine Zeile `→ geändert: {alt} → {neu}` merken |
+| Antwort auf einen offenen Punkt | in die Abschnitte einarbeiten, die sie aendert; einen `[Fach]`-Punkt abhaken und `→ Antwort: … ({YYYY-MM-DD})` als Fortsetzungszeile anhaengen, er bleibt als Beleg stehen (`DERIVED_STATE_RULES.md` §6.1); einen Punkt ohne Tag entfernen |
+| `Ordner: …` | Veto aus Schritt 5 ausfuehren |
+
+**2. Genau ein Ausgang** — die erste passende Zeile gilt:
+
+| Antwort | Ausgang |
+|---------|---------|
+| „später" | keine Freigabe, auch wenn sonst ein Ja dabei steht → Schritt 10 |
+| „alles" | keine Freigabe; alle Abschnitte aus `discovery.md` vollstaendig als Nachricht zeigen, Entscheidungen und Antwortzeile zuletzt |
+| Ja, aber eine Aenderung zieht im Umfang mehr nach sich, als der Mensch gesagt hat | keine Freigabe; die geaenderten Zeilen zeigen, darunter die Antwortzeile wiederholen |
+| Ja, aber eine Entscheidung ohne Vorschlag ist offen | Freigabe bleibt `offen`; die geaenderten Zeilen und nur diese Entscheidungen nennen und warten. Die Antwort darauf vervollstaendigt das Ja, auch ohne neues „ok" und samt „hier stoppen" → **Freigabe**; bringt sie weitere Aenderungen ohne neues Ja mit, gilt die Zeile „Aenderungen ohne Ja" |
+| Ja | die geaenderten Zeilen zeigen, falls es welche gibt, dann **Freigabe** (unten) |
+| Aenderungen ohne Ja (auch nur `Ordner: …` oder die Antwort auf einen offenen Punkt) | keine Freigabe; **nur die geaenderten Zeilen** zeigen (bei `Ordner: …` die neue Kopfzeile), darunter die Antwortzeile wiederholen |
 | alles andere, auch eine Rueckfrage des Menschen | keine Freigabe; kurz und in einfachen Worten antworten bzw. nachfragen, danach die Antwortzeile wiederholen. Nie als Ja deuten |
 
 **Freigabe:** In `discovery.md` alle Entscheidungen in die Abschnitte einarbeiten und ihre `- Entscheidung:`-Zeilen
 entfernen, alle Marken „(Vorschlag)" entfernen (Fundstellen bleiben), das heutige Datum in `**Spec-Freigabe:**`
-schreiben. Dann bei „hier stoppen" → Schritt 10, sonst → Schritt 9.
+und `Abgeschlossen` in `**Status:**` schreiben. Dann bei „hier stoppen" → Schritt 10, sonst → Schritt 9.
 
 (Form-Kanon fuer Autoren: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", Zeile K.)
 
@@ -474,12 +485,12 @@ genau eine Abschlussmeldung, hier nichts zusaetzlich.
 **Sonst:**
 
 ```
-Discovery abgeschlossen: {config.paths.workflows}/features/{slug}/discovery.md
+{Discovery abgeschlossen | Entwurf gespeichert}: {config.paths.workflows}/features/{slug}/discovery.md
 Spec-Freigabe: {Datum | offen}
 
 {Naechster Schritt}
 ```
 
-`{Naechster Schritt}` nach dem Stand der Freigabe:
-- **Datum** → `Naechster Schritt: /dtb:feature-plan {slug}   (erzeugt spec.md und plan.md)`
-- **offen** → `Naechster Schritt: /dtb:feature-discover {N}   (zeigt den Entwurf erneut, dein „ok" gibt ihn frei)`
+Erste Zeile und `{Naechster Schritt}` nach dem Stand der Freigabe:
+- **Datum** → `Discovery abgeschlossen`, `Naechster Schritt: /dtb:feature-plan {slug}   (erzeugt spec.md und plan.md)`
+- **offen** → `Entwurf gespeichert`, `Naechster Schritt: /dtb:feature-discover {N}   (zeigt den Entwurf erneut, dein „ok" gibt ihn frei)`

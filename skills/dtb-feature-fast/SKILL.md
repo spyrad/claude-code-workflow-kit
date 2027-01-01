@@ -3,7 +3,7 @@ name: dtb:feature-fast
 description: >-
   Use when: "fast track", "feature fast", "kleines Feature schnell",
   "Schnelldurchgang", "Fast-Track". Fast-track lane for small features:
-  bundles the discover/spec/plan interviews into ONE pass with reasoned
+  bundles the discover/spec/plan stations into ONE pass with reasoned
   default assumptions (max. 3 core questions) and one vetoable summary
   template; writes discovery.md, spec.md and plan.md only after user
   approval — derived state, gates and reviews stay unchanged.
@@ -81,6 +81,13 @@ Lies `{config.paths.rules}/lessons.md` (Fallback: `dtb-project/project-rules/les
    (Form-Kanon fuer Autoren: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", Zeilen Z1/B.)
 4. **Bestandsaufnahme des Change-Ordners** `{config.paths.workflows}/features/{slug}/`:
    - `fast-draft.md` vorhanden → **Wiederaufnahme anbieten** (Schritt 4) statt neu zu erheben
+   - **Discovery ohne Freigabe:** Steht in der vorhandenen `discovery.md` `**Spec-Freigabe:** offen` und
+     gibt es noch kein `spec.md`, ist sie ein Entwurf, den der Mensch nicht freigegeben hat. Nichts
+     schreiben, ausgeben und enden:
+     ```
+     ⛔ Zu dieser Idee gibt es einen Discovery-Entwurf ohne Freigabe: features/{slug}/discovery.md
+        → Zuerst freigeben: /dtb:feature-discover {Nummer}   (Spec und Plan entstehen dort im selben Lauf)
+     ```
    - Vorhandene Artefakte (`discovery.md`, `spec.md`, `plan.md`) auflisten und **uebernehmen**:
      sie werden gelesen und NICHT neu erzeugt — vorbefuellt werden nur die fehlenden.
      Alle drei vorhanden → nichts zu tun, auf `/dtb:plan-review {slug}` verweisen

@@ -25,7 +25,8 @@ Du bist ein Feature-Plan-Manager. Deine Aufgabe ist es, den aktuell diskutierten
 bittet der Mensch ausserhalb des Feature-Namens ausdruecklich nur um die Spec („nur spec",
 „ohne Plan"), ueberspringst du den Plan-Teil (Punkt 8a); Punkt 9–11 laufen normal, naechster
 Schritt `/dtb:impl-plan`. Das Token `nur-spec` entfernst du **vor** der Ableitung von
-Feature-Name und Slug (Punkt 3) — es ist nie Teil des Namens. Ohne diese Angabe laeuft der Plan-Teil **immer** mit; es gibt dafuer
+Feature-Name und Slug (Punkt 3) — es ist nie Teil des Namens. Dieselbe Weiche gilt nach „trotzdem
+fortfahren" auf einem Entwurf ohne Freigabe (Punkt 1). Sonst laeuft der Plan-Teil **immer** mit; es gibt dafuer
 **keine Rueckfrage** (eine Frage wuerde die Kette nicht verkuerzen — Grund des Features
 `plan-in-einem-befehl`).
 
@@ -162,9 +163,9 @@ Verwende folgende Struktur:
        nicht — als Wert mit Marke „(Vorschlag)" eintragen, nie als offenen Punkt
      - Trifft der Technical-Leak-Lint einen freigegebenen Punkt, bleibt der Wortlaut und bekommt den
        Marker `<!-- Lint-Override: freigegeben {Datum} -->`
-   - **Offener Entwurf (Sperre)** — `**Spec-Freigabe:** offen` **und** in `discovery.md` mindestens eine
-     Marke „(Vorschlag)" oder eine Zeile `- Entscheidung:`: Das ist ein Entwurf von Claude, den der Mensch
-     noch nicht freigegeben hat. Nichts schreiben, auch keinen INBOX-Status, sondern diesen Block ausgeben
+   - **Offener Entwurf (Sperre)** — `**Spec-Freigabe:** offen`, auch ohne Marke „(Vorschlag)" und ohne Zeile
+     `- Entscheidung:` (nach „aendern" auf einer freigegebenen Discovery fehlen beide): Der Mensch hat diesen
+     Stand noch nicht freigegeben. Nichts schreiben, auch keinen INBOX-Status, sondern diesen Block ausgeben
      und warten:
      ```
      ⛔ Die Discovery ist ein Entwurf ohne Freigabe.
@@ -175,9 +176,11 @@ Verwende folgende Struktur:
      ```
      `{N}` aus `**Idee-Referenz:** Inbox #{N}`. Nach „trotzdem fortfahren": weiter mit Punkt 2; jede
      Angabe mit Marke und jede Entscheidung kommt als offener Punkt in die Spec, nie als Tatsache. Das
-     Freigabe-Datum bleibt `offen`
-   - Sonst — die Zeile fehlt, oder sie steht auf `offen` ohne Marke und ohne Entscheidung: wie bisher, ohne
-     Sperre — der getippte Befehl ist die Zustimmung
+     Freigabe-Datum bleibt `offen`. Dabei gilt die Stopp-Weiche „nur spec.md" (Punkt 8a entfaellt): Ein
+     Plan entstuende auf genau diesen offenen Punkten, `dtb:impl-plan` prueft sie nicht. Letzte Zeile der
+     Bestaetigung: `Naechster Schritt: offene Punkte in der Spec klaeren, dann /dtb:impl-plan {slug}`
+   - Fehlt die Zeile `**Spec-Freigabe:**` (Altbestand): wie bisher, ohne Sperre — der getippte Befehl ist die
+     Zustimmung
 
    > **Wartungs-Hinweis (Struktur-Anker):** Die Uebernahme-Regel wird
    > von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9);
