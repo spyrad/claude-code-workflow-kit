@@ -1,5 +1,5 @@
-"""Selbsttest fuer skills/dtb-commit-and-push/git-pruefung.py (Unterbefehle push und pr, dazu die
-Inhaltsmuster von commit-check).
+"""Selbsttest fuer skills/dtb-commit-and-push/git-pruefung.py (Unterbefehle pfade, push und pr, dazu
+die Inhaltsmuster von commit-check).
 
 Jeder Fall arbeitet in einem Wegwerf-Repo im Temp-Ordner mit einem lokalen Bare-Repo als
 Push-Ziel - nie ein echtes Remote. `gh` ist eine Attrappe im PATH; dass das Programm wirklich
@@ -470,6 +470,158 @@ class Inhalt(Basis):
         for name, wert in self.ECHT:
             if name != "privater Schluessel":  # dort steht das Geheimnis unter der Kopfzeile
                 self.assertRegex(zweit.schwaerzen(f"a {wert} b"), r"\Aa \[(?:geheim|url)\] b\Z")
+
+
+class Pfade(Basis):
+    """Trennung eigener und fremder Aenderungen fuer den Checkpoint."""
+    WF, CL = "dtb-project/project-workflows/", "dtb-project/project-changelog/"
+
+    def repo(self):
+        return self.neues_repo(origin=None)[0]
+
+    def anlegen(self, ordner, *namen):
+        for name in namen:
+            schreibe(Path(ordner) / name, "x\n")
+
+    def committet(self, d, *namen):
+        self.anlegen(d, *namen)
+        g(d, "add", "-A")
+        g(d, "commit", "-q", "-m", "bestand")
+
+    def trenne(self, projekt, *args, code=0):
+        """(Ergebnis, {Art: [Pfad, ...]}) - die Zahlen der CODE-Zeile muessen zu den Zeilen passen."""
+        r = self.pruefe(code, prog("pfade", "--projekt", projekt, *args))
+        arten = {"EIGEN": [], "FREMD": [], "UNKLAR": [], "ROOT-FEHLER": []}
+        if code == 0:
+            for zeile in r.err.splitlines():
+                art, root, rest = zeile.split("\t")
+                arten[art].append((Path(root).name, rest))
+            self.assertEqual(r.out, "CODE 0 eigen={} fremd={} unklar={}\n".format(
+                *(len(arten[a]) for a in ("EIGEN", "FREMD", "UNKLAR"))))
+        return r, arten
+
+    def soll(self, arten, **erwartet):
+        for art, werte in erwartet.items():
+            self.assertEqual(sorted(arten[art.replace("_", "-")]), sorted(werte), art)
+
+    def test_leerer_stand(self):
+        d = self.repo()
+        r, _ = self.trenne(d)
+        self.assertEqual((r.out, r.err), ("CODE 0 eigen=0 fremd=0 unklar=0\n", ""))
+
+    def test_feste_menge_neuer_monatsordner_und_skill_datei(self):
+        d = self.repo()
+        eigen = [self.CL + "2099-01/2099-01-01.md", self.WF + "WORKFLOW_STATUS.md", self.WF + "BACKLOG.md",
+                 self.WF + "INBOX.md", self.WF + "INBOX-BEFUNDE.md", "dtb-project/project-rules/lessons.md",
+                 "dtb-project/project-strategy/ROADMAP.md"]
+        fremd = ["skills/dtb-x/SKILL.md", "dtb-project/project-changelog-alt/a.md", self.WF + "INBOX.md.bak",
+                 self.WF + "features/x/spec.md", "dtb-project/project-dashboard.html",
+                 "tief/" + self.WF + "INBOX.md", "dtb-project/project-rules/BACKEND.md"]
+        self.anlegen(d, *eigen, *fremd)
+        _, arten = self.trenne(d)
+        self.soll(arten, EIGEN=[(d.name, p) for p in eigen], FREMD=[(d.name, p) for p in fremd], UNKLAR=[])
+
+    def test_umlaut_und_leerzeichen_unveraendert(self):
+        d = self.repo()
+        self.anlegen(d, self.CL + "2099-01/Übersicht März.md", "Ordner mit Leerzeichen/größe.txt")
+        _, arten = self.trenne(d)
+        self.soll(arten, EIGEN=[(d.name, self.CL + "2099-01/Übersicht März.md")],
+                  FREMD=[(d.name, "Ordner mit Leerzeichen/größe.txt")])
+
+    def test_umbenennung_ueber_die_grenze(self):
+        d = self.repo()
+        self.committet(d, "notiz.md", self.WF + "INBOX.md")
+        (d / self.CL).mkdir(parents=True)
+        g(d, "mv", "notiz.md", self.CL + "notiz.md")
+        _, arten = self.trenne(d)
+        self.soll(arten, EIGEN=[(d.name, self.CL + "notiz.md")], FREMD=[(d.name, "notiz.md")])
+
+    def test_projekt_im_unterordner(self):
+        d = self.repo()
+        self.anlegen(d, "mein projekt/" + self.WF + "INBOX.md", self.WF + "INBOX.md", "mein projekt/src/a.py")
+        _, arten = self.trenne(d / "mein projekt")
+        self.soll(arten, EIGEN=[(d.name, "mein projekt/" + self.WF + "INBOX.md")],
+                  FREMD=[(d.name, self.WF + "INBOX.md"), (d.name, "mein projekt/src/a.py")])
+
+    def test_zweites_repo_im_ordner_des_ersten(self):
+        d = self.repo()
+        innen = d / "code"
+        shutil.copytree(W["basis"] / "v", innen)
+        self.anlegen(d, self.WF + "INBOX.md", "code-notiz.md")
+        self.anlegen(innen, "b.py", self.WF + "INBOX.md")  # gleicher Name, aber nicht der eigene Root
+        _, arten = self.trenne(d, "--root", innen)
+        self.soll(arten, EIGEN=[(d.name, self.WF + "INBOX.md")],
+                  FREMD=[(d.name, "code-notiz.md"), ("code", "b.py"), ("code", self.WF + "INBOX.md")])
+        # umgekehrt: das Projekt liegt im Ordner eines anderen Roots
+        _, arten = self.trenne(innen, "--root", d)
+        self.soll(arten, EIGEN=[("code", self.WF + "INBOX.md")],
+                  FREMD=[("code", "b.py"), (d.name, self.WF + "INBOX.md"), (d.name, "code-notiz.md")])
+
+    def test_doppelter_root_zaehlt_einmal(self):
+        d = self.repo()
+        self.anlegen(d, "a/b.txt")
+        _, arten = self.trenne(d, "--root", d, "--root", d / "a", "--root", str(d) + os.sep)
+        self.soll(arten, FREMD=[(d.name, "a/b.txt")])
+
+    def test_abweichende_pfade(self):
+        d = self.repo()
+        self.anlegen(d, "doku/log/x.md", "doku/wf/INBOX.md", "regeln/lessons.md", self.WF + "INBOX.md")
+        _, arten = self.trenne(d, "--changelog", "doku/log/", "--workflows", ".\\doku\\wf",
+                               "--rules", d / "regeln")
+        self.soll(arten, EIGEN=[(d.name, p) for p in ("doku/log/x.md", "doku/wf/INBOX.md", "regeln/lessons.md")],
+                  FREMD=[(d.name, self.WF + "INBOX.md")])
+
+    def test_abgewiesene_pfad_werte(self):
+        d = self.repo()
+        self.anlegen(d, "src/a.py")
+        (d / "projekt").mkdir()
+        for wert, grund in (("", "ist leer"), ("  ", "ist leer"), (".", "ist der Projekt-Ordner selbst"),
+                            ("./", "ist der Projekt-Ordner selbst"), ("..", "enthaelt .."),
+                            ("doku/../..", "enthaelt .."), ("doku\\..\\x", "enthaelt .."),
+                            (str(d / "projekt"), "ist der Projekt-Ordner selbst"),
+                            (str(d), "liegt ausserhalb des Projekts"),
+                            (str(d / "projekt-alt"), "liegt ausserhalb des Projekts")):
+            for name in ("changelog", "workflows", "rules"):
+                with self.subTest(wert=wert, name=name):
+                    r, _ = self.trenne(d / "projekt", f"--{name}={wert}", code=2)
+                    self.assertEqual(r.err, f"--{name} {grund}: '{wert}'\n")
+
+    @unittest.skipIf(WINDOWS, "Windows erlaubt keine Steuerzeichen in Dateinamen")
+    def test_steuerzeichen_sperren_nur_diesen_pfad(self):
+        d = self.repo()
+        self.anlegen(d, "a\nEIGEN\tx.txt", self.CL + "mit\ttab.md", self.WF + "INBOX.md", "b.py")
+        with open(os.fsencode(d) + b"/kein-utf8-\xff.txt", "w") as f:
+            f.write("x")
+        _, arten = self.trenne(d)
+        self.soll(arten, EIGEN=[(d.name, self.WF + "INBOX.md")], FREMD=[(d.name, "b.py")],
+                  UNKLAR=[(d.name, "a\\nEIGEN\\tx.txt"), (d.name, self.CL + "mit\\ttab.md"),
+                          (d.name, "kein-utf8-\\ufffd.txt")])
+
+    def test_maskierung(self):
+        """Auch unter Windows pruefbar: dort kann keine Datei so heissen."""
+        for pfad, soll in (("größe mit Leerzeichen.md", None), ("a\tb", "a\\tb"), ("ä\x1b[0m", "ä\\x1b[0m"),
+                           ("a\u2028b", "a\\u2028b"), ("a\ufffdb", "a\\ufffdb")):
+            self.assertEqual(W["modul"].maskiert(pfad), soll)
+
+    def test_kaputter_neben_root_laesst_den_eigenen_laufen(self):
+        d = self.repo()
+        self.anlegen(d, self.WF + "INBOX.md", "a.py", "code/b.py")
+        schreibe(d / "code" / ".git", "gitdir: /gibt/es/nicht\n")
+        weg = d / "weg"
+        _, arten = self.trenne(d, "--root", d / "code", "--root", weg)
+        self.soll(arten, EIGEN=[(d.name, self.WF + "INBOX.md")], FREMD=[(d.name, "a.py")],
+                  ROOT_FEHLER=[("code", f"kein Git-Repo: {d / 'code'}"), ("weg", f"kein Git-Repo: {weg}")])
+
+    def test_eigener_root_nicht_lesbar(self):
+        r, _ = self.trenne(W["basis"] / "gibt-es-nicht", "--root", self.repo(), code=2)
+        self.assertIn("kein Git-Repo", r.err)
+
+    def test_commit_check_prueft_bei_umbenennung_wie_bisher_nur_den_neuen_namen(self):
+        d = self.repo()
+        self.committet(d, ".env.beispiel", "x.txt")
+        g(d, "mv", ".env.beispiel", "beispiel.txt")
+        r = self.pruefe(0, prog("commit-check", "--root", d))
+        self.assertEqual(r.out, "CODE 0 ok (1 Pfade geprueft)\n")
 
 
 class Vertrag(unittest.TestCase):

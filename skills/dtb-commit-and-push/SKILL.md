@@ -38,7 +38,7 @@ Einzel-Repos und config-losen Verzeichnissen automatisch korrekt.
 
 Alle Stopps vor Commit und Push entscheidet ein Programm, nicht dieser Text:
 `skills/dtb-commit-and-push/git-pruefung.py` (Unterbefehle `commit-check`, `push`
-und `pr`, je eine Zeile `CODE {n} {kurzgrund}` auf stdout, Details auf stderr, ein Musterwert wird nie
+und `pr`, dazu `pfade` nur fuer den Checkpoint, je eine Zeile `CODE {n} {kurzgrund}` auf stdout, Details auf stderr, ein Musterwert wird nie
 ausgegeben). Die Red-Flag- und Inhaltsmuster stehen als benannte Listen im Programmkopf —
 die eine Quelle. Aufloesung in **jedem** Bash-Block neu (eigene Shell, Wiederholung ist
 Absicht):
@@ -62,7 +62,9 @@ im Text, nie ein Commit ohne Pruefung.
 > **Gegen-Hinweis (Kopplung):** `git-pruefung.py` wird von `dtb:workflow-checkpoint` Schritt 5b,
 > `dtb:worker` („Abschluss", Unterbefehl `pr`, aufgerufen von `skills/dtb-worker/abschluss.py`, das
 > das Programm als Modul laedt — die genutzten Namen stehen dort in `VERTRAG`) und `dtb:implement` (Ritual Punkt 3, Unterbefehl
-> `commit-check`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
+> `commit-check`) mitgenutzt — Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern. Den
+> Unterbefehl `pfade` (eigene und fremde Aenderungen je Root) nutzt nur `dtb:workflow-checkpoint`; seine feste
+> Menge `EIGENE_PFADE` folgt dessen Frontmatter `produces` — aendert sich eines, das andere mitziehen. Die Schalter `--ohne-sichtbarkeit` und `--bestaetigt` setzen
 > nur dieser Skill und `dtb:worker` (der Mensch hat den Push selbst aufgerufen, die Arbeit
 > abgenommen bzw. den Stopp bestaetigt); der Auto-Push des Checkpoints setzt sie nie.
 

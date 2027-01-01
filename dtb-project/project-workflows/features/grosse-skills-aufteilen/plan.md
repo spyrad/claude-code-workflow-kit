@@ -427,12 +427,12 @@ Vor dem Merge nicht prüfbar, gehört in den Hand-off an den Orchestrator:
 - [x] 1.3 Drei Fälle anlegen — `8a7a3dc`
 - [x] 1.4 README des Eval-Sets — `8a7a3dc`
 - [x] 1.5 Messung vorher — `8a7a3dc`
-- [x] 2.1 Verteil-Muster
-- [x] 2.2 Lint liest Teil-Dateien
-- [x] 2.3 Doku der Regeln
-- [ ] 3.1 Unterbefehl bauen
-- [ ] 3.2 Selbsttests
-- [ ] 3.3 Kopplung dokumentieren
+- [x] 2.1 Verteil-Muster — `15010e3`
+- [x] 2.2 Lint liest Teil-Dateien — `15010e3`
+- [x] 2.3 Doku der Regeln — `15010e3`
+- [x] 3.1 Unterbefehl bauen
+- [x] 3.2 Selbsttests
+- [x] 3.3 Kopplung dokumentieren
 - [ ] 4.1 Nachweis anlegen
 - [ ] 4.2 Worktree-Seite und Empfang
 - [ ] 4.3 Dashboard und Abbau

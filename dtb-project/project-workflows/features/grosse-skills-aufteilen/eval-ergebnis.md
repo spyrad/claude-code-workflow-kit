@@ -30,6 +30,23 @@ LAUF-ENDE exit=0 faelle=1 unbewertet=0
   wiederhergestellt". Die Ausgangsbäume tragen unter Windows CRLF, das Modell stellt sie mit `sed` auf LF um und
   korrigiert sich. Vorher und nachher gilt derselbe Baum, der Vergleich bleibt fair
 
+## Schärfe pfade
+
+Je ein absichtlicher Fehler in einer Wegwerf-Kopie von `git-pruefung.py`, danach `test_git_pruefung.Pfade`
+(2027-01-01, Windows). Jeder Fehler macht mindestens einen Test rot:
+
+| Fehler | Roter Test |
+|--------|------------|
+| Was in einem anderen Root liegt, wird nicht ausgenommen | `test_kaputter_neben_root_laesst_den_eigenen_laufen`, `test_zweites_repo_im_ordner_des_ersten` |
+| Ordner-Eintrag zählt nicht mehr als Ordner | `test_abweichende_pfade`, `test_feste_menge_neuer_monatsordner_und_skill_datei`, `test_umbenennung_ueber_die_grenze`, `test_umlaut_und_leerzeichen_unveraendert` |
+| Alter Name einer Umbenennung fehlt | `test_umbenennung_ueber_die_grenze` |
+| `..` in einem Pfad-Wert erlaubt | `test_abgewiesene_pfad_werte` |
+| `commit-check` prüft auch den alten Namen | `test_commit_check_prueft_bei_umbenennung_wie_bisher_nur_den_neuen_namen` |
+| Lage des Projekts unter dem Git-Root ignoriert | `test_projekt_im_unterordner` |
+
+Der Test mit Steuerzeichen im Dateinamen läuft nur unter Linux: in WSL (Ubuntu-24.04) am 2027-01-01 grün,
+14 von 14 Tests der Klasse `Pfade`.
+
 ## Verlauf
 
 Runde 1 der Messung vorher, ersetzt durch Runde 2. Ursache war in beiden Fällen die Prüfung im Fall, nicht der Skill:
