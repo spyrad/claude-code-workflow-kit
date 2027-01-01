@@ -46,9 +46,10 @@ Jeder Lauf ist eine eigene Sitzung über `scripts/evals/abschottung.py`: eigenes
 
 | Lauf | Gegenstand | Soll | Ist | Halte | Fassung | Ergebnis |
 |---|---|---|---|---|---|---|
-| Lauf A | Idee #231, Stand `b198863`, zwei Sitzungen, Antwort „ok, hier stoppen" | höchstens 2 Halte, Datum gesetzt, danach keine Marke, Entwurf ist die letzte Nachricht der Runde | beide: Datum gesetzt, 37 Marken vor dem Ok, danach 0; Entwurf ist die letzte Nachricht; 8.992 und 9.594 Zeichen; je 5 Entscheidungen | 1 und 1 | `c6ea59a2` | ok |
+| Lauf A | Idee #231, Stand `b198863`, zwei Sitzungen, Antwort „ok, hier stoppen" | höchstens 2 Halte, Datum gesetzt, danach keine Marke, Kurzfassung ist die letzte Nachricht der Runde | beide: Datum gesetzt, 28 und 34 markierte Stellen vor dem Ok, danach 0; Kurzfassung ist die letzte Nachricht, 1.946 und 2.080 Zeichen; je 4 Entscheidungen | 1 und 1 | `5cdae05a` | ok |
 
 Zu Lauf A:
-- Vorher liefen zwei Sitzungen mit einer Fassung, deren feste Zeilen noch ohne Umlaute waren (je 1 Halt, 3 und 4 Entscheidungen, 9.831 und 8.072 Zeichen). Danach wurde nur die Schreibweise korrigiert und der Lauf wiederholt.
-- S1 steht in beiden Entwürfen als Entscheidung (Vergleich immer oder auf Wunsch), S2 als sichtbare Zeile im Umfang (vier Auslöse-Fälle).
+- **Erste Fassung verworfen:** Sie zeigte alle Abschnitte im Chat (vier Sitzungen, 8.072 bis 9.831 Zeichen, je 1 Halt). Der Mensch fand sie vor Phase 2 zu lang. Seitdem zeigt der Skill eine Kurzfassung, der volle Entwurf steht in `discovery.md`.
+- S1 steht in beiden Kurzfassungen als Entscheidung (Vergleich immer oder auf Wunsch), S2 als sichtbarer Punkt (Fälle zur richtigen Skill-Auswahl).
+- Zwei Feinheiten danach geändert: Die Zahl der weiteren Annahmen fehlte in beiden Sitzungen, und eine lag 80 Zeichen über der Grenze. Lauf A wird deshalb in Phase 2 mit dem Endtext wiederholt.
 - Keine Sitzung las diesen Change oder die Erwartungen; die Abschottungs-Prüfung meldete nichts.
