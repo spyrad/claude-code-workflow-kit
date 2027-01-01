@@ -240,14 +240,14 @@ Belegen, dass der neue Text wirkt: wenige Halte, keine verlorene Entscheidung, k
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Nebenwirkungen und Soll auflisten
-- [x] 1.2 Skill-Schritte 1 bis 10 neu fassen
-- [x] 1.3 Nachbarn angleichen
-- [x] 1.4 Kanon nachziehen
-- [x] 1.5 Testaufbau
-- [x] 1.6 Lauf A
-- [ ] 2.1 Übrige Läufe
-- [ ] 2.2 Protokoll
+- [x] 1.1 Nebenwirkungen und Soll auflisten — `f152ec6`, `6768bbb`
+- [x] 1.2 Skill-Schritte 1 bis 10 neu fassen — `f152ec6`, `6768bbb`
+- [x] 1.3 Nachbarn angleichen — `f152ec6`, `6768bbb`
+- [x] 1.4 Kanon nachziehen — `f152ec6`, `6768bbb`
+- [x] 1.5 Testaufbau — `f152ec6`
+- [x] 1.6 Lauf A — `f152ec6`, `6768bbb`
+- [x] 2.1 Übrige Läufe
+- [x] 2.2 Protokoll
 
 ---
 
