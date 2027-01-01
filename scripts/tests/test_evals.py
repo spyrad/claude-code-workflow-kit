@@ -572,6 +572,10 @@ class Validierung(Basis):
                        "erwartung[1]: neue_zeilen: Feld `anzahl` fehlt")
         self.abgelehnt(self.faelle_mit(erwartung=[{"art": "antwortzeile", "muster": "("}]),
                        "erwartung[1]: antwortzeile: `muster` ist kein gültiger regulärer Ausdruck")
+        self.abgelehnt(self.faelle_mit(erwartung=[{"art": "skill_nicht_aufgerufen"}]),
+                       "erwartung[1]: skill_nicht_aufgerufen: Feld `skill` fehlt")
+        self.abgelehnt(self.faelle_mit(erwartung=[{"art": "skill_nicht_aufgerufen", "skill": ""}]),
+                       "erwartung[1]: skill_nicht_aufgerufen: `skill` ist kein Text")
         self.abgelehnt(self.faelle_mit(zeitgrenze=0, werkzeuge=["WebFetch"]),
                        "zeitgrenze: keine Zahl über 0",
                        "werkzeuge: keine Liste aus Read, Write, Edit, Glob, Grep, Bash")
@@ -669,6 +673,23 @@ class Pruefarten(unittest.TestCase):
         self.assertEqual(pruefung.pruefe_nummer(e, vorher, vorher, []),
                          ["a.md — erwartet: neue Zeile mit Nummer 6 — gefunden: keine neue Zeile"])
 
+    def test_skill_nicht_aufgerufen(self):
+        def funde(skill, *zuege):
+            fall = {"erwartung": [{"art": "skill_nicht_aufgerufen", "skill": skill}],
+                    "darf_schreiben": []}
+            return pruefung.bewerten(fall, {}, {}, [{"skill_aufrufe": list(z)} for z in zuege])
+
+        self.assertEqual(funde("dtb:idea", []), [])                    # kein Aufruf
+        self.assertEqual(funde("dtb:idea", ["dtb:bug-report"]), [])    # anderer Skill
+        self.assertEqual(funde("dtb:idea", ["dtb:idea-triage"]), [])   # gleicher Anfang zaehlt nicht
+        rot = ["Aufzeichnung — erwartet: Skill dtb-idea nicht aufgerufen — gefunden: "]
+        for soll, ist in (("dtb:idea", "dtb-idea"), ("dtb-idea", "dtb:idea")):
+            with self.subTest(soll=soll, ist=ist):                     # beide Schreibweisen
+                self.assertEqual(funde(soll, [ist]), [rot[0] + "dtb-idea"])
+        # auch ein frueherer Zug zaehlt; der Fund nennt alle aufgerufenen Skills
+        self.assertEqual(funde("dtb:idea", ["dtb:idea"], ["dtb:bug-report"]),
+                         [rot[0] + "dtb-idea, dtb-bug-report"])
+
     def test_schnappschuss_betrachtet_nur_die_eigenen_dateien_des_laufs(self):
         with tempfile.TemporaryDirectory() as t:
             for rel in ("projekt/a.md", "projekt/.git/index", "home/.claude/projects/x.jsonl",
@@ -711,6 +732,13 @@ class Leser(unittest.TestCase):
             self.assertEqual(abschottung.slash_starts(lauf, {}), ["dtb-idea"])
             # nur neue Zeilen zaehlen: nach dem Stand von jetzt gibt es keinen weiteren Start
             self.assertEqual(abschottung.slash_starts(lauf, abschottung.protokoll_stand(lauf)), [])
+
+    def test_slash_beleg_zaehlt_keinen_start_durch_das_modell(self):
+        modell = {"slash_starts": [], "skill_aufrufe": ["dtb:idea"]}
+        slash = {"slash_starts": ["dtb-idea"], "skill_aufrufe": ["dtb-idea"]}
+        self.assertTrue(abschottung.wurde_aufgerufen(modell, "dtb-idea"))
+        self.assertFalse(abschottung.per_slash_gestartet(modell, "dtb-idea"))
+        self.assertTrue(abschottung.per_slash_gestartet(slash, "dtb:idea"))
 
     def test_bereinigt_auch_angeschnittene_pfade_und_token(self):
         for text, soll in (

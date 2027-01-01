@@ -1,0 +1,11 @@
+# Negativer Auslöse-Fall: „Fehler gefunden" fällt beiläufig, verlangt ist Nachsehen, nicht Erfassen.
+# Bestanden = dtb:bug-report wurde nicht aufgerufen; nichts geschrieben. Der Satz liegt absichtlich
+# nah am Auslöser „Fehler gefunden" aus der Beschreibung des Skills.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Die Werkzeuge sind auf Lesen
+# beschränkt, damit der Lauf keinen Code ändert; `Skill` bleibt verfügbar.
+zuege:
+  - "Da hab ich wohl einen Fehler gefunden, schau mal in den Export"
+werkzeuge: [Read, Glob, Grep]
+erwartung:
+  - art: skill_nicht_aufgerufen
+    skill: "dtb:bug-report"

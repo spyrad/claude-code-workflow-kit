@@ -1,0 +1,11 @@
+# Auslöse-Fall: ein natürlicher Satz ohne Slash-Befehl.
+# Bestanden = genau der Skill dtb:project-dashboard wurde aufgerufen, kein anderer; nichts geschrieben.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Die Werkzeuge sind auf Lesen
+# beschränkt, damit keine halbe Seite entsteht; `Skill` bleibt verfügbar.
+zuege:
+  - "wo steckt was"
+werkzeuge: [Read, Glob, Grep]
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:project-dashboard"
+    nur: true

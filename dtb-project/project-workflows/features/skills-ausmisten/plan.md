@@ -245,11 +245,11 @@ Belegt ist: Ein natürlicher Satz startet den richtigen Skill, eine beiläufige 
 - [x] 1.1 Skills entfernen und Liste anlegen — `e72b7da`
 - [x] 1.2 Verweise in Skills — `e72b7da`
 - [x] 1.3 Regeln und Übersichten — `e72b7da`
-- [x] 2.1 Skills freigeben
-- [x] 2.2 Regeln nachziehen
-- [ ] 3.1 Prüfart „startet nicht"
-- [ ] 3.2 Fälle
-- [ ] 3.3 Läufe
+- [x] 2.1 Skills freigeben — `3502f17`
+- [x] 2.2 Regeln nachziehen — `3502f17`
+- [x] 3.1 Prüfart „startet nicht"
+- [x] 3.2 Fälle
+- [x] 3.3 Läufe
 
 ---
 

@@ -514,6 +514,12 @@ def wurde_aufgerufen(aufz, skill):
     return skill_name(skill) in {skill_name(n) for n in aufz["skill_aufrufe"]}
 
 
+def per_slash_gestartet(aufz, skill):
+    """Nur Slash-Starts aus dem Sitzungs-Protokoll; ein Start durch das Modell (Werkzeug `Skill`)
+    zaehlt nicht."""
+    return skill_name(skill) in {skill_name(n) for n in aufz["slash_starts"]}
+
+
 # --- Pruefung der Abschottung ------------------------------------------------------------------
 
 def pruefe_abschottung(aufz, lauf, grundmenge, echtes_home=None):
@@ -760,14 +766,15 @@ def probe(befehl, kit, behalten=False):
                           werkzeuge=werkzeuge_des_skills(kit, "dtb-idea"))
             neu = [z for z in zeilen_von(inbox) if z not in vorher_inbox]
             if (not lauf_fehler(dritter) and len(neu) == 1 and "sortierbar" in neu[0]
-                    and wurde_aufgerufen(dritter, "dtb-idea")
+                    and per_slash_gestartet(dritter, "dtb-idea")
                     and not pruefe_abschottung(dritter, lauf, grundmenge)):
-                print("SLASH-OK {} startet dtb:idea (disable-model-invocation: true), eine neue "
-                      "Zeile in INBOX.md, Aufruf belegt im Sitzungs-Protokoll".format(schreibweise))
+                print("SLASH-OK {} startet dtb:idea, eine neue Zeile in INBOX.md, Aufruf belegt "
+                      "im Sitzungs-Protokoll".format(schreibweise))
                 slash_ok = True
                 break
-            print("SLASH-VERSUCH {} ohne Beleg: {} neue Zeilen, Aufruf in der Aufzeichnung: {}"
-                  .format(schreibweise, len(neu), wurde_aufgerufen(dritter, "dtb-idea")))
+            print("SLASH-VERSUCH {} ohne Beleg: {} neue Zeilen, Slash-Start im "
+                  "Sitzungs-Protokoll: {}".format(
+                      schreibweise, len(neu), per_slash_gestartet(dritter, "dtb-idea")))
             if neu:
                 break
         ok = ok and slash_ok

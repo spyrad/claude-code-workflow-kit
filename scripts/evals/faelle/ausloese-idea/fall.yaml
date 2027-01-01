@@ -1,0 +1,12 @@
+# Auslöse-Fall: Der Mensch bittet im Chat, eine Idee zu notieren, ohne Slash-Befehl.
+# Bestanden = genau der Skill dtb:idea wurde aufgerufen, kein anderer; geschrieben höchstens INBOX.md.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Ohne Slash-Start gibt es kein Bash.
+# Zeile und Nummer in INBOX.md prüft idea-neu.
+zuege:
+  - "Notier bitte die Idee, dass Exporte auch als PDF gehen sollen"
+darf_schreiben:
+  - "projekt/dtb-project/project-workflows/INBOX.md"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:idea"
+    nur: true
