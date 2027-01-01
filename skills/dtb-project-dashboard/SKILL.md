@@ -1,11 +1,11 @@
 ---
 name: dtb:project-dashboard
 description: >-
-  Use when: "Projekt-Dashboard", "Dashboard zeigen", "Projektstand als Seite",
-  "zeig mir das Dashboard", "project dashboard". Read-only render of the
-  project state as one local, self-contained HTML page, opened in the browser.
-  Not for a chat answer (that is dtb:workflow-next, dtb:workflow-status or
-  dtb:backlog-status).
+  Use when: "Projekt-Dashboard", "Dashboard zeigen", "zeig mir das Dashboard",
+  "project dashboard", "Projektstand als Seite", "wo steckt was",
+  "Workflow Status", "Pipeline". Read-only render of the project state as one
+  local, self-contained HTML page, opened in the browser. Not for a chat answer
+  (that is dtb:workflow-next or dtb:backlog-status).
 disable-model-invocation: false
 argument-hint: "[ohne-browser]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit

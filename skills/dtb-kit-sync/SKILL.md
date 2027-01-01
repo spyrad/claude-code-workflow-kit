@@ -459,4 +459,3 @@ Verifikation: /dtb:kit-sync check
 
 - `/dtb:project-health` — prueft Drift als Check 11 (read-only, verweist hierher)
 - `/dtb:project-init` — Projekt-Ebene: Scaffolding, Seeds, CLAUDE.md-Bloecke
-- `/dtb:repo-sync` — NICHT verwandt: prueft Git-Status der Projekt-Repos, nicht die Kit-Distribution

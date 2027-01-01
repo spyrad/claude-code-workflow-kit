@@ -4,8 +4,8 @@ description: >-
   Use when: "Backlog zeigen", "backlog status", "offene Features",
   "welche Features sind offen". Read-only overview of open features, priorities,
   and current progress from BACKLOG.md and features/*/spec.md files. Not for
-  the next action (that is dtb:workflow-next) or pipeline queues (that is
-  dtb:workflow-status).
+  the next action (that is dtb:workflow-next) or the HTML page (that is
+  dtb:project-dashboard).
 disable-model-invocation: false
 allowed-tools: Read, Glob, Grep, Bash
 pipeline:
@@ -191,7 +191,7 @@ Nutze diesen Command:
 - `/dtb:workflow-resume` - Session-Start mit vollem Kontext
 - `/dtb:feature-plan` - Neues Feature planen (mit Backlog-Eintrag)
 - `/dtb:workflow-checkpoint` - Session dokumentieren (mit Feature-Status-Update)
-- `/dtb:workflow-status` - Pipeline-Visualisierung (alle Workflow-Stufen)
+- `/dtb:project-dashboard` - Projektstand je Stufe als HTML-Seite
 
 ---
 

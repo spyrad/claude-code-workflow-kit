@@ -647,7 +647,7 @@ Autonomie-Regel von `dtb:worker` verweisen hierher, kein zweiter gepflegter Wort
 | **Voll-Guard** (nur Orchestrator) | Harter Abbruch vor dem ersten Schreiben (Vorlage unten) | `workflow-checkpoint` (Sonderfall: schreibt im verlinkten Worktree ausschliesslich die Uebergabe-Notiz im Git-Verwaltungsordner — ausserhalb des Arbeitsbaums, nie committet, nie global; die Schreibgrenzen-Regel bleibt unberuehrt), `idea`, `idea-review`, `idea-triage`, `archive`, `lesson`, `lesson-curate`, `meeting-dump`, `task`, `bug-report`, `pane-start` (Sonderfall: `produces` leer — Voll-Guard aus betrieblichem Grund, verlinkte Worktrees legt man nur vom Haupt-Checkout aus an) |
 | **Teil-Guard** (hybrid) | Laeuft normal am EIGENEN Change, ueberspringt aber die globalen Schreibschritte (INBOX-Status/-Link, BACKLOG-Eintrag) mit einer Hinweiszeile; das Uebersprungene gehoert in den Hand-off | `feature-discover`, `feature-plan`, `feature-fast` |
 | **Worktree-faehig** | Unveraendert (schreiben nur `features/<slug>/` des eigenen Changes) | `impl-plan`, `implement`, `debug-plan`, `impl-review`, `open-question` |
-| **Read-only-Sichten** | Unveraendert — Lesen ist ungefaehrlich (Lesestand kann veraltet sein) | `workflow-next`, `workflow-status`, `backlog-status`, `session-summary`, `meeting-agenda`, `idea-rank`, `no-loss-check`, `pipeline-graph`, `project-dashboard`, `feature-start` (seit 2026-11-10 `produces: []` — laedt nur Bug-/Aufgaben-Kontext), … |
+| **Read-only-Sichten** | Unveraendert — Lesen ist ungefaehrlich (Lesestand kann veraltet sein) | `workflow-next`, `backlog-status`, `session-summary`, `meeting-agenda`, `idea-rank`, `no-loss-check`, `project-dashboard`, `feature-start` (seit 2026-11-10 `produces: []` — laedt nur Bug-/Aufgaben-Kontext), … |
 
 Einteilungs-Kriterium ist das `produces:`-Frontmatter — mechanisch pruefen, nie
 schaetzen: Erzeugt ein Skill NEUE Change-Ordner oder schreibt er quer (zentrale Dateien,
@@ -886,7 +886,7 @@ Verallgemeinert die Nachbarschafts-Regel darueber auf **explizite Verweise ueber
 
 Praxisfall 2026-07-30/31 (`DERIVED_STATE_RULES.md` §7.3): Ein Triage-Fix schrieb den „Vorrang der
 Still-Regel" nur in den Kanon; der Hinweis „Aenderung hier → beide Skills mitziehen" stand zwei
-Zeilen darueber. `workflow-next`/`workflow-status` blieben ungefixt — und weil der Kanon ein
+Zeilen darueber. `workflow-next`/`workflow-status` (2027-01-01 entfernt) blieben ungefixt — und weil der Kanon ein
 Klasse-B-Seed ist, waere in Bestandsprojekten genau der Text weitergelaufen, gegen den die Spiegel
 ueberhaupt angelegt wurden. Gefunden erst vom impl-review am Folgetag.
 

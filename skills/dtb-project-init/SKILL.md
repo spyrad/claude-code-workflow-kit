@@ -9,7 +9,7 @@ allowed-tools: Read, Write, Bash
 pipeline:
   stage: setup
   after: null
-  next: [dtb:generate-rules, dtb:project-team, dtb:workflow-resume]
+  next: [dtb:generate-rules, dtb:workflow-resume]
   consumes: []
   produces: [workflow.config.yaml, CLAUDE.md, WORKFLOW_STATUS.md, BACKLOG.md, project-rules/DERIVED_STATE_RULES.md, .claude/settings.json]
 ---
@@ -97,7 +97,6 @@ repos:
     path: "[relativer-pfad]"
     type: "[python|typescript|go|rust|...]"
     test_command: "[test command oder null]"
-    build_command: "[build command oder null]"
     auto_push: false       # dtb:workflow-checkpoint Schritt 5b — true = Checkpoint pusht nach seinem Commit; fehlend = false; die Stopps des Pruefprogramms (oeffentlich, fremdes Remote, non-fast-forward …) gelten trotzdem
     deploy_on_push: false  # true = ein Push loest ein Live-Deploy aus → Checkpoint pusht nie, commit-and-push fragt vorher; fehlend = false
     pull_request: false   # true = der Standard-Branch wird nur per Pull Request mit gruener Pflicht-Pruefung beschrieben (dtb:commit-and-push, dtb:worker Abschluss); schlaegt auto_push; fehlend = false
@@ -140,7 +139,7 @@ zweit_pruefer:          # dtb:impl-review, dtb:plan-review — Pruefer aus fremd
 - `repos`: Pro Unterprojekt/Repo ein Eintrag. Bei Single-Repo nur ein Eintrag mit `path: "."`
 - `repos[].pull_request`: Optional (Default `false` bei fehlendem Key — Bestandsprojekte ohne den Key sind gueltig). `true` nur fuer ein GitHub-Repo, in dem Auto-Merge, Merge-Commits und eine Pflicht-Pruefung per Ruleset eingeschaltet sind; sonst stoppt das Pruefprogramm mit Code 44. Den Schutz auf GitHub richtet der Mensch ein, kein Skill
 - `parallel.default_branch`: Optional (Default `null` = nur Worktree-Check, Verhalten wie ohne Key — Bestandsprojekte ohne den Key sind gueltig). Gesetzt aktiviert er die Branch-Pruefung der Worktree-Guards (`skills/CLAUDE.md` → „Parallele Sessions")
-- `test_command` / `build_command`: Konkrete Shell-Commands oder `null` falls nicht vorhanden
+- `test_command`: Konkretes Shell-Command oder `null` falls nicht vorhanden
 - `worker`: Deckelung fuer `dtb:worker` (Versuche/Minuten pro Task); Defaults 3/30, projektweit anpassbar
 - `status.alter_schwelle_tage`: Optional (Default 7 bei fehlendem Key — Bestandsprojekte ohne den Key sind gueltig). Ab dieser Liegezeit markieren `dtb:workflow-checkpoint` offene Aufgaben und die Worktree-Sicht Worktrees mit ⏳ (`DERIVED_STATE_RULES.md` §9/§10)
 - `dashboard.bei_checkpoint`: Optional (Default `true` bei fehlendem Key — Bestandsprojekte ohne den Key sind gueltig). `false` schaltet die automatische Aktualisierung von `dtb-project/project-dashboard.html` durch `dtb:workflow-checkpoint` (Schritt 4b) ab; `/dtb:project-dashboard` auf Abruf bleibt. Auch bei `true` frischt der Checkpoint die Seite nur auf, wenn sie schon existiert — angelegt wird sie nur per `/dtb:project-dashboard`
@@ -312,7 +311,7 @@ und `CLAUDE.md`. Verzeichnis vorher sicherstellen:
 mkdir -p "{config.paths.workflows}"   # konkreten Pfad aus der Config einsetzen
 ```
 
-Genau dort erwarten sie alle Lese-Skills (`workflow-resume`, `workflow-next`, `workflow-status`,
+Genau dort erwarten sie alle Lese-Skills (`workflow-resume`, `workflow-next`,
 `backlog-status`, `project-health`, `feature-start`, `archive`) und `workflow-checkpoint`. Eine
 Kopie im Projekt-Root wird von keinem Skill gelesen und veraltet still.
 
@@ -368,7 +367,7 @@ Nur wenn `$KIT` ein existierendes Verzeichnis ist, weiter mit B und C — sonst 
 > Redundanz: verlässt man sich auf das `$KIT` aus Block A, ist es in B und C leer, `$SRC` wird zu
 > `/settings.json`, und **beide** Seeds melden „nicht gefunden" — bei vorhandenem, korrektem Kit.
 
-**Schritt B — Seed 1: `DERIVED_STATE_RULES.md`** (die Lese-Skills workflow-next/-status/-resume,
+**Schritt B — Seed 1: `DERIVED_STATE_RULES.md`** (die Lese-Skills workflow-next, workflow-resume,
 backlog-status und workflow-checkpoint referenzieren sie):
 
 ```bash
@@ -529,7 +528,6 @@ Repos: {Anzahl} ({Namen})
 Naechste Schritte:
 - /dtb:workflow-resume — Workflow starten
 - /dtb:feature-plan — Erstes Feature planen
-- /dtb:pipeline-graph — Pipeline-Uebersicht als HTML generieren
 - /dtb:project-dashboard — Projektstand als HTML-Seite
 ```
 

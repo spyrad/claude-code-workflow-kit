@@ -415,12 +415,10 @@ Leere Kategorie weglassen. Falls keine Fehler/Warnungen: "✅ Alle Checks bestan
 ## Verwandte Skills
 
 - `/dtb:kit-sync` — Kit-Drift im Detail pruefen und abgleichen (check/sync/install)
-- `/dtb:build-check` — Deploy-Readiness-Check (alle Repos, stand-alone)
 - `/dtb:backlog-status` — Backlog-Details
 - `/dtb:archive` — Abgeschlossene/verworfene Eintraege archivieren
 - `/dtb:workflow-resume` — Session fortsetzen
 - `/dtb:project-init` — Erstinitialisierung
-- `/dtb:workflow-status` — Pipeline-Status und Queue-Analyse
 
 ---
 

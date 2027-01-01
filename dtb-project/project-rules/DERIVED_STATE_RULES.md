@@ -1,7 +1,7 @@
 # Derived State — Ableitungsregeln
 
 > **Single Source fuer die Statusableitung.** Alle Lese-Skills (`dtb:workflow-next`,
-> `dtb:workflow-status`, `dtb:workflow-resume`, `dtb:backlog-status`) leiten den
+> `dtb:workflow-resume`, `dtb:backlog-status`) leiten den
 > Feature-Status nach DIESEN Regeln aus Artefakten ab. Keine eigene Logik in Skills —
 > Aenderungen nur hier.
 
@@ -62,7 +62,7 @@ Diese Zustaende sind bewusste Nutzer-Entscheidungen und ueberschreiben die Ablei
 > **Wartungs-Hinweis (Format-Kopplung):** Diese Lese-Regel ist gespiegelt in
 > `dtb:workflow-next`, `dtb:backlog-status` und `dtb:workflow-resume` (Autarkie: die
 > Regel-Datei ist Klasse-B-Seed und erreicht Bestandsprojekte nicht automatisch).
-> `dtb:workflow-status` behandelt explizite Zustaende bereits. Aenderung hier → die drei
+> Aenderung hier → die drei
 > Spiegel mitziehen und mechanisch verifizieren (Grep auf den einzeiligen Kernsatz:
 > genau 1 Treffer je Spiegel-Datei, 3 Dateien).
 
@@ -421,14 +421,14 @@ prueft, ob die Einarbeitung die WARNs wirklich behebt.
 
 ### 7.3 Lese-Regeln (Toleranz & Konfliktmeldung)
 
-Lesende Skills (`dtb:workflow-next`, `dtb:workflow-status`) wenden diese Matrix an; ausserdem
+Der lesende Skill `dtb:workflow-next` wendet diese Matrix an; ausserdem
 `dtb:implement` (Schritt 1, Auswahl — nur Anzeige des Review-Stands) und
 `dtb:workflow-checkpoint` (Handoff-Regel „Geplant", per Referenz auf diesen Abschnitt):
 
 > **Wartungs-Hinweis (Format-Kopplung):** Diese Toleranz-Matrix ist gespiegelt in
-> `dtb:workflow-next` (Quellen-Abschnitt) und `dtb:workflow-status` (Ableitungs-Abschnitt) —
+> `dtb:workflow-next` (Quellen-Abschnitt) —
 > aus demselben Autarkie-Grund wie in §7.2 —, als Kurzfassung (Teilspiegel) zudem in
-> `dtb:implement` Schritt 1. Aenderung hier → alle drei Skills mitziehen.
+> `dtb:implement` Schritt 1. Aenderung hier → beide Skills mitziehen.
 > `dtb:backlog-status` liest das Feld bewusst NICHT mehr (§7.4 status-neutral) und braucht
 > keine Kopie.
 
@@ -473,9 +473,9 @@ Der `dtb:implement`-Loop bleibt gegen dieses Feld blind.
 Idee, deren Change nie entstanden ist, aus allen Sichten und wird archivierbar (INBOX #95 (1)).
 
 > **Wartungs-Hinweis (Format-Kopplung):** Kernsatz und Verhaltens-Tabelle sind gespiegelt in
-> `dtb:archive`, `dtb:project-health`, `dtb:workflow-next`, `dtb:workflow-status` und
+> `dtb:archive`, `dtb:project-health`, `dtb:workflow-next` und
 > `dtb:idea-rank` (Kopie ist Absicht — Seed erreicht Bestandsprojekte nicht automatisch,
-> INBOX #22). Aenderung hier → die fuenf Spiegel mitziehen (Grep-Anker: `Change fehlt`).
+> INBOX #22). Aenderung hier → die vier Spiegel mitziehen (Grep-Anker: `Change fehlt`).
 
 ### 8.1 Gueltiger Change-Link
 
@@ -510,7 +510,6 @@ Links stehen in der Spalte „Idee", Pfade relativ zu `{config.paths.workflows}`
 | `dtb:archive` | kein Archiv-Kandidat; eigener Meldeblock „Nicht archiviert — Change fehlt: #{N} → {naechster Schritt}" |
 | `dtb:project-health` | WARNUNG „#{N} Ausgearbeitet, Change fehlt" (Report-Zeile ⚠, nicht ❌); zaehlt NICHT als archivierbar |
 | `dtb:workflow-next` | Pipeline-Zeile „INBOX `Ausgearbeitet`, Change fehlt" → naechster Schritt — nur wenn zum verlinkten Slug KEIN Change-Ordner existiert (sonst traegt der Ordner-Eintrag den Hinweis); ans Ende sortiert |
-| `dtb:workflow-status` | zaehlt pipeline-relevant (Queue-Zeile „Inbox (Change fehlt)"); mit Change-Ordner zum Slug NICHT separat gezaehlt |
 | `dtb:idea-rank` | EINE Hinweiszeile unter der Tabelle „offen, Change fehlt: #{N}" — die Tabelle selbst bleibt bei `Offen`; als Vorbedingung: nicht erfuellt |
 
 ---
