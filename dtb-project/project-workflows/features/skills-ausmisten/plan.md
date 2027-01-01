@@ -247,9 +247,9 @@ Belegt ist: Ein natürlicher Satz startet den richtigen Skill, eine beiläufige 
 - [x] 1.3 Regeln und Übersichten — `e72b7da`
 - [x] 2.1 Skills freigeben — `3502f17`
 - [x] 2.2 Regeln nachziehen — `3502f17`
-- [x] 3.1 Prüfart „startet nicht"
-- [x] 3.2 Fälle
-- [x] 3.3 Läufe
+- [x] 3.1 Prüfart „startet nicht" — `0f72feb`
+- [x] 3.2 Fälle — `0f72feb`, `60046d1`
+- [x] 3.3 Läufe — `0f72feb`, `bb8aeda`
 
 ---
 
@@ -264,3 +264,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2027-01-01
+- Stand: `bb8aeda`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
