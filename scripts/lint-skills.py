@@ -140,6 +140,13 @@ ANCHORS = (
     ("dtb:project-dashboard", "dtb:workflow-next", "anfang",
      "**Worktree-Stand (operative Kopie", "Karte Worktrees: Regeln des Worktree-Blocks"),
 
+    ("dtb:pane-start", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Hand-off-Block", "Regeln zur Vorlage: Format des Blocks aus dem Tab"),
+    ("dtb:worker", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Hand-off-Block", "Pane-Auftrag und Branch-Verifikation: Format und Feldnamen des Blocks"),
+    ("dtb:workflow-resume", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Uebergabe-Notiz", "Schritt 2a: Format der Notiz"),
+
     ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
      "## Schritt 2: In 4 Felder strukturieren", "Schritt 0: Feld-Ableitung"),
     ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",

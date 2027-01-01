@@ -242,7 +242,7 @@ meldest du dich beim Orchestrator. Die Herdr-App meldet ein blosses Aufhoeren ni
 selbst.
 
 Wenn fertig: Baue den WORKTREE-HANDOFF-Block nach dem Format aus deiner installierten
-Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/SKILL.md` (Sektion
+Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/worktree.md` (Sektion
 „### Hand-off-Block") — den Skill NICHT aufrufen, nur das Format lesen. Schreibe den Block
 WOERTLICH und VOLLSTAENDIG (inklusive Kopfzeile „WORKTREE-HANDOFF (dtb) — …") zuerst in
 die Datei {handoff-datei} und schicke ihn dann aus dieser Datei an den Orchestrator:
@@ -318,6 +318,19 @@ Vor jedem Start, in dieser Reihenfolge:
      deckt diesen Fall nicht (bekannte Grenze: er erkennt nur verlinkte Worktrees).
    ```
    `HC-FEHLT` → eine Zeile `⚠ hc ls nicht lesbar — fremde Sessions ungeprueft`, weiter.
+3. **Hand-off-Format installiert?** Der Worker liest es aus einer Teil-Datei von
+   `dtb:workflow-checkpoint`; fehlt sie, kaeme am Ende kein gueltiger Block zurueck:
+
+   ```bash
+   [ -s "$HOME/.claude/skills/dtb-workflow-checkpoint/worktree.md" ] && echo FORMAT-OK || echo FORMAT-FEHLT
+   ```
+
+   `FORMAT-OK` → weiter, kein Output. `FORMAT-FEHLT` → kein Worktree, kein Tab, Ende fuer alle
+   Aufgaben dieses Traegers:
+   ```
+   ⛔ Kein Start: ~/.claude/skills/dtb-workflow-checkpoint/worktree.md fehlt (Format des Hand-off-Blocks).
+      → /dtb:kit-sync sync, danach erneut starten.
+   ```
 
 #### Hinweg: Start-Sequenz
 
@@ -558,7 +571,7 @@ unveraendert; seine Empfangsseite konsumiert wie bisher nur den Block):
 
 1. **Pflichtfelder:** Kopfzeile `WORKTREE-HANDOFF (dtb) — Quelle: …` + `Erledigt:`
    vorhanden (fehlt eines → beim Worker nachfassen, nicht raten).
-   Feldnamen folgen `skills/dtb-workflow-checkpoint/SKILL.md` → `### Hand-off-Block`
+   Feldnamen folgen `skills/dtb-workflow-checkpoint/worktree.md` → `### Hand-off-Block`
    (die eine Quelle) — Aenderung dort → diese Verifikation nachziehen
 2. **Commit existiert:** `git log --oneline {default-branch}..task/{slug}` zeigt den im
    Block genannten Commit (auch: „vergessen zu committen" faellt hier auf)

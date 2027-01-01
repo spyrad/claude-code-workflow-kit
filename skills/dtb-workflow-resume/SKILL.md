@@ -50,7 +50,7 @@ Empfehlung: Am Ende dieser Session /dtb:workflow-checkpoint ausfuehren.
 Nach `/clear` in einem verlinkten Worktree steht der Kontext der Vorsession nicht in
 `WORKFLOW_STATUS.md` (dort liegt nur die Branch-Kopie, veraltet), sondern in der
 Uebergabe-Notiz, die `dtb:workflow-checkpoint` beim „Wechsel" schreibt (Format:
-`dtb:workflow-checkpoint` → `### Uebergabe-Notiz (Format — die eine Quelle)`). Dieser
+`dtb:workflow-checkpoint`, Datei `worktree.md` → `### Uebergabe-Notiz`, die eine Quelle). Dieser
 Schritt liest sie nur — er schreibt die Notiz nie.
 
 In EINEM selbstaendigen Bash-Block (Worktree-Erkennung wie der Worktree-Guard; die
