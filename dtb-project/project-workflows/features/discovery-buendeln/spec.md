@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-01
 **Ziel:** `dtb:feature-discover` zeigt einen zusammenhängenden Entwurf und braucht dafür im Normalfall eine einzige Antwort des Menschen.
 **Prioritaet:** Hoch
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

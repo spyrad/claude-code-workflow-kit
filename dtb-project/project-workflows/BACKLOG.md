@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2026-12-31 (#231 archiviert)
+**Letzte Aktualisierung:** 2027-01-01 (#301 übernommen und abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 301 | discovery-buendeln | Abgenommen | Hoch | features/discovery-buendeln/spec.md | Discovery braucht im Normalfall eine einzige Antwort |
 
 ---
 
