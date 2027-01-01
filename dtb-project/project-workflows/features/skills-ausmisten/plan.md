@@ -242,11 +242,11 @@ Belegt ist: Ein natürlicher Satz startet den richtigen Skill, eine beiläufige 
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Skills entfernen und Liste anlegen
-- [x] 1.2 Verweise in Skills
-- [x] 1.3 Regeln und Übersichten
-- [ ] 2.1 Skills freigeben
-- [ ] 2.2 Regeln nachziehen
+- [x] 1.1 Skills entfernen und Liste anlegen — `e72b7da`
+- [x] 1.2 Verweise in Skills — `e72b7da`
+- [x] 1.3 Regeln und Übersichten — `e72b7da`
+- [x] 2.1 Skills freigeben
+- [x] 2.2 Regeln nachziehen
 - [ ] 3.1 Prüfart „startet nicht"
 - [ ] 3.2 Fälle
 - [ ] 3.3 Läufe
