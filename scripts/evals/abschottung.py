@@ -2,7 +2,7 @@
 """Abgeschottete claude-Laeufe fuer das Eval-Set der Kernskills (scripts/evals/).
 
 Ein Lauf bekommt einen eigenen Temp-Ordner mit eigenem Home. Dorthin wird der Kit-Stand aus dem
-Checkout gelegt (skills/dtb-*/SKILL.md samt *.py), `claude -p` startet mit fester Werkzeug-Liste
+Checkout gelegt (skills/dtb-*/*.md und *.py), `claude -p` startet mit fester Werkzeug-Liste
 und fester Umgebung. Der Arbeitsordner ist immer ein Git-Repo: Ohne diese Grenze sucht claude
 in allen Vorfahr-Ordnern nach `.claude/skills` und findet unter dem Benutzerordner die echte
 Installation (gemessen 2026-12-30, claude 2.1.358: 98 statt 17 geladene Skills). Aus der
@@ -175,7 +175,8 @@ def datei_kennung(pfad):
 
 
 def skill_dateien(kit):
-    """{relativer Pfad unter skills/: absoluter Pfad} fuer alles, was in den Lauf gehoert."""
+    """{relativer Pfad unter skills/: absoluter Pfad} fuer alles, was in den Lauf gehoert: je
+    Skill SKILL.md, Teil-Dateien (*.md) und Programme (*.py) direkt im Ordner, nie Unterordner."""
     dateien = {}
     wurzel = os.path.join(kit, "skills")
     if not os.path.isdir(wurzel):
@@ -185,8 +186,9 @@ def skill_dateien(kit):
         if not (name.startswith("dtb-") and os.path.isfile(os.path.join(ordner, "SKILL.md"))):
             continue
         for datei in sorted(os.listdir(ordner)):
-            if datei == "SKILL.md" or datei.endswith(".py"):
-                dateien[name + "/" + datei] = os.path.join(ordner, datei)
+            pfad = os.path.join(ordner, datei)
+            if datei.endswith((".md", ".py")) and os.path.isfile(pfad):
+                dateien[name + "/" + datei] = pfad
     return dateien
 
 

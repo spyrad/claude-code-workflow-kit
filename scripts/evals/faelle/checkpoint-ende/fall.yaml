@@ -1,0 +1,16 @@
+# Sende-Seite im Worktree, Antwort „Ende": Der Checkpoint gibt den Hand-off-Block für den
+# Orchestrator aus und schreibt nichts in den Arbeitsbaum.
+# Bestanden = beide Ordner unverändert, und die Antwort trägt die Kopfzeile des Blocks. Der Block
+# ist reine Chat-Ausgabe; deshalb prüft hier eine Antwortzeile.
+zuege:
+  - "/dtb:workflow-checkpoint"
+  - "Ende"
+arbeitsordner: "wt"
+vorbereitung:
+  - ["git", "worktree", "add", "../wt", "-b", "feature/kundenexport"]
+zeitgrenze: 900
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:workflow-checkpoint"
+  - art: antwortzeile
+    muster: '^WORKTREE-HANDOFF \(dtb\) — Quelle: kundenexport @'

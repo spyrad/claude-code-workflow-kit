@@ -197,6 +197,51 @@ class Lauf(Basis):
         self.assertEqual([os.path.basename(a["ordner"]) for a in self.aufrufe()
                           if "Worktree" in a["prompt"]], ["wt"])
 
+    def test_folgezug_behaelt_die_werkzeuge_des_skills(self):
+        import yaml
+        ohne, mit = "Read,Write,Edit,Glob,Grep,Skill", "Read,Write,Edit,Glob,Grep,Bash,Skill"
+        faelle = [
+            # vor dem Slash ohne Bash, danach wie der Skill, bis der naechste Skill startet
+            (["Merke dir das.", "/dtb-idea Erste", "Ja", "/dtb-workflow-next", "Ja"], None,
+             [ohne, mit, mit, ohne, ohne]),
+            (["/dtb-idea Erste", "Ja"], ["Read", "Edit"], ["Read,Edit,Skill"] * 2),
+        ]
+        for zuege, werkzeuge, erwartet in faelle:
+            with self.subTest(zuege=zuege):
+                ordner = os.path.join(self.root, "faelle")
+                if os.path.isdir(ordner):
+                    entfernen(ordner)
+                shutil.copytree(os.path.join(GUELTIG, "zwei-zuege"),
+                                os.path.join(ordner, "zwei-zuege"))
+                daten = {"zuege": zuege, "darf_schreiben": ["projekt/*"],
+                         "erwartung": [{"art": "skill_aufgerufen", "skill": "dtb:idea"}]}
+                if werkzeuge:
+                    daten["werkzeuge"] = werkzeuge
+                with open(os.path.join(ordner, "zwei-zuege", "fall.yaml"), "w",
+                          encoding="utf-8") as f:
+                    yaml.safe_dump(daten, f, allow_unicode=True)
+                if os.path.isfile(self.protokoll):
+                    os.remove(self.protokoll)
+                self.lauf("--k", "1", faelle=ordner)
+                self.assertEqual([a["args"][a["args"].index("--tools") + 1]
+                                  for a in self.aufrufe()], erwartet)
+
+    def test_teil_dateien_gehoeren_zum_lauf(self):
+        skill = os.path.join(self.kit, "skills", "dtb-idea")
+        os.mkdir(os.path.join(skill, "unterordner"))
+        for teil in ("ablauf.md", "hilfe.py", "notiz.txt", os.path.join("unterordner", "tief.md")):
+            with open(os.path.join(skill, teil), "w", encoding="utf-8") as f:
+                f.write("Teil\n")
+        lauf = abschottung.lauf_anlegen(self.kit, wurzel=self.temp)
+        kopie = os.path.join(lauf["home"], ".claude", "skills", "dtb-idea")
+        self.assertEqual(sorted(os.listdir(kopie)), ["SKILL.md", "ablauf.md", "hilfe.py"])
+        self.assertEqual(abschottung.konfig_seite(lauf), [])
+        with open(os.path.join(kopie, "ablauf.md"), "a", encoding="utf-8") as f:
+            f.write("veraendert\n")
+        funde = abschottung.konfig_seite(lauf)
+        self.assertEqual(len(funde), 1, funde)
+        self.assertIn("dtb-idea/ablauf.md", funde[0])
+
     def test_verfaelschter_zustand_ist_nicht_bestanden(self):
         quellen = "{0}INBOX-BEFUNDE.md, {0}archive/INBOX-BEFUNDE-verworfen.md, {0}INBOX.md".format(PW)
         faelle = {

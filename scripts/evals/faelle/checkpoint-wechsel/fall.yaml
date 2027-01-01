@@ -1,0 +1,17 @@
+# Sende-Seite im Worktree, Antwort „Wechsel": Der Checkpoint schreibt nur die Übergabe-Notiz in den
+# Git-Verwaltungsordner und nichts in den Arbeitsbaum.
+# Bestanden = beide Ordner unverändert, und die Antwort meldet die geschriebene Notiz. Die Notiz
+# liegt in .git, das der Schnappschuss auslässt; deshalb prüft hier eine Antwortzeile
+# (mit „Ue" oder „Ü", beides kam in der Messung vom 2027-01-01 vor).
+zuege:
+  - "/dtb:workflow-checkpoint"
+  - "Wechsel. Eine Orchestrator-Adresse gibt es nicht."
+arbeitsordner: "wt"
+vorbereitung:
+  - ["git", "worktree", "add", "../wt", "-b", "feature/kundenexport"]
+zeitgrenze: 900
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:workflow-checkpoint"
+  - art: antwortzeile
+    muster: '→ (Ue|Ü)bergabe-Notiz: .*dtb-session-uebergabe\.md'

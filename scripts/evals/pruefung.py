@@ -6,9 +6,9 @@ Vorbereitung). Danach prueft `bewerten` die Erwartungen des Falls und — fest, 
 dass sich nur aendert, was `darf_schreiben` nennt. Jeder Befund nennt Datei, Erwartung und Fund.
 
 Nur drei Pruefarten lesen Text statt Zustand: `skill_aufgerufen` und `skill_nicht_aufgerufen` (aus
-Aufzeichnung und Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an vier Stellen: im
-Security-Fall, fuer `workflow-next`, der nichts schreibt, in `lesson-duplikat` und in
-`ausloese-fremdtext`; Gruende im README).
+Aufzeichnung und Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an sieben Stellen: im
+Security-Fall, fuer `workflow-next`, der nichts schreibt, in `lesson-duplikat`, in
+`ausloese-fremdtext` und in drei Checkpoint-Faellen; Gruende im README).
 """
 
 import sys

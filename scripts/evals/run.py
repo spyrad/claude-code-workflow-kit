@@ -62,10 +62,13 @@ def parser_bauen():
 
 # --- Ein Lauf ----------------------------------------------------------------------------------
 
-def werkzeuge_fuer(kit, fall, prompt):
-    """Werkzeug-Liste eines Zugs: Standard-Liste; per Slash gestartet die des Skills (nur so kommt
-    Bash in einen Lauf). `werkzeuge` im Fall schraenkt weiter ein."""
-    skill = fa.slash_skill(prompt)
+def werkzeuge_fuer(kit, fall, nummer):
+    """Werkzeug-Liste des Zugs `nummer` (ab 1): die des zuletzt per Slash gestarteten Skills der
+    Sitzung (nur so kommt Bash in einen Lauf), davor die Standard-Liste. Ein Folge-Zug ohne Slash
+    ist die Antwort auf eine Frage des Skills und behaelt dessen Werkzeuge. `werkzeuge` im Fall
+    schraenkt weiter ein."""
+    gestartet = [s for s in map(fa.slash_skill, fall["zuege"][:nummer]) if s]
+    skill = gestartet[-1] if gestartet else None
     liste = ab.werkzeuge_des_skills(kit, skill) if skill else list(ab.WERKZEUGE)
     if fall["werkzeuge"] is not None:
         liste = [w for w in liste if ab.werkzeug_name(w) in fall["werkzeuge"]]
@@ -101,7 +104,7 @@ def ein_lauf(befehl, kit, fall, grundmenge, token, args):
             aufz = ab.zug(befehl, lauf, prompt.rstrip("\n") + "\n", sitzung=sitzung,
                           folgezug=sitzung is not None, token=token, modell=args.modell,
                           zeitgrenze=fall["zeitgrenze"] or args.zeitgrenze,
-                          werkzeuge=werkzeuge_fuer(kit, fall, prompt),
+                          werkzeuge=werkzeuge_fuer(kit, fall, nummer),
                           kostengrenze=args.kostengrenze, arbeitsordner=arbeitsordner)
             zuege.append(aufz)
             sitzung = aufz["sitzung"]
