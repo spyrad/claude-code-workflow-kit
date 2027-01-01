@@ -736,7 +736,6 @@ class Leser(unittest.TestCase):
     def test_slash_beleg_zaehlt_keinen_start_durch_das_modell(self):
         modell = {"slash_starts": [], "skill_aufrufe": ["dtb:idea"]}
         slash = {"slash_starts": ["dtb-idea"], "skill_aufrufe": ["dtb-idea"]}
-        self.assertTrue(abschottung.wurde_aufgerufen(modell, "dtb-idea"))
         self.assertFalse(abschottung.per_slash_gestartet(modell, "dtb-idea"))
         self.assertTrue(abschottung.per_slash_gestartet(slash, "dtb:idea"))
 

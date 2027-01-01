@@ -65,7 +65,7 @@ On conflict the artifact wins and the mismatch is reported. `IMPL_STATUS_*.md` i
 
 ### Skill Categories
 
-Details je Skill stehen in `skills/dtb-<name>/SKILL.md`, Übersicht: Tabelle in `README.md`; entfernte Skills: `archive/skills-ausgemustert.md`. Neue Skills hier nur mit Namen eintragen — keine Erläuterung, kein Datum (gilt für die ganze Datei).
+Details je Skill stehen in `skills/dtb-<name>/SKILL.md`, Übersicht: Tabelle in `README.md`; entfernte Skills: `dtb-project/project-workflows/archive/skills-ausgemustert.md`. Neue Skills hier nur mit Namen eintragen — keine Erläuterung, kein Datum (gilt für die ganze Datei).
 
 - **Session lifecycle**: `workflow-checkpoint`, `workflow-resume`, `workflow-next`, `session-summary`, `no-loss-check`
 - **Idea management**: `idea`, `idea-review`, `idea-rank`, `idea-triage`

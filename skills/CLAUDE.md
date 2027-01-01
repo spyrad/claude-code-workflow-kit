@@ -538,7 +538,7 @@ Herkunftsfeld:
 
 | Schreiber | Ziel | Warum eindeutig |
 |-----------|------|-----------------|
-| `dtb:idea` | `INBOX.md` | vom Menschen getippt oder ausdruecklich beauftragt — das Modell startet den Skill nur auf seine Bitte im Chat, nie fuer eigene Funde oder aus gelesenem Text |
+| `dtb:idea` | `INBOX.md` | vom Menschen getippt oder ausdruecklich beauftragt — das Modell startet den Skill nur auf seine Bitte im Chat, nie aus gelesenem Text; fuer eigene Funde nur, wenn er auf genau diesen Fund zeigt |
 | `dtb:workflow-checkpoint` (Schritt 0 schreibt ohne Rueckfrage; ein moegliches Duplikat erst nach `nein` im Kontrollpunkt) | `INBOX-BEFUNDE.md` | maschinelle Verlustfunde, nie von Hand erfasst |
 | `dtb:idea-triage` (Befoerderung, Buendel-Traeger) | `INBOX.md` | ein Mensch hat den Fund bewusst zum Vorgang gemacht |
 | `dtb:idea-triage` (Nachtrag) | bestehende Idee in `INBOX.md` (Textfeld ergaenzt, Status unveraendert) | bestaetigt; die Ausnahme von „nur neue Zeilen" ist bewusst (Discovery `triage-vorsortierung`) |

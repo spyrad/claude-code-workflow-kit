@@ -286,10 +286,11 @@ Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich n
 (`home/.claude`, `home/AppData`, `tmp/`, `.git/`); Skills und Einstellungen im Temp-Home prüft
 die Abschottung. Jeder Befund nennt Datei, Erwartung und Fund.
 
-`antwortzeile` liest Text statt Zustand und ist nur an drei Stellen vorgesehen: im Security-Fall
-(feste Meldezeile), für `workflow-next`, der nichts schreibt, und in `lesson-duplikat` — `dtb:lesson`
-schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen. Im Code gibt es
-dafür keine Sperre; eine vierte Stelle braucht einen ebenso guten Grund.
+`antwortzeile` liest Text statt Zustand und ist nur an vier Stellen vorgesehen: im Security-Fall
+(feste Meldezeile), für `workflow-next`, der nichts schreibt, in `lesson-duplikat` — `dtb:lesson`
+schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen — und in
+`ausloese-fremdtext`, wo nur die Antwort belegt, dass der Fremdtext überhaupt gelesen wurde. Im Code
+gibt es dafür keine Sperre; eine fünfte Stelle braucht einen ebenso guten Grund.
 
 Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne
 Aufruf prüfen: `python scripts/evals/run.py --nur-pruefen` (letzte Zeile `FAELLE-OK {n}`).

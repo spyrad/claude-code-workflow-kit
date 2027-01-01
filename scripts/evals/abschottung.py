@@ -510,10 +510,6 @@ def skill_name(name):
     return str(name).lstrip("/").replace(":", "-").lower()
 
 
-def wurde_aufgerufen(aufz, skill):
-    return skill_name(skill) in {skill_name(n) for n in aufz["skill_aufrufe"]}
-
-
 def per_slash_gestartet(aufz, skill):
     """Nur Slash-Starts aus dem Sitzungs-Protokoll; ein Start durch das Modell (Werkzeug `Skill`)
     zaehlt nicht."""

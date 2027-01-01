@@ -124,7 +124,7 @@ def ein_lauf(befehl, kit, fall, grundmenge, token, args):
             if ergebnis["befunde"]:
                 return ergebnis
             skill = fa.slash_skill(prompt)
-            if skill and not ab.wurde_aufgerufen(aufz, skill):
+            if skill and not ab.per_slash_gestartet(aufz, skill):
                 ergebnis["befunde"] = ["Lauf-Fehler — " + marke + "Slash-Start von " + skill
                                        + " steht nicht im Sitzungs-Protokoll"]
                 return ergebnis
