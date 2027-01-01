@@ -457,6 +457,12 @@ class AnchorTests(CouplingCase):
         self.check(expect(("FEHLER", "dtb-gamma", "anker-register")), [entry()])
         self.check(expect(), [entry(), entry(reader="dtb:gamma")])
 
+    def test_author_guide_describing_structure_checks_is_no_reader(self):
+        report = self.module.Report()
+        bodies = {"dtb-alpha": READER, "dtb-beta": TARGET, self.module.AUTHOR_GUIDE: READER}
+        self.module.check_anchors(report, bodies, [entry()])
+        self.assertEqual(report.lines, [])
+
     def test_broken_frontmatter_has_no_follow_up(self):
         for short, others in (("alpha", "beta"), ("beta", "alpha")):
             with self.subTest(broken=short):

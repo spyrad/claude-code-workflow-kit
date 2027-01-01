@@ -315,7 +315,6 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
     if anchors:
         check_anchors(report, bodies, anchors)
     if blocks:
-        # erst hier: check_anchors sucht Struktur-Checks nur in Skills
         guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
         if guide is not None:
             bodies[AUTHOR_GUIDE] = guide
@@ -465,7 +464,7 @@ def names_anchor(body, anchor):
 
 
 def check_anchors(report, bodies, anchors):
-    """bodies: Verzeichnis -> Text; None = Frontmatter-FEHLER, fehlender Schluessel = kein Skill."""
+    """bodies: Verzeichnis (oder AUTHOR_GUIDE) -> Text; None = Frontmatter-FEHLER, kein Schluessel = fehlt."""
     for reader, target, sharpness, anchor, reason in anchors:
         label = f'ANCHORS {reader} -> {target} "{anchor}"'
         if not str(reason).strip():
@@ -487,6 +486,8 @@ def check_anchors(report, bodies, anchors):
 
     readers = {body_key(entry[0]) for entry in anchors}
     for skill in sorted(bodies):
+        if skill == AUTHOR_GUIDE:
+            continue  # beschreibt Struktur-Checks, fuehrt keinen aus
         if bodies[skill] is not None and "Anker fehlt" in bodies[skill] and skill not in readers:
             report.error(skill, "anker-register",
                          "Struktur-Check ohne Eintrag in ANCHORS (je gesuchtem Anker einen ergaenzen)")

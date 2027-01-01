@@ -75,14 +75,10 @@ Welche Idee moechtest du festhalten? (Freitext)
 
 ## Duplikat-Check
 
-> **Kopplungs-Hinweis:** `dtb:workflow-checkpoint` fuehrt die Bewertung dieses Checks fuer
-> Verlustfunde per Referenz aus (Schritt 0, ohne Rueckfrage) und greppt auf den
-> Sektions-Titel `## Duplikat-Check` (Struktur-Check). Die Rueckfrage unten ersetzt der
-> Checkpoint durch eine ja/nein-Zeile in seinem Kontrollpunkt (`ja` = nicht erfassen) — die Bewertung selbst bleibt
-> hier die eine Quelle. Umbenennung oder Umbau dieser Sektion →
-> `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen. Zweiter Leser per Referenz:
-> `dtb:idea-triage` (Befoerdern, Schritt 7a; Struktur-Check 4a) → `skills/dtb-idea-triage/SKILL.md`
-> ebenfalls mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:workflow-checkpoint` (Schritt 0, Bewertung fuer Verlustfunde per Referenz, ohne
+> Rueckfrage) und `dtb:idea-triage` (Befoerdern, Schritt 7a), geprueft im Register von `scripts/lint-skills.py`.
+> Die Rueckfrage unten ersetzt der Checkpoint durch eine ja/nein-Zeile in seinem Kontrollpunkt (`ja` = nicht
+> erfassen) — die Bewertung selbst bleibt hier die eine Quelle. Inhaltlicher Umbau → beide mitziehen.
 
 Vor dem Schreiben: pruefe die erfasste Idee **unscharf** gegen die Spalte „Idee" ALLER Zeilen in
 `{config.paths.workflows}/INBOX.md` — alle Status, `archive/` wird NIE durchsucht. Vergleich per

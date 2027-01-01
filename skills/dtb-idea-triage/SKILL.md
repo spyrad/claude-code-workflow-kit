@@ -803,10 +803,8 @@ Abgebrochen nach Eintrag {K} von {n_st2} — die {K} getroffenen Entscheidungen 
 
 ## Schreibmechanik INBOX-BEFUNDE.md
 
-> **Kopplungs-Hinweis:** `dtb:workflow-checkpoint` fuehrt diesen Abschnitt fuer seine
-> Verlustfunde per Referenz aus (Schritt 0, ohne Rueckfrage) und greppt zeilenverankert auf den
-> Sektions-Titel `## Schreibmechanik INBOX-BEFUNDE.md` (Struktur-Check). Umbenennung oder Umbau
-> dieses Abschnitts → `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:workflow-checkpoint` (Schritt 0, per Referenz fuer seine Verlustfunde, ohne
+> Rueckfrage), geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 >
 > Dieser Abschnitt liegt hier und nicht in `dtb:idea`, weil `dtb:idea` ausschliesslich nach
 > `INBOX.md` schreibt — sein Sektions-Titel ist dort korrekt und bleibt unangetastet. Wer die

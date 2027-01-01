@@ -27,9 +27,8 @@ Seite schon existiert; angelegt wird sie ausschliesslich auf Abruf.
 
 ## Ablauf
 
-> **Wartungs-Hinweis (Struktur-Anker):** `## Ablauf` und `## Seitengeruest` sind die Anker, auf
-> die `dtb:workflow-checkpoint` Schritt 4b seinen Struktur-Check fuehrt (Leser: workflow-checkpoint
-> Schritt 4b). Umbenennen oder Umbauen → den Check dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** `## Ablauf` und `## Seitengeruest` sind Anker von `dtb:workflow-checkpoint`
+> (Schritt 4b), geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 ### Schritt 0: Config und Modus
 
@@ -249,8 +248,8 @@ Kuratierungs-Satz (Werkzeug-Fehlschlag ist kein Befund).
 > Pro Lauf wird der Codeblock unten **woertlich** in die Ausgabedatei kopiert (Bash, Extraktion
 > zwischen den Codeblock-Zaeunen dieser Sektion) und danach jeder Slot per Edit durch seinen
 > Inhalt ersetzt — CSS und Skript laufen nie durch die Ausgabe. Jeder Slot steht genau einmal im
-> Geruest. Bei Umbenennung der Ueberschrift die Struktur-Checks der Leser mitziehen (Leser:
-> workflow-checkpoint Schritt 4b).
+> Geruest. Anker von `dtb:workflow-checkpoint` (Schritt 4b), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → dort mitziehen.
 
 **Slots:** `{{BANNER}}` (Worktree-Banner oder leer) · `{{STAND_DATUM}}` (YYYY-MM-DD) ·
 `{{PROJEKT}}` (Projektname, Schritt 0 — HTML-escaped; der Tab-Titel folgt per Skript) ·

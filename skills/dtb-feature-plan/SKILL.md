@@ -47,11 +47,10 @@ Falls nicht vorhanden: Verwende Fallback-Pfad `dtb-project/project-workflows/`.
 
 ## Template fuer spec.md
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template (und der
-> Technical-Leak-Lint unten) werden von `dtb:feature-fast` referenziert (Grep auf
-> `## Template fuer spec.md`). Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
-> Diese Sektion wird ausserdem
-> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9) — dort ebenso.
+> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template ist Anker von `dtb:feature-fast` (Schritt 2) und
+> `dtb:feature-discover` (Schritt 9, fuehrt sie per Referenz aus), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → beide mitziehen. Den Technical-Leak-Lint unten nutzt `dtb:feature-fast` ebenfalls, aber
+> ohne Struktur-Check: Umbenennung oder Umbau → dort mitziehen.
 
 Verwende folgende Struktur:
 
@@ -123,9 +122,8 @@ Verwende folgende Struktur:
 
 ## Wichtig - Anweisungen fuer die Ausfuehrung
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion wird
-> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9).
-> Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-discover` (Schritt 9, fuehrt die Sektion per Referenz aus),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 ### Beim Ausfuehren des Commands:
 
@@ -182,9 +180,9 @@ Verwende folgende Struktur:
    - Fehlt die Zeile `**Spec-Freigabe:**` (Altbestand): wie bisher, ohne Sperre — der getippte Befehl ist die
      Zustimmung
 
-   > **Wartungs-Hinweis (Struktur-Anker):** Die Uebernahme-Regel wird
-   > von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9);
-   > der Struktur-Check dort sucht den Text der Freigabe-Zeile.
+   > **Wartungs-Hinweis (Struktur-Anker):** Die Uebernahme-Regel fuehrt `dtb:feature-discover` per Referenz aus
+   > (Schritt 9); der Text der Freigabe-Zeile ist Anker, geprueft im Register von `scripts/lint-skills.py`.
+   > Inhaltlicher Umbau → dort mitziehen.
 
 2. **Inbox pruefen:**
    - **Idee schon bekannt:** Enthaelt `discovery.md` die Zeile `**Idee-Referenz:** Inbox #{N}`,
@@ -398,9 +396,8 @@ Spec beschreibt das **Was/Warum**, nicht das **Wie**. Ein Treffer bricht den Wri
 > `greenfield-prd` mitdenken (dort steht der Gegen-Hinweis). Unterschied dort: der
 > Redirect zeigt auf `TECH-STACK.md` statt auf loesungsneutrale Formulierung.
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion wird
-> von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9).
-> Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-discover` (Schritt 9, fuehrt die Sektion per Referenz aus),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 **7 Leck-Kategorien** (je 1 Beispiel → loesungsneutrale Alternative):
 

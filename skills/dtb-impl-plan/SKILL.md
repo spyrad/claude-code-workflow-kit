@@ -27,8 +27,8 @@ Falls nicht vorhanden: Verwende Fallback-Pfad `dtb-project/project-workflows/`.
 
 ## Lektionen als Prior lesen
 
-> **Wartungs-Hinweis (Struktur-Anker):** Dieser Abschnitt wird von `dtb:feature-plan` per Referenz ausgefuehrt
-> (Punkt 8a, Struktur-Check per Grep auf die Ueberschrift). Bei Umbenennung oder Umbau dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-plan` (Punkt 8a, fuehrt den Abschnitt per Referenz aus),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 Lies `{config.paths.rules}/lessons.md` (Fallback: `dtb-project/project-rules/lessons.md`).
 
@@ -63,8 +63,8 @@ Bei Bestaetigung: normal fortfahren. Sonst: hier stoppen (kein Plan auf falscher
 
 ## Codebase-Research (Ist-Analyse)
 
-> **Wartungs-Hinweis (Struktur-Anker):** Dieser Abschnitt wird von `dtb:feature-plan` per Referenz ausgefuehrt
-> (Punkt 8a, Struktur-Check per Grep auf die Ueberschrift). Bei Umbenennung oder Umbau dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-plan` (Punkt 8a, fuehrt den Abschnitt per Referenz aus),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 Laeuft NACH dem Eligibility-Gate und VOR der Planung. Ziel: Plan-Schritte fussen auf realem Code
 statt auf Annahmen (Spec→Ist-Abgleich). Laeuft **nur, wenn keine verwertbare Modul-Liste** aus
@@ -97,11 +97,9 @@ vergessenem Schritt unterscheidbar, Muster wie 📚/🔎):
 
 ## Template fuer plan.md
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template wird von
-> `dtb:feature-fast` als Struktur-Anker referenziert (Grep auf `## Template fuer plan.md`).
-> Bei Umbenennung oder Umbau den Struktur-Check dort mitziehen.
-> Ausserdem wird sie von `dtb:feature-plan` per Referenz ausgefuehrt (Punkt 8a, gleicher Grep) —
-> dort ebenfalls mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template ist Anker von `dtb:feature-fast` (Schritt 2) und
+> `dtb:feature-plan` (Punkt 8a, fuehrt sie per Referenz aus), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → beide mitziehen.
 
 Verwende folgende Struktur:
 
@@ -206,9 +204,9 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 
 ## Wichtig - Anweisungen fuer die Ausfuehrung
 
-> **Wartungs-Hinweis (Struktur-Anker):** Dieser Abschnitt wird von `dtb:feature-plan` per Referenz ausgefuehrt
-> (Punkt 8a — alles ausser Slug-Ermittlung und eigener Bestaetigung; Struktur-Check per Grep auf
-> die Ueberschrift). Bei Umbenennung oder Umbau dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-plan` (Punkt 8a, fuehrt den Abschnitt per Referenz aus, alles
+> ausser Slug-Ermittlung und eigener Bestaetigung), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → dort mitziehen.
 
 ### Beim Ausfuehren des Commands:
 
@@ -278,8 +276,8 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 
 ## Lektion-Kandidat erkennen (Vorschlager)
 
-> **Wartungs-Hinweis (Struktur-Anker):** Dieser Abschnitt wird von `dtb:feature-plan` per Referenz ausgefuehrt
-> (Punkt 8a, Struktur-Check per Grep auf die Ueberschrift). Bei Umbenennung oder Umbau dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-plan` (Punkt 8a, fuehrt den Abschnitt per Referenz aus),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 Wenn dir waehrend der Planung eine nicht-offensichtliche, wiederverwendbare Erkenntnis auffaellt
 (Trigger-Frage: „Wuerde ich denselben Fehler nochmal machen, wenn das nur im Session-Log stuende?"),

@@ -167,12 +167,12 @@ Die Hinweise nennen nur noch, was der Lint nicht prueft; die Doku beschreibt die
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Anker-Register
-- [x] 1.2 Gleichheits-Pruefung
-- [x] 1.3 Selbsttests
-- [ ] 2.1 Anker-Hinweise kuerzen
-- [ ] 2.2 Autoren-Doku
-- [ ] 2.3 Check 8 in project-health
+- [x] 1.1 Anker-Register — `b980ce7`
+- [x] 1.2 Gleichheits-Pruefung — `b980ce7`
+- [x] 1.3 Selbsttests — `b980ce7`
+- [x] 2.1 Anker-Hinweise kuerzen
+- [x] 2.2 Autoren-Doku
+- [x] 2.3 Check 8 in project-health
 
 ---
 

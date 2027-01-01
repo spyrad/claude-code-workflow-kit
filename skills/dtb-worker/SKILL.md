@@ -70,10 +70,9 @@ die bestehenden Lanes.
 
 > Schwester-Raster ueber dieselbe Quellenliste (z.B. Aufwand×Nutzen, INBOX #33) docken hier als eigene Unterueberschrift an.
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Ueberschrift samt Kriterien und Urteils-Regel wird
-> von `dtb:idea-rank` als Struktur-Anker referenziert (Schritt 3a, Grep auf die Ueberschrift und die Zeile `**Urteil:**`; das Urteil
-> speist dort den Zusatz `Task · Worker {ja/teilweise/nein}`, 4.5). Bei Umbenennung, geaenderten
-> Kriterien oder Urteilswerten den Struktur-Check und 4.5 dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Diese Ueberschrift und die Urteils-Zeile unten sind Anker von `dtb:idea-rank`
+> (Schritt 3a), geprueft im Register von `scripts/lint-skills.py`. Das Urteil speist dort den Zusatz
+> `Task · Worker {ja/teilweise/nein}`. Geaenderte Kriterien oder Urteilswerte → 4.5 dort mitziehen.
 
 Vier Kriterien, jedes je Eintrag mit ja/nein bewertet:
 
@@ -186,9 +185,8 @@ der App nicht — sie wird in diesem Skill nicht mehr verwendet (Umstellung 2026
 
 ### Pane-Auftrag (Vorlage — die eine Quelle)
 
-> **Kopplungs-Hinweis:** `dtb:pane-start` nutzt diese Vorlage als Aufbau-Muster fuer seinen
-> Begruessungstext und greppt auf den Sektions-Titel `### Pane-Auftrag` (Struktur-Check).
-> Umbenennung oder Umbau dieser Sektion → `skills/dtb-pane-start/SKILL.md` mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:pane-start` (Aufbau-Muster fuer seinen Begruessungstext),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 Der Auftragstext traegt ALLES, was die Worker-Session wissen muss — Rolle, Ort, Adressen,
 Rueckkanal. Es gibt bewusst KEINE Team-Registry und keine persistierten Adressen
@@ -271,15 +269,15 @@ das Netz fuer einen abgewiesenen Hand-off, kein zweiter Bericht.
 
 ### Pane-Ausfuehrung (Traeger `pane`)
 
-> **Kopplungs-Hinweis:** `dtb:pane-start` liest die Start-Sequenz dieser Sektion zur
-> Laufzeit (statt sie zu kopieren) und greppt auf den Sektions-Titel `### Pane-Ausfuehrung`
-> (Struktur-Check). Aenderungen an Sequenz oder Titel → `skills/dtb-pane-start/SKILL.md`
+> **Kopplungs-Hinweis:** Anker von `dtb:pane-start` (liest die Start-Sequenz dieser Sektion zur Laufzeit, statt sie
+> zu kopieren), geprueft im Register von `scripts/lint-skills.py`. Aenderungen an der Sequenz → dort
 > mitziehen. Dessen bewusste Abweichungen (Branch `feature/{slug}`, Begruessungstext
 > statt Auftrag, Worktree-Pfad `pane-{slug}`) stehen dort unter `## Herdr-Mechanik` —
 > Kommandos von `hc` und `herdr-app` werden weiterhin NUR hier korrigiert. Zweiter
 > Leser: `dtb:pane-start` verweist auf die `#### Rueckweg: Stand-Pruefung` dieser Sektion
-> und prueft deren Titel als eigenen Anker. Dritter Leser: `dtb:pane-start` fuehrt Punkt 2
-> von `#### Hinweg: Vorbedingungen` (fremde Session im Haupt-Checkout) per Referenz aus.
+> (eigener Anker, ebenfalls im Register). Dritter Leser: `dtb:pane-start` fuehrt Punkt 2
+> von `#### Hinweg: Vorbedingungen` (fremde Session im Haupt-Checkout) per Referenz aus. Diesen Titel prueft
+> weder ein Struktur-Check noch der Lint: Umbenennung oder Umbau → `skills/dtb-pane-start/SKILL.md` mitziehen.
 
 **`{default-branch}`** bezeichnet in dieser Sektion den Zielbranch des Haupt-Checkouts:
 `parallel.default_branch` aus `workflow.config.yaml`, falls gesetzt; sonst der aktuelle
@@ -467,9 +465,8 @@ in seiner laufenden Runde an. Nur auf Wunsch des Menschen, nie von selbst.
 
 #### Rueckweg: Stand-Pruefung
 
-> **Kopplungs-Hinweis:** `dtb:pane-start` verweist nach seiner Zustellung auf diese
-> Pruefung und greppt auf den Titel `#### Rueckweg: Stand-Pruefung` (Struktur-Check).
-> Umbenennung oder Umbau → `skills/dtb-pane-start/SKILL.md` mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:pane-start` (verweist nach seiner Zustellung auf diese Pruefung),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 > Signal 2 (Worktree-Stand) ist aus `DERIVED_STATE_RULES.md` §10.2 **gespiegelt** — die
 > Regel-Datei ist Klasse-B-Seed und fehlt in Bestandsprojekten mit altem Seed (INBOX #22);
 > Aenderung dort → hier mitziehen (der Gegen-Hinweis steht in §10).
