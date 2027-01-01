@@ -223,7 +223,7 @@ Belegen, dass der neue Text wirkt: wenige Halte, keine verlorene Entscheidung, k
 | Form der Freigabe | Nachricht, Nachricht mit Dialog danach | eine Nachricht | Entscheid des Menschen 2027-01-01; der Entwurf ist länger als ein Dialog fasst |
 | Platz der Entscheidungen | am Anfang, am Ende | am Ende, direkt über der Antwortzeile | Annahme, nicht in der Discovery: Im Terminal ist das Ende der Nachricht sichtbar |
 | Wort für die Freigabe | „weiter", „ok" | „ok" oder ein anderes ausdrückliches Ja | „weiter" wurde schon einmal als „Arbeit geht weiter" gelesen (Kanon, Zeile G) |
-| `feature-plan` bei offenem Entwurf | weiterlaufen, zurückverweisen | zurückverweisen, mit Ausweg | Entscheid im plan-review 2027-01-01: Sonst umgeht ein Befehl die einzige Freigabe |
+| `feature-plan` bei offenem Entwurf | weiterlaufen, zurückverweisen | zurückverweisen, mit Ausweg | Entscheid im plan-review 2027-01-01: Sonst umgeht ein Befehl die einzige Freigabe. Geändert im impl-review 2027-01-01 gegenüber Schritt 1.3: Die Sperre hängt allein an der offenen Freigabe, nicht zusätzlich an Marken, und nach „trotzdem fortfahren" entsteht nur die Spec |
 | Offene Entscheidungen speichern | eigener Abschnitt, `## Offene Punkte` | `## Offene Punkte` | Format bleibt gleich; ruft jemand `feature-plan` ohne Freigabe auf, kommen sie als offene Punkte in die Spec |
 | Schritte zusammenlegen | neu nummerieren, Nummern behalten | behalten | Kanon und `impl-plan` zitieren sie |
 | Halte messen | Attrappe für den Knopf, beendete Runden zählen | beendete Runden | Ohne Dialog hält der Skill nur noch am Ende einer Runde an |
@@ -246,8 +246,8 @@ Belegen, dass der neue Text wirkt: wenige Halte, keine verlorene Entscheidung, k
 - [x] 1.4 Kanon nachziehen — `f152ec6`, `6768bbb`
 - [x] 1.5 Testaufbau — `f152ec6`
 - [x] 1.6 Lauf A — `f152ec6`, `6768bbb`
-- [x] 2.1 Übrige Läufe
-- [x] 2.2 Protokoll
+- [x] 2.1 Übrige Läufe — `8e11435`
+- [x] 2.2 Protokoll — `8e11435`
 
 ---
 
@@ -262,3 +262,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2027-01-01)
+
+## Abnahme
+
+- Datum: 2027-01-01
+- Stand: `d1c66f1`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 3 manuelle Pruefungen, davon 0 nicht ausfuehrbar
