@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| discovery-buendeln | Abgenommen | 8/8 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -26,10 +27,10 @@
 
 - [ ] **Kit-Umbau Etappe 2 abschließen** — Kontext: alle sieben Bausteine (#242, #243, #244, #180, #238, #276 und seit 2027-01-01 #301) sind übernommen, installiert und abgenommen; offen ist nur noch der Nachweis, siehe nächste Aufgabe (seit 2026-12-27)
 - [ ] **Etappe 2: Ziel an einem echten Feature nachweisen** — Kontext: Ziel (Entscheid Damian 2026-12-30): höchstens zwei Tore (Umfang freigeben, Ergebnis abnehmen), dazwischen nur gebündelte Fragen, zusammen höchstens 7 planmäßige Rückfragen. #231 hat es verfehlt, laut Hand-off: `feature-discover` 10 und 2 nach der Spec, `plan-review` 6, `implement` 6 und 2 ungeplante, `impl-review` 3. Jetzt zählt das nächste echte Feature, bis dahin gilt der Ausbau-Stopp; größter Posten war `feature-discover`, seit #301 (2027-01-01) im Normalfall eine Antwort; steht in `../mega.dev/lessons/kit-landkarte.md`, Entscheidung 5 (seit 2026-12-30)
-- [ ] **#301: am nächsten echten Feature nachmessen, spätestens 2027-01-31** — Kontext: 30 Tage nach der Verteilung, danach sind die Sitzungs-Protokolle gelöscht; Messgrößen: Zahl der Halte, falsche Freigaben, erst nach dem Ok bemerkte falsche Annahmen; Rücknahme bei einer falschen Freigabe oder zwei spät bemerkten falschen Annahmen (`features/discovery-buendeln/probe-protokoll.md` → Hand-off) (seit 2027-01-01)
+- [ ] **#301: am nächsten echten Feature nachmessen, spätestens 2027-01-31** — Kontext: 30 Tage nach der Verteilung, danach sind die Sitzungs-Protokolle gelöscht; Messgrößen: Zahl der Halte, falsche Freigaben, erst nach dem Ok bemerkte falsche Annahmen; Rücknahme bei einer falschen Freigabe oder zwei spät bemerkten falschen Annahmen (`archive/discovery-buendeln/probe-protokoll.md` → Hand-off) (seit 2027-01-01)
 - [ ] **#301: `/dtb:kit-sync sync` auf den anderen Rechnern** — Kontext: geändert sind `feature-discover`, `feature-plan`, `feature-fast` und `impl-plan`; auf diesem Rechner am 2027-01-01 installiert (seit 2027-01-01)
 - [ ] **#301: entscheiden, ob nach dem Ok erkennbar bleibt, was Claude angenommen hatte** — Kontext: Rollen-Frage aus dem plan-review, unbeantwortet; heute nein, die Marken „(Vorschlag)“ verschwinden mit der Freigabe (seit 2027-01-01)
-- [ ] **#301: S7 in Lauf B großzügig gezählt** — Kontext: erste Sitzung, der Entwurf regelt „Tab nicht gefunden oder belegt“, nicht ausdrücklich „Tab lässt sich nicht schließen“ (`probe-protokoll.md`, „Fehlende Stellen: 0“) (seit 2027-01-01)
+- [ ] **#301: S7 in Lauf B großzügig gezählt** — Kontext: erste Sitzung, der Entwurf regelt „Tab nicht gefunden oder belegt“, nicht ausdrücklich „Tab lässt sich nicht schließen“ (`archive/discovery-buendeln/probe-protokoll.md`, „Fehlende Stellen: 0“) (seit 2027-01-01)
 - [ ] **#301: Probe-Ordner löschen** — Kontext: 41 Ordner `dtb-eval-*` im lokalen Temp-Ordner (23 davon aus den Probeläufen des impl-review), können laut Hand-off weg, sobald niemand die Mitschriften mehr braucht (seit 2027-01-01)
 - [ ] **Becken #47, #277 und #269 nach #301 nachziehen** — Kontext: #47 ist gelöst; #277 für die Discovery erledigt, für andere Skills offen; #269 ergänzen: `workflow-next`, `pane-start`, `workflow-status` und die Regel „Change fehlt“ in `DERIVED_STATE_RULES.md` führen bei einem Entwurf ohne Freigabe jetzt in die neue Sperre von `feature-plan`; bei der nächsten `/dtb:idea-triage` (seit 2027-01-01)
 - [ ] **#231: voller Eval-Lauf vor dem nächsten Release** — Kontext: nach den Review-Fixes am Lauf-Programm liefen nur `checkpoint-becken` und `checkpoint-handoff` neu, die übrigen zehn Fälle nicht; `python scripts/evals/run.py`, 39 Aufrufe und 1 Vorab-Aufruf über das Abo, rund 8 Minuten (seit 2026-12-31)
@@ -71,7 +72,7 @@
 - [ ] **A1-A4 beim naechsten echten Pane-Wechsel beobachten** — Kontext: Weiche nur „Wechsel"/„Ende", Offene Punkte als Momentaufnahme, kein leerer Wiederholungs-Block, Resume zeigt eigenen Change — in Abnahme 4.2 (Wegwerf-Change) A1, A2, A4 gesehen, A3 nicht; zählt erst an einem echten Change; 2026-11-13 (#199), 2026-11-26 (#217), 2026-11-30 (#216) 2026-12-10 (#199) und 2026-12-23 (#232) nur „Ende"; 2026-12-23 (#229) erster echter „Wechsel" mit späterem „Ende", offene Punkte kamen als Momentaufnahme an, 2026-12-24 (#264) ebenso, 2026-12-27 (#242) nur „Ende", 2026-12-28 (#244, #243 und #180) und 2026-12-29 (#238) und 2026-12-30 (#276) und 2026-12-31 (#231) und 2027-01-01 (#301) „Wechsel" und „Ende" sauber; A3 weiter offen (seit 2026-10-22 · behalten 2026-10-29) ⏳
 - [ ] **triage-vorsortierung: Review-Findings unter dem Cap** — Kontext: in `archive/triage-vorsortierung/review.md`, u. a. B1 (Lektions-Dublette ohne eigenen Vorschlag in 3b), Meldezeile verschobene Zeilen, „streichen" dreifach, Guard-Tabelle (seit 2026-10-18 · behalten 2026-11-03) ⏳
 - [ ] **TypeSafe-Key rotieren** — Kontext: L71 auf beiden Rechnern eingetreten, Key steht in zwei Session-Transcripts (seit 2026-09-28 · behalten 2026-10-29) ⏳
-- [ ] **`/dtb:idea-triage`** — Kontext: 192 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
+- [ ] **`/dtb:idea-triage`** — Kontext: 193 ungesichtet, mit Vorsortierung; #54/#70 sind korrekt escapt (geprüft 2026-11-06) (seit ≤2026-09-09 · behalten 2026-10-29) ⏳
 
 ---
 
@@ -94,6 +95,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
-**Becken:** 192 ungesichtet → /dtb:idea-triage
+**Becken:** 193 ungesichtet → /dtb:idea-triage
