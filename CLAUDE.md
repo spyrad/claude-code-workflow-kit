@@ -23,7 +23,7 @@ and removes an accepted workplace), the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI) and
 `skills/dtb-kit-sync/git-sperren.py`. The kit repo
 has one check: `python scripts/lint-skills.py` lints frontmatter and couplings of
-`skills/dtb-*/SKILL.md` by the rules in `skills/CLAUDE.md` (needs PyYAML, so no `-I`), its self-test is
+`skills/dtb-*/*.md` by the rules in `skills/CLAUDE.md` (needs PyYAML, so no `-I`), its self-test is
 `python -m unittest discover -s scripts/tests`, and
 `.github/workflows/lint-skills.yml` runs both on pull requests and pushes to `master`. Skill evals:
 `python scripts/evals/run.py`, manuell vor einem Release, nicht in CI (`scripts/evals/README.md`). `scripts/` is not
@@ -34,7 +34,7 @@ view. The `context7` plugin is enabled in settings.json.
 (`pull_request: true` in `workflow.config.yaml`). `commit-and-push` (notes) and the `worker` wrap-up
 (accepted branches) run that path via `git-pruefung.py pr`; never bypass it or edit the GitHub ruleset.
 
-**Distribution model:** `dtb:kit-sync` installs class-A artifacts (`skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`,
+**Distribution model:** `dtb:kit-sync` installs class-A artifacts (`skills/dtb-*/*.md`, `skills/dtb-*/*.py`,
 `agents/*.md`, `commands/dtb-*.md`, `output-styles/dtb-*.md`) globally to `~/.claude/` and records a content hash per
 file in `~/.claude/dtb-lock.json` (three-point drift detection repo ↔ lock ↔ copy; source is
 this repo on GitHub). Seeds (`settings.json`, `DERIVED_STATE_RULES.md`) are

@@ -40,7 +40,9 @@ Bash; a backslash only protects the loaded text, not the file read by reference.
 it with its self-test on pull requests and on pushes to `master`; the job name `lint` is the
 required check on GitHub and must not be renamed. **Counter-edges are a rule:** every `next`
 entry needs the matching `after` entry in the target skill and vice versa; a deliberately one-way
-edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. Whoever changes a rule in this
+edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. **Part files** (`*.md` next to
+`SKILL.md`): a link without file, a file without link and frontmatter in a part are errors; the
+`Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
 
 **Couplings between skills:** the same script keeps two registers. `ANCHORS` lists every text a skill
@@ -48,7 +50,8 @@ looks up in another skill at runtime before it follows that skill's rules by ref
 check): reader, target, sharpness (`zeile`, `anfang` or `text`, as the reader searches; `feature-fast`
 searches unanchored, its entries are deliberately stricter), anchor, reason.
 A missing anchor is an error at the target; an entry whose reader no longer names the anchor is a
-warning. `BLOCKS` lists the blocks that must be identical in several files (worktree guard including the
+warning. The target is the `SKILL.md`; an entry may name a part file instead (`dtb:name/teil.md`) and then
+counts only there. A reader's part files count as its text. `BLOCKS` lists the blocks that must be identical in several files (worktree guard including the
 template below, "In Worktrees") and compares each with its reference. **A new structure check needs one
 `ANCHORS` entry per anchor in the same change.** The lint recognises a structure check by the text
 „Anker fehlt" and reports a skill that has one but no entry at all; it does not notice an additional
@@ -840,6 +843,36 @@ steht je Stelle genau einmal.
 - `project-rules/` files use UPPER_SNAKE_CASE (e.g. `FRONTEND.md`, `BACKEND.md`)
 - **Change folders:** `features/<slug>/` with kebab-case slug (derived from the feature name, no running numbers) and fixed filenames `discovery.md`/`spec.md`/`plan.md`/`bug.md`/`task.md` — slug rules in `DERIVED_STATE_RULES.md` §4
 
+## Skill aufteilen (Teil-Dateien)
+
+Claude Code laedt `SKILL.md` bei jedem Aufruf ganz. Eine Teil-Datei liest das Modell erst, wenn der
+Lauf sie braucht. Erster Anwender: `dtb:workflow-checkpoint`.
+
+**Wann:** Ein Skill ist gross (Richtwert ab 40 KB), und ganze Abschnitte gelten nur unter einer
+Bedingung. Nicht aufteilen, was fast jeder Lauf braucht: Jede Teil-Datei ist ein Lesevorgang, den das
+Modell vergessen kann. Erst woertlich verschieben, dann in einem eigenen Commit kuerzen.
+
+**In `SKILL.md` bleiben:** Frontmatter, Worktree-Guard (der Lint verlangt ihn dort), Schrittliste und
+je Teil-Datei die Bedingung, wann sie gelesen wird.
+
+**Regeln fuer Teil-Dateien:**
+- Flach neben `SKILL.md`, ohne Unterordner und ohne Frontmatter; `dtb:kit-sync` verteilt sie mit
+- Verweis als Markdown-Link `[ablauf.md](ablauf.md)`. Namen in Backticks meinen Artefakte wie `spec.md`
+- **Ordner der Teile ist immer der Ordner der geladenen `SKILL.md`**, absolut eingesetzt, ohne
+  Rueckfall auf einen anderen Ort: Eine gleichnamige Datei im Projekt wuerde sonst zur Anleitung
+- Vor dem ersten Schreiben prueft ein Bash-Block, dass alle Teile da sind; fehlt einer, haelt der
+  Skill an und nennt `/dtb:kit-sync sync`. Nie mit halber Anleitung weiterarbeiten
+- „Lies die Datei vollstaendig, bevor du handelst", und nach einer Verdichtung des Verlaufs erneut
+- `$0`–`$9` ersetzt Claude Code nur beim Laden von `SKILL.md`; in Teil-Dateien sind sie erlaubt
+
+**Anker anderer Skills:** Sie bleiben in `SKILL.md`, oder der Eintrag in `ANCHORS` nennt die
+Teil-Datei (`dtb:name/teil.md`). Vor dem Umbau repo-weit nach dem Skill-Namen suchen und jeden Leser
+im selben Change nachziehen. Wortgleiche Bloecke (`BLOCKS`) bleiben in `SKILL.md`.
+
+**Nachweis:** Evals vorher und nachher mit denselben Faellen und demselben Modell
+(`scripts/evals/README.md`), dazu je Absatz der alten Datei Ziel und Einstufung (woertlich, gekuerzt,
+entfaellt mit Grund).
+
 ## Mechanik-Regeln (aus Praxisfehlern)
 
 Diese Regeln entstanden aus konkreten Defekten in diesem Kit und gelten fuer **alle** Skills, nicht
@@ -941,8 +974,8 @@ Skills are distributed to `~/.claude/skills/` by `dtb:kit-sync` (modes: check/sy
 A lock file `~/.claude/dtb-lock.json` records source, ref, and a content hash per artifact
 (three-point drift detection: repo ↔ lock ↔ installed copy; hashing normalizes line endings).
 
-- **Class A (`mode: synced`, drift-checked):** `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`
-  (helper programs a skill calls at runtime, e.g. `git-pruefung.py`), `agents/*.md`,
+- **Class A (`mode: synced`, drift-checked):** `skills/dtb-*/*.md` (`SKILL.md` and its part
+  files), `skills/dtb-*/*.py` (helper programs a skill calls at runtime, e.g. `git-pruefung.py`), `agents/*.md`,
   `commands/dtb-*.md`, `output-styles/dtb-*.md` — a NEW skill is covered automatically by the
   pattern, no registration needed; probe suites stay in the change folder, never under `skills/`
 - **Class B (`mode: seed`, copied once, never counted as drift):** `frameworks/` templates,

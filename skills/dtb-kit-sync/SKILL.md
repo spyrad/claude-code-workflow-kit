@@ -78,13 +78,16 @@ Drei-Punkte-Vergleichs: **Repo ↔ Lock ↔ installierte Kopie**.
 
 | Klasse | Repo-Quelle | Globales Ziel | mode | Drift-Check |
 |--------|------------|---------------|------|-------------|
-| A | `skills/dtb-*/SKILL.md` | `~/.claude/skills/dtb-*/SKILL.md` | synced | ja |
+| A | `skills/dtb-*/*.md` | `~/.claude/skills/dtb-*/*.md` | synced | ja |
 | A | `skills/dtb-*/*.py` | `~/.claude/skills/dtb-*/*.py` | synced | ja |
 | A | `agents/*.md` | `~/.claude/agents/*.md` | synced | ja |
 | A | `commands/dtb-*.md` | `~/.claude/commands/dtb-*.md` | synced | ja |
 | A | `output-styles/dtb-*.md` | `~/.claude/output-styles/dtb-*.md` | synced | ja |
 | B | `settings.json` | projektlokal (via project-init) | seed | nein — nie als Drift melden, nie als Ganzes verglichen, nie geschrieben (projekteigen, Abweichung ist Normalfall); `check` meldet nur fehlende **Git-Sperren** (Schritt 6) |
 | B | `dtb-project/project-rules/DERIVED_STATE_RULES.md` | projektlokal (via project-init) | seed | nein — nie als Drift melden; `check` meldet eine Abweichung im Arbeitsprojekt als **Seed-Hinweis** (Schritt 6) |
+
+`skills/dtb-*/*.md` sind `SKILL.md` und die Teil-Dateien, auf die sie verweist (flach daneben, ohne
+Unterordner). Sie gehoeren zusammen: Ein Skill mit gemischten Staenden arbeitet mit halber Anleitung.
 
 `skills/dtb-*/*.py` sind Hilfsprogramme, die ein Skill zur Laufzeit aufruft (z.B.
 `skills/dtb-commit-and-push/git-pruefung.py`, mitgenutzt von `dtb:workflow-checkpoint`, `dtb:worker` und `dtb:implement`) —
@@ -143,7 +146,7 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
    → Randfall 1/10 (siehe Tabelle), Ende.
 2. **Quelle beschaffen** (Referenz 3).
 3. **Repo-Bestand erfassen:** alle Klasse-A-Dateien im `$SRC` gemaess Klassen-Tabelle
-   auflisten — woertlich die fuenf Muster `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`,
+   auflisten — woertlich die fuenf Muster `skills/dtb-*/*.md`, `skills/dtb-*/*.py`,
    `agents/*.md`, `commands/dtb-*.md`, `output-styles/dtb-*.md` —, je `kithash` berechnen.
    Lesefehler abfangen statt einen Leer-Hash zu werten (in der Pipe zaehlt sonst nur der
    Exit von `git hash-object`): `H=$(set -o pipefail; kithash "$f") || { echo
@@ -166,8 +169,8 @@ COMMIT=$(git -C "$SRC" rev-parse --short HEAD)
      Artefakte ohne dtb-Praefix ab, z.B. geloeschte `agents/*.md`)
    - `dtb-*`-Dateien in den vier Zielverzeichnissen (skills/, agents/, commands/,
      output-styles/ unter `~/.claude/`) ohne Repo-Entsprechung und ohne
-     Lock-Eintrag (Altbestand, z.B. umbenannter Skill; die Heuristik deckt sich mit den
-     Praefix-Klassen-Mustern `skills/dtb-*/SKILL.md`, `skills/dtb-*/*.py`, `commands/dtb-*`
+     Lock-Eintrag (Altbestand, z.B. umbenannter Skill oder Teil-Datei; die Heuristik deckt sich mit den
+     Praefix-Klassen-Mustern `skills/dtb-*/*.md`, `skills/dtb-*/*.py`, `commands/dtb-*`
      und `output-styles/dtb-*.md` — `agents/*.md` ohne Praefix wird ueber die
      Lock-Eintrags-Quelle oben abgedeckt)
    Nutzer-eigene Dateien OHNE dtb-Praefix und OHNE Lock-Eintrag (z.B. fremde Agents)
@@ -416,6 +419,12 @@ Normalfall (Updates einspielen) ein einziges Ja ist.
    | Konflikt | einfache Wahl: `Repo-Version uebernehmen / ueberspringen` |
    | verwaist | einfache Wahl: `entfernen / behalten` (behalten = bleibt ausserhalb des Locks) |
 
+   **Ein Skill, ein Stand:** Ist in einem Skill-Ordner (`skills/dtb-<name>/`) mindestens eine Datei
+   lokal geaendert oder im Konflikt, wandern alle abweichenden Dateien dieses Skills aus Buendel 1
+   hierher, und der Mensch entscheidet einmal fuer alle gemeinsam: `Repo-Version fuer alle {n} Dateien
+   uebernehmen / alle ueberspringen`. Keine davon laeuft vorab mit — sonst traefe ein neuer Einstieg
+   auf alte Teil-Dateien. Nur „Lock veraltet" bleibt in Buendel 1 (keine Datei-Aktion).
+
 3. **Aktionen ausfuehren** in der bestaetigten Reihenfolge; uebersprungene Artefakte
    bleiben unveraendert und erscheinen beim naechsten check erneut.
 4. **Lock schreiben:** betroffene Eintraege (`hash`, `installedAt`), `sourceCommit`,
@@ -433,6 +442,9 @@ Verifikation: /dtb:kit-sync check
 ```
 
 6. Scratch aufraeumen (`rm -rf "{scratchpad}/kit-src"`).
+7. **Hat dieser Lauf `skills/dtb-kit-sync/SKILL.md` selbst aktualisiert**, zuletzt diese Zeile zeigen —
+   der Lauf folgte noch der alten Fassung und kennt neue Verteil-Muster nicht:
+   `→ kit-sync wurde selbst aktualisiert: /dtb:kit-sync sync noch einmal starten`
 
 ---
 
@@ -443,7 +455,7 @@ Verifikation: /dtb:kit-sync check
 | 1 | Kein Lock vorhanden | check/sync: Hinweis auf `/dtb:kit-sync install`; kein Abbruch |
 | 2 | Kopien vorhanden, aber kein Lock (Bestand) | install adoptiert (Sequenz Schritt 3), ueberschreibt nichts |
 | 3 | GitHub nicht erreichbar | localPath-Fallback, sonst Meldung (Referenz 3) |
-| 4 | Artefakt im Repo geloescht/umbenannt | check: "verwaist"; sync bietet Entfernen an (mit Bestaetigung) |
+| 4 | Artefakt im Repo geloescht/umbenannt (auch eine einzelne Teil-Datei eines Skills) | check: "verwaist"; sync bietet Entfernen an (mit Bestaetigung) |
 | 5 | Neues Artefakt im Repo | check: "neu"; sync bietet Installation an |
 | 6 | Installierte Kopie geloescht | check: "fehlt"; sync bietet Neuinstallation an |
 | 7 | Konflikt (beide Seiten geaendert) | melden + einfache Wahl: Repo-Version uebernehmen / ueberspringen (kein Diff-Dialog) |

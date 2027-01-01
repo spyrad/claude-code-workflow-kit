@@ -214,7 +214,8 @@ Quelle `skills/dtb-*/SKILL.md` und deckt ab: Pflichtfelder, `name` = Verzeichnis
 `Use when:`-Praefix, Listenform von `after`/`next`, Kanten-Ziel, Gegenkante (mit Ausnahmeliste
 im Skript), Stage im Wertebereich, Beschreibungslaenge, `Bash`-Pflicht bei Shell-Block oder
 Worktree-Guard, das Anker-Register (`ANCHORS`: Textstellen, die ein Skill zur Laufzeit in einem anderen
-sucht) und wortgleiche Bloecke (`BLOCKS`: Worktree-Guard, „In Worktrees"). Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
+sucht), wortgleiche Bloecke (`BLOCKS`: Worktree-Guard, „In Worktrees") und Teil-Dateien neben
+`SKILL.md` (Verweis ohne Datei, Datei ohne Verweis, Frontmatter in einer Teil-Datei). Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
 verwaiste `consumes`, zirkulaere `next`-Ketten und `Write` im Body ohne `allowed-tools`-Eintrag —
 und zwar ueber dieselbe Quelle `skills/dtb-*/SKILL.md` (im Kit-Repo gibt es kein `.claude/skills/`).
 Endet das Skript mit Exit 2 (Aufruf-/Umgebungsfehler, z.B. PyYAML fehlt) → seine Meldung als
@@ -236,9 +237,10 @@ Scanne alle `.claude/skills/dtb-*/SKILL.md` im Projekt:
 - Zirkulaere Referenzen (A→B→A via `next`, ueber alle `next`-Listenelemente) → FEHLER
 
 **allowed-tools vs. Body pruefen:**
-- Skill-Body enthaelt einen Shell-Block (```` ```bash ````/`sh`/`shell`) oder einen Worktree-Guard-Anker
+- Skill-Body samt Teil-Dateien (`*.md` neben `SKILL.md`) enthaelt einen Shell-Block (```` ```bash ````/`sh`/`shell`) oder einen Worktree-Guard-Anker
   (`## Worktree-Guard`, `**Teil-Guard (Worktree):**`), aber `allowed-tools` enthaelt `Bash` nicht → FEHLER
   (gleiche Einstufung wie `scripts/lint-skills.py`)
+- Verweis `[name.md](name.md)` ohne Datei im Skill-Ordner oder Teil-Datei, auf die keiner zeigt → FEHLER
 - Skill-Body referenziert sonst `Write` oder `Bash` Aktionen, aber `allowed-tools` enthaelt es nicht → WARNUNG
 
 #### Check 9: Memory-Health

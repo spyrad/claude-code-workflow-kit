@@ -99,7 +99,7 @@ EIGENE_BESTAETIGUNGEN = (50, 51, 52)
 PR_BESTAETIGUNGEN = (21, 24, 25, 46)
 
 # Woertlich aus dtb:kit-sync (Klasse A) - Aenderung dort hier mitziehen
-KLASSE_A = ("skills/dtb-*/SKILL.md", "skills/dtb-*/*.py", "agents/*.md", "commands/dtb-*.md",
+KLASSE_A = ("skills/dtb-*/*.md", "skills/dtb-*/*.py", "agents/*.md", "commands/dtb-*.md",
             "output-styles/dtb-*.md")
 
 # Ordner-Vorsatz -> Zweig-Vorsatz (dtb:pane-start, dtb:worker)
