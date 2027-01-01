@@ -170,9 +170,9 @@ Die Hinweise nennen nur noch, was der Lint nicht prueft; die Doku beschreibt die
 - [x] 1.1 Anker-Register — `b980ce7`
 - [x] 1.2 Gleichheits-Pruefung — `b980ce7`
 - [x] 1.3 Selbsttests — `b980ce7`
-- [x] 2.1 Anker-Hinweise kuerzen
-- [x] 2.2 Autoren-Doku
-- [x] 2.3 Check 8 in project-health
+- [x] 2.1 Anker-Hinweise kuerzen — `28beed1`
+- [x] 2.2 Autoren-Doku — `28beed1`
+- [x] 2.3 Check 8 in project-health — `28beed1`
 
 ---
 
@@ -187,3 +187,11 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2027-01-01
+- Stand: `7a1e230`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Skill-Texte unberuehrt, `git status --short skills/` (von Phase 2 und Review-Fix F9 gewollt ueberholt)
