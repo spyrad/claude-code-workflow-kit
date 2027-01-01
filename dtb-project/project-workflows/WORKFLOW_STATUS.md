@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| kopplungen-pruefen (#235) | Abgenommen | 6/6 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -30,7 +31,7 @@
 - [ ] **#301: S7 in Lauf B großzügig gezählt** — Kontext: erste Sitzung, der Entwurf regelt „Tab nicht gefunden oder belegt“, nicht ausdrücklich „Tab lässt sich nicht schließen“ (`archive/discovery-buendeln/probe-protokoll.md`, „Fehlende Stellen: 0“) (seit 2027-01-01)
 - [ ] **#301: Probe-Ordner löschen** — Kontext: 41 Ordner `dtb-eval-*` im lokalen Temp-Ordner (23 davon aus den Probeläufen des impl-review), können laut Hand-off weg, sobald niemand die Mitschriften mehr braucht (seit 2027-01-01)
 - [ ] **Becken #47, #277 und #269 nach #301 nachziehen** — Kontext: #47 ist gelöst; #277 für die Discovery erledigt, für andere Skills offen; #269 ergänzen: `workflow-next`, `pane-start`, `workflow-status` und die Regel „Change fehlt“ in `DERIVED_STATE_RULES.md` führen bei einem Entwurf ohne Freigabe jetzt in die neue Sperre von `feature-plan`; bei der nächsten `/dtb:idea-triage` (seit 2027-01-01)
-- [ ] **#235: Restpunkte** — Kontext: `dtb:pane-start` verweist auf den Titel „#### Hinweg: Start-Sequenz“ in `dtb:worker`, weder Register noch Hinweis warnen vor einer Umbenennung (Finding unter dem Cap, Lücke bestand schon vorher); `features/kopplungen-pruefen/discovery.md` nennt noch 25 Hinweise in 10 Skills statt 26 in 11 (seit 2027-01-01)
+- [ ] **#235: Restpunkte** — Kontext: `dtb:pane-start` verweist auf den Titel „#### Hinweg: Start-Sequenz“ in `dtb:worker`, weder Register noch Hinweis warnen vor einer Umbenennung (Finding unter dem Cap, Lücke bestand schon vorher); `archive/kopplungen-pruefen/discovery.md` nennt noch 25 Hinweise in 10 Skills statt 26 in 11 (seit 2027-01-01)
 - [ ] **#231: voller Eval-Lauf vor dem nächsten Release** — Kontext: nach den Review-Fixes am Lauf-Programm liefen nur `checkpoint-becken` und `checkpoint-handoff` neu, die übrigen zehn Fälle nicht; `python scripts/evals/run.py`, 39 Aufrufe und 1 Vorab-Aufruf über das Abo, rund 8 Minuten (seit 2026-12-31)
 - [ ] **#231: Modell der Evals festlegen** — Kontext: bisher lief alles mit `claude-sonnet-5-6` (Standard der CLI), Schalter `--modell` ist gebaut; Entscheidung bei Damian, am besten vor dem nächsten vollen Lauf (seit 2026-12-31)
 - [ ] **#231: Testkopien in WSL löschen** — Kontext: Ubuntu-24.04, `/tmp/dtb-eval-gate.oJMYWQ` und `/tmp/dtb-eval-p5.q2AjPH`, von der Pane-Session angelegt, können weg (seit 2026-12-31)
@@ -93,6 +94,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 194 ungesichtet → /dtb:idea-triage

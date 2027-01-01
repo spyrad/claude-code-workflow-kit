@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2027-01-01 (#235 abgenommen)
+**Letzte Aktualisierung:** 2027-01-01 (#235 archiviert)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 235 | kopplungen-pruefen | Abgenommen | Mittel | features/kopplungen-pruefen/spec.md | Umbenannte Anker und abweichende wortgleiche Blöcke zwischen Skills fallen im Lint auf, bevor sie verteilt werden |
 
 ---
 
