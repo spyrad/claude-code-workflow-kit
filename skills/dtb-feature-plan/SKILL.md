@@ -139,7 +139,7 @@ Verwende folgende Struktur:
        umformulierter Punkt gaelte im Durchlauf der Discovery als neue Luecke). Gibt es offene
        (`[x]` und „— keine —" zaehlen nicht), genau eine Zeile ausgeben, ohne Sperre und Rueckfrage:
        `⚠ {N} offene Punkte in der freigegebenen Discovery — werden in die Spec uebernommen`
-     - Was der Mensch in der Discovery sonst beantwortet hat (gewuenschtes Verhalten, Randfaelle,
+     - Was in der freigegebenen Discovery sonst steht (gewuenschtes Verhalten, Randfaelle,
        Einschraenkungen, Integrationspunkte, Abhaengigkeiten), gilt als beantwortet: uebernehmen, nicht
        erneut fragen. Platz: Unterabschnitt `### Geklaerte Anforderungen` am Ende von
        `## Scope / Abgrenzung` (Abhaengigkeiten unter `## Dependencies`)
@@ -162,8 +162,22 @@ Verwende folgende Struktur:
        nicht — als Wert mit Marke „(Vorschlag)" eintragen, nie als offenen Punkt
      - Trifft der Technical-Leak-Lint einen freigegebenen Punkt, bleibt der Wortlaut und bekommt den
        Marker `<!-- Lint-Override: freigegeben {Datum} -->`
-   - Fehlt die Zeile oder steht dort `offen`: wie bisher, ohne Sperre — der getippte Befehl ist die
-     Zustimmung
+   - **Offener Entwurf (Sperre)** — `**Spec-Freigabe:** offen` **und** in `discovery.md` mindestens eine
+     Marke „(Vorschlag)" oder eine Zeile `- Entscheidung:`: Das ist ein Entwurf von Claude, den der Mensch
+     noch nicht freigegeben hat. Nichts schreiben, auch keinen INBOX-Status, sondern diesen Block ausgeben
+     und warten:
+     ```
+     ⛔ Die Discovery ist ein Entwurf ohne Freigabe.
+        Geprueft: features/{slug}/discovery.md — {n} Vorschlaege, {m} offene Entscheidungen.
+        → Zuerst freigeben: /dtb:feature-discover {N}
+
+        Bewusst ohne Freigabe weiter? „trotzdem fortfahren" bestaetigen.
+     ```
+     `{N}` aus `**Idee-Referenz:** Inbox #{N}`. Nach „trotzdem fortfahren": weiter mit Punkt 2; jede
+     Angabe mit Marke und jede Entscheidung kommt als offener Punkt in die Spec, nie als Tatsache. Das
+     Freigabe-Datum bleibt `offen`
+   - Sonst — die Zeile fehlt, oder sie steht auf `offen` ohne Marke und ohne Entscheidung: wie bisher, ohne
+     Sperre — der getippte Befehl ist die Zustimmung
 
    > **Wartungs-Hinweis (Struktur-Anker):** Die Uebernahme-Regel wird
    > von `dtb:feature-discover` per Referenz ausgefuehrt (Schritt 9);
