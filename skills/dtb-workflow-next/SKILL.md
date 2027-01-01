@@ -182,7 +182,8 @@ In Worktrees:
 > Aenderung dort → hier UND in den beiden anderen Sichten mitziehen (`dtb:workflow-resume`, `dtb:workflow-next`,
 > `dtb:backlog-status` — der Block ist in allen dreien wortgleich; Grep-Anker: `In Worktrees`).
 
-> Leser per Verweis: `dtb:project-dashboard` (Struktur-Check auf die Fettzeile) — Anker hier nicht umbenennen, ohne den Check dort mitzuziehen.
+> Leser per Verweis: `dtb:project-dashboard` (Karte „Worktrees") — die Fettzeile ist Anker,
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 ## Schritt 3: Konflikte erkennen, sortieren & priorisieren
 

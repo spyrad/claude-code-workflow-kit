@@ -213,7 +213,8 @@ unveraendert (je Zeile `{FEHLER|WARNUNG} {skill}: {regel} — {detail}`). Das Sk
 Quelle `skills/dtb-*/SKILL.md` und deckt ab: Pflichtfelder, `name` = Verzeichnis,
 `Use when:`-Praefix, Listenform von `after`/`next`, Kanten-Ziel, Gegenkante (mit Ausnahmeliste
 im Skript), Stage im Wertebereich, Beschreibungslaenge, `Bash`-Pflicht bei Shell-Block oder
-Worktree-Guard. Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
+Worktree-Guard, das Anker-Register (`ANCHORS`: Textstellen, die ein Skill zur Laufzeit in einem anderen
+sucht) und wortgleiche Bloecke (`BLOCKS`: Worktree-Guard, „In Worktrees"). Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
 verwaiste `consumes`, zirkulaere `next`-Ketten und `Write` im Body ohne `allowed-tools`-Eintrag —
 und zwar ueber dieselbe Quelle `skills/dtb-*/SKILL.md` (im Kit-Repo gibt es kein `.claude/skills/`).
 Endet das Skript mit Exit 2 (Aufruf-/Umgebungsfehler, z.B. PyYAML fehlt) → seine Meldung als

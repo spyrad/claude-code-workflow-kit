@@ -43,6 +43,18 @@ entry needs the matching `after` entry in the target skill and vice versa; a del
 edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
 
+**Couplings between skills:** the same script keeps two registers. `ANCHORS` lists every text a skill
+looks up in another skill at runtime before it follows that skill's rules by reference (its structure
+check): reader, target, sharpness (`zeile`, `anfang` or `text`, as the reader searches; `feature-fast`
+searches unanchored, its entries are deliberately stricter), anchor, reason.
+A missing anchor is an error at the target; an entry whose reader no longer names the anchor is a
+warning. `BLOCKS` lists the blocks that must be identical in several files (worktree guard including the
+template below, "In Worktrees") and compares each with its reference. **A new structure check needs one
+`ANCHORS` entry per anchor in the same change.** The lint recognises a structure check by the text
+„Anker fehlt" and reports a skill that has one but no entry at all; it does not notice an additional
+anchor in a skill that is already listed. Existence and equality only — whether the text below an anchor
+still fits its reader stays manual work („Kopplungs-Hinweise" below).
+
 ### Pipeline block
 
 | Field | Type | Description |
@@ -632,7 +644,7 @@ Autonomie-Regel von `dtb:worker` verweisen hierher, kein zweiter gepflegter Wort
 
 | Kategorie | Verhalten im verlinkten Worktree | Skills |
 |-----------|----------------------------------|--------|
-| **Voll-Guard** (nur Orchestrator) | Harter Abbruch vor dem ersten Schreiben (Vorlage unten) | `workflow-checkpoint` (Sonderfall: schreibt im verlinkten Worktree ausschliesslich die Uebergabe-Notiz im Git-Verwaltungsordner — ausserhalb des Arbeitsbaums, nie committet, nie global; die Schreibgrenzen-Regel bleibt unberuehrt), `idea`, `idea-review`, `archive`, `lesson`, `lesson-curate`, `meeting-dump`, `task`, `bug-report`, `pane-start` (Sonderfall: `produces` leer — Voll-Guard aus betrieblichem Grund, verlinkte Worktrees legt man nur vom Haupt-Checkout aus an) |
+| **Voll-Guard** (nur Orchestrator) | Harter Abbruch vor dem ersten Schreiben (Vorlage unten) | `workflow-checkpoint` (Sonderfall: schreibt im verlinkten Worktree ausschliesslich die Uebergabe-Notiz im Git-Verwaltungsordner — ausserhalb des Arbeitsbaums, nie committet, nie global; die Schreibgrenzen-Regel bleibt unberuehrt), `idea`, `idea-review`, `idea-triage`, `archive`, `lesson`, `lesson-curate`, `meeting-dump`, `task`, `bug-report`, `pane-start` (Sonderfall: `produces` leer — Voll-Guard aus betrieblichem Grund, verlinkte Worktrees legt man nur vom Haupt-Checkout aus an) |
 | **Teil-Guard** (hybrid) | Laeuft normal am EIGENEN Change, ueberspringt aber die globalen Schreibschritte (INBOX-Status/-Link, BACKLOG-Eintrag) mit einer Hinweiszeile; das Uebersprungene gehoert in den Hand-off | `feature-discover`, `feature-plan`, `feature-fast` |
 | **Worktree-faehig** | Unveraendert (schreiben nur `features/<slug>/` des eigenen Changes) | `impl-plan`, `implement`, `debug-plan`, `impl-review`, `open-question` |
 | **Read-only-Sichten** | Unveraendert — Lesen ist ungefaehrlich (Lesestand kann veraltet sein) | `workflow-next`, `workflow-status`, `backlog-status`, `session-summary`, `meeting-agenda`, `idea-rank`, `no-loss-check`, `pipeline-graph`, `project-dashboard`, `feature-start` (seit 2026-11-10 `produces: []` — laedt nur Bug-/Aufgaben-Kontext), … |
@@ -657,7 +669,9 @@ Schritt-0-Sektionen, eine zweite Null waere ambig). **Bash-Block und ⛔-Fence s
 byte-identisch zu uebernehmen** (im Fence variiert nur der Skill-Name); Rahmenprosa und
 Echo-Absatz gemaess der Referenz-Instanz `skills/dtb-idea/SKILL.md` — bei Abweichung
 zwischen dieser Vorlage und der Referenz-Instanz gilt die Referenz-Instanz, und die
-Abweichung ist ein Befund:
+Abweichung ist ein Befund. Die Byte-Gleichheit prueft `scripts/lint-skills.py` (Register `BLOCKS`): Bash-Block
+und ⛔-Fence jedes Skills, von dieser Vorlage nur den Bash-Block. Ein neuer Voll-Guard-Skill kommt dort in
+`GUARD_SKILLS`; verglichen wird er auch ohne Eintrag, aber nur mit Eintrag faellt ein spaeter verlorener Guard auf:
 
 Pruefung in EINEM selbstaendigen Bash-Block (eigene Shell — Setup nie auslagern; die
 cd/pwd-Normalisierung ist Pflicht: ohne sie liefert der Vergleich in Unterverzeichnissen
@@ -861,6 +875,12 @@ Traegt eine Stelle einen Kopplungs-/Wartungs-Hinweis („Aenderung hier → X mi
 genannten Spiegel im **selben Zug** mitziehen — und die Spiegelung **mechanisch verifizieren**:
 Grep auf den neuen Wortlaut ueber alle genannten Dateien, Zielzahl = Anzahl der Spiegel. Ein
 Hinweis im Fliesstext ist keine Absicherung; beim fokussierten Einzelfix liest man ihn ueber.
+
+**Was der Lint abnimmt und was nicht:** Umbenannte Anker und abweichende wortgleiche Bloecke meldet
+`scripts/lint-skills.py` (Register `ANCHORS` und `BLOCKS`). Der Hinweis am Ziel-Abschnitt nennt deshalb nur noch
+den Leser, sein abweichendes Verhalten und die Warnung vor inhaltlichem Umbau — keine Grep-Beschreibung und keine
+Umbenennungs-Anweisung, ausser fuer Titel, die kein Register kennt. Handarbeit bleiben der Inhalt unter einem
+Anker und angepasste Spiegel wie die operativen Kopien von `DERIVED_STATE_RULES.md`.
 
 Verallgemeinert die Nachbarschafts-Regel darueber auf **explizite Verweise ueber Dateigrenzen**.
 

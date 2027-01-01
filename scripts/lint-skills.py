@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Mechanischer Frontmatter-Lint fuer die Kit-Skills (skills/dtb-*/SKILL.md).
+"""Mechanischer Lint fuer die Kit-Skills (skills/dtb-*/SKILL.md): Frontmatter und Kopplungen.
 
 Prueft die eindeutigen Regeln aus skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)".
 Einstufung wie dtb:project-health Check 8, ergaenzt um Praefix, Stage, Laenge,
-Werkzeug-Pflicht und Gegenkante als FEHLER.
+Werkzeug-Pflicht und Gegenkante als FEHLER. Dazu die Kopplungen zwischen Skills:
+ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLOCKS
+(wortgleiche Bloecke samt Guard-Vorlage in skills/CLAUDE.md). Geprueft werden Existenz und
+Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
 
 Aufruf:  python scripts/lint-skills.py [REPO-ROOT]
          (ohne -I: -I blendet die User-site-packages aus, PyYAML fehlt dann)
-         --ohne-ausnahmen  nur fuer den Selbsttest: prueft ohne EDGE_EXCEPTIONS
-                           (Fixture-Baeume kennen die Kit-Skills der Ausnahmeliste nicht)
+         --ohne-ausnahmen  nur fuer den Selbsttest: prueft ohne EDGE_EXCEPTIONS, ANCHORS und
+                           BLOCKS (Fixture-Baeume kennen die Kit-Skills dieser Listen nicht)
 Exit:    0 = kein FEHLER, 1 = mindestens ein FEHLER, 2 = Aufruf-/Umgebungsfehler
 Ausgabe: je Befund eine Zeile "{FEHLER|WARNUNG} {skill}: {regel} — {detail}"
          (das Detail enthaelt selbst kein " — "), danach eine Schlusszeile mit Zaehlern.
@@ -20,6 +23,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import collections
 import os
 import re
 import traceback
@@ -60,6 +64,126 @@ EDGE_EXCEPTIONS = (
      "die Kante heisst 'danach nachsehen', keine Station (entschieden 2026-11-26)"),
 )
 
+# Laufzeit-Kopplungen: (Leser, Ziel, Schaerfe, Anker, Grund). Der Leser sucht den Anker im
+# Ziel-Skill, bevor er dessen Regeln per Referenz ausfuehrt (sein Struktur-Check).
+# Anker im Klartext, ohne Backslash und ^. Schaerfe wie beim Leser (Ausnahme feature-fast: sucht
+# ohne Zeilenanfang, sein Eintrag ist bewusst strenger):
+#   zeile  = ganze Zeile, anfang = Zeilenanfang, text = irgendwo im Text
+# Ein neuer Struktur-Check in einem Skill braucht hier je Anker einen Eintrag.
+SHARPNESS = ("zeile", "anfang", "text")
+ANCHORS = (
+    ("dtb:feature-discover", "dtb:feature-plan", "anfang",
+     "## Template fuer spec.md", "Schritt 9: Zielstruktur von spec.md"),
+    ("dtb:feature-discover", "dtb:feature-plan", "anfang",
+     "## Wichtig - Anweisungen fuer die Ausfuehrung", "Schritt 9: Ablauf des Durchlaufs"),
+    ("dtb:feature-discover", "dtb:feature-plan", "anfang",
+     "## Technical-Leak-Lint", "Schritt 9: Pruefung vor dem Speichern"),
+    ("dtb:feature-discover", "dtb:feature-plan", "text",
+     "Spec-Freigabe:", "Schritt 9: Uebernahme-Regel fuer freigegebene Punkte, steht dort eingerueckt"),
+
+    ("dtb:feature-fast", "dtb:feature-discover", "anfang",
+     "## Schritt 6", "Schritt 2: Vorlage fuer discovery.md"),
+    ("dtb:feature-fast", "dtb:feature-plan", "anfang",
+     "## Template fuer spec.md", "Schritt 2: Vorlage fuer spec.md"),
+    ("dtb:feature-fast", "dtb:impl-plan", "anfang",
+     "## Template fuer plan.md", "Schritt 2: Vorlage fuer plan.md"),
+
+    ("dtb:feature-plan", "dtb:impl-plan", "anfang",
+     "## Lektionen als Prior lesen", "Punkt 8a: Lektionen-Prior des Plans"),
+    ("dtb:feature-plan", "dtb:impl-plan", "anfang",
+     "## Codebase-Research (Ist-Analyse)", "Punkt 8a: Ist-Analyse"),
+    ("dtb:feature-plan", "dtb:impl-plan", "anfang",
+     "## Template fuer plan.md", "Punkt 8a: Zielstruktur von plan.md"),
+    ("dtb:feature-plan", "dtb:impl-plan", "anfang",
+     "## Wichtig - Anweisungen fuer die Ausfuehrung", "Punkt 8a: Regeln der Planerstellung"),
+    ("dtb:feature-plan", "dtb:impl-plan", "anfang",
+     "## Lektion-Kandidat erkennen (Vorschlager)", "Punkt 8a: Vormerkung von Lektion-Kandidaten"),
+
+    ("dtb:idea-rank", "dtb:idea-review", "anfang",
+     "**Ausarbeiten (2) — Dreier-Weiche (Groesseneinschaetzung):**", "4.5: Schienen-Wert"),
+    ("dtb:idea-rank", "dtb:idea-review", "anfang",
+     "| Operative Aufgabe |", "4.5: Zeile der Dreier-Weiche"),
+    ("dtb:idea-rank", "dtb:idea-review", "anfang",
+     "| Kleines Feature |", "4.5: Zeile der Dreier-Weiche"),
+    ("dtb:idea-rank", "dtb:idea-review", "anfang",
+     "| Sonst |", "4.5: Zeile der Dreier-Weiche"),
+    ("dtb:idea-rank", "dtb:worker", "anfang",
+     "### Schritt 2: Urteil je Eintrag (Bewertungsraster: Worker-Tauglichkeit)", "4.5: Worker-Zusatz bei Task"),
+    ("dtb:idea-rank", "dtb:worker", "anfang",
+     "**Urteil:**", "4.5: Urteils-Regel des Rasters"),
+
+    ("dtb:idea-triage", "dtb:lesson", "zeile",
+     "## Schritt 2: In 4 Felder strukturieren", "7f Punkt 1: Feld-Ableitung"),
+    ("dtb:idea-triage", "dtb:lesson", "zeile",
+     "## Schritt 3: Duplikat-Check", "4c: Duplikat-Bewertung Lektion"),
+    ("dtb:idea-triage", "dtb:lesson", "zeile",
+     "## Schritt 4: Append-only speichern", "7f Punkt 2: Schreibmechanik lessons.md"),
+    ("dtb:idea-triage", "dtb:open-question", "zeile",
+     "## Schritt 3: Ziel-Datei waehlen", "7g Punkt 2: Zielwahl der Fachfrage"),
+    ("dtb:idea-triage", "dtb:open-question", "zeile",
+     "## Schritt 4: Zeile formatieren, Duplikat pruefen, Ziel bestaetigen", "7g Punkt 2: Zeilenform und Duplikat"),
+    ("dtb:idea-triage", "dtb:open-question", "zeile",
+     "## Schritt 5: Schreiben + Abschluss", "7g Punkt 3: Schreibmechanik"),
+    ("dtb:idea-triage", "dtb:idea", "zeile",
+     "## Duplikat-Check", "7a Punkt 1: Duplikat-Bewertung Idee"),
+
+    ("dtb:pane-start", "dtb:worker", "anfang",
+     "### Pane-Ausfuehrung", "Struktur-Check: Start-Sequenz, Rueckweg, Abschluss"),
+    ("dtb:pane-start", "dtb:worker", "anfang",
+     "### Pane-Auftrag", "Struktur-Check: Vorlagen-Muster des zugestellten Texts"),
+    ("dtb:pane-start", "dtb:worker", "anfang",
+     "#### Rueckweg: Stand-Pruefung", "Struktur-Check: Pruefliste fuer 'Stand?'"),
+
+    ("dtb:project-dashboard", "dtb:workflow-next", "anfang",
+     "**Worktree-Stand (operative Kopie", "Karte Worktrees: Regeln des Worktree-Blocks"),
+
+    ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
+     "## Schritt 2: In 4 Felder strukturieren", "Schritt 0: Feld-Ableitung"),
+    ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
+     "## Schritt 3: Duplikat-Check", "Schritt 0: Duplikat-Bewertung Lektion"),
+    ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
+     "## Schritt 4: Append-only speichern", "Schritt 0: Schreibmechanik lessons.md"),
+    ("dtb:workflow-checkpoint", "dtb:idea", "zeile",
+     "## Duplikat-Check", "Schritt 0: Duplikat-Bewertung Idee"),
+    ("dtb:workflow-checkpoint", "dtb:idea-triage", "zeile",
+     "## Schreibmechanik INBOX-BEFUNDE.md", "Schritt 0: Schreibmechanik Becken und Nummernkreis"),
+    ("dtb:workflow-checkpoint", "dtb:project-dashboard", "anfang",
+     "## Ablauf", "Schritt 4b: Regeln und Erzeugung der Seite"),
+    ("dtb:workflow-checkpoint", "dtb:project-dashboard", "anfang",
+     "## Seitengeruest", "Schritt 4b: Geruest und Bausteine"),
+)
+
+# Bloecke, die in mehreren Dateien gleich stehen muessen. Verglichen wird jeder Traeger mit
+# der Referenz, Einrueckung zaehlt mit. Traeger = (Skill oder Datei, Anfang der Anker-Zeile).
+#   art "bash"    = erster bash-Block nach dem Anker
+#   art "meldung" = erster Code-Block mit dem Verbotszeichen, eigener Skill-Name = Platzhalter
+#   art "bereich" = Anker-Zeile bis Ende des naechsten Code-Blocks
+# Die Suche endet an der naechsten Ueberschrift (bei "bereich" jeder Ebene, sonst gleicher oder
+# hoeherer), damit nie ein fremder Block verglichen wird. weitere_guards: auch ungelistete Skills
+# mit Worktree-Guard vergleichen; die feste Liste dient dazu, einen verlorenen Guard zu bemerken.
+Block = collections.namedtuple("Block", "name art referenz traeger weitere_guards")
+BLOCK_KINDS = ("bash", "meldung", "bereich")
+AUTHOR_GUIDE = "skills/CLAUDE.md"
+GUARD_ANCHOR = "## Worktree-Guard"
+GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
+GUARD_SKILLS = tuple((skill, GUARD_ANCHOR) for skill in (
+    "dtb:archive", "dtb:bug-report", "dtb:idea", "dtb:idea-review", "dtb:idea-triage", "dtb:lesson",
+    "dtb:lesson-curate", "dtb:meeting-dump", "dtb:pane-start", "dtb:task", "dtb:workflow-checkpoint",
+))
+WORKTREE_ANCHOR = "**Worktree-Stand (operative Kopie"
+BLOCKS = (
+    Block("Guard-Bash", "bash", GUARD_REFERENCE, GUARD_SKILLS + (
+        ("dtb:project-dashboard", "### Schritt 1: Worktree-Erkennung"),
+        (AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
+    ), True),
+    Block("Guard-Meldung", "meldung", GUARD_REFERENCE, GUARD_SKILLS, True),
+    Block("In Worktrees", "bereich", ("dtb:workflow-next", WORKTREE_ANCHOR), (
+        ("dtb:workflow-next", WORKTREE_ANCHOR),
+        ("dtb:backlog-status", WORKTREE_ANCHOR),
+        ("dtb:workflow-resume", WORKTREE_ANCHOR),
+    ), False),
+)
+
 FRONTMATTER_RE = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 # Shell-Block, Voll-Guard und Teil-Guard verlangen Bash. Bewusst akzeptiertes
 # Falsch-Positiv: ein Anker, der in einer aeusseren (Vier-Backtick-)Fence nur zitiert wird.
@@ -70,6 +194,10 @@ PART_GUARD_RE = re.compile(r"^[ \t]*\*\*Teil-Guard \(Worktree\):\*\*", re.M)
 # auch in Code-Bloecken. Der Backslash der Doku schuetzt nur beim Laden, nicht beim Lesen
 # der Datei per Referenz, und zaehlt deshalb ebenfalls als Befund.
 DOLLAR_DIGIT_RE = re.compile(r"\$[0-9]")
+# Code-Block-Grenze: Zeichenfolge und Infotext; hinter Backticks steht kein weiterer Backtick.
+FENCE_RE = re.compile(r"^[ \t]*(`{3,}(?=[^`]*$)|~{3,})(.*)$")
+HEADING_RE = re.compile(r"^(#{1,6}) ")
+QUOTE_RE = re.compile(r"^[ \t]*>")
 
 
 class UsageError(Exception):
@@ -82,13 +210,17 @@ class Report:
         self.errors = 0
         self.warnings = 0
 
+    def _add(self, level, skill, rule, detail):
+        # " — " trennt Regel und Detail, im Detail kommt es deshalb nie vor
+        self.lines.append(f"{level} {skill}: {rule} — " + detail.replace(" — ", " - "))
+
     def error(self, skill, rule, detail):
         self.errors += 1
-        self.lines.append(f"FEHLER {skill}: {rule} — {detail}")
+        self._add("FEHLER", skill, rule, detail)
 
     def warning(self, skill, rule, detail):
         self.warnings += 1
-        self.lines.append(f"WARNUNG {skill}: {rule} — {detail}")
+        self._add("WARNUNG", skill, rule, detail)
 
 
 def read_skill(path):
@@ -113,6 +245,15 @@ def read_skill(path):
     return data, text[match.end():], None
 
 
+def read_plain(path):
+    """Text einer Datei ohne Frontmatter-Pflicht; None, wenn sie fehlt."""
+    if not os.path.isfile(path):
+        return None
+    with open(path, "rb") as handle:
+        text = handle.read().decode("utf-8-sig", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def tool_list(value):
     """Werkzeugnamen ohne Muster-Zusatz: 'Bash(git:*)' zaehlt als 'Bash'."""
     if value is None:
@@ -133,7 +274,12 @@ def skill_dir_for(name):
     return "dtb-" + name[4:]
 
 
-def lint(root, exceptions=EDGE_EXCEPTIONS):
+def body_key(name):
+    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei skills/CLAUDE.md, der Pfad."""
+    return skill_dir_for(name) or name
+
+
+def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
     report = Report()
     skills_dir = os.path.join(root, "skills")
     if not os.path.isdir(skills_dir):
@@ -146,6 +292,8 @@ def lint(root, exceptions=EDGE_EXCEPTIONS):
     existing = set()
     # Verzeichnis -> pipeline-Block: dict (fehlender Block = {}), None bei ungueltigem Block
     pipelines = {}
+    # Verzeichnis -> Text ohne Frontmatter, None bei Frontmatter-FEHLER (keine Folgemeldung)
+    bodies = {}
 
     for skill in dirs:
         path = os.path.join(skills_dir, skill, "SKILL.md")
@@ -156,7 +304,9 @@ def lint(root, exceptions=EDGE_EXCEPTIONS):
         data, body, problem = read_skill(path)
         if problem:
             report.error(skill, "frontmatter", problem)
+            bodies[skill] = None
             continue
+        bodies[skill] = body
         pipelines[skill] = check_skill(report, skill, data, body)
 
     allowed = {(source, field, target) for source, field, target, _ in exceptions}
@@ -164,6 +314,13 @@ def lint(root, exceptions=EDGE_EXCEPTIONS):
         if pipelines[skill] is not None:
             check_edges(report, skill, pipelines, existing, allowed)
     check_exceptions(report, pipelines, exceptions)
+    if anchors:
+        check_anchors(report, bodies, anchors)
+    if blocks:
+        guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
+        # eigenes Woerterbuch: der Guide beschreibt Struktur-Checks, ist aber kein Leser
+        carriers = bodies if guide is None else {**bodies, AUTHOR_GUIDE: guide}
+        check_blocks(report, carriers, blocks)
     return len(dirs), report
 
 
@@ -216,7 +373,7 @@ def check_skill(report, skill, data, body):
     for line in body.split("\n"):
         hits = DOLLAR_DIGIT_RE.findall(line)
         if hits:
-            excerpt = line.strip().replace(" — ", " - ")[:80]
+            excerpt = line.strip()[:80]
             report.error(
                 skill, "dollar-ziffer",
                 f"{', '.join(sorted(set(hits)))} wird beim Aufruf mit Argumenten ersetzt "
@@ -292,19 +449,188 @@ def check_exceptions(report, pipelines, exceptions):
             report.warning("lint-skills", "ausnahme-ueberfluessig", f"{label}: Gegenkante existiert inzwischen")
 
 
+def has_anchor(body, anchor, sharpness):
+    if sharpness == "text":
+        return anchor in body
+    lines = body.split("\n")
+    if sharpness == "zeile":
+        return anchor in lines
+    return any(line.startswith(anchor) for line in lines)
+
+
+def names_anchor(body, anchor):
+    """Nennt der Leser den Anker in Backticks? Zitat-Zeilen (Hinweise) zaehlen nicht."""
+    text = "\n".join(line for line in body.split("\n") if not QUOTE_RE.match(line))
+    text = text.replace("\\", "")  # Leser schreiben Anker teils als Suchmuster
+    return f"`{anchor}`" in text or f"`^{anchor}`" in text
+
+
+def check_anchors(report, bodies, anchors):
+    """bodies: Verzeichnis -> Text; None = Frontmatter-FEHLER, fehlender Schluessel = kein Skill."""
+    for reader, target, sharpness, anchor, reason in anchors:
+        label = f'ANCHORS {reader} -> {target} "{anchor}"'
+        if not str(reason).strip():
+            report.error("lint-skills", "anker-grund", f"{label} ohne Grund")
+        if sharpness not in SHARPNESS:
+            report.error("lint-skills", "anker-schaerfe",
+                         f"{label}: '{sharpness}' ist keine Schaerfe ({', '.join(SHARPNESS)})")
+            continue
+        reader_key, target_key = body_key(reader), body_key(target)
+        wanted = f'{reader} sucht "{anchor}" in {target} ({sharpness})'
+        if target_key not in bodies:
+            report.error(target_key, "anker-fehlt", f"{wanted}, Ziel-Skill fehlt")
+        elif bodies[target_key] is not None and not has_anchor(bodies[target_key], anchor, sharpness):
+            report.error(target_key, "anker-fehlt", wanted)
+        if reader_key not in bodies:
+            report.warning(reader_key, "anker-verwaist", f"{label}: Leser fehlt")
+        elif bodies[reader_key] is not None and not names_anchor(bodies[reader_key], anchor):
+            report.warning(reader_key, "anker-verwaist", f"{label}: Leser nennt den Anker nicht mehr")
+
+    readers = {body_key(entry[0]) for entry in anchors}
+    for skill in sorted(bodies):
+        if bodies[skill] is not None and "Anker fehlt" in bodies[skill] and skill not in readers:
+            report.error(skill, "anker-register",
+                         "Struktur-Check ohne Eintrag in ANCHORS (je gesuchtem Anker einen ergaenzen)")
+
+
+def code_blocks(lines):
+    """Code-Bloecke als (erste Zeile, letzte Zeile, Infotext), Grenzen eingeschlossen."""
+    found = []
+    start = mark = info = None
+    for index, line in enumerate(lines):
+        match = FENCE_RE.match(line)
+        if not match:
+            continue
+        if start is None:
+            start, mark, info = index, match.group(1), match.group(2).strip()
+        elif match.group(1).startswith(mark) and not match.group(2).strip():
+            found.append((start, index, info))
+            start = None
+    if start is not None:
+        found.append((start, len(lines) - 1, info))
+    return found
+
+
+def fenced_lines(fences):
+    return {index for start, end, _ in fences for index in range(start, end + 1)}
+
+
+def anchor_line(lines, fenced, anchor):
+    """Erste Anker-Zeile ausserhalb der Code-Bloecke; anchor None = beliebiger Worktree-Guard."""
+    for index, line in enumerate(lines):
+        if index not in fenced and (GUARD_RE.match(line) if anchor is None else line.startswith(anchor)):
+            return index
+    return None
+
+
+def has_guard(body):
+    lines = body.split("\n")
+    return anchor_line(lines, fenced_lines(code_blocks(lines)), None) is not None
+
+
+def find_block(body, art, anchor):
+    """(erste Zeile, letzte Zeile) des Blocks oder None."""
+    lines = body.split("\n")
+    fences = code_blocks(lines)
+    fenced = fenced_lines(fences)
+    begin = anchor_line(lines, fenced, anchor)
+    if begin is None:
+        return None
+    heading = HEADING_RE.match(lines[begin])
+    level = len(heading.group(1)) if heading and art != "bereich" else 6
+    limit = len(lines)
+    for index in range(begin + 1, len(lines)):
+        match = None if index in fenced else HEADING_RE.match(lines[index])
+        if match and len(match.group(1)) <= level:
+            limit = index
+            break
+    for start, end, info in fences:
+        if not begin < start < limit:
+            continue
+        if art == "bereich":
+            return begin, end
+        if art == "bash" and info == "bash":
+            return start, end
+        if art == "meldung" and any("⛔" in line for line in lines[start:end + 1]):
+            return start, end
+    return None
+
+
+def block_lines(body, art, name, anchor):
+    """Vergleichbare Zeilen des Blocks oder None."""
+    found = find_block(body, art, anchor)
+    if found is None:
+        return None
+    lines = body.split("\n")[found[0]:found[1] + 1]
+    if art == "meldung":
+        own = re.compile(re.escape(name) + r"(?![\w-])")
+        # Platzhalter, der in keinem Skill steht: ein stehen gebliebenes "dtb:{skill}" bleibt so eine Abweichung
+        lines = [own.sub("dtb:<eigener Name>", line) for line in lines]
+    return lines
+
+
+def quoted(lines, index):
+    """Zeile als Zitat; der Gedankenstrich ausgeschrieben, weil Report ihn sonst ersetzt."""
+    return '"' + lines[index].replace("—", "\\u2014") + '"' if index < len(lines) else "(keine Zeile)"
+
+
+def first_difference(expected, actual):
+    for index in range(max(len(expected), len(actual))):
+        want, have = quoted(expected, index), quoted(actual, index)
+        if want != have:
+            return f"Zeile {index + 1} des Blocks: {have} statt {want}"
+    return None
+
+
+def check_blocks(report, bodies, blocks):
+    """bodies wie bei check_anchors, dazu skills/CLAUDE.md unter seinem Pfad."""
+    for block in blocks:
+        if block.art not in BLOCK_KINDS:
+            report.error("lint-skills", "block-art",
+                         f"BLOCKS {block.name}: '{block.art}' ist keine Art ({', '.join(BLOCK_KINDS)})")
+            continue
+        ref_name, ref_anchor = block.referenz
+        ref_key = body_key(ref_name)
+        if ref_key in bodies and bodies[ref_key] is None:
+            continue  # Referenz traegt schon einen Frontmatter-FEHLER
+        expected = block_lines(bodies.get(ref_key, ""), block.art, ref_name, ref_anchor)
+        if expected is None:
+            report.error(ref_key, "block-referenz",
+                         f"Referenz fuer {block.name} nicht gefunden (ab \"{ref_anchor}\"), Vergleich entfaellt")
+            continue
+        carriers = {body_key(name): (name, anchor) for name, anchor in block.traeger}
+        if block.weitere_guards:
+            for key in sorted(bodies):
+                if (key not in carriers and key.startswith("dtb-") and bodies[key] is not None
+                        and has_guard(bodies[key])):
+                    carriers[key] = ("dtb:" + key[4:], None)
+        for key, (name, anchor) in carriers.items():
+            if key == ref_key or (key in bodies and bodies[key] is None):
+                continue
+            actual = block_lines(bodies.get(key, ""), block.art, name, anchor)
+            if actual is None:
+                report.error(key, "block-fehlt",
+                             f"{block.name} fehlt (ab \"{anchor or GUARD_ANCHOR}\"), Referenz {ref_name}")
+                continue
+            difference = first_difference(expected, actual)
+            if difference:
+                report.error(key, "block-abweichung",
+                             f"{block.name} in {name} weicht von {ref_name} ab, {difference}")
+
+
 def main(argv):
     args = list(argv[1:])
-    exceptions = EDGE_EXCEPTIONS
+    exceptions, anchors, blocks = EDGE_EXCEPTIONS, ANCHORS, BLOCKS
     if "--ohne-ausnahmen" in args:
         args.remove("--ohne-ausnahmen")
-        exceptions = ()
+        exceptions = anchors = blocks = ()
     if len(args) > 1:
         print("Aufruf: python scripts/lint-skills.py [REPO-ROOT]", file=sys.stderr)
         return 2
     default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     root = os.path.abspath(args[0]) if args else default_root
     try:
-        count, report = lint(root, exceptions)
+        count, report = lint(root, exceptions, anchors, blocks)
     except UsageError as exc:
         print(f"lint-skills: {exc}", file=sys.stderr)
         return 2

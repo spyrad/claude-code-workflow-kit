@@ -109,11 +109,9 @@ strukturierte Eintrag (Schritt 2) gezeigt und bestaetigt wurde.
 
 ## Schritt 2: In 4 Felder strukturieren
 
-> **Kopplungs-Hinweis:** `dtb:workflow-checkpoint` fuehrt diesen Schritt fuer dringende
-> Verlustfunde per Referenz aus (Schritt 0, ohne Rueckfrage) und greppt auf den Sektions-Titel
-> `## Schritt 2: In 4 Felder strukturieren` (Struktur-Check). Umbenennung oder Umbau dieser Sektion →
-> `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen. Zweiter Leser per Referenz:
-> `dtb:idea-triage` (Schritt 7f, Struktur-Check 4a) → `skills/dtb-idea-triage/SKILL.md` ebenfalls mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:workflow-checkpoint` (Schritt 0, per Referenz fuer dringende Verlustfunde, ohne
+> Rueckfrage) und `dtb:idea-triage` (Schritt 7f), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → beide mitziehen.
 
 Leite aus dem Freitext die vier Felder ab. Halte jedes Feld **knapp** (1 Satz).
 
@@ -152,14 +150,11 @@ Speichern? (Ja / Anpassen)
 
 ## Schritt 3: Duplikat-Check
 
-> **Kopplungs-Hinweis:** `dtb:workflow-checkpoint` fuehrt diesen Schritt fuer dringende
-> Verlustfunde per Referenz aus (Schritt 0, ohne Rueckfrage) und greppt auf den Sektions-Titel
-> `## Schritt 3: Duplikat-Check` (Struktur-Check). Die Rueckfrage unten ersetzt der
-> Checkpoint durch eine ja/nein-Zeile in seinem Kontrollpunkt (`ja` = nicht erfassen) — die Bewertung selbst bleibt
-> hier die eine Quelle. Umbenennung oder Umbau dieser Sektion →
-> `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen. Zweiter Leser per Referenz:
-> `dtb:idea-triage` (Schritt 4c — Treffer wird dort zum Verwerfen-Vorschlag „Lektion L{N}
-> deckt ab", Struktur-Check 4a) → `skills/dtb-idea-triage/SKILL.md` ebenfalls mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:workflow-checkpoint` (Schritt 0, per Referenz fuer dringende Verlustfunde, ohne
+> Rueckfrage) und `dtb:idea-triage` (Schritt 4c — ein Treffer wird dort zum Verwerfen-Vorschlag „Lektion L{N}
+> deckt ab"), geprueft im Register von `scripts/lint-skills.py`. Die Rueckfrage unten ersetzt der
+> Checkpoint durch eine ja/nein-Zeile in seinem Kontrollpunkt (`ja` = nicht erfassen) — die Bewertung selbst
+> bleibt hier die eine Quelle. Inhaltlicher Umbau → beide mitziehen.
 
 Vor dem Schreiben: `grep` in `lessons.md` nach dem Kern der `Rule` (Stichworte).
 - **Aehnlicher Eintrag gefunden:** Hinweis zeigen, aber **nicht hart blocken** —
@@ -173,11 +168,9 @@ Vor dem Schreiben: `grep` in `lessons.md` nach dem Kern der `Rule` (Stichworte).
 
 ## Schritt 4: Append-only speichern
 
-> **Kopplungs-Hinweis:** `dtb:workflow-checkpoint` fuehrt diesen Schritt fuer dringende
-> Verlustfunde per Referenz aus (Schritt 0, ohne Rueckfrage) und greppt auf den Sektions-Titel
-> `## Schritt 4: Append-only speichern` (Struktur-Check). Umbenennung oder Umbau dieser Sektion →
-> `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen. Zweiter Leser per Referenz:
-> `dtb:idea-triage` (Schritt 7f, Struktur-Check 4a) → `skills/dtb-idea-triage/SKILL.md` ebenfalls mitziehen.
+> **Kopplungs-Hinweis:** Anker von `dtb:workflow-checkpoint` (Schritt 0, per Referenz fuer dringende Verlustfunde, ohne
+> Rueckfrage) und `dtb:idea-triage` (Schritt 7f), geprueft im Register von `scripts/lint-skills.py`.
+> Inhaltlicher Umbau → beide mitziehen.
 
 ### Datei
 - Pfad: `{config.paths.rules}/lessons.md`

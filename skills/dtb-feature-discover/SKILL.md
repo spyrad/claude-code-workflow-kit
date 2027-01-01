@@ -212,9 +212,8 @@ nachziehen (im Worktree gehoert der neue Name in den Hand-off).
 
 ## Schritt 6: discovery.md speichern
 
-> **Wartungs-Hinweis (Struktur-Anker):** Diese Sektion samt Template wird von
-> `dtb:feature-fast` als Struktur-Anker referenziert (Grep auf `## Schritt 6`). Bei
-> Umbenennung oder Umbau der Sektion den Struktur-Check dort mitziehen.
+> **Wartungs-Hinweis (Struktur-Anker):** Anker von `dtb:feature-fast` (Schritt 2, liest die Sektion samt Template),
+> geprueft im Register von `scripts/lint-skills.py`. Inhaltlicher Umbau → dort mitziehen.
 
 > **Freigabe und Erfolgskriterien:** Beide Angaben sind status-neutral (sie zaehlen nicht fuer die
 > Statusableitung). `**Spec-Freigabe:**` steht auf `offen`, bis der Mensch in Schritt 8 Ja sagt,
