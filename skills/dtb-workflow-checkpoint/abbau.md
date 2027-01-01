@@ -1,6 +1,6 @@
 # Schritt 5c: Abbau uebernommener Arbeitsplaetze (Punkte 2 und 3)
 
-> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`, wenn Punkt 1 in `ablauf.md` einen abbaubereiten Arbeitsplatz nennt.
+> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`.
 
 2. **Je genanntem Slug entscheiden:**
    - Dieser Lauf hat den Hand-off-Block des Slugs verarbeitet (Empfangsseite in Schritt 1, Kopfzeile

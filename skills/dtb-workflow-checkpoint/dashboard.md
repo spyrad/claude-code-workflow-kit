@@ -1,6 +1,6 @@
 # Schritt 4b: Dashboard aktualisieren (Punkte 2 und 3)
 
-> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`, wenn Punkt 1 in `ablauf.md` erfuellt ist.
+> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`.
 
 Die Seite `dtb-project/project-dashboard.html` wird am Session-Ende neu erzeugt, sofern es sie schon gibt (Punkt 1 in `ablauf.md`) — nach Schritt 4,
 damit sie den eben geschriebenen Stand zeigt. Die Erzeugung steht NICHT hier, sondern in

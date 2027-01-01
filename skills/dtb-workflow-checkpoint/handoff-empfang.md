@@ -1,6 +1,6 @@
 # Checkpoint mit Hand-off-Block
 
-> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`, in Schritt 1, wenn der Aufruf einen Hand-off-Block enthaelt.
+> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`.
 
 **Empfangsseite (Worktree-Hand-off):** Enthaelt der Aufruf einen Hand-off-Block (Argument
 oder eingefuegter Text, erkennbar an der Kopfzeile `WORKTREE-HANDOFF (dtb) — Quelle: …`):

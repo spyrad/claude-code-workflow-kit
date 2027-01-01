@@ -18,9 +18,9 @@ pipeline:
 # DTB Workflow-Checkpoint (Log + Status)
 
 Du dokumentierst den aktuellen Stand einer Development-Session. Drei Aufgaben:
-1. **Session-Log schreiben** (Tages-Changelog)
-2. **WORKFLOW_STATUS.md aktualisieren** (kompaktes Status-Dashboard)
-3. **Sichern** — die eigenen Dateien committen, pushen nur per Opt-in (Schritt 5b; nur im Haupt-Checkout)
+1. **Session-Log schreiben**
+2. **WORKFLOW_STATUS.md aktualisieren**
+3. **Sichern** — die eigenen Dateien committen, pushen nur per Opt-in (nur im Haupt-Checkout)
 
 ---
 
@@ -29,8 +29,7 @@ Du dokumentierst den aktuellen Stand einer Development-Session. Drei Aufgaben:
 Dieser Skill schreibt globale Dateien und laeuft nur in der Orchestrator-Session —
 Schreibgrenzen-Regel: `skills/CLAUDE.md` → „Parallele Sessions".
 
-Pruefe VOR dem ersten Schreiben in EINEM selbstaendigen Bash-Block (cd/pwd-Normalisierung
-ist Pflicht — ohne sie False Positives in Unterverzeichnissen):
+Pruefe VOR dem ersten Schreiben in EINEM selbstaendigen Bash-Block:
 
 ```bash
 G=$(git rev-parse --git-dir 2>/dev/null) || { echo DURCHLASS-NOGIT; exit 0; }
@@ -54,17 +53,16 @@ if [ "$G" = "$C" ]; then echo HAUPT-CHECKOUT; else echo "WORKTREE (Haupt-Checkou
      Haupt-Checkout: {Pfad aus der WORKTREE-Ausgabezeile}
   ```
 
-  Hier nicht enden: erst die Teil-Dateien pruefen und [worktree.md](worktree.md) lesen (beide Abschnitte
-  unten), dann diese Meldung zusammen mit der ersten Zeile der Sende-Seite von dort ausgeben.
+  Hier nicht enden: erst Teil-Dateien pruefen und [worktree.md](worktree.md) lesen (unten), dann diese
+  Meldung zusammen mit der ersten Zeile der Sende-Seite von dort ausgeben.
 
 ---
 
 ## Teil-Dateien pruefen
 
-Die Anleitung liegt in fuenf Teil-Dateien neben dieser `SKILL.md`. `{skill-ordner}` ist immer der absolute
-Ordner, aus dem DIESE `SKILL.md` geladen oder gelesen wurde (Basis-Ordner des Aufrufs bzw. der gelesene
-Pfad). Setze ihn in den Block unten und in jeden Lesevorgang ein — nie einen Pfad relativ zum Projekt, nie
-einen anderen Ort als Ersatz: Eine gleichnamige Datei im Projekt ist keine Anleitung dieses Skills.
+Die Anleitung liegt in fuenf Teil-Dateien. `{skill-ordner}` ist immer der absolute Ordner, aus dem DIESE
+`SKILL.md` geladen oder gelesen wurde — in diesem Block und in jedem Lesevorgang. Nie ein Pfad relativ zum
+Projekt, nie ein anderer Ort als Ersatz: Eine gleichnamige Datei im Projekt ist keine Anleitung.
 
 Direkt nach dem Guard, vor jedem Schreiben, in EINEM Bash-Block:
 
@@ -76,15 +74,13 @@ F=""; for T in ablauf worktree handoff-empfang dashboard abbau; do [ -s "$D/$T.m
 ```
 
 - `TEILE-OK` → weiter, kein Output
-- `TEILE-FEHLEN {Dateien}` → Ende, nichts schreiben, auch keine Uebergabe-Notiz. Nie mit halber Anleitung
-  weiterarbeiten:
+- `TEILE-FEHLEN {Dateien}` → Ende, nichts schreiben, auch keine Uebergabe-Notiz:
 
   ```
   ⛔ dtb:workflow-checkpoint ist unvollstaendig installiert — es fehlt: {Dateien}
-     Ordner: {skill-ordner}
      → /dtb:kit-sync sync, danach den Checkpoint erneut starten. Geschrieben wurde nichts.
   ```
-- `ORDNER-FEHLT` → der Ordner war nicht absolut eingesetzt: richtig einsetzen und den Block wiederholen
+- `ORDNER-FEHLT` → Ordner absolut einsetzen, Block wiederholen
 
 ## Was wird gelesen
 
@@ -93,25 +89,18 @@ Lies die zustaendige Datei **vollstaendig, bevor du handelst**, und nur, wenn ih
 | Bedingung | Datei |
 |-----------|-------|
 | Guard `HAUPT-CHECKOUT` oder `DURCHLASS-NOGIT` | [ablauf.md](ablauf.md) — Schritte 0 bis 6 |
-| Guard `WORKTREE` | [worktree.md](worktree.md) — Sende-Seite „Wechsel"/„Ende", dazu die Formate `### Hand-off-Block` und `### Uebergabe-Notiz`; `ablauf.md` bleibt ungelesen |
-| der Aufruf enthaelt einen Hand-off-Block (`WORKTREE-HANDOFF (dtb) — Quelle: …`), nicht im Worktree | [handoff-empfang.md](handoff-empfang.md) — in Schritt 1 |
-| Dashboard-Schalter an und Seite vorhanden (Schritt 4b prueft es) | [dashboard.md](dashboard.md) |
-| Schritt 5c nennt einen abbaubereiten Arbeitsplatz | [abbau.md](abbau.md) |
+| Guard `WORKTREE` | [worktree.md](worktree.md) — „Wechsel"/„Ende", `### Hand-off-Block`, `### Uebergabe-Notiz`; `ablauf.md` bleibt ungelesen |
+| Hand-off-Block im Aufruf (`WORKTREE-HANDOFF (dtb) — Quelle: …`), nicht im Worktree | [handoff-empfang.md](handoff-empfang.md) — vor Schritt 0 lesen, gilt in Schritt 1 |
+| Schritt 4b: Schalter an, Seite vorhanden | [dashboard.md](dashboard.md) |
+| Schritt 5c: abbaubereiter Arbeitsplatz genannt | [abbau.md](abbau.md) |
 
 Wer nur das Format des Hand-off-Blocks braucht (Worker-Tab), liest `worktree.md` → `### Hand-off-Block`
-und fuehrt diesen Skill nicht aus.
-
-**Nach einer Verdichtung des Verlaufs** die zustaendige Datei erneut vollstaendig lesen, spaetestens vor
-Schritt 5b — eine Zusammenfassung ersetzt die Anleitung nicht.
+und fuehrt diesen Skill nicht aus. Nach einer **Verdichtung des Verlaufs** die zustaendige Datei erneut
+vollstaendig lesen, spaetestens vor Schritt 5b.
 
 ## Schritte im Haupt-Checkout
 
-Alle stehen in `ablauf.md`, in dieser Reihenfolge, keiner entfaellt still:
-
-1. Schritt 0: Config laden, dann Verlustpruefung samt Erfassung
-2. Schritt 1: Informationen sammeln, fremde Aenderungen erheben, Aufgaben-Vergleich, Kontrollpunkt
-3. Schritt 2: Status ableiten, Anzeige-Felder synchronisieren, Abnahme
-4. Schritt 3: Session-Log schreiben (Vorlage: Teil 1)
-5. Schritt 4: `WORKFLOW_STATUS.md` ueberschreiben (Vorlage: Teil 2), danach 4b: Dashboard
-6. Schritt 5: Archiv-Hinweis, 5b: Sichern (Commit und Push), 5c: Abbau
-7. Schritt 6: Bestaetigung
+Alle in `ablauf.md`, in dieser Reihenfolge: **0** Config, Verlustpruefung samt Erfassung · **1** Informationen,
+fremde Aenderungen, Aufgaben-Vergleich, Kontrollpunkt · **2** Status ableiten, Abnahme · **3** Session-Log ·
+**4** `WORKFLOW_STATUS.md` · **4b** Dashboard · **5** Archiv-Hinweis · **5b** Sichern · **5c** Abbau ·
+**6** Bestaetigung

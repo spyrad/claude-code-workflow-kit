@@ -1,6 +1,6 @@
 # Checkpoint im verlinkten Worktree
 
-> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`, wenn der Guard `WORKTREE` meldet.
+> Teil von `dtb:workflow-checkpoint`, gelesen aus dem Ordner seiner `SKILL.md`.
 
 ## Sende-Seite
 
@@ -8,8 +8,7 @@
 `↳ Global wird nichts geschrieben — lokal nur die Uebergabe-Notiz (Git-Verwaltungsordner, nie committet)`
 
 „Nichts schreiben" im Guard (`SKILL.md`) heisst in diesem Zweig: keine Datei im Arbeitsbaum und
-nichts Globales — die einzige Schreibstelle ist die Notiz im Git-Verwaltungsordner
-(benannte Abweichung von der Referenz-Instanz des Guards).
+nichts Globales, kein Commit — die einzige Schreibstelle ist die Notiz im Git-Verwaltungsordner.
 
 Dann den Notiz-Stand in EINEM selbstaendigen Bash-Block lesen (eigene Shell — die
 Pfad-Aufloesung steht in jedem Notiz-Block bewusst erneut):
@@ -26,23 +25,23 @@ grep '^Orchestrator:' "$N" | tail -1
 `ZUSTAND ERZEUGT` → alle Abschnitte sind schon in einem Block gemeldet; ein neuer
 Ende-Block kumuliert nur, was danach kam. Ist danach nichts gekommen (diese Session hat seit
 dem Marker nichts erledigt) → KEINE Weiche, kein leerer Block, kein Marker; genau eine Zeile:
-`↳ Ende-Block schon erzeugt ({Zeitstempel des letzten Markers}), seither nichts Neues — kein neuer Block`
-(Abnahme 2026-10-22: wiederholtes „Ende" schickte zweimal einen leeren Block).
+`↳ Ende-Block schon erzeugt ({Zeitstempel des letzten Markers}), seither nichts Neues — kein neuer Block`.
 
 1. **Vorschlag ableiten** (Slug aus dem Branch `feature/{slug}`, sonst aus dem
    Sitzungskontext): **Ende**, wenn die Fortschritts-Checkliste des eigenen Changes
    vollstaendig abgehakt ist (`plan.md` → `## Progress`; ohne Plan `## Fix-Schritte` in
    `bug.md` bzw. `## Schritte` in `task.md`) UND `features/{slug}/review.md` (falls
-   vorhanden) keine Zeile mehr traegt, die mit `Decision: PENDING` BEGINNT (Zeilenanfang
-   — Finding-Texte duerfen das Wort enthalten; offene Review-Findings = Nacharbeit
-   offen; das Gesamt-Verdikt im Snapshot bleibt nach der Triage stehen und taugt dafuer
-   nicht) UND, nur bei Changes mit `plan.md`, die Abnahme am Sammel-Gate gilt (`## Abnahme`, Schritt 2
-   Punkt 3) — ein offenes Gate ist offene Arbeit; sonst **Wechsel**.
+   vorhanden) keine Zeile mehr traegt, die mit `Decision: PENDING` BEGINNT (das
+   Gesamt-Verdikt zaehlt nicht) UND, nur bei Changes mit `plan.md`, die Abnahme am Sammel-Gate gilt (Pfade
+   relativ zum Git-Root, jeder Befehl mit `git -C '{root}'`; bei SHAs `repo-name@SHA` je Root): `## Abnahme`
+   steht in `show 'HEAD:{plan.md}'` (ignoriert: in der Datei), ihr `{Stand}` ist ein Commit (`cat-file -e
+   '{Stand}^{commit}'`), `log --no-merges --format='%h %s' {Stand}..HEAD -- . ':(exclude){Change-Ordner}'` nennt
+   keinen Commit des Changes (auf `feature/{slug}` mit `--first-parent` jeder, sonst nur mit `({slug})` im
+   Subject), und `diff --quiet {Stand} -- {Dateien der Phasen-Commits ausserhalb des Change-Ordners}` → Exit 0; sonst **Wechsel**.
    Als Textzeile ausgeben und auf die Antwort warten:
    `→ Vorschlag: {Wechsel | Ende} ({Grund}) · Antwort: „Wechsel" oder „Ende"`
-   Nur diese beiden Woerter entscheiden — bewusst KEIN „weiter = uebernehmen": im
-   Abnahme-Lauf 2026-10-22 las der Mensch „weiter" als „die Arbeit geht weiter" und landete
-   im vorgeschlagenen „Ende". Jede andere Antwort → genau eine Rueckfrage
+   Nur diese beiden Woerter entscheiden, auch „weiter" nicht (gemeint ist oft „die Arbeit
+   geht weiter"). Jede andere Antwort → genau eine Rueckfrage
    `„Wechsel" oder „Ende"?`; bleibt sie unklar → nichts schreiben, die Weiche endet.
 2. **Wechsel** (Folgesession im selben Tab, z.B. Kontext voll):
    - Orchestrator-Adresse: juengste Angabe im Verlauf (Begruessungstext, Resume-Bericht
@@ -96,16 +95,14 @@ dem Marker nichts erledigt) → KEINE Weiche, kein leerer Block, kein Marker; ge
      letzten Abschnitt oder Marker, den diese Session selbst geschrieben hat, sonst ab
      Session-Beginn — nichts doppelt melden): je Feld
      chronologisch aneinandergereiht (aelteste Session zuerst), Dubletten bleiben stehen —
-     kein Ermessens-Zusammenlegen (eine doppelte Zeile ist sichtbar, eine faelschlich
-     verschmolzene geht still verloren); `- keine` entfaellt, sobald das Feld Inhalt hat.
+     kein Ermessens-Zusammenlegen; `- keine` entfaellt, sobald das Feld Inhalt hat.
      **Ausnahme `Offene Punkte / Naechste Schritte`:** Momentaufnahme, nicht kumuliert —
      nur die Liste der aktuellen Session (sie fuehrt die noch offenen Punkte der
      Vorabschnitte fort, die ihr der Resume zeigte; Regel im Notiz-Format). Sonst stuenden
-     laengst erledigte Punkte als offen im Block, und der Orchestrator uebernaehme sie als
-     Aufgaben (Abnahme 2026-10-22).
+     erledigte Punkte als offen im Block.
      Felder ohne Block-Gegenstueck gehen nach `Offene Punkte / Naechste Schritte`: je
      Kandidat `- Lektion-Kandidat: …`, je noch offener Punkt aus `Uncommittet:`
-     `- Uncommittet: …` (Momentaufnahme-Regel im Notiz-Format); `Naechster Befehl:`
+     und der aktuellen Session `- Uncommittet: …` (Momentaufnahme-Regel im Notiz-Format); `Naechster Befehl:`
      entfaellt. Kopfzeile und Format bleiben unveraendert — die Empfangsseite merkt nichts
    - Danach, nur wenn die Notiz existiert, den Ende-Marker mit GENAU diesem Block
      anhaengen (Zeitstempel aus der Shell). Die Notiz bleibt als Beleg bis zum Abbau:
@@ -121,7 +118,8 @@ dem Marker nichts erledigt) → KEINE Weiche, kein leerer Block, kein Marker; ge
 
      `SCHREIBFEHLER` → `⚠ Ende-Marker nicht geschrieben — Notiz gilt weiter als ungesendet`
      (der Block ist trotzdem gueltig; die Abbau-Warnung meldet sich dann zu Recht)
-   - **Ohne Notiz:** Block nur aus dem Sitzungskontext — Verhalten wie vor der Weiche
+   - **Ohne Notiz:** Block nur aus dem Sitzungskontext; was `git status --short` zeigt, als
+     `- Uncommittet: …` unter `Offene Punkte / Naechste Schritte`
    - Die Worktree-Session uebergibt den Block an die Orchestrator-Session. Transport in
      der Herdr-App: nach der Rueckweg-Anweisung aus dem Verlauf (Begruessungstext von
      `dtb:pane-start` bzw. Resume-Bericht) — den Block zuerst in die dort genannte
@@ -168,10 +166,8 @@ Uebersprungene globale Updates (Teil-Guards):
 - {z.B. "INBOX #NN: Link/Status nachziehen", oder "- keine"}
 ```
 
-**Branch-Angabe:** Steht der Worktree auf einem detached HEAD, ist das der Normalfall,
-kein Sonderfall — `dtb:worker` legt seine Worktrees mit `git worktree add {pfad} HEAD`
-an (`skills/dtb-worker/SKILL.md`), also ohne Branch. Dann
-`detached HEAD ({short-sha})` eintragen, nie raten oder leer lassen.
+**Branch-Angabe:** Steht der Worktree auf einem detached HEAD, `detached HEAD ({short-sha})`
+eintragen, nie raten oder leer lassen.
 
 Die Felder bilden 1:1 auf das Session-Log-Format ab (Teil 1): Erledigt → Implementiert,
 Dateien → Dateien, Entscheidungen → Kontext, Offene Punkte → Naechste Schritte.
@@ -247,10 +243,7 @@ Naechster Befehl: {/dtb:… — der Wiedereinstieg der Folgesession}
 ```
 
 > **Kopplungs-Hinweis (Format-Leser):** Gelesen wird die Notiz von `dtb:workflow-resume`
-> (Schritt 2a, Report-Abschnitt `## Pane-Uebergabe`) und von der Notiz-Pruefung in
-> `skills/dtb-worker/abschluss.py` (`notiz_stand`). Dateiname, Ueberschriften `## Wechsel` /
-> `## Ende-Block erzeugt` und Feldnamen hier aendern → beide Leser im selben Zug mitziehen
-> (Grep `dtb-session-uebergabe.md` ueber `skills/dtb-*/`). Die Entscheidung
-> „offen oder erzeugt" faellt an allen drei Stellen mit derselben Fallunterscheidung auf die
-> letzte `## `-Ueberschrift — Grep `"## Ende-Block erzeugt"\*)` ueber `skills/dtb-*/*.md`,
-> Zielzahl 2 (Sende-Seite hier, Resume Schritt 2a), dazu `notiz_stand` in `abschluss.py`.
+> (Schritt 2a) und `notiz_stand` in `skills/dtb-worker/abschluss.py`. Dateiname, Ueberschriften
+> `## Wechsel` / `## Ende-Block erzeugt` und Feldnamen hier aendern → beide im selben Zug mitziehen. „Offen
+> oder erzeugt" entscheidet ueberall die letzte `## `-Ueberschrift — Grep `"## Ende-Block erzeugt"\*)` ueber
+> `skills/dtb-*/*.md`, Zielzahl 2 (hier und Resume Schritt 2a).

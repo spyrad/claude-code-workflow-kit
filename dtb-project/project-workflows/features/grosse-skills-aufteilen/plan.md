@@ -433,15 +433,15 @@ Vor dem Merge nicht prüfbar, gehört in den Hand-off an den Orchestrator:
 - [x] 3.1 Unterbefehl bauen — `5e191b5`
 - [x] 3.2 Selbsttests — `5e191b5`
 - [x] 3.3 Kopplung dokumentieren — `5e191b5`
-- [x] 4.1 Nachweis anlegen
-- [x] 4.2 Worktree-Seite und Empfang
-- [x] 4.3 Dashboard und Abbau
-- [x] 4.4 Ablauf
-- [x] 4.5 Einstieg
-- [x] 4.6 Leser nachziehen
-- [ ] 5.1 `pfade` einsetzen
-- [ ] 5.2 Kürzen
-- [ ] 5.3 Gegenprüfung
+- [x] 4.1 Nachweis anlegen — `1dd0ac5`
+- [x] 4.2 Worktree-Seite und Empfang — `1dd0ac5`
+- [x] 4.3 Dashboard und Abbau — `1dd0ac5`
+- [x] 4.4 Ablauf — `1dd0ac5`
+- [x] 4.5 Einstieg — `1dd0ac5`
+- [x] 4.6 Leser nachziehen — `1dd0ac5`
+- [x] 5.1 `pfade` einsetzen
+- [x] 5.2 Kürzen
+- [x] 5.3 Gegenprüfung
 - [ ] 6.1 Messung nachher
 - [ ] 6.2 Proben
 - [ ] 6.3 Gesamtprüfung
