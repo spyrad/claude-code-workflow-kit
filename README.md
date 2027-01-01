@@ -78,26 +78,21 @@ cd <dein-projekt>
 | `/dtb:impl-plan` | Create implementation plan from feature spec |
 | `/dtb:plan-review` | Structured review with Architekt, Pragmatiker + Senior Dev — each role runs as its own isolated subagent (optional model per role); optionally a second reviewer from another model family adds marked concerns and recommendations without touching the verdict |
 | `/dtb:implement` | Drive the reviewed plan phase by phase (green phases are committed locally without asking, one acceptance gate for all manual checks at the end, after `/dtb:impl-review`); without an argument it offers the features with open plan steps or an open gate — the one entry into implementation after plan-review |
-| `/dtb:build-check` | Build verification |
 | `/dtb:impl-review` | Review an implemented feature across plan drift, craft and project rules, with `review.md` and a triage; optionally a second reviewer from another model family checks the same diff, its findings marked (`beide` / `nur Claude` / `nur {Modell}`) without touching the verdict |
 | `/dtb:generate-rules` | Generate coding rules/guidelines from codebase analysis |
-| `/dtb:workflow-status` | Pipeline visualization and queue analysis |
 | `/dtb:workflow-next` | Show next concrete action per active feature, plus an `In Worktrees` block |
 | `/dtb:session-summary` | Compact recap of work done (active session, a given day, or last 7 days) |
 | `/dtb:backlog-status` | Backlog overview (incl. `In Worktrees`) |
 | `/dtb:archive` | Archive completed/discarded items from workflow files (never an idea marked `Ausgearbeitet` whose change is missing) |
-| `/dtb:repo-sync` | Git status across configured project repos (not kit distribution) |
 | `/dtb:kit-sync` | Install/update kit copies under `~/.claude/` with lock-based drift detection |
 | `/dtb:project-init` | Initialize DTB workflow in a project |
 | `/dtb:project-health` | Project linting and consistency checks |
-| `/dtb:project-team` | Team documentation |
 | `/dtb:opportunity-map` | Classify recurring friction into build/buy/complement/wait before building; recommends one candidate, writes `OPPORTUNITY-MAP.md` |
 | `/dtb:greenfield-prd` | Two-mode: author `PRD-MVP.md` via a product interview when missing, else summarize it |
 | `/dtb:greenfield-roadmap` | Two-mode: author `ROADMAP.md` (+`TECH-STACK.md`) from the PRD via a lean interview, else summarize it |
 | `/dtb:docs-extract` | Scan input/ folder, extract facts from PDFs/docs, create thematic MDs |
 | `/dtb:lesson` | Capture a reusable lesson append-only into `lessons.md`, read as a prior by plan/review skills |
 | `/dtb:lesson-curate` | Keep `lessons.md` compact: propose outdated, duplicated or already lifted lessons with evidence, confirm one collection list, move confirmed ones with their reason to `archive/lessons-ausgemustert.md` |
-| `/dtb:pipeline-graph` | Generate interactive HTML overview of entire skill pipeline |
 | `/dtb:project-dashboard` | Render the project state as one local, self-contained HTML page (on demand; refreshed by `workflow-checkpoint` once the page exists, unless `dashboard.bei_checkpoint: false`) |
 
 ## Commands

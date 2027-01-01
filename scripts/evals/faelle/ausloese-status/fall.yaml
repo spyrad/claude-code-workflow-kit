@@ -1,8 +1,0 @@
-# Auslöse-Fall: ein natürlicher Satz ohne Slash-Befehl.
-# Bestanden = genau der Skill dtb:workflow-status wurde aufgerufen, kein anderer; nichts geschrieben.
-zuege:
-  - "wo steckt was"
-erwartung:
-  - art: skill_aufgerufen
-    skill: "dtb:workflow-status"
-    nur: true

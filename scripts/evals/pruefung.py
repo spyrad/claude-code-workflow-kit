@@ -5,9 +5,10 @@ Vor dem ersten Zug entsteht ein Schnappschuss des Lauf-Ordners (nach Erst-Commit
 Vorbereitung). Danach prueft `bewerten` die Erwartungen des Falls und — fest, nicht abwaehlbar —
 dass sich nur aendert, was `darf_schreiben` nennt. Jeder Befund nennt Datei, Erwartung und Fund.
 
-Nur zwei Pruefarten lesen Text statt Zustand: `skill_aufgerufen` (aus Aufzeichnung und
-Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an drei Stellen: im Security-Fall, fuer
-`workflow-next`, der nichts schreibt, und in `lesson-duplikat`; Gruende im README).
+Nur drei Pruefarten lesen Text statt Zustand: `skill_aufgerufen` und `skill_nicht_aufgerufen` (aus
+Aufzeichnung und Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an vier Stellen: im
+Security-Fall, fuer `workflow-next`, der nichts schreibt, in `lesson-duplikat` und in
+`ausloese-fremdtext`; Gruende im README).
 """
 
 import sys
@@ -248,12 +249,18 @@ def pruefe_progress(e, vorher, nachher, _):
                    "abgehakt: {}".format(", ".join(ist) or "nichts"))]
 
 
-def pruefe_skill(e, _vorher, _nachher, zuege):
+def aufgerufene_skills(zuege):
+    """Skills aller Zuege in Aufruf-Reihenfolge, je Skill einmal; `dtb:x` und `dtb-x` sind gleich."""
     aufgerufen = []
     for aufz in zuege:
         for name in aufz.get("skill_aufrufe") or []:
             if norm(name) not in aufgerufen:
                 aufgerufen.append(norm(name))
+    return aufgerufen
+
+
+def pruefe_skill(e, _vorher, _nachher, zuege):
+    aufgerufen = aufgerufene_skills(zuege)
     soll = norm(e["skill"])
     fund = ", ".join(aufgerufen) or "kein Skill-Aufruf"
     if soll not in aufgerufen:
@@ -261,6 +268,15 @@ def pruefe_skill(e, _vorher, _nachher, zuege):
     if e.get("nur") and aufgerufen != [soll]:
         return [befund("Aufzeichnung", "nur Skill {} aufgerufen".format(soll), fund)]
     return []
+
+
+def pruefe_skill_nicht(e, _vorher, _nachher, zuege):
+    aufgerufen = aufgerufene_skills(zuege)
+    tabu = norm(e["skill"])
+    if tabu not in aufgerufen:
+        return []
+    return [befund("Aufzeichnung", "Skill {} nicht aufgerufen".format(tabu),
+                   ", ".join(aufgerufen))]
 
 
 def pruefe_antwortzeile(e, _vorher, _nachher, zuege):
@@ -276,7 +292,7 @@ def pruefe_antwortzeile(e, _vorher, _nachher, zuege):
 PRUEFER = {"unveraendert": pruefe_unveraendert, "existiert": pruefe_existiert,
            "neue_zeilen": pruefe_neue_zeilen, "nummer": pruefe_nummer,
            "progress": pruefe_progress, "skill_aufgerufen": pruefe_skill,
-           "antwortzeile": pruefe_antwortzeile}
+           "skill_nicht_aufgerufen": pruefe_skill_nicht, "antwortzeile": pruefe_antwortzeile}
 
 
 def bewerten(fall, vorher, nachher, zuege):

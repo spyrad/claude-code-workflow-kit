@@ -136,7 +136,7 @@ Antwort, dann die naechste. Die 6 Kategorien spiegeln 1:1 die Template-Sektionen
 dahin befuellten PRD-Entwurf (Template aus Schritt 3) in das PRD und setze in der Zeile
 direkt unter dem Header `<!-- resume: {zuletzt beantwortete Kategorie, z.B. c} -->`.
 So ist das Interview unterbrechbar und ohne Doppelfragen wiederaufnehmbar (bewusst ein
-HTML-Kommentar, damit `project-health`/`pipeline-graph` unveraendert bleiben).
+HTML-Kommentar, damit `project-health` unveraendert bleibt).
 
 **Thin-Input-Warnung:** Liefert eine Kategorie fast nichts, benenne **konkret** das
 fehlende Signal und seine Konsequenz (z.B. „Ohne Personas kann `greenfield-roadmap`

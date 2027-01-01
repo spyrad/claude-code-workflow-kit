@@ -37,6 +37,7 @@ ARTEN = {
     "nummer": (["datei"], ["quellen"]),
     "progress": (["datei", "abgehakt"], []),
     "skill_aufgerufen": (["skill"], ["nur"]),
+    "skill_nicht_aufgerufen": (["skill"], []),
     "antwortzeile": (["muster"], []),
 }
 
@@ -118,8 +119,8 @@ def erwartung_fehler(eintrag):
     if art == "progress" and not (isinstance(eintrag["abgehakt"], list)
                                   and all(isinstance(a, str) for a in eintrag["abgehakt"])):
         fehler.append("progress: `abgehakt` ist keine Liste aus Texten (z. B. \"1.1\")")
-    if art == "skill_aufgerufen" and not (isinstance(eintrag["skill"], str) and eintrag["skill"]):
-        fehler.append("skill_aufgerufen: `skill` ist kein Text")
+    if "skill" in eintrag and not (isinstance(eintrag["skill"], str) and eintrag["skill"]):
+        fehler.append("{}: `skill` ist kein Text".format(art))
     for feld in ("neu", "nur"):
         if feld in eintrag and not isinstance(eintrag[feld], bool):
             fehler.append("{}: `{}` ist nicht true oder false".format(art, feld))

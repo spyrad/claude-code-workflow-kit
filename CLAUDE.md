@@ -59,25 +59,25 @@ Skills are designed to work together in a session lifecycle:
 **Derived State principle:** Feature status is never maintained manually — it is derived
 from artifact existence and `## Progress` checkboxes in `features/<slug>/plan.md` (single source of truth).
 Rules live in `dtb-project/project-rules/DERIVED_STATE_RULES.md`; all read-side skills
-(`workflow-next`, `workflow-status`, `workflow-resume`, `backlog-status`) reference that file.
+(`workflow-next`, `workflow-resume`, `backlog-status`) reference that file.
 Status fields in BACKLOG.md/`spec.md` are derived displays synced by `workflow-checkpoint`.
 On conflict the artifact wins and the mismatch is reported. `IMPL_STATUS_*.md` is abolished.
 
 ### Skill Categories
 
-Details je Skill stehen in `skills/dtb-<name>/SKILL.md`, Übersicht: `/dtb:pipeline-graph`. Neue Skills hier nur mit Namen eintragen — keine Erläuterung, kein Datum (gilt für die ganze Datei).
+Details je Skill stehen in `skills/dtb-<name>/SKILL.md`, Übersicht: Tabelle in `README.md`; entfernte Skills: `dtb-project/project-workflows/archive/skills-ausgemustert.md`. Neue Skills hier nur mit Namen eintragen — keine Erläuterung, kein Datum (gilt für die ganze Datei).
 
-- **Session lifecycle**: `workflow-checkpoint`, `workflow-resume`, `workflow-next`, `workflow-status`, `session-summary`, `no-loss-check`
+- **Session lifecycle**: `workflow-checkpoint`, `workflow-resume`, `workflow-next`, `session-summary`, `no-loss-check`
 - **Idea management**: `idea`, `idea-review`, `idea-rank`, `idea-triage`
 - **Feature workflow**: `feature-discover`, `feature-plan`, `impl-plan`, `plan-review`, `implement`, `feature-fast`
 - **Bug & task workflow**: `bug-report`, `debug-plan`, `feature-start`, `task`
-- **Project setup**: `project-init`, `project-health`, `project-team`, `generate-rules`
+- **Project setup**: `project-init`, `project-health`, `generate-rules`
 - **Greenfield**: `opportunity-map`, `greenfield-prd`, `greenfield-roadmap`
 - **Maintenance**: `archive`, `kit-sync`, `migrate-change-folders`
-- **Development**: `impl-review`, `backlog-status`, `repo-sync`, `build-check`, `commit-and-push`
+- **Development**: `impl-review`, `backlog-status`, `commit-and-push`
 - **Autonomous execution**: `worker`, `pane-start`
 - **Knowledge management**: `docs-extract`, `lesson`, `lesson-curate`, `open-question`, `meeting-agenda`, `meeting-dump`
-- **Documentation**: `pipeline-graph`, `project-dashboard`
+- **Documentation**: `project-dashboard`
 
 ### Agent Roles
 
@@ -108,7 +108,7 @@ Currently the kit ships no command — the directory and the `commands/dtb-*.md`
 - `dtb-project/project-dashboard.html` — Project dashboard page from `dtb:project-dashboard` (local, unversioned — covered by the `dtb-project/*` ignore; created on demand, refreshed at each checkpoint once it exists)
 - `dtb-project/project-workflows/features/<slug>/` — **Change-Folder-Modell:** one folder per change (kebab-case slug), fixed filenames inside — `discovery.md`, `spec.md`, `plan.md`, optional `bug.md`/`task.md` (plus the status-neutral `review.md` from `dtb:impl-review`, the transient `fast-draft.md` from `dtb:feature-fast` and the status-neutral `worker-report.md` from `dtb:worker`). Replaces the former flat `FEATURE_*.md`/`PLAN_*.md`/`DISCOVERY_*.md`/`BUG_*.md`/`TASK_*.md` files paired by name. Status is derived from files present in the folder + `## Progress` in `plan.md` (see `DERIVED_STATE_RULES.md`)
 - `dtb-project/project-workflows/INBOX.md` — Idea inbox (managed by `dtb:idea` and `dtb:idea-review`); stays a flat per-project file (not a change folder)
-- `dtb-project/project-workflows/INBOX-BEFUNDE.md` — **Befund-Becken:** machine-captured loss findings, written in step 0 of `dtb:workflow-checkpoint` without asking (a possible duplicate only after `nein` in its `Kontrollpunkt`). The split is structural, not a field: `dtb:idea` is `disable-model-invocation` and therefore always typed by the human (→ `INBOX.md`), the checkpoint writes machine findings (→ the basin). Shared numbering across both files plus the `#` column of the discard archive (every non-promotion exit lands there), the number survives promotion. A basin entry is **never worked on** until promoted — no worker picks it up, no work view shows it (status-neutral, `DERIVED_STATE_RULES.md` §6.4)
+- `dtb-project/project-workflows/INBOX-BEFUNDE.md` — **Befund-Becken:** machine-captured loss findings, written in step 0 of `dtb:workflow-checkpoint` without asking (a possible duplicate only after `nein` in its `Kontrollpunkt`). The split is structural, not a field: `dtb:idea` runs only when the human types it or asks for it (→ `INBOX.md`), the checkpoint writes machine findings (→ the basin). Shared numbering across both files plus the `#` column of the discard archive (every non-promotion exit lands there), the number survives promotion. A basin entry is **never worked on** until promoted — no worker picks it up, no work view shows it (status-neutral, `DERIVED_STATE_RULES.md` §6.4)
 - `dtb-project/project-workflows/archive/INBOX-BEFUNDE-verworfen.md` — append-only log of discarded findings with their reason; the searchable ground when a topic comes back
 - `dtb-project/project-workflows/archive/lessons-ausgemustert.md` — append-only log of lessons retired by `dtb:lesson-curate`: the lesson row verbatim plus retirement date and reason (restore = copy the row back without first and last column); not read by the prior readers, but counted by `dtb:lesson` for numbering
 - `dtb-project/project-workflows/archive/<slug>/` — Archived changes (whole folder moved via `git mv`, or filesystem move + backup in non-git projects), plus archive log
@@ -135,7 +135,7 @@ Currently the kit ships no command — the directory and the `commands/dtb-*.md`
 - Status is derived, never trusted from fields: read-side skills derive from artifacts and report conflicts (artifact wins)
 - Spec size limits: `spec.md` and `plan.md` max 500 lines each (longer specs degrade AI processing quality)
 - Pipeline metadata in frontmatter: `stage`, `after`, `next`, `consumes`, `produces`
-- `workflow-status` reads pipeline frontmatter to auto-generate the flow visualization
+- The pipeline frontmatter is read by the lint, `project-health` and `idea-rank`
 - `dtb:impl-review` reads rules from `{config.paths.rules}/` as one of its three review dimensions
 - Rückfragen ohne Informationsgewinn (Backlog-Eintrag, Slug, Scan-Liste, Lektion-Kandidat, Staging, Commit-Message, Nächste Phase …) are replaced by visible defaults with veto or a silent default with one display line — canon and assignment table: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", with the class per question point in its subsection „Drei Klassen je Frage-Stelle"; runtime text stays inline per skill. Criterion: revision cost of the consequence, not frequency of deviation
 - Fach-Fragen fürs Meeting werden als `- [ ] [Fach] {Frage}` in `## Offene Punkte` erfasst (status-neutral — zählt NICHT für die Statusableitung) — Regel: `dtb-project/project-rules/DERIVED_STATE_RULES.md` §6

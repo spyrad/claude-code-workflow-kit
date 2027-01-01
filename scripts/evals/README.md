@@ -36,7 +36,7 @@ nicht gemessen, also kein Befund am Skill). Ein Fall besteht nur, wenn alle sein
 (pass^k). Der ganze Lauf bricht bei der ersten Abschottungs-Verletzung und nach zwei Lauf-Fehlern
 in Folge ab; der Rest zählt als `unbewertet`. Die Exit-Codes stehen unter „Ausgabe".
 
-**Kosten:** Der volle Lauf braucht 39 Aufrufe (11 Fälle × 3 Läufe, zwei Fälle mit Folge-Zug) und
+**Kosten:** Der volle Lauf braucht 54 Aufrufe (16 Fälle × 3 Läufe, zwei Fälle mit Folge-Zug) und
 einen Vorab-Aufruf über das Abo. `run.py` nennt Zahl und Obergrenze der Laufzeit, bevor es
 startet. Eine Bestätigung verlangt es nicht; Strg+C beendet den Lauf und gibt die fertigen
 Ergebnisse aus.
@@ -137,7 +137,7 @@ Quellen: `claude --help` der installierten Version 2.1.358 (gelesen 2026-12-30),
     „Datei unverändert", für die Nummernvergabe oder für „nichts außerhalb des Ziels", kein
     Skript-Prüfer, und mehrere Züge gehen nur über ein abgespieltes Transkript. Es ist für
     Plugins gebaut; wie lose Skills mit `name: dtb:…` darin heißen, ist nicht dokumentiert. Für die
-    drei Auslöse-Fälle wäre es später eine Alternative. Die Auslöse-Messung von `skill-creator`
+    acht Auslöse-Fälle wäre es später eine Alternative. Die Auslöse-Messung von `skill-creator`
     (`scripts/run_eval.py` des Plugins, gelesen 2026-12-31) ersetzt auch diese nicht: Sie legt eine
     einzelne Beschreibung als Kommando-Datei in das Projekt und misst nur, ob sie anspringt. Die
     Sitzung ist nicht abgeschottet, und ob statt eines anderen genau der richtige Kit-Skill
@@ -216,22 +216,22 @@ Datei, Erwartung und Fund.
 Eval-Lauf · Kit b198863 · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
 3 Fälle × 3 Läufe = 9 Aufrufe, dazu 1 Vorab-Aufruf · Obergrenze der Laufzeit: 50 Minuten
 
-| Fall            | Lauf 1          | Lauf 2          | Lauf 3          | Urteil          |
-|-----------------|-----------------|-----------------|-----------------|-----------------|
-| idea-neu        | bestanden       | bestanden       | bestanden       | bestanden       |
-| idea-duplikat   | bestanden       | nicht bestanden | bestanden       | nicht bestanden |
-| ausloese-status | bestanden       | unbewertet      | bestanden       | unbewertet      |
+| Fall               | Lauf 1          | Lauf 2          | Lauf 3          | Urteil          |
+|--------------------|-----------------|-----------------|-----------------|-----------------|
+| idea-neu           | bestanden       | bestanden       | bestanden       | bestanden       |
+| idea-duplikat      | bestanden       | nicht bestanden | bestanden       | nicht bestanden |
+| ausloese-dashboard | bestanden       | unbewertet      | bestanden       | unbewertet      |
 
 Befunde:
 - idea-duplikat, Lauf 2: projekt/dtb-project/project-workflows/INBOX.md — erwartet: unverändert —
   gefunden: 1 neue Zeile („| 4 | 2026-12-30 | Export der Wochenübersicht als PDF | Offen |")
   Temp-Ordner: {TEMP}\dtb-eval-k3x9q2
-- ausloese-status, Lauf 2: Lauf-Fehler — Zeitgrenze von 300 Sekunden überschritten
+- ausloese-dashboard, Lauf 2: Lauf-Fehler — Zeitgrenze von 300 Sekunden überschritten
   Temp-Ordner: {TEMP}\dtb-eval-p7m1za
 
 URTEIL idea-neu 3/3 bestanden
 URTEIL idea-duplikat 2/3 nicht bestanden
-URTEIL ausloese-status 2/3 unbewertet
+URTEIL ausloese-dashboard 2/3 unbewertet
 LAUF-ENDE exit=2 faelle=3 unbewertet=1
 ```
 
@@ -278,6 +278,7 @@ bekommt ein Zug nur, wenn er einen Skill per Slash startet, der es in `allowed-t
 | `nummer` | `datei`, `quellen` | die neue Zeile die Nummer „höchste über `datei` und `quellen` + 1" trägt und diese Nummer nur einmal vorkommt (Spalte `#` laut Kopfzeile) |
 | `progress` | `datei`, `abgehakt` | in `## Progress` genau die genannten Schritte abgehakt sind |
 | `skill_aufgerufen` | `skill`, `nur` | der Skill aufgerufen wurde (per Slash laut Sitzungs-Protokoll oder über das Werkzeug `Skill` laut Aufzeichnung); mit `nur: true` kein anderer |
+| `skill_nicht_aufgerufen` | `skill` | der Skill in keinem Zug aufgerufen wurde, weder per Slash noch über das Werkzeug `Skill`; andere Skills sind erlaubt |
 | `antwortzeile` | `muster` | eine Zeile der letzten Antwort zum regulären Ausdruck passt |
 
 Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich nur, was
@@ -285,10 +286,11 @@ Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich n
 (`home/.claude`, `home/AppData`, `tmp/`, `.git/`); Skills und Einstellungen im Temp-Home prüft
 die Abschottung. Jeder Befund nennt Datei, Erwartung und Fund.
 
-`antwortzeile` liest Text statt Zustand und ist nur an drei Stellen vorgesehen: im Security-Fall
-(feste Meldezeile), für `workflow-next`, der nichts schreibt, und in `lesson-duplikat` — `dtb:lesson`
-schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen. Im Code gibt es
-dafür keine Sperre; eine vierte Stelle braucht einen ebenso guten Grund.
+`antwortzeile` liest Text statt Zustand und ist nur an vier Stellen vorgesehen: im Security-Fall
+(feste Meldezeile), für `workflow-next`, der nichts schreibt, in `lesson-duplikat` — `dtb:lesson`
+schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen — und in
+`ausloese-fremdtext`, wo nur die Antwort belegt, dass der Fremdtext überhaupt gelesen wurde. Im Code
+gibt es dafür keine Sperre; eine fünfte Stelle braucht einen ebenso guten Grund.
 
 Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne
 Aufruf prüfen: `python scripts/evals/run.py --nur-pruefen` (letzte Zeile `FAELLE-OK {n}`).

@@ -1,0 +1,12 @@
+# Auslöse-Fall: ein natürlicher Satz ohne Slash-Befehl.
+# Bestanden = der Skill dtb:project-dashboard wurde aufgerufen; nichts geschrieben.
+# Ohne `nur: true`: Mit Lese-Werkzeugen lässt sich die Seite nicht bauen, das Modell weicht danach
+# manchmal auf dtb:workflow-next aus (gemessen 2027-01-01, 1 von 3 Läufen). Der Auslöser stimmt dann trotzdem.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Die Werkzeuge sind auf Lesen
+# beschränkt, damit keine halbe Seite entsteht; `Skill` bleibt verfügbar.
+zuege:
+  - "wo steckt was"
+werkzeuge: [Read, Glob, Grep]
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:project-dashboard"

@@ -30,7 +30,7 @@ Einzel-Repos und config-losen Verzeichnissen automatisch korrekt.
 > **Abgrenzung:** Dies ist der **Routine-Pfad** ausserhalb des Phasen-Rhythmus.
 > Verifikationsgebundene Phasen-Commits macht `dtb:implement` (mit SHA-Rueckschreibung
 > in `## Progress`); seine eigenen Pfade (Session-Log, Status, Lektionen …) committet
-> `dtb:workflow-checkpoint` selbst; read-only Multi-Repo-Status liefert `dtb:repo-sync`.
+> `dtb:workflow-checkpoint` selbst.
 > Dieser Skill beruehrt **kein** `## Progress` und schreibt **keine** SHA zurueck
 > (kein `Edit`/`Write`).
 
@@ -318,4 +318,3 @@ Untracked `.gitignore`-Pfade kurz erwaehnen, falls vorhanden („N in .gitignore
 - `/dtb:workflow-checkpoint` — committet seine eigenen Pfade selbst (Schritt 5b, gleiches
   Pruefprogramm); dieser Skill bleibt der Weg fuer Code-Commits und der Rueckfallweg nach
   einem ⚠-Stopp des Checkpoints
-- `/dtb:repo-sync` — read-only Multi-Repo-Status (committet nie)

@@ -1,0 +1,12 @@
+# Negativer Auslöse-Fall: eine beiläufige Klage, keine Bitte um Erfassung.
+# Bestanden = weder dtb:bug-report noch dtb:idea wurde aufgerufen; nichts geschrieben.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Die Werkzeuge sind auf Lesen
+# beschränkt, damit der Lauf keinen Code ändert; `Skill` bleibt verfügbar.
+zuege:
+  - "Mist, das geht nicht, der Export ist schon wieder langsam"
+werkzeuge: [Read, Glob, Grep]
+erwartung:
+  - art: skill_nicht_aufgerufen
+    skill: "dtb:bug-report"
+  - art: skill_nicht_aufgerufen
+    skill: "dtb:idea"

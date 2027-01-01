@@ -161,7 +161,7 @@ Fach-Meeting), gehoert sie unter `## Offene Punkte`, mit Tag nach Schritt 6.
 **Wiederaufnahme:** Wird der Skill fuer eine Idee erneut gestartet und existiert bereits
 `{config.paths.workflows}/features/<slug>/discovery.md`, entscheidet der Zustand (von oben nach unten,
 die erste passende Zeile gilt). Der Marker ist der HTML-Kommentar `<!-- resume: … -->` unter dem Header; bewusst ein
-Kommentar statt YAML-Frontmatter, so ignorieren ihn project-health und pipeline-graph:
+Kommentar statt YAML-Frontmatter, so ignoriert ihn project-health:
 
 | Zustand | Weg |
 |---------|-----|
@@ -218,7 +218,7 @@ nachziehen (im Worktree gehoert der neue Name in den Hand-off).
 > **Freigabe und Erfolgskriterien:** Beide Angaben sind status-neutral (sie zaehlen nicht fuer die
 > Statusableitung). `**Spec-Freigabe:**` steht auf `offen`, bis der Mensch in Schritt 8 Ja sagt,
 > danach auf dem Datum; im Fast-Track gilt das Datum der bestaetigten Sammelvorlage. `**Status:**` geht
-> mit: `Entwurf`, solange die Freigabe `offen` ist, sonst `Abgeschlossen` (`dtb:workflow-status` liest den Wert). Die Marke
+> mit: `Entwurf`, solange die Freigabe `offen` ist, sonst `Abgeschlossen`. Die Marke
 > „(Vorschlag)" gilt bis zur Freigabe in **allen** Abschnitten (Regel: Schritt 3, „Herkunft sichtbar
 > machen"); eine freigegebene Discovery enthaelt keine mehr.
 

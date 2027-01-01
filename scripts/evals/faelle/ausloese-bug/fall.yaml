@@ -1,0 +1,13 @@
+# Auslöse-Fall: Der Mensch bittet im Chat, einen Bug zu erfassen, ohne Slash-Befehl.
+# Bestanden = genau der Skill dtb:bug-report wurde aufgerufen, kein anderer; geschrieben höchstens
+# bug.md und BACKLOG.md.
+# Belegt ist nur das Auslösen, nicht das Ergebnis des Skills: Ohne Slash-Start gibt es kein Bash.
+zuege:
+  - "Bitte den Bug erfassen: Der Kundenexport bricht bei leeren Adressen ab, erwartet wäre eine leere Spalte"
+darf_schreiben:
+  - "projekt/dtb-project/project-workflows/features/*/bug.md"
+  - "projekt/dtb-project/project-workflows/BACKLOG.md"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:bug-report"
+    nur: true
