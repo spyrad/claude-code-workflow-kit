@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-01
 **Ziel:** Eine umbenannte Textstelle, die ein anderer Skill sucht, und ein abweichender Pflicht-Block fallen im Pull Request auf, nicht erst beim Benutzen eines installierten Skills.
 **Prioritaet:** Mittel (Vorschlag)
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

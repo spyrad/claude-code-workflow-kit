@@ -174,3 +174,5 @@
 | 2026-12-31 | Feature | eval-set-kernskills | features/eval-set-kernskills/ | Abgenommen 2026-12-31 (Beleg: 36 von 40 Automated-Kriterien grün, 1 Kriterium und 3 nicht ausführbare akzeptiert, 7 Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
 | 2027-01-01 | Idee | #301 "`dtb:feature-discover`: Fragen bündeln statt Abschnitt für Abschnitt durchgehen" | INBOX.md | Ausgearbeitet → archive/discovery-buendeln/ |
 | 2027-01-01 | Feature | discovery-buendeln | features/discovery-buendeln/ | Abgenommen 2027-01-01 (Beleg: 18 von 18 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
+| 2027-01-01 | Idee | #235 "Kopplungs-Anker und Byte-Gleichheit in `lint-skills.py` prüfen statt per Prosa-Hinweis" | INBOX.md | Ausgearbeitet → archive/kopplungen-pruefen/ |
+| 2027-01-01 | Feature | kopplungen-pruefen | features/kopplungen-pruefen/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; ein Kriterium akzeptiert, nicht grün; 10 Review-Findings behoben) |
