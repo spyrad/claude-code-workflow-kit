@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2027-01-01 (#181 abgenommen)
+**Letzte Aktualisierung:** 2027-01-01 (#181 archiviert)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 181 | skills-ausmisten | Abgenommen | Mittel | features/skills-ausmisten/spec.md | Das Kit wird schlanker, und Ideen und Bugs lassen sich im Chat notieren, ohne einen Befehl zu tippen |
 
 ---
 

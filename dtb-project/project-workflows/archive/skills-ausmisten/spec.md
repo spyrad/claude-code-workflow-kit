@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-01
 **Ziel:** Das Kit wird schlanker, und Ideen und Bugs lassen sich im Chat notieren, ohne einen Befehl zu tippen.
 **Prioritaet:** Mittel (Vorschlag)
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

@@ -176,3 +176,5 @@
 | 2027-01-01 | Feature | discovery-buendeln | features/discovery-buendeln/ | Abgenommen 2027-01-01 (Beleg: 18 von 18 Automated-Kriterien grün, 3 manuelle Prüfungen am Sammel-Gate; 10 Review-Findings behoben) |
 | 2027-01-01 | Idee | #235 "Kopplungs-Anker und Byte-Gleichheit in `lint-skills.py` prüfen statt per Prosa-Hinweis" | INBOX.md | Ausgearbeitet → archive/kopplungen-pruefen/ |
 | 2027-01-01 | Feature | kopplungen-pruefen | features/kopplungen-pruefen/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; ein Kriterium akzeptiert, nicht grün; 10 Review-Findings behoben) |
+| 2027-01-01 | Idee | #181 "Kette straffen, zweiter Durchgang (nach #177–#180): Freigabe und Ausmisten" | INBOX.md | Ausgearbeitet → archive/skills-ausmisten/ |
+| 2027-01-01 | Feature | skills-ausmisten | features/skills-ausmisten/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 22 von 22 Automated-Kriterien grün, 1 manuelle Prüfung; 8 Review-Findings behoben) |

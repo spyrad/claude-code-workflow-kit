@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| skills-ausmisten (#181) | Abgenommen | 8/8 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -31,7 +32,7 @@
 - [ ] **#301: Probe-Ordner löschen** — Kontext: 42 Ordner `dtb-eval-*` im lokalen Temp-Ordner (23 davon aus den Probeläufen des impl-review, `dtb-eval-xxs3xyp3` aus #181), können laut Hand-off weg, sobald niemand die Mitschriften mehr braucht (seit 2027-01-01)
 - [ ] **Becken #47, #277 und #269 nach #301 nachziehen** — Kontext: #47 ist gelöst; #277 für die Discovery erledigt, für andere Skills offen; #269 ergänzen: `workflow-next`, `pane-start` und die Regel „Change fehlt“ in `DERIVED_STATE_RULES.md` führen bei einem Entwurf ohne Freigabe jetzt in die neue Sperre von `feature-plan`; bei der nächsten `/dtb:idea-triage` (seit 2027-01-01)
 - [ ] **#235: Restpunkte** — Kontext: `dtb:pane-start` verweist auf den Titel „#### Hinweg: Start-Sequenz“ in `dtb:worker`, weder Register noch Hinweis warnen vor einer Umbenennung (Finding unter dem Cap, Lücke bestand schon vorher); `archive/kopplungen-pruefen/discovery.md` nennt noch 25 Hinweise in 10 Skills statt 26 in 11 (seit 2027-01-01)
-- [ ] **#181: Nachkontrolle ab 2027-01-15** — Kontext: neue Zeilen in `INBOX.md` und neue `bug.md` auf ungebetene Einträge durchsehen, weil das Modell `dtb:idea` und `dtb:bug-report` jetzt selbst starten darf; bei Treffern die Sperre im Kit wieder setzen; Notbremse in `features/skills-ausmisten/plan.md` → „Nach der Übernahme“ (seit 2027-01-01)
+- [ ] **#181: Nachkontrolle ab 2027-01-15** — Kontext: neue Zeilen in `INBOX.md` und neue `bug.md` auf ungebetene Einträge durchsehen, weil das Modell `dtb:idea` und `dtb:bug-report` jetzt selbst starten darf; bei Treffern die Sperre im Kit wieder setzen; Notbremse in `archive/skills-ausmisten/plan.md` → „Nach der Übernahme“ (seit 2027-01-01)
 - [ ] **#181: `DERIVED_STATE_RULES.md` in den Zielprojekten nachziehen** — Kontext: bis dahin meldet `/dtb:kit-sync check` dort „weicht ab“ (seit 2027-01-01)
 - [ ] **#181: Becken #69 und #275 abräumen** — Kontext: #69 ist für `idea` und `bug-report` beantwortet, #275 gegenstandslos (`workflow-status` entfernt); bei der nächsten `/dtb:idea-triage` (seit 2027-01-01)
 - [ ] **#231: voller Eval-Lauf vor dem nächsten Release** — Kontext: nach den Review-Fixes am Lauf-Programm liefen nur `checkpoint-becken` und `checkpoint-handoff` neu, die übrigen zehn Fälle nicht; in #181 (2027-01-01) liefen zwölf Fälle, vier nicht (`lesson-duplikat`, `lesson-neu`, `next-ableitung`, `security-input`); `python scripts/evals/run.py`, jetzt 16 Fälle und 54 Aufrufe über das Abo (seit 2026-12-31)
@@ -96,6 +97,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 195 ungesichtet → /dtb:idea-triage
