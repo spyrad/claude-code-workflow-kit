@@ -439,12 +439,12 @@ Vor dem Merge nicht prüfbar, gehört in den Hand-off an den Orchestrator:
 - [x] 4.4 Ablauf — `1dd0ac5`
 - [x] 4.5 Einstieg — `1dd0ac5`
 - [x] 4.6 Leser nachziehen — `1dd0ac5`
-- [x] 5.1 `pfade` einsetzen
-- [x] 5.2 Kürzen
-- [x] 5.3 Gegenprüfung
-- [ ] 6.1 Messung nachher
-- [ ] 6.2 Proben
-- [ ] 6.3 Gesamtprüfung
+- [x] 5.1 `pfade` einsetzen — `5825512`
+- [x] 5.2 Kürzen — `5825512`
+- [x] 5.3 Gegenprüfung — `5825512`
+- [x] 6.1 Messung nachher
+- [x] 6.2 Proben
+- [x] 6.3 Gesamtprüfung
 
 ---
 

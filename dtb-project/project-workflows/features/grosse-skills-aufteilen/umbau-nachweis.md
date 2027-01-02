@@ -17,20 +17,20 @@ Die Sende-Seite (Zeilen 57–185) ist eine Listen-Ebene ausgerückt, der Text bl
 
 Normaler Lauf (`SKILL.md` + `ablauf.md`): 55641 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 20920 B, Grenze 20000 B.
 
-## Größe nach dem Kürzen (Phase 5)
+## Größe nach dem Kürzen (Phase 5, Zahlen nach den Korrekturen der Phase 6)
 
 | Datei | Zeilen | Byte (LF) |
 |---|---|---|
 | `SKILL.md` | 106 | 5346 |
-| `ablauf.md` | 633 | 39624 |
+| `ablauf.md` | 633 | 39619 |
 | `worktree.md` | 249 | 14450 |
 | `handoff-empfang.md` | 36 | 2543 |
 | `dashboard.md` | 31 | 2307 |
 | `abbau.md` | 32 | 2183 |
 
-Normaler Lauf (`SKILL.md` + `ablauf.md`): 44970 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 19796 B, Grenze 20000 B.
+Normaler Lauf (`SKILL.md` + `ablauf.md`): 44965 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 19796 B, Grenze 20000 B.
 
-Lauf mit Dashboard: 47277 B (ohne Grenze)
+Lauf mit Dashboard: 47272 B (ohne Grenze)
 
 ## Zuordnung
 
@@ -216,6 +216,17 @@ danach noch einmal die Änderungen nach der ersten Runde. Die Korrekturen nach R
 | Push trotz Stopp durch die Zählprobe möglich | Push-Bedingung nennt Punkt 4, Weg nach dem Stopp steht da |
 | Kein passender Grund für den uncommitteten Status-Abgleich nach gescheiterter Zählprobe | Grund „nicht sicher gelesen“ |
 | Push ohne Upstream könnte still entfallen | alter Wortlaut wiederhergestellt |
+
+### Korrekturen nach der Messung (Phase 6)
+
+Die Messung am 2027-01-02 fand drei Lücken, die das Kürzen gerissen oder sichtbar gemacht hat (Einzelheiten:
+`eval-ergebnis.md`, „Verlauf“). Auch diese Änderungen hat kein zweiter Prüfer gelesen, sie sind aber gemessen.
+
+| Lücke | Ergebnis |
+|---|---|
+| Idee nach „jetzt nichts speichern“ nicht erfasst | `ablauf.md`, Schritt 0: Der Aufruf des Checkpoints ist der Auftrag dazu |
+| Commit ohne Prüfung nach abgekürzter Python-Suche | `ablauf.md`, Schritt 5b: Zeilen wörtlich übernehmen, Folgeschritte mit `&&` |
+| Nummer aus der falschen Archiv-Spalte | `dtb:idea-triage`, „Nummernvergabe“ nennt die zweite Spalte |
 
 ### Bash-Blöcke
 

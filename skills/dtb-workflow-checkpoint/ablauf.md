@@ -179,7 +179,8 @@ diesen Checkpoint. Der Aufruf aus diesem Skill ist erlaubt.
 #### Funde erfassen (ohne Rueckfrage)
 
 **Eingang:** die Funde mit einer `→ /dtb:lesson`- oder `→ /dtb:idea`-Zeile unter
-`## Vor dem Checkpoint erledigen` **plus die Ideen-Funde aus `## Kann warten`**; Lektionen nur aus der
+`## Vor dem Checkpoint erledigen` **plus die Ideen-Funde aus `## Kann warten`**. Der Aufruf des
+Checkpoints ist der Auftrag dazu, ein frueheres „jetzt nichts speichern" gilt nicht mehr. Lektionen nur aus der
 ersten Gruppe. Die `→`-Zeile liefert Typ und Freitext. Funde anderer Skills (`open-question`) gehoeren
 **nie** zum Eingang: Sie bleiben Befehle im Report und zaehlen nur in `{D}` mit, nie in Mengenprobe,
 Mengengrenze, Pfeil-Teil oder unter „erfasst". Ohne Eingang entfaellt dieser Block **still**.
@@ -190,7 +191,7 @@ Mengengrenze, Pfeil-Teil oder unter „erfasst". Ohne Eingang entfaellt dieser B
 `dtb:idea-triage`, nie hier. Vor dem ersten Schreiben muss die Quelle existieren und ihre Anker tragen:
 
 - **Quelle aufloesen — Repo zuerst, dann Installation:** `skills/dtb-{lesson,idea,idea-triage}/SKILL.md`
-  relativ zum Projekt-Root (im Kit-Repo die Quelle), sonst `~/.claude/skills/dtb-{lesson,idea,idea-triage}/SKILL.md`.
+  relativ zum Projekt-Root, sonst `~/.claude/skills/dtb-{lesson,idea,idea-triage}/SKILL.md`.
   Nur Quellen, deren Typ im **Eingang** vorkommt, auch aus `## Kann warten`
 - **Anker-Grep** auf die ganze Zeile (`tr -d '\r' | grep -x -F`), nie als Substring — Hinweise dort zitieren
   den Titel:
@@ -493,12 +494,12 @@ Zaehle in INBOX.md (Status `Verworfen` + `Ausgearbeitet` nur mit gueltigem Chang
 
 ### Schritt 5b: Sichern (Commit und Push)
 
-Committet ohne Rueckfrage die eigenen Pfade mit fester Message, Fremdes nur nach `ja` im Kontrollpunkt als
-eigenen Commit; Push nur per Opt-in am Repo-Eintrag. Jeder Folgeschritt haengt am Erfolg des vorigen; alle Zeilen sammeln sich fuer Schritt 6.
+Committet ohne Rueckfrage die eigenen Pfade, Fremdes nur nach `ja` im Kontrollpunkt als eigenen Commit. Jeder
+Folgeschritt haengt per `&&` am Erfolg des vorigen (`set -e` wirkt hier nicht); alle Zeilen sammeln sich fuer Schritt 6.
 
 1. **Nur bei Guard `HAUPT-CHECKOUT`.** `DURCHLASS-NOGIT` → Schritt entfaellt still
 2. **Pruefprogramm** wie in Schritt 1 („Eigene und fremde Pfade") aufloesen: die ersten fuenf Zeilen jenes
-   Blocks stehen bewusst in jedem Bash-Block erneut (eigene Shell). Meldete Schritt 1, dass es fehlt oder
+   Blocks woertlich in jeden Bash-Block (eigene Shell; eine kuerzere Python-Suche trifft den Store-Platzhalter). Meldete Schritt 1, dass es fehlt oder
    scheitert → weiter mit 5c (zaehlt dort als gestoppter Commit), nie ein Commit ohne Pruefung.
 
    > **Kopplung:** Programm und Codes gehoeren `dtb:commit-and-push`. Den Unterbefehl `pr` ruft dieser Skill nie auf.
@@ -558,8 +559,7 @@ eigenen Commit; Push nur per Opt-in am Repo-Eintrag. Jeder Folgeschritt haengt a
 
 ### Schritt 5c: Abbau uebernommener Arbeitsplaetze
 
-Baut einen Arbeitsplatz ab (Tab, Worktree, Zweig), dessen Arbeit uebernommen und dessen Hand-off gerade ins
-Log gegangen ist. Das deckt das Ja zur Diff-Abnahme in `dtb:worker`: nie eine Frage, kein Commit.
+Baut uebernommene Arbeitsplaetze ab (Tab, Worktree, Zweig). Das deckt das Ja zur Diff-Abnahme in `dtb:worker`: nie eine Frage, kein Commit.
 
 1. **Nur bei Guard `HAUPT-CHECKOUT`.** `{root}` = eigener Root aus Schritt 1; weitere Repos aus
    `config.repos` prueft der Schritt nicht. In EINEM Bash-Block:
@@ -625,7 +625,7 @@ Fuer naechste Session: /dtb:workflow-resume
 Alternativen einer Zeile (`|`) schliessen sich aus. Je `↷ Status-Sync`-Zeile eine Datei (`spec.md`/`task.md`,
 Schritt 1). Bei mehreren Roots je Root die eigenen Zeilen.
 
-**Erfassungs-Block:** Meldungen aus Schritt 0 und dem Kontrollpunkt. Ein Duplikat erscheint nur nach `ja` im Kontrollpunkt als `übersprungen`, ohne
+**Erfassungs-Block:** Ein Duplikat erscheint nur nach `ja` im Kontrollpunkt als `übersprungen`, ohne
 Erfassungs-Befehl.
 
 **Kein Commit-Nachlauf:** Nach der Bestaetigung endet der Skill. Frage NICHT, ob committet oder
