@@ -246,11 +246,11 @@ Alle drei Träger erfassen die Startdaten und liefern die Zeile; der Checkpoint 
 - [x] 1.1 Vorprobe Session-Kennung — `121e3ed`
 - [x] 1.2 Programm schreiben — `121e3ed`
 - [x] 1.3 Selbsttest schreiben — `121e3ed`
-- [x] 2.1 Worker-Skill
-- [x] 2.2 Block-Format und Empfang
-- [x] 2.3 Register, Doku, Eval-Fall
-- [x] 2.4 Probe
-- [x] 2.5 Linux-Lauf der Endfassung
+- [x] 2.1 Worker-Skill — `faf838d`
+- [x] 2.2 Block-Format und Empfang — `faf838d`
+- [x] 2.3 Register, Doku, Eval-Fall — `faf838d`
+- [x] 2.4 Probe — `faf838d`
+- [x] 2.5 Linux-Lauf der Endfassung — `faf838d`
 
 ---
 
@@ -265,3 +265,11 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** /dtb:feature-fast (Fast-Track, Sammelvorlage bestaetigt 2027-01-02)
+
+## Abnahme
+
+- Datum: 2027-01-02
+- Stand: `d11dfbd`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Alle Selbsttests gruen, `python -m unittest discover -s scripts/tests` (unter Windows wackelt `test_unterbrechung_beendet_sofort_und_zeigt_fertige_ergebnisse`, nicht von diesem Change beruehrt; unter Linux alle gruen)
