@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-02
 **Ziel:** Ein autonomer Pane-Worker kann nicht versehentlich hochladen oder zentrale Dateien aendern, und der Mensch erfaehrt von selbst, wenn die Zeit um ist.
 **Prioritaet:** Mittel (Vorschlag)
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
