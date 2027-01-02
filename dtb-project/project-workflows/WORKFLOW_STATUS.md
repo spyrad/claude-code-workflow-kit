@@ -9,8 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| worker-laufzeile (#237) | Abgenommen | 8/8 | /dtb:archive |
 
+Kein aktives Feature.
 
 ---
 
@@ -108,6 +108,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 199 ungesichtet → /dtb:idea-triage
