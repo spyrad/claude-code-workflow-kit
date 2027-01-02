@@ -397,9 +397,24 @@ class GuideTests(LintCase):
                     for part in ("10241", "10240", "skills/docs/"):
                         self.assertIn(part, out)
 
+    def test_folder_named_like_a_page_is_ignored(self):
+        self.guide()
+        os.makedirs(os.path.join(self.root, "skills", "docs", "ordner.md"))
+        self.assert_findings(expect())
+
     def test_pages_have_no_size_limit(self):
         self.guide(a="x" * 20000 + "\n")
         self.assert_findings(expect())
+
+    def test_import_in_the_entry_is_error(self):
+        for line in ("Siehe @docs/a.md", "@docs/a.md.", "(@./docs/a.md)"):
+            with self.subTest(line=line):
+                self.guide(f"[a.md](docs/a.md)\n\n{line}\n")
+                self.assert_findings(expect(("FEHLER", self.ENTRY, "einstieg-import")))
+        for line in ("`@docs/a.md`", "```\n@docs/a.md\n```", "name@example.md"):
+            with self.subTest(line=line):
+                self.guide(f"[a.md](docs/a.md)\n\n{line}\n")
+                self.assert_findings(expect())
 
     def test_link_to_missing_page_is_error(self):
         self.guide("[a.md](docs/a.md) [weg.md](docs/weg.md)\n")
@@ -537,7 +552,7 @@ class CouplingCase(LintCase):
 
     def write_guide(self, text, crlf=False):
         """Seite mit der Guard-Vorlage, dazu der Einstieg, der auf sie verweist."""
-        page = self.module.AUTHOR_GUIDE
+        page = self.module.GUARD_TEMPLATE_PAGE
         name = page.rsplit("/", 1)[1]
         os.makedirs(os.path.join(self.root, *page.split("/")[:-1]), exist_ok=True)
         for path, content in ((page, text), ("skills/CLAUDE.md", f"# Einstieg\n\nLies [{name}](docs/{name}).\n")):
@@ -804,21 +819,21 @@ class BlockTests(CouplingCase):
     def test_author_guide_is_a_carrier(self):
         self.guard("alpha")
         self.guard("beta")
-        blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
+        blocks = self.blocks((self.module.GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"),
                              kinds=("bash",), others=True)
-        self.check(expect(("FEHLER", self.module.AUTHOR_GUIDE, "block-fehlt")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.GUARD_TEMPLATE_PAGE, "block-fehlt")), blocks=blocks)
         for crlf in (False, True):
             with self.subTest(crlf=crlf):
                 self.write_guide(GUIDE, crlf)
                 self.check(expect(), blocks=blocks)
         self.write_guide(GUIDE.replace("echo ja", "echo nein"))
-        self.check(expect(("FEHLER", self.module.AUTHOR_GUIDE, "block-abweichung")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.GUARD_TEMPLATE_PAGE, "block-abweichung")), blocks=blocks)
 
     def test_author_guide_describing_structure_checks_is_no_reader(self):
         self.guard("alpha", GUARD + READER)
         self.guard("beta", GUARD + TARGET)
         self.write_guide(GUIDE + READER)
-        blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"), kinds=("bash",))
+        blocks = self.blocks((self.module.GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"), kinds=("bash",))
         self.check(expect(), [entry()], blocks)
 
     def test_range_block_runs_from_anchor_to_the_end_of_its_code_block(self):
@@ -852,8 +867,8 @@ class RealTreeTests(unittest.TestCase):
         skills = os.path.join(REPO, "skills")
         names = [name for name in os.listdir(skills) if name.startswith("dtb-")]
         bodies = {name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1] for name in names}
-        guide = cls.module.read_plain(os.path.join(REPO, *cls.module.AUTHOR_GUIDE.split("/")))
-        cls.carriers = {**bodies, cls.module.AUTHOR_GUIDE: guide}
+        guide = cls.module.read_plain(os.path.join(REPO, *cls.module.GUARD_TEMPLATE_PAGE.split("/")))
+        cls.carriers = {**bodies, cls.module.GUARD_TEMPLATE_PAGE: guide}
         cls.bodies = {**bodies, **{f"{name}/{part}": text for name in names
                                    for part, text in cls.module.read_parts(os.path.join(skills, name)).items()}}
 

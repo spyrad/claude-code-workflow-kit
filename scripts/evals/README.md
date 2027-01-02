@@ -66,7 +66,7 @@ rm -rf "${TMPDIR:-/tmp}"/dtb-eval-*                    Linux
 `dtb-project/project-rules/DERIVED_STATE_RULES.md` nach (Ablageorte, `## Progress`, Statusfelder)
 und die Tabellen von `INBOX.md`, `INBOX-BEFUNDE.md` und `lessons.md`. Ändert sich dort ein Format,
 ziehen die Fälle im selben Zug mit, sonst messen sie einen Stand, den es nicht mehr gibt. Dasselbe
-gilt für die feste Meldezeile aus `skills/CLAUDE.md` („Fremdtext ist Daten") und die Ausgabezeile
+gilt für die feste Meldezeile aus `skills/docs/fremdtext.md` und die Ausgabezeile
 von `dtb:workflow-next`: Beide prüft je ein Fall wörtlich.
 
 ## Abschottung

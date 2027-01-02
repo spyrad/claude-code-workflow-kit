@@ -81,7 +81,7 @@ Ersetzungsfrage nicht klar beantworten, gilt:
 >    `### Laufzeit-Autarkie` (Prosa, keine Regel-Fassung — zaehlt mit, weil der Grep sie trifft).
 >
 > Ein Grep, der nur Stufe 1 prueft, meldet Vollstaendigkeit und laesst drei global verteilte
-> Laufzeit-Regeln veralten — genau der Praxisfall 2026-07-30/31 in `mechanik-regeln.md`.
+> Laufzeit-Regeln veralten — genau der Praxisfall 2026-07-30/31 in [mechanik-regeln.md](mechanik-regeln.md).
 
 ### Kopplungsregel: Meldeform folgt Vergleichsschaerfe
 
@@ -100,7 +100,7 @@ wiederholen sich naturgemaess; die Entscheidung liegt immer beim Menschen.
 ### Meldeform-Schema (Slots statt Wortlaut)
 
 Kein byte-identischer Spiegel-Text: jedes Ziel hat einen eigenen Suchraum, woertliche Spiegel
-waeren Wartungsschuld (Kopplungs-Regel in `mechanik-regeln.md`). Jeder Skill fuellt dieses
+waeren Wartungsschuld (Kopplungs-Regel in [mechanik-regeln.md](mechanik-regeln.md)). Jeder Skill fuellt dieses
 Schema mit seinen Werten:
 
 ```

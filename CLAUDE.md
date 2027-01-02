@@ -23,7 +23,7 @@ and removes an accepted workplace), the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI) and
 `skills/dtb-kit-sync/git-sperren.py`. The kit repo
 has one check: `python scripts/lint-skills.py` lints frontmatter and couplings of
-`skills/dtb-*/*.md` by the rules in `skills/CLAUDE.md` (needs PyYAML, so no `-I`), its self-test is
+`skills/dtb-*/*.md` by the rules in `skills/docs/frontmatter.md` (needs PyYAML, so no `-I`), its self-test is
 `python -m unittest discover -s scripts/tests`, and
 `.github/workflows/lint-skills.yml` runs both on pull requests and pushes to `master`. Skill evals:
 `python scripts/evals/run.py`, manuell vor einem Release, nicht in CI (`scripts/evals/README.md`). `scripts/` is not
@@ -137,5 +137,5 @@ Currently the kit ships no command — the directory and the `commands/dtb-*.md`
 - Pipeline metadata in frontmatter: `stage`, `after`, `next`, `consumes`, `produces`
 - The pipeline frontmatter is read by the lint, `project-health` and `idea-rank`
 - `dtb:impl-review` reads rules from `{config.paths.rules}/` as one of its three review dimensions
-- Rückfragen ohne Informationsgewinn (Backlog-Eintrag, Slug, Scan-Liste, Lektion-Kandidat, Staging, Commit-Message, Nächste Phase …) are replaced by visible defaults with veto or a silent default with one display line — canon and assignment table: `skills/CLAUDE.md` → „Rueckfragen-Defaults (Veto-Form)", with the class per question point in its subsection „Drei Klassen je Frage-Stelle"; runtime text stays inline per skill. Criterion: revision cost of the consequence, not frequency of deviation
+- Rückfragen ohne Informationsgewinn (Backlog-Eintrag, Slug, Scan-Liste, Lektion-Kandidat, Staging, Commit-Message, Nächste Phase …) are replaced by visible defaults with veto or a silent default with one display line — canon and assignment table: `skills/docs/rueckfragen-defaults.md`, with the class per question point in `skills/docs/frage-stellen.md`; runtime text stays inline per skill. Criterion: revision cost of the consequence, not frequency of deviation
 - Fach-Fragen fürs Meeting werden als `- [ ] [Fach] {Frage}` in `## Offene Punkte` erfasst (status-neutral — zählt NICHT für die Statusableitung) — Regel: `dtb-project/project-rules/DERIVED_STATE_RULES.md` §6

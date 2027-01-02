@@ -1,6 +1,6 @@
 ### Drei Klassen je Frage-Stelle (heute / Ziel)
 
-Ergaenzt die Veto-Form um die Frage, **wer** an einer Frage-Stelle kuenftig antwortet. Wie in `rueckfragen-defaults.md`:
+Ergaenzt die Veto-Form um die Frage, **wer** an einer Frage-Stelle kuenftig antwortet. Wie in [rueckfragen-defaults.md](rueckfragen-defaults.md):
 Autoren-Doku und Pruefgrundlage, nie Laufzeit-Pfad — die Tabelle aendert kein Skill-Verhalten.
 Quelle: `dtb-project/project-workflows/archive/frage-stellen-inventur/inventur.md` (Inventur
 2026-12-02, Skill-Stand `563e353`). Die Klasse ist ein Urteil, keine Messung.
@@ -9,7 +9,7 @@ Quelle: `dtb-project/project-workflows/archive/frage-stellen-inventur/inventur.m
 des Menschen wartet — auch ohne Fragezeichen (Stopp-Punkte, Fehlerpfade).
 
 **Drei Prueffragen:** (1) Kann Code das Ergebnis pruefen? (2) Ist der Schritt billig umkehrbar?
-(3) Braucht er ein Urteil des Menschen ueber das „Was"? Das Abgrenzungskriterium in `rueckfragen-defaults.md` gilt weiter
+(3) Braucht er ein Urteil des Menschen ueber das „Was"? Das Abgrenzungskriterium in [rueckfragen-defaults.md](rueckfragen-defaults.md) gilt weiter
 und geht vor.
 
 **Drei Klassen:** `Code` — Code entscheidet nach fester Regel · `Modell` — ein Modell faellt genau
@@ -19,7 +19,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 - **Heute / Ziel:** `Heute` nennt die Form, in der der Mensch heute antwortet: `Freitext-Frage`
   (offene Frage), `Optionsfrage` (feste Antworten im Text, ohne `AskUserQuestion`), `Knopf` (jede
   `AskUserQuestion`), `Handbefehl` (der Mensch tippt Befehle, kein Skill fragt), dazu `Textzeile`
-  und `Sammelliste` wie in `rueckfragen-defaults.md` → „Die vier Formen". `Ziel` nennt die Klasse.
+  und `Sammelliste` wie in [rueckfragen-defaults.md](rueckfragen-defaults.md) → „Die vier Formen". `Ziel` nennt die Klasse.
   **Ein Ziel aendert kein Verhalten, solange seine Bedingung nicht erfuellt ist.**
 - **Unsicher → `Mensch`:** Passt eine Stelle in keine Klasse eindeutig, gilt `Mensch`. `F42`–`F52`
   sind am 2026-12-04 ergaenzt und nicht ausgezaehlt, `F53`–`F54` am 2026-12-09
@@ -29,7 +29,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28, `F63`–`F64`
   (`abschluss-als-skript`) und `F65` (`plan-review-buendeln`) am 2026-12-29, `F66` (`discovery-buendeln`) am 2027-01-01,
   `F67`–`F71` (`skills-ausmisten`) ebenfalls am 2027-01-01.
-- **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" in `rueckfragen-defaults.md` (Schluessel in
+- **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" in [rueckfragen-defaults.md](rueckfragen-defaults.md) (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
   und Grund — ohne Zeile ist die Stelle unvollstaendig.

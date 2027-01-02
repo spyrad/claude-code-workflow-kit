@@ -56,7 +56,7 @@ Z = Zeile der Festlegung 2026-09-22; A–E = Zusaetze der Discovery 2026-09-30; 
 Zeile 13 erweitert durch `impl-review-weniger-rueckfragen` 2026-12-28, Zeile 7 durch
 `plan-review-buendeln` 2026-12-29.
 
-Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit (`frage-stellen.md`:
+Wer hier eine Zeile aendert, zieht `Heute` der F-Zeilen mit demselben Schluessel mit ([frage-stellen.md](frage-stellen.md):
 „Drei Klassen je Frage-Stelle").
 
 | Z | Skill · Stelle | Frueher | Jetzt (Form) |
@@ -93,5 +93,5 @@ unveraendert). **Nicht gebaut:** Pane-/Worktree-Stand-Nachfrage (Z4).
 
 Wie beim Duplikat-Schutz: installierte Skills sehen diese Datei nicht. Jede Anwender-Stelle traegt
 ihre Form und ihre feste Zeile **inline**; diese Sektion ist Autoren-Doku und Pruefgrundlage, nie
-Laufzeit-Pfad. **Spiegel-Verifikation** (Kopplungsregel in `mechanik-regeln.md`): Grep auf die festen Zeilen ueber
+Laufzeit-Pfad. **Spiegel-Verifikation** (Kopplungsregel in [mechanik-regeln.md](mechanik-regeln.md)): Grep auf die festen Zeilen ueber
 `skills/dtb-*/SKILL.md`, Zielzahl je Zeile = Anzahl der Anwender-Stellen in der Tabelle oben.

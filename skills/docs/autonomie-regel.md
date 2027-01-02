@@ -14,7 +14,7 @@ Task-Branch (Traeger-Weiche: `skills/dtb-worker/SKILL.md`). Die Deckelung
 (`worker.max_attempts`/`worker.max_minutes` in `workflow.config.yaml`, Defaults 3/30) ist
 Anweisungs-Ebene — kein harter Timer; der Bericht weist die Laufzeit je Versuch aus.
 Die Worktree-Grenze der Worker ist die Worker-Instanz der kitweiten
-**Schreibgrenzen-Regel** (`parallele-sessions.md`) — dort ist sie kanonisch formuliert.
+**Schreibgrenzen-Regel** ([parallele-sessions.md](parallele-sessions.md)) — dort ist sie kanonisch formuliert.
 
 **Abgrenzung `dtb:implement`:** Der Durchlauf gruener Phasen folgt demselben Grundsatz — Freigabe ist
 der Aufruf durch den Menschen, Abnahme das Sammel-Gate. Deckelung und Berichtspflicht des Workers

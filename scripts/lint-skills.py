@@ -9,7 +9,7 @@ ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLO
 Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
 Teil-Dateien (weitere *.md neben SKILL.md, verwiesen als Markdown-Link [name.md](name.md))
 zaehlen fuer die Bash-Pflicht und als Text des Lesers mit; Bloecke und $0-$9 nur in SKILL.md.
-Dazu die Autoren-Anleitung selbst: Groesse des Einstiegs skills/CLAUDE.md, Links zwischen Einstieg
+Dazu die Autoren-Anleitung selbst: Groesse des Einstiegs skills/CLAUDE.md, @-Einbindungen darin, Links zwischen Einstieg
 und Seiten unter skills/docs/ (Ziel, Form), verwaiste Seiten und Seiten ohne Einstieg.
 
 Aufruf:  python scripts/lint-skills.py [REPO-ROOT]
@@ -181,7 +181,7 @@ GUIDE_ENTRY = "skills/CLAUDE.md"
 GUIDE_PAGES = "skills/docs"
 GUIDE_MAX_BYTES = 10240
 # Seite mit der Guard-Vorlage
-AUTHOR_GUIDE = "skills/docs/parallele-sessions.md"
+GUARD_TEMPLATE_PAGE = "skills/docs/parallele-sessions.md"
 GUARD_ANCHOR = "## Worktree-Guard"
 GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
 GUARD_SKILLS = tuple((skill, GUARD_ANCHOR) for skill in (
@@ -192,7 +192,7 @@ WORKTREE_ANCHOR = "**Worktree-Stand (operative Kopie"
 BLOCKS = (
     Block("Guard-Bash", "bash", GUARD_REFERENCE, GUARD_SKILLS + (
         ("dtb:project-dashboard", "### Schritt 1: Worktree-Erkennung"),
-        (AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
+        (GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"),
     ), True),
     Block("Guard-Meldung", "meldung", GUARD_REFERENCE, GUARD_SKILLS, True),
     Block("In Worktrees", "bereich", ("dtb:workflow-next", WORKTREE_ANCHOR), (
@@ -221,6 +221,8 @@ INLINE_CODE_RE = re.compile(r"`[^`]*`")
 PART_LINK_RE = re.compile(r"\]\(([\w.-]+\.md)\)")
 # Jedes andere relative .md-Ziel (Anker, ./, Unterordner, Titel); Adressen mit Schema sind keine Teile.
 RELATIVE_MD_RE = re.compile(r"\]\((?![A-Za-z][\w+.-]*:)([^)]*\.md\b[^)]*)\)")
+# Claude Code laedt @pfad.md aus dem Einstieg immer mit, ausser in Code und Backticks
+GUIDE_IMPORT_RE = re.compile(r"(?<!\w)@[^\s()]+\.md\b")
 
 
 class UsageError(Exception):
@@ -278,7 +280,8 @@ def read_plain(path):
 
 
 def read_parts(folder):
-    """Teil-Dateien eines Skills: Dateiname -> Text (jede *.md neben SKILL.md, keine Unterordner)."""
+    """Teil-Dateien eines Skills oder Seiten der Anleitung: Dateiname -> Text (jede *.md im Ordner
+    ausser SKILL.md, keine Unterordner)."""
     return {
         entry: read_plain(os.path.join(folder, entry)) for entry in sorted(os.listdir(folder))
         if entry.endswith(".md") and entry != "SKILL.md" and os.path.isfile(os.path.join(folder, entry))
@@ -329,7 +332,7 @@ def skill_dir_for(name):
 
 
 def body_key(name):
-    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei AUTHOR_GUIDE, der Pfad."""
+    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei GUARD_TEMPLATE_PAGE, der Pfad."""
     return skill_dir_for(name) or name
 
 
@@ -377,9 +380,9 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
     if anchors:
         check_anchors(report, {**bodies, **parts}, anchors)
     if blocks:
-        guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
-        # eigenes Woerterbuch: der Guide beschreibt Struktur-Checks, ist aber kein Leser
-        carriers = bodies if guide is None else {**bodies, AUTHOR_GUIDE: guide}
+        guide = read_plain(os.path.join(root, *GUARD_TEMPLATE_PAGE.split("/")))
+        # eigenes Woerterbuch: die Seite traegt nur die Guard-Vorlage und ist kein Leser von Ankern
+        carriers = bodies if guide is None else {**bodies, GUARD_TEMPLATE_PAGE: guide}
         check_blocks(report, carriers, blocks)
     return len(dirs), report
 
@@ -411,8 +414,7 @@ def check_guide(report, root, limit):
     """Autoren-Anleitung: Der Einstieg bleibt klein, und jede Seite ist direkt von ihm aus erreichbar."""
     entry = read_plain(os.path.join(root, *GUIDE_ENTRY.split("/")))
     folder = os.path.join(root, *GUIDE_PAGES.split("/"))
-    pages = {name: read_plain(os.path.join(folder, name)) for name in
-             (sorted(os.listdir(folder)) if os.path.isdir(folder) else ()) if name.endswith(".md")}
+    pages = read_parts(folder) if os.path.isdir(folder) else {}
     sources = [(f"{GUIDE_PAGES}/{name}", text, "") for name, text in pages.items()]
     if entry is not None:
         sources.insert(0, (GUIDE_ENTRY, entry, "docs/"))
@@ -421,6 +423,9 @@ def check_guide(report, root, limit):
             report.error(GUIDE_ENTRY, "einstieg-groesse",
                          f"{size} B, erlaubt sind {limit} B (ohne CR): Text auf eine Seite unter {GUIDE_PAGES}/ "
                          "legen, hier bleiben Regel, Grund und Link")
+        for target in sorted(set(GUIDE_IMPORT_RE.findall(prose(entry)))):
+            report.error(GUIDE_ENTRY, "einstieg-import",
+                         f"{target} laedt die Datei immer mit, erlaubt ist nur ein Link (docs/name.md)")
     elif pages:
         report.error(GUIDE_ENTRY, "einstieg-fehlt", f"{len(pages)} Seiten unter {GUIDE_PAGES}/, aber kein Einstieg")
     linked = set()
@@ -704,7 +709,7 @@ def first_difference(expected, actual):
 
 
 def check_blocks(report, bodies, blocks):
-    """bodies wie bei check_anchors, dazu AUTHOR_GUIDE unter seinem Pfad."""
+    """bodies wie bei check_anchors, dazu GUARD_TEMPLATE_PAGE unter seinem Pfad."""
     for block in blocks:
         if block.art not in BLOCK_KINDS:
             report.error("lint-skills", "block-art",

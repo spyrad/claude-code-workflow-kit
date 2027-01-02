@@ -40,7 +40,7 @@ Skill, #24)**.
 > `/dtb:idea`/`/dtb:open-question` und hat **keine zwingende
 > Eingabe** — 0 offene Fach-Fragen ist ein definierter Pfad (Schritt 3: Beleg wird trotzdem
 > gespeichert, alles → „Nicht zugeordnet"), und der Skill laeuft config-los. Daher **kein
-> Hard-Gate** nach `skills/CLAUDE.md` und **kein** Eintrag in dessen Hard-Gate-Tabelle.
+> Hard-Gate** nach `skills/docs/eligibility-gates.md` und **kein** Eintrag in der Hard-Gate-Tabelle dort.
 
 ## Worktree-Guard
 

@@ -43,7 +43,7 @@ edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. **Part files** (`
 lead to from `SKILL.md`, and frontmatter in a part are errors; the
 `Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). **Author guide**
 (`skills/CLAUDE.md` and the pages in `skills/docs/`): an entry above its size limit (`GUIDE_MAX_BYTES`, counted without
-CR), a link to a missing page, a relative `.md` link in any other form than `(docs/name.md)` in the entry or `(name.md)`
+CR), an `@` import of a `.md` file in the entry, a link to a missing page, a relative `.md` link in any other form than `(docs/name.md)` in the entry or `(name.md)`
 on a page, a page the entry does not link directly, and pages without the entry are errors. Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
 
@@ -54,11 +54,11 @@ searches unanchored, its entries are deliberately stricter), anchor, reason.
 A missing anchor is an error at the target; an entry whose reader no longer names the anchor is a
 warning. The target is the `SKILL.md`; an entry may name a part file instead (`dtb:name/teil.md`) and then
 counts only there. A reader's part files count as its text. `BLOCKS` lists the blocks that must be identical in several files (worktree guard including the
-template in `parallele-sessions.md`, "In Worktrees") and compares each with its reference. **A new structure check needs one
+template in [parallele-sessions.md](parallele-sessions.md), "In Worktrees") and compares each with its reference. **A new structure check needs one
 `ANCHORS` entry per anchor in the same change.** The lint recognises a structure check by the text
 „Anker fehlt" and reports a skill that has one but no entry at all; it does not notice an additional
 anchor in a skill that is already listed. Existence and equality only — whether the text below an anchor
-still fits its reader stays manual work („Kopplungs-Hinweise" in `mechanik-regeln.md`).
+still fits its reader stays manual work („Kopplungs-Hinweise" in [mechanik-regeln.md](mechanik-regeln.md)).
 
 ### Pipeline block
 
