@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Mechanischer Lint fuer die Kit-Skills (skills/dtb-*/SKILL.md): Frontmatter und Kopplungen.
 
-Prueft die eindeutigen Regeln aus skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)".
+Prueft die eindeutigen Regeln aus skills/docs/frontmatter.md.
 Einstufung wie dtb:project-health Check 8, ergaenzt um Praefix, Stage, Laenge,
 Werkzeug-Pflicht und Gegenkante als FEHLER. Dazu die Kopplungen zwischen Skills:
 ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLOCKS
-(wortgleiche Bloecke samt Guard-Vorlage in skills/CLAUDE.md). Geprueft werden Existenz und
+(wortgleiche Bloecke samt Guard-Vorlage in skills/docs/parallele-sessions.md). Geprueft werden Existenz und
 Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
 Teil-Dateien (weitere *.md neben SKILL.md, verwiesen als Markdown-Link [name.md](name.md))
 zaehlen fuer die Bash-Pflicht und als Text des Lesers mit; Bloecke und $0-$9 nur in SKILL.md.
@@ -18,7 +18,7 @@ Exit:    0 = kein FEHLER, 1 = mindestens ein FEHLER, 2 = Aufruf-/Umgebungsfehler
 Ausgabe: je Befund eine Zeile "{FEHLER|WARNUNG} {skill}: {regel} — {detail}"
          (das Detail enthaelt selbst kein " — "), danach eine Schlusszeile mit Zaehlern.
 
-Regel-Aenderungen in skills/CLAUDE.md ziehen dieses Skript im selben Zug mit.
+Regel-Aenderungen in skills/docs/frontmatter.md ziehen dieses Skript im selben Zug mit.
 """
 
 import sys
@@ -173,7 +173,8 @@ ANCHORS = (
 # mit Worktree-Guard vergleichen; die feste Liste dient dazu, einen verlorenen Guard zu bemerken.
 Block = collections.namedtuple("Block", "name art referenz traeger weitere_guards")
 BLOCK_KINDS = ("bash", "meldung", "bereich")
-AUTHOR_GUIDE = "skills/CLAUDE.md"
+# Seite der Autoren-Anleitung mit der Guard-Vorlage
+AUTHOR_GUIDE = "skills/docs/parallele-sessions.md"
 GUARD_ANCHOR = "## Worktree-Guard"
 GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
 GUARD_SKILLS = tuple((skill, GUARD_ANCHOR) for skill in (
@@ -304,7 +305,7 @@ def tool_list(value):
 
 
 def folded(text):
-    """Faltung laut skills/CLAUDE.md: Zeilenumbruch + Einrueckung = ein Leerzeichen."""
+    """Faltung laut skills/docs/frontmatter.md: Zeilenumbruch + Einrueckung = ein Leerzeichen."""
     return re.sub(r"\n[ \t]*", " ", text).strip()
 
 
@@ -316,7 +317,7 @@ def skill_dir_for(name):
 
 
 def body_key(name):
-    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei skills/CLAUDE.md, der Pfad."""
+    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei AUTHOR_GUIDE, der Pfad."""
     return skill_dir_for(name) or name
 
 
@@ -657,7 +658,7 @@ def first_difference(expected, actual):
 
 
 def check_blocks(report, bodies, blocks):
-    """bodies wie bei check_anchors, dazu skills/CLAUDE.md unter seinem Pfad."""
+    """bodies wie bei check_anchors, dazu AUTHOR_GUIDE unter seinem Pfad."""
     for block in blocks:
         if block.art not in BLOCK_KINDS:
             report.error("lint-skills", "block-art",

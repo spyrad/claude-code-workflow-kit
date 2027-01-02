@@ -445,9 +445,14 @@ class CouplingCase(LintCase):
         return report.lines
 
     def write_guide(self, text, crlf=False):
-        data = text.replace("\n", "\r\n") if crlf else text
-        with open(os.path.join(self.root, "skills", "CLAUDE.md"), "wb") as handle:
-            handle.write(data.encode("utf-8"))
+        """Seite mit der Guard-Vorlage, dazu der Einstieg, der auf sie verweist."""
+        page = self.module.AUTHOR_GUIDE
+        name = page.rsplit("/", 1)[1]
+        os.makedirs(os.path.join(self.root, *page.split("/")[:-1]), exist_ok=True)
+        for path, content in ((page, text), ("skills/CLAUDE.md", f"# Einstieg\n\nLies [{name}](docs/{name}).\n")):
+            data = content.replace("\n", "\r\n") if crlf else content
+            with open(os.path.join(self.root, *path.split("/")), "wb") as handle:
+                handle.write(data.encode("utf-8"))
 
 
 BROKEN = "---\nname: dtb:broken\ndescription: [offen\n---\n"
@@ -710,13 +715,13 @@ class BlockTests(CouplingCase):
         self.guard("beta")
         blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
                              kinds=("bash",), others=True)
-        self.check(expect(("FEHLER", "skills/CLAUDE.md", "block-fehlt")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.AUTHOR_GUIDE, "block-fehlt")), blocks=blocks)
         for crlf in (False, True):
             with self.subTest(crlf=crlf):
                 self.write_guide(GUIDE, crlf)
                 self.check(expect(), blocks=blocks)
         self.write_guide(GUIDE.replace("echo ja", "echo nein"))
-        self.check(expect(("FEHLER", "skills/CLAUDE.md", "block-abweichung")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.AUTHOR_GUIDE, "block-abweichung")), blocks=blocks)
 
     def test_author_guide_describing_structure_checks_is_no_reader(self):
         self.guard("alpha", GUARD + READER)
@@ -756,7 +761,7 @@ class RealTreeTests(unittest.TestCase):
         skills = os.path.join(REPO, "skills")
         names = [name for name in os.listdir(skills) if name.startswith("dtb-")]
         bodies = {name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1] for name in names}
-        guide = cls.module.read_plain(os.path.join(skills, "CLAUDE.md"))
+        guide = cls.module.read_plain(os.path.join(REPO, *cls.module.AUTHOR_GUIDE.split("/")))
         cls.carriers = {**bodies, cls.module.AUTHOR_GUIDE: guide}
         cls.bodies = {**bodies, **{f"{name}/{part}": text for name in names
                                    for part, text in cls.module.read_parts(os.path.join(skills, name)).items()}}
