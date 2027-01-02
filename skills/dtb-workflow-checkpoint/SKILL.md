@@ -89,12 +89,12 @@ Lies die zustaendige Datei **vollstaendig, bevor du handelst**, und nur, wenn ih
 | Bedingung | Datei |
 |-----------|-------|
 | Guard `HAUPT-CHECKOUT` oder `DURCHLASS-NOGIT` | [ablauf.md](ablauf.md) — Schritte 0 bis 6 |
-| Guard `WORKTREE` | [worktree.md](worktree.md) — „Wechsel"/„Ende", `### Hand-off-Block`, `### Uebergabe-Notiz`; `ablauf.md` bleibt ungelesen |
+| Guard `WORKTREE` | [worktree.md](worktree.md) — „Wechsel"/„Ende", `### Hand-off-Block`, `### Lauf-Zeile`, `### Uebergabe-Notiz`; `ablauf.md` bleibt ungelesen |
 | Hand-off-Block im Aufruf (`WORKTREE-HANDOFF (dtb) — Quelle: …`), nicht im Worktree | [handoff-empfang.md](handoff-empfang.md) — vor Schritt 0 lesen, gilt in Schritt 1 |
 | Schritt 4b: Schalter an, Seite vorhanden | [dashboard.md](dashboard.md) |
 | Schritt 5c: abbaubereiter Arbeitsplatz genannt | [abbau.md](abbau.md) |
 
-Wer nur das Format des Hand-off-Blocks braucht (Worker-Tab), liest `worktree.md` → `### Hand-off-Block`
+Wer nur das Format des Hand-off-Blocks braucht (Worker-Tab), liest `worktree.md` → `### Hand-off-Block` und `### Lauf-Zeile`
 und fuehrt diesen Skill nicht aus. Nach einer **Verdichtung des Verlaufs** die zustaendige Datei erneut
 vollstaendig lesen, spaetestens vor Schritt 5b. Fehlt danach die Fremd-Liste: kein Mitnehmen,
 `spec.md`/`task.md` gelten als fremd.

@@ -81,6 +81,10 @@ dem Marker nichts erledigt) → KEINE Weiche, kein leerer Block, kein Marker; ge
    - `SCHREIBFEHLER` → `⚠ Uebergabe-Notiz nicht geschrieben — kein /clear`; KEINE
      /clear-Zeile (sonst geht der Sitzungskontext verloren)
 3. **Ende** (Arbeit in diesem Worktree fertig zur Abnahme):
+   - Zuerst, mit und ohne Notiz: die Lauf-Zeile mit dem Bash-Block aus `### Lauf-Zeile` (unten) holen. Sie kommt
+     beim Erzeugen des Blocks (naechster Punkt) woertlich unter die Kopfzeile, nie selbst ausgefuellt. Wird der
+     Aufruf abgelehnt, steht dort `Lauf: nicht erfasst (Aufruf abgelehnt)`. Auch ein kumulierter Block traegt nur
+     diese eine, jetzt geholte Zeile
    - Hand-off-Block (Format: naechste Sektion) erzeugen und vollstaendig ausgeben.
      Die Notiz mit GENAU diesem Block lesen:
 
@@ -149,6 +153,7 @@ alle uebrigen Felder duerfen mit `- keine` gefuellt sein.
 
 ```text
 WORKTREE-HANDOFF (dtb) — Quelle: {feature-slug} @ {branch | detached HEAD ({short-sha})}, {YYYY-MM-DD HH:MM}
+{Lauf-Zeile, woertlich aus ### Lauf-Zeile}
 
 Erledigt:
 - {was wurde umgesetzt, mit Datei-/Schritt-Bezug}
@@ -170,10 +175,39 @@ Uebersprungene globale Updates (Teil-Guards):
 eintragen, nie raten oder leer lassen.
 
 Die Felder bilden 1:1 auf das Session-Log-Format ab (Teil 1): Erledigt → Implementiert,
-Dateien → Dateien, Entscheidungen → Kontext, Offene Punkte → Naechste Schritte.
+Dateien → Dateien, Entscheidungen → Kontext, Offene Punkte → Naechste Schritte. Die Lauf-Zeile geht in
+den Kontext; ohne sie ist der Block trotzdem vollstaendig.
 Zeilen `Nicht ausfuehrbar: …` aus dem Verlauf (`dtb:implement`, Phase ohne Commit-Diff) woertlich
 unter `Entscheidungen:` eintragen.
 `skills/CLAUDE.md` (Orchestrator-Muster) verweist hierher — Format nur hier pflegen.
+
+### Lauf-Zeile
+
+> **Kopplungs-Hinweis:** Anker von `dtb:worker` (Pane-Auftrag, Auftrag des Subagenten, Report-Vorlage), geprueft im
+> Register von `scripts/lint-skills.py`. Das Format erzeugt `skills/dtb-worker/laufzeile.py`; gelesen wird es in
+> `handoff-empfang.md` (Punkt 3) und im Eval-Fall `checkpoint-ende` — Aenderung dort → beide mitziehen.
+
+Die Zeile sagt, womit ein Lauf entstand: Basis-Commit, Kit-Stand, Rechner, Modell, Traeger, Startzeit. Die Werte
+kommen aus dem Programm, nie aus dem Gedaechtnis. In EINEM selbstaendigen Bash-Block, `{worktree-pfad}` = Git-Root
+dieses Worktrees:
+
+```bash
+W="{worktree-pfad}"
+PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+[ -n "$PY" ] || { echo "Lauf: nicht erfasst (Python ab 3.7 fehlt)"; exit 0; }
+PROG="$HOME/.claude/skills/dtb-worker/laufzeile.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/laufzeile.py"; }
+[ -f "$PROG" ] || { echo "Lauf: nicht erfasst (laufzeile.py fehlt)"; exit 0; }
+"$PY" -I "$PROG" zeile --worktree "$W" || echo "Lauf: nicht erfasst (Programm abgebrochen)"
+```
+
+- **Woertlich uebernehmen:** genau die Zeile, die mit `Lauf:` beginnt, auch `Lauf: nicht erfasst (…)`. Nie ergaenzen,
+  nie ein `unbekannt` ersetzen. Zeilen mit `Hinweis:` nennen nur den Grund fuer ein `unbekannt` und bleiben draussen
+- **Rechnername im Klartext:** Die Zeile gelangt ins Session-Log bzw. in den Worker-Report und damit ins Repo, in jedem
+  Projekt, auch bei Kunden und in oeffentlichen Repos. Einen Ausschalter gibt es nicht (entschieden 2027-01-02)
+- **Bericht, kein Nachweis:** Die Startdaten liegen im Git-Verwaltungsordner, dort darf auch der Worker schreiben
+- **`(abweichend)`** hinter dem Kit-Stand: Die installierte `dtb-worker/SKILL.md` passt nicht zum Lock. Andere Dateien
+  prueft die Zeile nicht
 
 ### Uebergabe-Notiz (Format — die eine Quelle)
 

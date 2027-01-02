@@ -255,8 +255,12 @@ meldest du dich beim Orchestrator. Die Herdr-App meldet ein blosses Aufhoeren ni
 selbst.
 
 Wenn fertig: Baue den WORKTREE-HANDOFF-Block nach dem Format aus deiner installierten
-Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/worktree.md` (Sektion
-„### Hand-off-Block") — den Skill NICHT aufrufen, nur das Format lesen. Schreibe den Block
+Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/worktree.md` (Sektionen
+„### Hand-off-Block" und „### Lauf-Zeile") — den Skill NICHT aufrufen, nur die beiden Sektionen lesen.
+Die Zeile „Lauf: …" unter der Kopfzeile holst du mit dem Bash-Block aus „### Lauf-Zeile" und setzt sie
+woertlich ein, nie selbst ausgefuellt. Wird der Aufruf abgelehnt, steht dort
+Lauf: nicht erfasst (Aufruf abgelehnt). Gibt es die Sektion „### Lauf-Zeile" dort nicht:
+Lauf: nicht erfasst (worktree.md fehlt oder ist veraltet). Schreibe den Block
 WOERTLICH und VOLLSTAENDIG (inklusive Kopfzeile „WORKTREE-HANDOFF (dtb) — …") zuerst in
 die Datei {handoff-datei} — per Bash-Heredoc (cat > '{handoff-datei}' <<'DTB_HANDOFF_EOF'),
 Write und Edit sind dort gesperrt — und schicke ihn dann aus dieser Datei an den Orchestrator:
@@ -419,7 +423,26 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
 
    Den Pfad `{G}` vorher mit den ersten beiden Zeilen dieses Blocks plus `echo "$G"`
    ermitteln (eigener Block, er wird in den Auftragstext eingesetzt). `AUFTRAG-FEHLT {Grund}` → Abbruch dieser Aufgabe mit
-   Meldung, kein Start
+   Meldung, kein Start.
+
+   **Laufdaten erfassen** (gehoert zu diesem Schritt, gilt auch fuer `dtb:pane-start`): `laufzeile.py` haelt Basis-Commit,
+   Kit-Stand, Rechnername, Traeger und Startzeit in `dtb-lauf.json` neben der Auftragsdatei fest; daraus entsteht am Ende
+   die Lauf-Zeile im Hand-off. Vor **jedem** Start, auch vor einem zweiten im vorhandenen Worktree, in EINEM
+   selbstaendigen Bash-Block aus dem Haupt-Checkout:
+
+   ```bash
+   W="{worktree-pfad}"
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo "LAUF-FEHLT Python ab 3.7 fehlt"; exit 0; }
+   PROG="$HOME/.claude/skills/dtb-worker/laufzeile.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/laufzeile.py"; }
+   [ -f "$PROG" ] || { echo "LAUF-FEHLT laufzeile.py fehlt"; exit 0; }
+   "$PY" -I "$PROG" start --worktree "$W"
+   ```
+
+   `LAUF-OK {datei}` → kein Output, nur je `Hinweis:`-Zeile daneben eine Zeile `⚠ {slug}: {Hinweis}` (ein Wert blieb
+   `unbekannt`). Ohne `LAUF-OK` → genau eine Zeile, **nie ein Abbruch**. In beiden Faellen weiter mit Schritt 3:
+   `⚠ {slug}: Laufdaten nicht erfasst — {Grund}`
 3. **Rechte-Datei schreiben.** `rechte.py` legt `dtb-rechte.json` neben die Auftragsdatei: die Sperren
    dieses einen Workers, nie committbar. In EINEM selbstaendigen Bash-Block aus dem Haupt-Checkout (fehlt ein
    Pfad in der Config → `dtb-project/project-workflows`, `dtb-project/project-changelog`, `dtb-project/project-rules`):
@@ -906,7 +929,7 @@ der Uebernahme (`50`). Nicht abgefangen: ein getippter, nicht abgeschickter Text
 gehen mit dem Tab verloren.
 
 Auftrags-, Hand-off- und Meldungs-Datei (`dtb-auftrag.md`/`dtb-handoff.md`/`dtb-meldung.md`), Rechte-Datei und ihr Marker
-(`dtb-rechte.json`/`dtb-rechte-aktiv`) und die Frist des Weckers (`dtb-frist`) liegen im Git-Verwaltungsordner und verschwinden mit dem Worktree. Bewusstes Restrisiko: ein Abbau an diesem Programm vorbei
+(`dtb-rechte.json`/`dtb-rechte-aktiv`), die Laufdaten (`dtb-lauf.json`) und die Frist des Weckers (`dtb-frist`) liegen im Git-Verwaltungsordner und verschwinden mit dem Worktree. Bewusstes Restrisiko: ein Abbau an diesem Programm vorbei
 (`git worktree remove`/`prune` von Hand) loescht eine ungesendete Notiz still.
 
 **Notbremse:** die installierte Datei `~/.claude/skills/dtb-worker/abschluss.py` entfernen. Der Checkpoint
@@ -943,8 +966,29 @@ NEBEN dem Repo, kein Session-Temp-Verzeichnis (die Abnahme kann in einer Folgese
 passieren, der Diff muss sie ueberleben). Das Ergebnis bleibt als Diff im Worktree
 liegen, bis der Mensch abnimmt; der Arbeitsbaum des Nutzers wird nie beruehrt.
 
+**Laufdaten erfassen:** nach dem Anlegen und vor jedem Start, auch vor einem zweiten Lauf im vorhandenen
+Worktree. Derselbe Block wie in der Start-Sequenz des Pane-Traegers, mit Absicht wiederholt (eigene Shell):
+
+```bash
+W="{worktree-pfad}"
+PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+[ -n "$PY" ] || { echo "LAUF-FEHLT Python ab 3.7 fehlt"; exit 0; }
+PROG="$HOME/.claude/skills/dtb-worker/laufzeile.py"
+[ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/laufzeile.py"; }
+[ -f "$PROG" ] || { echo "LAUF-FEHLT laufzeile.py fehlt"; exit 0; }
+"$PY" -I "$PROG" start --worktree "$W"
+```
+
+`LAUF-OK {datei}` → kein Output, nur je `Hinweis:`-Zeile daneben eine Zeile `⚠ {slug}: {Hinweis}` (ein Wert blieb
+`unbekannt`). Ohne `LAUF-OK` → genau eine Zeile, nie ein Abbruch:
+`⚠ {slug}: Laufdaten nicht erfasst — {Grund}`
+
 **Start:** Background-Subagent mit dem Auftrags-Template (der Nutzer arbeitet weiter,
-Meldung bei Abschluss):
+Meldung bei Abschluss).
+
+> **Kopplungs-Hinweis:** An der ersten Zeile `Auftrag Worker {slug}:` erkennt `laufzeile.py` (`AUFTRAG`) das
+> Protokoll dieses Subagenten und liest daraus sein Modell. Wortlaut hier aendern → dort mitziehen; die Gleichheit
+> prueft `scripts/tests/test_laufzeile.py`.
 
 ```
 Auftrag Worker {slug}:
@@ -960,6 +1004,11 @@ Auftrag Worker {slug}:
   features/{slug}/worker-report.md schreiben (Template in Schritt 8) — beides IN
   DEINEM WORKTREE (die Pfade sind Worktree-relativ); das Haupt-Repo erreichen die
   Aenderungen erst mit der Abnahme
+- Lauf-Zeile: vor dem Bericht den Bash-Block aus „### Lauf-Zeile" in
+  ~/.claude/skills/dtb-workflow-checkpoint/worktree.md ausfuehren ({worktree-pfad} = dein
+  Arbeitsverzeichnis) und die Zeile woertlich in den Bericht setzen, nie selbst ausfuellen.
+  Datei oder Abschnitt fehlt → Lauf: nicht erfasst (worktree.md fehlt oder ist veraltet)
+  Aufruf abgelehnt → Lauf: nicht erfasst (Aufruf abgelehnt)
 
 VERBOTE (hart, keine Ausnahme):
 - niemals committen oder pushen
@@ -1001,7 +1050,9 @@ Jeder SELBST-beendete Worker schreibt VOR seinem Ende den vollen Bericht nach
 `features/{slug}/worker-report.md` (status-neutral, zaehlt NICHT fuer die
 Statusableitung — Kanon: `DERIVED_STATE_RULES.md` §1.1). Bei harten Stopps
 (Task-Verwaltung, Kollisionsregel) bleibt der Diff ohne Report — der koordinierende
-Haupt-Agent legt eine Minimal-Notiz an (Ausgang „gestoppt", Zeitpunkt):
+Haupt-Agent legt eine Minimal-Notiz an (Ausgang „gestoppt", Zeitpunkt, dazu die Zeile aus dem Bash-Block
+`### Lauf-Zeile` in `~/.claude/skills/dtb-workflow-checkpoint/worktree.md`; `{worktree-pfad}` ist dabei der
+Worktree des gestoppten Workers, nicht der Haupt-Checkout):
 
 ```markdown
 # Worker-Report: {slug}
@@ -1011,6 +1062,7 @@ Haupt-Agent legt eine Minimal-Notiz an (Ausgang „gestoppt", Zeitpunkt):
   (gruen = alle WORKER-ERREICHBAREN Schritte gruen; bei der Freigabe ausgeklammerte
   Schritte weist der Report unter „Was aufgefallen ist" als Abnahme-Aufgaben aus)
 **Worktree:** {Pfad} (Diff liegt dort bis zur Abnahme)
+{Lauf-Zeile, woertlich aus „### Lauf-Zeile" in worktree.md von dtb:workflow-checkpoint}
 
 ## Versuche
 

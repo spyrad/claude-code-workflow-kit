@@ -146,6 +146,8 @@ ANCHORS = (
      "### Hand-off-Block", "Regeln zur Vorlage: Format des Blocks aus dem Tab"),
     ("dtb:worker", "dtb:workflow-checkpoint/worktree.md", "anfang",
      "### Hand-off-Block", "Pane-Auftrag und Branch-Verifikation: Format und Feldnamen des Blocks"),
+    ("dtb:worker", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Lauf-Zeile", "Pane-Auftrag, Auftrag des Subagenten und Report: Bash-Block fuer die Lauf-Zeile"),
     ("dtb:workflow-resume", "dtb:workflow-checkpoint/worktree.md", "anfang",
      "### Uebergabe-Notiz", "Schritt 2a: Format der Notiz"),
 

@@ -20,7 +20,8 @@ There are no build steps; the only runtime dependency of the distributed parts i
 `skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push`, `worker`, the phase commit of `implement` and the checkpoint commit;
 without it they stop with a hint, never an unchecked commit), `skills/dtb-worker/abschluss.py` (takes over
 and removes an accepted workplace), `skills/dtb-worker/rechte.py` (writes the permissions an autonomous tab worker starts with;
-without it no such worker starts), the optional second
+without it no such worker starts), `skills/dtb-worker/laufzeile.py` (provenance line of a run in worker report and
+hand-off; without Python the line reads `Lauf: nicht erfasst (…)` and the run goes on), the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI) and
 `skills/dtb-kit-sync/git-sperren.py`. The kit repo
 has one check: `python scripts/lint-skills.py` lints frontmatter and couplings of
