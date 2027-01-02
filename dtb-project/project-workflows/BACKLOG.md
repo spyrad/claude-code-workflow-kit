@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2027-01-01 (#181 archiviert)
+**Letzte Aktualisierung:** 2027-01-02 (#219 abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 219 | grosse-skills-aufteilen | Abgenommen | Hoch | features/grosse-skills-aufteilen/spec.md | Der Checkpoint lädt nur noch die Anleitung, die der jeweilige Lauf braucht, bei gleichem Verhalten |
 
 ---
 
