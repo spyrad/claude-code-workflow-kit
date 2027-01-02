@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-02
 **Ziel:** Wer an den Skills arbeitet, lädt nur noch die Regeln, die er gerade braucht, statt jedes Mal die ganze Autoren-Anleitung.
 **Prioritaet:** Mittel (Vorschlag)
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

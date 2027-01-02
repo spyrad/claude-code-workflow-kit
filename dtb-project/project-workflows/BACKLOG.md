@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2027-01-02 (#219 archiviert)
+**Letzte Aktualisierung:** 2027-01-02 (#234 abgenommen)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,6 +12,7 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
+| 234 | skills-claude-md-aufteilen | Abgenommen | Mittel | features/skills-claude-md-aufteilen/spec.md | `skills/CLAUDE.md` ist ein kurzer Einstieg, die Einzelheiten liegen auf Seiten, die nur bei Bedarf gelesen werden |
 
 ---
 
