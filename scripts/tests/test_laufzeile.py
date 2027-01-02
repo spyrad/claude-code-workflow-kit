@@ -15,9 +15,11 @@ import getpass
 import importlib.util
 import json
 import os
+import re
 import socket
 import subprocess
 import tempfile
+import textwrap
 import time
 import unittest
 from unittest import mock
@@ -59,10 +61,30 @@ class Werte(unittest.TestCase):
             with self.subTest(roh=roh):
                 self.assertEqual(L.sauber(roh), erwartet)
 
+    def lies(self, *teile):
+        with open(os.path.join(REPO, *teile), encoding="utf-8") as datei:
+            return datei.read()
+
     def test_auftragskopf_steht_im_skill(self):
-        with open(os.path.join(REPO, "skills", "dtb-worker", "SKILL.md"), encoding="utf-8") as datei:
-            zeilen = datei.read().splitlines()
-        self.assertEqual(zeilen.count(L.AUFTRAG), 1)
+        self.assertEqual(self.lies("skills", "dtb-worker", "SKILL.md").splitlines().count(L.AUFTRAG), 1)
+
+    def test_format_bei_den_lesern(self):
+        """Empfang im Checkpoint und Eval-Fall kennen dieselbe Zeile wie das Programm."""
+        felder = dict.fromkeys(("basis", "kit", "host", "modell", "traeger"), "…")
+        empfang = self.lies("skills", "dtb-workflow-checkpoint", "handoff-empfang.md")
+        self.assertIn("`" + L.FORMAT.format(start="{YYYY-MM-DD HH:MM}", **felder) + "`", empfang)
+        fall = self.lies("scripts", "evals", "faelle", "checkpoint-ende", "fall.yaml")
+        muster = re.findall(r"^ *muster: '(.*Lauf: .*)'$", fall, re.M)
+        self.assertEqual(len(muster), 1)
+        self.assertRegex(L.FORMAT.format(start="2027-01-02 15:22", **felder), muster[0] + r"\Z")
+
+    def test_beide_startbloecke_gleich(self):
+        """Pane-Traeger und Subagent tragen denselben Block, nur die Einrueckung unterscheidet sich."""
+        text = self.lies("skills", "dtb-worker", "SKILL.md")
+        bloecke = [textwrap.dedent(b) for _, b in re.findall(r"^( *)```bash\n(.*?)^\1```$", text, re.S | re.M)
+                   if '"$PROG" start --worktree' in b]
+        self.assertEqual(len(bloecke), 2)
+        self.assertEqual(bloecke[0], bloecke[1])
 
 
 class Laeufe(unittest.TestCase):
@@ -141,7 +163,7 @@ class Laeufe(unittest.TestCase):
         self.assertEqual((fehler, code), (hinweis, 0))
         self.assertEqual(aus.count("\n"), 1, aus)
         text = (aus + fehler).replace(HOST, "")
-        for geheim in (self.basis, os.path.basename(self.basis), "/", "\\") + ((getpass.getuser(),) if WINDOWS else ()):
+        for geheim in (self.basis, os.path.basename(self.basis), "/", "\\", getpass.getuser()):
             self.assertNotIn(geheim, text.replace("abc1234/", ""))
         return aus[:-1]
 
@@ -221,7 +243,8 @@ class Laeufe(unittest.TestCase):
         def pruefe(hinweis):
             aus, fehler, code = self.lauf("start", pfad)
             self.assertEqual((aus[:8], fehler, code), ("LAUF-OK ", hinweis, 0))
-            self.erwarte(self.zeile(pfad), "interaktiv", "m", kit="unbekannt")
+            self.erwarte(self.zeile(pfad, "Hinweis: Kit unbekannt (beim Start nicht lesbar)\n"), "interaktiv", "m",
+                         kit="unbekannt")
 
         for inhalt in (b"{kaputt", b"[]", b'{"sourceCommit": "abc1234", "artifacts": {}}', b"\xff"):
             with self.subTest(inhalt=inhalt):
@@ -279,7 +302,8 @@ class Laeufe(unittest.TestCase):
 
     def direkt(self, *args):
         """Im selben Prozess, damit sich Zeitgrenze und Werkzeuge ersetzen lassen."""
-        with mock.patch("builtins.print") as druck:
+        with mock.patch.dict(os.environ), mock.patch("builtins.print") as druck:
+            os.environ.pop("CLAUDE_CODE_SESSION_ID", None)
             code = L.main(list(args))
         return [a.args[0] for a in druck.call_args_list], code
 
@@ -288,6 +312,21 @@ class Laeufe(unittest.TestCase):
         with mock.patch.object(L, "kit_stand", side_effect=RuntimeError("C:\\geheim")):
             self.assertEqual(self.direkt("start", "--worktree", pfad), (["LAUF-FEHLT unerwarteter Fehler"], 1))
         self.assertFalse(os.path.exists(self.daten("worker-b")))
+
+    def test_basis_und_host_unbekannt(self):
+        pfad = self.platz("pane-a")
+        echt = L.git
+        with mock.patch.object(L.socket, "gethostname", return_value=" \n"), mock.patch.object(
+                L, "git", side_effect=lambda w, *a: None if "--short" in a else echt(w, *a)), mock.patch.object(
+                L, "kit_stand", return_value="abc1234/1234567"):
+            zeilen, code = self.direkt("start", "--worktree", pfad)
+        self.assertEqual((zeilen[:2], zeilen[2][:8], code), (
+            ["Hinweis: Basis unbekannt (kein Commit lesbar)", "Hinweis: Host unbekannt (Rechnername leer)"], "LAUF-OK ", 0))
+        zeilen, code = self.direkt("zeile", "--worktree", pfad)
+        self.assertEqual((zeilen[:3], code), ([
+            "Hinweis: Basis unbekannt (beim Start nicht lesbar)", "Hinweis: Host unbekannt (beim Start nicht lesbar)",
+            "Hinweis: Modell unbekannt (keine Session-Kennung)"], 0))
+        self.assertTrue(zeilen[3].startswith("Lauf: Basis unbekannt · Kit abc1234/1234567 · Host unbekannt · "))
 
     def test_git_haengt(self):
         bin_ = os.path.join(self.basis, "bin")

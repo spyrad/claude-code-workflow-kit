@@ -259,7 +259,8 @@ Skill-Kopie `~/.claude/skills/dtb-workflow-checkpoint/worktree.md` (Sektionen
 „### Hand-off-Block" und „### Lauf-Zeile") — den Skill NICHT aufrufen, nur die beiden Sektionen lesen.
 Die Zeile „Lauf: …" unter der Kopfzeile holst du mit dem Bash-Block aus „### Lauf-Zeile" und setzt sie
 woertlich ein, nie selbst ausgefuellt. Wird der Aufruf abgelehnt, steht dort
-Lauf: nicht erfasst (Aufruf abgelehnt). Schreibe den Block
+Lauf: nicht erfasst (Aufruf abgelehnt). Gibt es die Sektion „### Lauf-Zeile" dort nicht:
+Lauf: nicht erfasst (worktree.md fehlt oder ist veraltet). Schreibe den Block
 WOERTLICH und VOLLSTAENDIG (inklusive Kopfzeile „WORKTREE-HANDOFF (dtb) — …") zuerst in
 die Datei {handoff-datei} — per Bash-Heredoc (cat > '{handoff-datei}' <<'DTB_HANDOFF_EOF'),
 Write und Edit sind dort gesperrt — und schicke ihn dann aus dieser Datei an den Orchestrator:
@@ -439,7 +440,8 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
    "$PY" -I "$PROG" start --worktree "$W"
    ```
 
-   `LAUF-OK {datei}` → kein Output. Alles andere → genau eine Zeile, **nie ein Abbruch**, weiter mit Schritt 3:
+   `LAUF-OK {datei}` → kein Output, nur je `Hinweis:`-Zeile daneben eine Zeile `⚠ {slug}: {Hinweis}` (ein Wert blieb
+   `unbekannt`). Ohne `LAUF-OK` → genau eine Zeile, **nie ein Abbruch**. In beiden Faellen weiter mit Schritt 3:
    `⚠ {slug}: Laufdaten nicht erfasst — {Grund}`
 3. **Rechte-Datei schreiben.** `rechte.py` legt `dtb-rechte.json` neben die Auftragsdatei: die Sperren
    dieses einen Workers, nie committbar. In EINEM selbstaendigen Bash-Block aus dem Haupt-Checkout (fehlt ein
@@ -977,7 +979,8 @@ PROG="$HOME/.claude/skills/dtb-worker/laufzeile.py"
 "$PY" -I "$PROG" start --worktree "$W"
 ```
 
-`LAUF-OK {datei}` → kein Output. Alles andere → genau eine Zeile, nie ein Abbruch:
+`LAUF-OK {datei}` → kein Output, nur je `Hinweis:`-Zeile daneben eine Zeile `⚠ {slug}: {Hinweis}` (ein Wert blieb
+`unbekannt`). Ohne `LAUF-OK` → genau eine Zeile, nie ein Abbruch:
 `⚠ {slug}: Laufdaten nicht erfasst — {Grund}`
 
 **Start:** Background-Subagent mit dem Auftrags-Template (der Nutzer arbeitet weiter,
@@ -1004,7 +1007,8 @@ Auftrag Worker {slug}:
 - Lauf-Zeile: vor dem Bericht den Bash-Block aus „### Lauf-Zeile" in
   ~/.claude/skills/dtb-workflow-checkpoint/worktree.md ausfuehren ({worktree-pfad} = dein
   Arbeitsverzeichnis) und die Zeile woertlich in den Bericht setzen, nie selbst ausfuellen.
-  Datei fehlt oder Aufruf abgelehnt → Lauf: nicht erfasst (Aufruf abgelehnt)
+  Datei oder Abschnitt fehlt → Lauf: nicht erfasst (worktree.md fehlt oder ist veraltet)
+  Aufruf abgelehnt → Lauf: nicht erfasst (Aufruf abgelehnt)
 
 VERBOTE (hart, keine Ausnahme):
 - niemals committen oder pushen
@@ -1047,7 +1051,8 @@ Jeder SELBST-beendete Worker schreibt VOR seinem Ende den vollen Bericht nach
 Statusableitung — Kanon: `DERIVED_STATE_RULES.md` §1.1). Bei harten Stopps
 (Task-Verwaltung, Kollisionsregel) bleibt der Diff ohne Report — der koordinierende
 Haupt-Agent legt eine Minimal-Notiz an (Ausgang „gestoppt", Zeitpunkt, dazu die Zeile aus dem Bash-Block
-`### Lauf-Zeile` in `~/.claude/skills/dtb-workflow-checkpoint/worktree.md`):
+`### Lauf-Zeile` in `~/.claude/skills/dtb-workflow-checkpoint/worktree.md`; `{worktree-pfad}` ist dabei der
+Worktree des gestoppten Workers, nicht der Haupt-Checkout):
 
 ```markdown
 # Worker-Report: {slug}

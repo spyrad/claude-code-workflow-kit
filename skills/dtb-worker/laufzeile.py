@@ -6,7 +6,8 @@ Modells. Die Zeile ist Bericht, kein Nachweis: Die Startdaten liegen dort, wo ei
 
 Gegen-Hinweis (Kopplung): Das Programm gehoert `dtb:worker`; geholt wird die Zeile mit dem Block in
 `dtb-workflow-checkpoint/worktree.md` (`### Lauf-Zeile`). AUFTRAG steht woertlich im Auftrags-Template
-des Subagenten in `dtb-worker/SKILL.md`, das Format der Zeile prueft `handoff-empfang.md`.
+des Subagenten in `dtb-worker/SKILL.md`. FORMAT lesen `handoff-empfang.md` und der Eval-Fall `checkpoint-ende`;
+beides sichert `scripts/tests/test_laufzeile.py`.
 
 Aufruf
 ------
@@ -41,6 +42,7 @@ import tempfile
 DATEI = "dtb-lauf.json"
 SKILL = "skills/dtb-worker/SKILL.md"
 AUFTRAG = "Auftrag Worker {slug}:"
+FORMAT = "Lauf: Basis {basis} · Kit {kit} · Host {host} · Modell {modell} · Träger {traeger} · Start {start}"
 UNBEKANNT = "unbekannt"
 GIT_ZEIT_S = 10
 MAX_ZEICHEN = 60
@@ -60,6 +62,12 @@ class Fehlt(Exception):
 
 def hinweis(feld, grund):
     print("Hinweis: {} unbekannt ({})".format(feld, grund), file=sys.stderr)
+
+
+def oder_unbekannt(feld, wert, grund):
+    if not wert:
+        hinweis(feld, grund)
+    return wert or UNBEKANNT
 
 
 def sauber(wert):
@@ -106,6 +114,11 @@ def git(worktree, *args):
         return ausgabe.read().decode("utf-8", "replace").strip() if code == 0 else None
 
 
+def gleich(a, b):
+    """Wie in rechte.py und abschluss.py."""
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
 def arbeitsplatz(worktree):
     """(Verwaltungsordner, Ordnername) eines verlinkten Worktrees."""
     angaben = git(worktree, "rev-parse", "--absolute-git-dir", "--show-toplevel", "--git-common-dir")
@@ -115,7 +128,7 @@ def arbeitsplatz(worktree):
     verwaltung, oben, gemeinsam = zeilen
     # --git-common-dir ist relativ zum Ordner, in dem git lief
     gemeinsam = os.path.join(worktree, gemeinsam)
-    if os.path.realpath(verwaltung) == os.path.realpath(gemeinsam):
+    if gleich(verwaltung, gemeinsam):
         raise Fehlt("Haupt-Checkout statt Arbeitsplatz")
     return verwaltung, os.path.basename(oben)
 
@@ -156,13 +169,14 @@ def start(worktree):
     verwaltung, ordner = arbeitsplatz(worktree)
     ziel = os.path.join(verwaltung, DATEI)
     try:
-        # zuerst weg: Scheitert dieser Lauf, duerfen keine Daten des vorigen stehen bleiben
+        # zuerst weg: Scheitert dieser Lauf ab hier, bleiben keine Daten des vorigen stehen. Bekannte Luecke:
+        # Antwortet git schon in arbeitsplatz() nicht, ist der Ordner unbekannt, und die alte Datei bleibt
         if os.path.lexists(ziel):
             os.remove(ziel)
         daten = {
-            "basis": git(worktree, "rev-parse", "--short", "HEAD") or UNBEKANNT,
+            "basis": oder_unbekannt("Basis", git(worktree, "rev-parse", "--short", "HEAD"), "kein Commit lesbar"),
             "kit": kit_stand(),
-            "host": sauber(socket.gethostname()) or UNBEKANNT,
+            "host": oder_unbekannt("Host", sauber(socket.gethostname()), "Rechnername leer"),
             "traeger": traeger(worktree, ordner),
             "start": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
         }
@@ -256,9 +270,11 @@ def modell(slug):
 def zeile(worktree):
     verwaltung, ordner = arbeitsplatz(worktree)
     w = startdaten(verwaltung)
+    for feld in ("basis", "kit", "host"):
+        if w[feld] == UNBEKANNT:
+            hinweis(feld.capitalize(), "beim Start nicht lesbar")
     slug = ordner[len("worker-"):] if w["traeger"] == "subagent" else None
-    return "Lauf: Basis {} · Kit {} · Host {} · Modell {} · Träger {} · Start {}".format(
-        w["basis"], w["kit"], w["host"], modell(slug), w["traeger"], w["start"])
+    return FORMAT.format(modell=modell(slug), **w)
 
 
 def main(argv=None):

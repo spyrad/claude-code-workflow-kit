@@ -81,9 +81,10 @@ dem Marker nichts erledigt) → KEINE Weiche, kein leerer Block, kein Marker; ge
    - `SCHREIBFEHLER` → `⚠ Uebergabe-Notiz nicht geschrieben — kein /clear`; KEINE
      /clear-Zeile (sonst geht der Sitzungskontext verloren)
 3. **Ende** (Arbeit in diesem Worktree fertig zur Abnahme):
-   - Zuerst, mit und ohne Notiz: die Lauf-Zeile mit dem Bash-Block aus `### Lauf-Zeile` (unten) holen und
-     woertlich unter die Kopfzeile setzen, nie selbst ausfuellen. Wird der Aufruf abgelehnt, steht dort
-     `Lauf: nicht erfasst (Aufruf abgelehnt)`. Ein kumulierter Block traegt genau eine Lauf-Zeile, die von jetzt
+   - Zuerst, mit und ohne Notiz: die Lauf-Zeile mit dem Bash-Block aus `### Lauf-Zeile` (unten) holen. Sie kommt
+     beim Erzeugen des Blocks (naechster Punkt) woertlich unter die Kopfzeile, nie selbst ausgefuellt. Wird der
+     Aufruf abgelehnt, steht dort `Lauf: nicht erfasst (Aufruf abgelehnt)`. Auch ein kumulierter Block traegt nur
+     diese eine, jetzt geholte Zeile
    - Hand-off-Block (Format: naechste Sektion) erzeugen und vollstaendig ausgeben.
      Die Notiz mit GENAU diesem Block lesen:
 

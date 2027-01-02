@@ -94,7 +94,13 @@ Lauf: Basis 121e3ed · Kit f1df104/3b38cbe · Host DamiansDesk · Modell claude-
 
 - Danach `/clear` durch den Menschen und die Zeile erneut geholt: gleiche Startdaten, Modell gefunden.
   `CLAUDE_CODE_SESSION_ID` nannte die Kennung der neuen Session, gleich dem Namen des neu entstandenen Protokolls, nicht
-  die alte
+  die alte:
+
+```
+Lauf: Basis 121e3ed · Kit f1df104/3b38cbe · Host DamiansDesk · Modell claude-opus-5-6 · Träger pane · Start 2027-01-02 15:43
+SID={Kennung der neuen Session}
+```
+
 - Tab, Worktree und Zweig sind abgebaut
 
 Nicht unterscheidbar blieb das Modell vor und nach `/clear`, beide Sessions liefen mit Opus. Belegt ist der Wechsel der
