@@ -360,9 +360,9 @@ Die Erfolgskriterien der Spec sind mit den fertigen Repo-Fassungen belegt.
 - [x] 3.1 Wecker nach dem Start — `67ac86b`, `f4878e1`
 - [x] 3.2 Rueckfrage nach Ablauf — `67ac86b`, `f4878e1`
 - [x] 3.3 Texte nachziehen — `67ac86b`
-- [x] 4.1 Worker-Lauf im Wegwerf-Repo
-- [x] 4.2 Zeitablauf
-- [x] 4.3 Gegenproben
+- [x] 4.1 Worker-Lauf im Wegwerf-Repo — `9cfe41c`
+- [x] 4.2 Zeitablauf — `9cfe41c`
+- [x] 4.3 Gegenproben — `9cfe41c`
 
 ---
 
@@ -377,3 +377,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2027-01-02
+- Stand: `a39c9a8`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
