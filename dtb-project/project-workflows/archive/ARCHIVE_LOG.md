@@ -180,3 +180,5 @@
 | 2027-01-01 | Feature | skills-ausmisten | features/skills-ausmisten/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 22 von 22 Automated-Kriterien grün, 1 manuelle Prüfung; 8 Review-Findings behoben) |
 | 2027-01-02 | Idee | #219 "Große Kit-Skills nach dem Muster der Rook-Skills aufteilen (kurzer Einstieg + Skripte + Teil-Skills + Vorlagen)" | INBOX.md | Ausgearbeitet → archive/grosse-skills-aufteilen/ (erster Skill `dtb:workflow-checkpoint`; die übrigen sind #310 bis #314) |
 | 2027-01-02 | Feature | grosse-skills-aufteilen | features/grosse-skills-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; 30 von 32 Automated-Kriterien grün, zwei akzeptiert; 10 Review-Findings behoben) |
+| 2027-01-02 | Idee | #234 "`skills/CLAUDE.md` als kurzer Einstieg mit Links auf Prinzipienseiten" | INBOX.md | Ausgearbeitet → archive/skills-claude-md-aufteilen/ |
+| 2027-01-02 | Feature | skills-claude-md-aufteilen | features/skills-claude-md-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 16 von 16 Automated-Kriterien grün, 1 manuelle Prüfung; 10 Review-Findings behoben) |
