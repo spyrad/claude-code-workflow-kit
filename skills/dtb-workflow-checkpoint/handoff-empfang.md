@@ -10,7 +10,11 @@ oder eingefuegter Text, erkennbar an der Kopfzeile `WORKTREE-HANDOFF (dtb) — Q
    Erledigt → Implementiert, Dateien → Dateien, Entscheidungen → Kontext,
    Offene Punkte → Naechste Schritte)
 3. Den Log-Eintrag mit Quell-Kennzeichnung schreiben: Kontext beginnt mit
-   `Worker-Session (Worktree {branch}, Hand-off {YYYY-MM-DD HH:MM})`
+   `Worker-Session (Worktree {branch}, Hand-off {YYYY-MM-DD HH:MM})`. Direkt dahinter die Zeile `Lauf:` aus dem
+   Block, woertlich und nur in einer dieser beiden Formen:
+   `Lauf: Basis … · Kit … · Host … · Modell … · Träger … · Start {YYYY-MM-DD HH:MM}` oder `Lauf: nicht erfasst (…)`.
+   Andere Form → stattdessen `Lauf: ungueltig im Hand-off`; keine solche Zeile im Block →
+   `Lauf: nicht uebermittelt`. Beides steht nur im Log, ohne Rueckfrage; der Block gilt trotzdem als vollstaendig
 4. `Uebersprungene globale Updates` aus dem Block als offene Punkte in
    `### Naechste Schritte` uebernehmen (dort ALS Checkboxen — der Block selbst traegt
    keine) bzw. direkt in diesem Lauf nachziehen, wenn trivial (z.B. INBOX-Link) — direkt

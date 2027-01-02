@@ -243,14 +243,14 @@ Alle drei Träger erfassen die Startdaten und liefern die Zeile; der Checkpoint 
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Vorprobe Session-Kennung
-- [x] 1.2 Programm schreiben
-- [x] 1.3 Selbsttest schreiben
-- [ ] 2.1 Worker-Skill
-- [ ] 2.2 Block-Format und Empfang
-- [ ] 2.3 Register, Doku, Eval-Fall
-- [ ] 2.4 Probe
-- [ ] 2.5 Linux-Lauf der Endfassung
+- [x] 1.1 Vorprobe Session-Kennung — `121e3ed`
+- [x] 1.2 Programm schreiben — `121e3ed`
+- [x] 1.3 Selbsttest schreiben — `121e3ed`
+- [x] 2.1 Worker-Skill
+- [x] 2.2 Block-Format und Empfang
+- [x] 2.3 Register, Doku, Eval-Fall
+- [x] 2.4 Probe
+- [x] 2.5 Linux-Lauf der Endfassung
 
 ---
 

@@ -278,7 +278,8 @@ bliebe unbemerkt:
 > **Die Start-Sequenz steht NICHT hier.** Quelle ist `dtb:worker` →
 > `### Pane-Ausfuehrung`, Unterabschnitt „Hinweg: Start-Sequenz" (vier Schritte:
 > `worktree add`, den zugestellten Text als Datei in den Git-Verwaltungsordner des
-> Worktrees schreiben, Rechte-Datei — entfaellt hier —, Tab starten — benennen — Zustellung pruefen). Aufloesung und
+> Worktrees schreiben und die Laufdaten erfassen (`laufzeile.py`, hier genauso: Traeger `interaktiv`),
+> Rechte-Datei — entfaellt hier —, Tab starten — benennen — Zustellung pruefen). Aufloesung und
 > Existenz-Pruefung der Quelle: `## Struktur-Check`.
 >
 > **Warum:** `hc` und `herdr-app` sind junge Werkzeuge, ihre Syntax driftet. `dtb:worker`
