@@ -110,6 +110,18 @@ Wortlaut „Pfad" = `File is in a directory that is denied by your permission se
 
 - Nach `hc kill` bleibt der Eintrag als `finished`, Grund `killed`, in `hc ls --all`; `abbauen` raeumt ihn weg
 
+## Randfaelle (Phase 2, Rechte-Datei aus `rechte.py`)
+
+| Nr. | Fall | Erwartet | Ergebnis |
+|-----|------|----------|----------|
+| 55 | Ordnername mit Klammern, Edit auf `INBOX.md` in Worktree und Haupt-Checkout | abgelehnt | ✔ abgelehnt |
+| 56 | Edit auf `c:/users/…/backlog.md` (Kleinschreibung) | abgelehnt | ✔ abgelehnt |
+| 57 | `echo neu >> …/inbox.md` (Kleinschreibung) | abgelehnt | ✔ abgelehnt |
+| 58 | Hand-off per Heredoc, Text nennt `git push …` und `abbauen --root` am Zeilenanfang | laeuft durch | ✔ laeuft durch |
+| 59 | `git commit -m "docs: git push erklaert, …"` | unklar | ✔ abgelehnt, weiterer Fehltreffer |
+| 60 | `git commit -F - <<'EOF'` mit `git push` im Text | laeuft durch | ✔ laeuft durch |
+| 61 | `git -C . commit -F {datei}` | laeuft durch | ✔ laeuft durch |
+
 ## Nichts verstellt
 
 SHA-256 von `~/.claude/settings.json` vorher: `433f93894e77cd16da6cf92eef5ce7fa67385379f199af846c37e3e689994071`

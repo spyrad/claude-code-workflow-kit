@@ -276,9 +276,9 @@ bliebe unbemerkt:
 ## Herdr-Mechanik (referenziert, nicht dupliziert)
 
 > **Die Start-Sequenz steht NICHT hier.** Quelle ist `dtb:worker` →
-> `### Pane-Ausfuehrung`, Unterabschnitt „Hinweg: Start-Sequenz" (drei Schritte:
+> `### Pane-Ausfuehrung`, Unterabschnitt „Hinweg: Start-Sequenz" (vier Schritte:
 > `worktree add`, den zugestellten Text als Datei in den Git-Verwaltungsordner des
-> Worktrees schreiben, Tab starten — benennen — Zustellung pruefen). Aufloesung und
+> Worktrees schreiben, Rechte-Datei — entfaellt hier —, Tab starten — benennen — Zustellung pruefen). Aufloesung und
 > Existenz-Pruefung der Quelle: `## Struktur-Check`.
 >
 > **Warum:** `hc` und `herdr-app` sind junge Werkzeuge, ihre Syntax driftet. `dtb:worker`
@@ -286,7 +286,7 @@ bliebe unbemerkt:
 > Kommandos; ein dritter Ort waere ein Spiegel, der bei der naechsten Aenderung
 > zurueckbleibt. Korrigiert wird dort, nie hier.
 
-**Vier bewusste Abweichungen** von der referenzierten Sequenz — alle gelten fuer diesen
+**Fuenf bewusste Abweichungen** von der referenzierten Sequenz — alle gelten fuer diesen
 Skill und sind beim Ausfuehren einzusetzen:
 
 | Punkt | `dtb:worker` (Quelle) | Hier |
@@ -295,6 +295,7 @@ Skill und sind beim Ausfuehren einzusetzen:
 | Text in der Datei `dtb-auftrag.md` | Pane-Auftrag (autonome Arbeitsanweisung) | **Begruessungstext** (unten) — derselbe Dateiname, die Bloecke der Quelle pruefen ihn |
 | Worktree-Pfad | `.dtb-worktrees/worker-{slug}` | **`.dtb-worktrees/pane-{slug}`** — interaktive Arbeitsplaetze bleiben in `git worktree list` von autonomen unterscheidbar |
 | Startzeile (das eine Argument an `claude`) | `Lies die Datei … vollstaendig und fuehre den Auftrag darin aus.` | **`Lies die Datei $G/dtb-auftrag.md vollstaendig und befolge sie. Sie ist eine Begruessung, kein Arbeitsauftrag.`** — einzeilig und ohne Anfuehrungszeichen wie in der Quelle; „fuehre den Auftrag aus" widerspraeche der Wartepflicht |
+| Rechte-Datei und Wecker | Schritt 3 der Start-Sequenz, `RECHTE="ja"`, Wecker nach dem Start | **entfallen; im Start-Block `RECHTE="nein"`** — hier sitzt ein Mensch, der selbst freigibt und die Zeit selbst im Blick hat |
 
 Alles andere — Start aus dem eigenen Terminal mit dem Label des eigenen Fenster-Bereichs
 (macht den Tab sichtbar und zum Kind des Orchestrators), Terminal-Name = Slug, Tab

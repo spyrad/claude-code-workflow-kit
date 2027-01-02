@@ -349,14 +349,14 @@ Die Erfolgskriterien der Spec sind mit den fertigen Repo-Fassungen belegt.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Wegwerf-Umgebung und Rechte-Datei
-- [x] 1.2 Rechte und Start pruefen
-- [x] 1.3 Wecker pruefen
-- [ ] 2.1 Programm rechte.py
-- [ ] 2.2 Selbsttest
-- [ ] 2.3 Start-Sequenz und Auftrag
-- [ ] 2.4 pane-start abgrenzen
-- [ ] 2.5 Sperre in git-pruefung.py (bedingt)
+- [x] 1.1 Wegwerf-Umgebung und Rechte-Datei — `5c9990f`
+- [x] 1.2 Rechte und Start pruefen — `5c9990f`
+- [x] 1.3 Wecker pruefen — `5c9990f`
+- [x] 2.1 Programm rechte.py
+- [x] 2.2 Selbsttest
+- [x] 2.3 Start-Sequenz und Auftrag
+- [x] 2.4 pane-start abgrenzen
+- [x] 2.5 Sperre in git-pruefung.py (bedingt; entfaellt laut probe.md)
 - [ ] 3.1 Wecker nach dem Start
 - [ ] 3.2 Rueckfrage nach Ablauf
 - [ ] 3.3 Texte nachziehen

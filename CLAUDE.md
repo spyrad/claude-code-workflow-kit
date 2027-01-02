@@ -19,7 +19,8 @@ This is a **distribution repository**, not a standalone project. Users copy part
 There are no build steps; the only runtime dependency of the distributed parts is Python 3 for
 `skills/dtb-commit-and-push/git-pruefung.py` (shared by `commit-and-push`, `worker`, the phase commit of `implement` and the checkpoint commit;
 without it they stop with a hint, never an unchecked commit), `skills/dtb-worker/abschluss.py` (takes over
-and removes an accepted workplace), the optional second
+and removes an accepted workplace), `skills/dtb-worker/rechte.py` (writes the permissions an autonomous tab worker starts with;
+without it no such worker starts), the optional second
 reviewer `skills/dtb-impl-review/zweit-pruefer.py` (`zweit_pruefer`, off by default; needs the Pi CLI) and
 `skills/dtb-kit-sync/git-sperren.py`. The kit repo
 has one check: `python scripts/lint-skills.py` lints frontmatter and couplings of
