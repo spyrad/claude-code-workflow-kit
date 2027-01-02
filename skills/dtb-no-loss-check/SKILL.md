@@ -311,7 +311,7 @@ Trotzdem weiter zum Checkpoint? (ja / erst erfassen)
 > parst diesen Report: die beiden `## `-Gruppen-Ueberschriften bestimmen, welche Funde der
 > Checkpoint erfasst, und je Fund liefert die `→ /dtb:{skill} {Argument}`-Zeile Typ und Freitext.
 > Aenderst du Ueberschriften, Fund-Format oder die `→`-Zeile, den Parser in
-> `skills/dtb-workflow-checkpoint/SKILL.md` mitziehen (Gegen-Hinweis steht dort).
+> `skills/dtb-workflow-checkpoint/ablauf.md` mitziehen (Gegen-Hinweis steht dort).
 
 Ist eine Gruppe leer, entfaellt ihre Ueberschrift — nie eine leere Ueberschrift ausgeben.
 Die beiden bedingten Kopfzeilen stehen in genau dieser Reihenfolge **ueber** der Titelzeile;

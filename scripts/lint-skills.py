@@ -7,6 +7,8 @@ Werkzeug-Pflicht und Gegenkante als FEHLER. Dazu die Kopplungen zwischen Skills:
 ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLOCKS
 (wortgleiche Bloecke samt Guard-Vorlage in skills/CLAUDE.md). Geprueft werden Existenz und
 Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
+Teil-Dateien (weitere *.md neben SKILL.md, verwiesen als Markdown-Link [name.md](name.md))
+zaehlen fuer die Bash-Pflicht und als Text des Lesers mit; Bloecke und $0-$9 nur in SKILL.md.
 
 Aufruf:  python scripts/lint-skills.py [REPO-ROOT]
          (ohne -I: -I blendet die User-site-packages aus, PyYAML fehlt dann)
@@ -69,6 +71,7 @@ EDGE_EXCEPTIONS = (
 # Anker im Klartext, ohne Backslash und ^. Schaerfe wie beim Leser (Ausnahme feature-fast: sucht
 # ohne Zeilenanfang, sein Eintrag ist bewusst strenger):
 #   zeile  = ganze Zeile, anfang = Zeilenanfang, text = irgendwo im Text
+# Das Ziel ist die SKILL.md; "dtb:name/teil.md" nennt ausdruecklich eine Teil-Datei, dann gilt nur sie.
 # Ein neuer Struktur-Check in einem Skill braucht hier je Anker einen Eintrag.
 SHARPNESS = ("zeile", "anfang", "text")
 ANCHORS = (
@@ -137,6 +140,13 @@ ANCHORS = (
     ("dtb:project-dashboard", "dtb:workflow-next", "anfang",
      "**Worktree-Stand (operative Kopie", "Karte Worktrees: Regeln des Worktree-Blocks"),
 
+    ("dtb:pane-start", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Hand-off-Block", "Regeln zur Vorlage: Format des Blocks aus dem Tab"),
+    ("dtb:worker", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Hand-off-Block", "Pane-Auftrag und Branch-Verifikation: Format und Feldnamen des Blocks"),
+    ("dtb:workflow-resume", "dtb:workflow-checkpoint/worktree.md", "anfang",
+     "### Uebergabe-Notiz", "Schritt 2a: Format der Notiz"),
+
     ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
      "## Schritt 2: In 4 Felder strukturieren", "Schritt 0: Feld-Ableitung"),
     ("dtb:workflow-checkpoint", "dtb:lesson", "zeile",
@@ -198,6 +208,11 @@ DOLLAR_DIGIT_RE = re.compile(r"\$[0-9]")
 FENCE_RE = re.compile(r"^[ \t]*(`{3,}(?=[^`]*$)|~{3,})(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6}) ")
 QUOTE_RE = re.compile(r"^[ \t]*>")
+INLINE_CODE_RE = re.compile(r"`[^`]*`")
+# Verweis auf eine Teil-Datei im selben Ordner. Dateinamen in Backticks bleiben frei fuer Artefakte.
+PART_LINK_RE = re.compile(r"\]\(([\w.-]+\.md)\)")
+# Jedes andere relative .md-Ziel (Anker, ./, Unterordner, Titel); Adressen mit Schema sind keine Teile.
+RELATIVE_MD_RE = re.compile(r"\]\((?![A-Za-z][\w+.-]*:)([^)]*\.md\b[^)]*)\)")
 
 
 class UsageError(Exception):
@@ -254,6 +269,32 @@ def read_plain(path):
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def read_parts(folder):
+    """Teil-Dateien eines Skills: Dateiname -> Text (jede *.md neben SKILL.md, keine Unterordner)."""
+    return {
+        entry: read_plain(os.path.join(folder, entry)) for entry in sorted(os.listdir(folder))
+        if entry.endswith(".md") and entry != "SKILL.md" and os.path.isfile(os.path.join(folder, entry))
+    }
+
+
+def part_links(text):
+    """(Namen, falsche Ziele) der relativen .md-Links ausserhalb von Code-Bloecken und Backticks
+    (dort stehen nur Beispiele)."""
+    lines = text.split("\n")
+    fenced = fenced_lines(code_blocks(lines))
+    prose = "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
+    names = set(PART_LINK_RE.findall(prose))
+    return names, set(RELATIVE_MD_RE.findall(prose)) - names
+
+
+def whole_text(bodies, skill):
+    """SKILL.md und Teil-Dateien als ein Text; None, wenn SKILL.md einen Frontmatter-FEHLER hat."""
+    if bodies[skill] is None:
+        return None
+    return "\n".join([bodies[skill]] + [bodies[key] for key in sorted(bodies)
+                                        if key.startswith(skill + "/")])
+
+
 def tool_list(value):
     """Werkzeugnamen ohne Muster-Zusatz: 'Bash(git:*)' zaehlt als 'Bash'."""
     if value is None:
@@ -294,6 +335,8 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
     pipelines = {}
     # Verzeichnis -> Text ohne Frontmatter, None bei Frontmatter-FEHLER (keine Folgemeldung)
     bodies = {}
+    # "Verzeichnis/teil.md" -> Text der Teil-Datei
+    parts = {}
 
     for skill in dirs:
         path = os.path.join(skills_dir, skill, "SKILL.md")
@@ -301,13 +344,16 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
             report.error(skill, "skill-md-fehlt", "Verzeichnis ohne SKILL.md")
             continue
         existing.add(skill)
+        own_parts = read_parts(os.path.join(skills_dir, skill))
+        parts.update({f"{skill}/{name}": text for name, text in own_parts.items()})
         data, body, problem = read_skill(path)
         if problem:
             report.error(skill, "frontmatter", problem)
             bodies[skill] = None
             continue
         bodies[skill] = body
-        pipelines[skill] = check_skill(report, skill, data, body)
+        pipelines[skill] = check_skill(report, skill, data, body, "\n".join([body, *own_parts.values()]))
+        check_parts(report, skill, body, own_parts)
 
     allowed = {(source, field, target) for source, field, target, _ in exceptions}
     for skill in sorted(pipelines):
@@ -315,7 +361,7 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
             check_edges(report, skill, pipelines, existing, allowed)
     check_exceptions(report, pipelines, exceptions)
     if anchors:
-        check_anchors(report, bodies, anchors)
+        check_anchors(report, {**bodies, **parts}, anchors)
     if blocks:
         guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
         # eigenes Woerterbuch: der Guide beschreibt Struktur-Checks, ist aber kein Leser
@@ -324,8 +370,34 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
     return len(dirs), report
 
 
-def check_skill(report, skill, data, body):
-    """Feld-Regeln eines Skills; liefert den pipeline-Block ({} wenn fehlend, None wenn ungueltig)."""
+def check_parts(report, skill, body, parts):
+    """Teil-Dateien: Verweis und Datei gehoeren zusammen, und nur SKILL.md traegt Frontmatter."""
+    links = {}
+    for source, text in [("SKILL.md", body), *parts.items()]:
+        links[source], malformed = part_links(text)
+        for target in sorted(malformed):
+            report.error(skill, "teil-form", f"{source} verlinkt ({target}), erlaubt ist nur (name.md) im selben Ordner")
+    reached, pending = set(), ["SKILL.md"]
+    while pending:
+        source = pending.pop()
+        if source in links and source not in reached:
+            reached.add(source)
+            pending += links[source]
+    for source, names in links.items():
+        for name in sorted(names - set(parts) - {"SKILL.md"}):
+            report.error(skill, "teil-fehlt", f"{source} verweist auf {name}, die Datei fehlt")
+    for name, text in parts.items():
+        if name not in reached:
+            report.error(skill, "teil-verwaist", f"von SKILL.md aus fuehrt kein Verweis zu {name} ([{name}]({name}))")
+        if text.startswith("---"):
+            report.error(skill, "teil-frontmatter", f"{name} beginnt mit ---, Frontmatter gehoert nur in SKILL.md")
+
+
+def check_skill(report, skill, data, body, whole):
+    """Feld-Regeln eines Skills; liefert den pipeline-Block ({} wenn fehlend, None wenn ungueltig).
+
+    whole = body samt Teil-Dateien: Auch ein Shell-Block dort braucht Bash in allowed-tools. $0-$9
+    wird dagegen nur beim Laden von SKILL.md ersetzt, nicht beim Lesen einer Datei."""
     name = data.get("name")
     if name is None:
         report.error(skill, "name-fehlt", "Feld name fehlt")
@@ -361,11 +433,11 @@ def check_skill(report, skill, data, body):
         report.warning(skill, "feld-fehlt", "allowed-tools fehlt")
     tools = tool_list(data.get("allowed-tools"))
     reasons = []
-    if SHELL_FENCE_RE.search(body):
+    if SHELL_FENCE_RE.search(whole):
         reasons.append("Shell-Block")
-    if GUARD_RE.search(body):
+    if GUARD_RE.search(whole):
         reasons.append("Worktree-Guard")
-    if PART_GUARD_RE.search(body):
+    if PART_GUARD_RE.search(whole):
         reasons.append("**Teil-Guard (Worktree):**")
     if reasons and "Bash" not in tools:
         report.error(skill, "werkzeug-bash", f"Bash fehlt in allowed-tools ({', '.join(reasons)})")
@@ -466,7 +538,8 @@ def names_anchor(body, anchor):
 
 
 def check_anchors(report, bodies, anchors):
-    """bodies: Verzeichnis -> Text; None = Frontmatter-FEHLER, fehlender Schluessel = kein Skill."""
+    """bodies: Verzeichnis -> Text; None = Frontmatter-FEHLER, fehlender Schluessel = kein Skill.
+    Teil-Dateien stehen darin unter "Verzeichnis/teil.md"."""
     for reader, target, sharpness, anchor, reason in anchors:
         label = f'ANCHORS {reader} -> {target} "{anchor}"'
         if not str(reason).strip():
@@ -478,17 +551,18 @@ def check_anchors(report, bodies, anchors):
         reader_key, target_key = body_key(reader), body_key(target)
         wanted = f'{reader} sucht "{anchor}" in {target} ({sharpness})'
         if target_key not in bodies:
-            report.error(target_key, "anker-fehlt", f"{wanted}, Ziel-Skill fehlt")
+            missing = "Ziel-Datei" if "/" in target_key else "Ziel-Skill"
+            report.error(target_key, "anker-fehlt", f"{wanted}, {missing} fehlt")
         elif bodies[target_key] is not None and not has_anchor(bodies[target_key], anchor, sharpness):
             report.error(target_key, "anker-fehlt", wanted)
         if reader_key not in bodies:
             report.warning(reader_key, "anker-verwaist", f"{label}: Leser fehlt")
-        elif bodies[reader_key] is not None and not names_anchor(bodies[reader_key], anchor):
+        elif bodies[reader_key] is not None and not names_anchor(whole_text(bodies, reader_key), anchor):
             report.warning(reader_key, "anker-verwaist", f"{label}: Leser nennt den Anker nicht mehr")
 
     readers = {body_key(entry[0]) for entry in anchors}
-    for skill in sorted(bodies):
-        if bodies[skill] is not None and "Anker fehlt" in bodies[skill] and skill not in readers:
+    for skill in sorted(key for key in bodies if "/" not in key):
+        if bodies[skill] is not None and "Anker fehlt" in whole_text(bodies, skill) and skill not in readers:
             report.error(skill, "anker-register",
                          "Struktur-Check ohne Eintrag in ANCHORS (je gesuchtem Anker einen ergaenzen)")
 

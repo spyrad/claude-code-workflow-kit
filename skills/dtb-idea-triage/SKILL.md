@@ -817,7 +817,8 @@ Abgebrochen nach Eintrag {K} von {n_st2} — die {K} getroffenen Entscheidungen 
 ### Nummernvergabe (gemeinsamer Nummernkreis)
 
 Die naechste Nummer ist das **Maximum ueber DREI Quellen plus eins** — `INBOX.md`,
-`INBOX-BEFUNDE.md` UND die `#`-Spalte von `archive/INBOX-BEFUNDE-verworfen.md`. Wird nur eine
+`INBOX-BEFUNDE.md` UND die `#`-Spalte von `archive/INBOX-BEFUNDE-verworfen.md`. Im Archiv ist das die
+**zweite** Spalte, davor steht das Datum: Ein Suchmuster fuer die erste Spalte trifft sie nicht. Wird nur eine
 Datei gezaehlt, vergibt der jeweils andere Schreiber dieselbe Nummer ein zweites Mal, und zwei
 verschiedene Vorgaenge tragen dieselbe ID. Das Archiv zaehlt mit, weil jeder Abgang aus dem
 Becken ausser der Befoerderung dort landet (verworfen, gebuendelt, nachgetragen, als Lektion

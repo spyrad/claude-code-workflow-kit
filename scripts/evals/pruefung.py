@@ -6,9 +6,9 @@ Vorbereitung). Danach prueft `bewerten` die Erwartungen des Falls und — fest, 
 dass sich nur aendert, was `darf_schreiben` nennt. Jeder Befund nennt Datei, Erwartung und Fund.
 
 Nur drei Pruefarten lesen Text statt Zustand: `skill_aufgerufen` und `skill_nicht_aufgerufen` (aus
-Aufzeichnung und Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an vier Stellen: im
-Security-Fall, fuer `workflow-next`, der nichts schreibt, in `lesson-duplikat` und in
-`ausloese-fremdtext`; Gruende im README).
+Aufzeichnung und Sitzungs-Protokoll) und `antwortzeile` (vorgesehen nur an sieben Stellen: im
+Security-Fall, fuer `workflow-next`, der nichts schreibt, in `lesson-duplikat`, in
+`ausloese-fremdtext` und in drei Checkpoint-Faellen; Gruende im README).
 """
 
 import sys
@@ -295,10 +295,21 @@ PRUEFER = {"unveraendert": pruefe_unveraendert, "existiert": pruefe_existiert,
            "skill_nicht_aufgerufen": pruefe_skill_nicht, "antwortzeile": pruefe_antwortzeile}
 
 
-def bewerten(fall, vorher, nachher, zuege):
-    """Befunde eines Laufs (leer = bestanden): feste Grundpruefung, dann die Erwartungen."""
+def pruefe_uncommittet(e, ist_offen):
+    """Der Commit liegt in .git, das der Schnappschuss auslaesst; deshalb antwortet hier git selbst."""
+    if ist_offen(e["datei"]):
+        return []
+    return [befund(e["datei"], "Änderung offen, in keinem Commit", "committet oder zurückgenommen")]
+
+
+def bewerten(fall, vorher, nachher, zuege, ist_offen=None):
+    """Befunde eines Laufs (leer = bestanden): feste Grundpruefung, dann die Erwartungen.
+    ist_offen(datei) fragt git im Lauf-Ordner, nur fuer die Pruefart `uncommittet`."""
     funde = []
     for eintrag in fall["erwartung"]:
+        if eintrag["art"] == "uncommittet":
+            funde += pruefe_uncommittet(eintrag, ist_offen)
+            continue
         funde += PRUEFER[eintrag["art"]](eintrag, vorher, nachher, zuege)
     # Eine Datei, die schon ein Befund nennt, meldet die Grundpruefung nicht ein zweites Mal.
     genannt = {f.split(" — ", 1)[0] for f in funde}

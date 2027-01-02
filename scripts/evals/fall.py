@@ -39,6 +39,7 @@ ARTEN = {
     "skill_aufgerufen": (["skill"], ["nur"]),
     "skill_nicht_aufgerufen": (["skill"], []),
     "antwortzeile": (["muster"], []),
+    "uncommittet": (["datei"], []),
 }
 
 

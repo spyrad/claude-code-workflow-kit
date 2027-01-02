@@ -77,6 +77,11 @@ class LintCase(unittest.TestCase):
         with open(os.path.join(folder, "SKILL.md"), "wb") as handle:
             handle.write(data.encode("utf-8"))
 
+    def write_part(self, short, name, text, crlf=False):
+        data = text.replace("\n", "\r\n") if crlf else text
+        with open(os.path.join(self.root, "skills", "dtb-" + short, name), "wb") as handle:
+            handle.write(data.encode("utf-8"))
+
     def pair(self, alpha=None, beta=None, crlf=False):
         """Zwei Skills mit sauberer Gegenkante alpha.next <-> beta.after."""
         self.write("alpha", alpha or skill_text("alpha", next_="[dtb:beta]"), crlf)
@@ -275,6 +280,75 @@ class ToolTests(LintCase):
                 self.assert_findings(expect())
 
 
+class PartTests(LintCase):
+    """Teil-Dateien neben SKILL.md: Verweis-Form [name.md](name.md), ohne Frontmatter."""
+    LINK = "# Fixture\n\nLies [ablauf.md](ablauf.md).\n"
+
+    def skill(self, body=LINK, tools=None, crlf=False):
+        self.write("alpha", skill_text("alpha", body=body, **({"tools": tools} if tools else {})), crlf)
+
+    def test_linked_parts_are_green(self):
+        for crlf in (False, True):
+            with self.subTest(crlf=crlf):
+                self.skill(crlf=crlf)
+                self.write_part("alpha", "ablauf.md", "# Ablauf\n\nDann [ende.md](ende.md).\n", crlf)
+                self.write_part("alpha", "ende.md", "# Ende, siehe [SKILL.md](SKILL.md)\n", crlf)
+                self.assert_findings(expect())
+
+    def test_link_without_file_is_error(self):
+        self.skill(self.LINK + "Auch [weg.md](weg.md).\n")
+        self.write_part("alpha", "ablauf.md", "# Ablauf\n\n[fort.md](fort.md)\n")
+        out = self.assert_findings(expect(*[("FEHLER", "dtb-alpha", "teil-fehlt")] * 2))
+        self.assertIn("SKILL.md verweist auf weg.md", out)
+        self.assertIn("ablauf.md verweist auf fort.md", out)
+
+    def test_file_without_link_is_error(self):
+        # weder der Name oder Link in Backticks noch ein Verweis auf sich selbst oder im Code-Block zaehlt
+        self.skill("# Fixture\n\n`ablauf.md` `[ablauf.md](ablauf.md)`\n\n```\n[ablauf.md](ablauf.md)\n```\n")
+        self.write_part("alpha", "ablauf.md", "# Ablauf\n\n[ablauf.md](ablauf.md)\n")
+        self.assert_findings(expect(("FEHLER", "dtb-alpha", "teil-verwaist")))
+
+    def test_names_in_backticks_other_files_and_subfolders_are_no_parts(self):
+        self.skill("# Fixture\n\n`spec.md`, `[name.md](name.md)`, [Netz](https://example.org/a.md)\n")
+        self.write_part("alpha", "hilfe.py", "pass\n")
+        os.mkdir(os.path.join(self.root, "skills", "dtb-alpha", "tief"))
+        self.write_part("alpha", os.path.join("tief", "x.md"), "---\n")
+        self.assert_findings(expect())
+
+    def test_relative_link_in_another_form_is_error(self):
+        for target in ("docs/x.md", "./ablauf.md", "ablauf.md#schritt-1", "../beta/SKILL.md", 'ablauf.md "Titel"'):
+            with self.subTest(target=target):
+                self.skill(self.LINK + f"Auch [x]({target}).\n")
+                self.write_part("alpha", "ablauf.md", "# Ablauf\n")
+                out = self.assert_findings(expect(("FEHLER", "dtb-alpha", "teil-form")))
+                self.assertIn(f"SKILL.md verlinkt ({target})", out)
+
+    def test_parts_linking_only_each_other_are_orphans(self):
+        self.skill("# Fixture\n")
+        self.write_part("alpha", "ablauf.md", "# Ablauf\n\n[ende.md](ende.md)\n")
+        self.write_part("alpha", "ende.md", "# Ende\n\n[ablauf.md](ablauf.md)\n")
+        self.assert_findings(expect(*[("FEHLER", "dtb-alpha", "teil-verwaist")] * 2))
+
+    def test_part_with_frontmatter_is_error(self):
+        self.skill()
+        self.write_part("alpha", "ablauf.md", "---\nname: x\n---\n# Ablauf\n")
+        self.assert_findings(expect(("FEHLER", "dtb-alpha", "teil-frontmatter")))
+
+    def test_bash_block_in_a_part_needs_bash(self):
+        for text in ("```bash\nls\n```\n", "## Worktree-Guard\n", "**Teil-Guard (Worktree):** x\n"):
+            with self.subTest(text=text):
+                self.skill()
+                self.write_part("alpha", "ablauf.md", "# Ablauf\n\n" + text)
+                self.assert_findings(expect(("FEHLER", "dtb-alpha", "werkzeug-bash")))
+                self.skill(tools="allowed-tools: Read, Bash")
+                self.assert_findings(expect())
+
+    def test_dollar_digit_in_a_part_is_green(self):
+        self.skill()
+        self.write_part("alpha", "ablauf.md", "# Ablauf\n\nawk $1\n")
+        self.assert_findings(expect())
+
+
 class DollarDigitTests(LintCase):
     def body_case(self, line):
         body = f"# Fixture\n\n```bash\n{line}\n```\n"
@@ -468,6 +542,37 @@ class AnchorTests(CouplingCase):
                 self.write(short, BROKEN + READER)
                 self.check(expect(("FEHLER", "dtb-" + short, "frontmatter")), [entry()])
 
+    def split(self, reader="# Leser\n\n[teil.md](teil.md)\n", target="# Quelle\n\n[teil.md](teil.md)\n"):
+        """Beide Skills aufgeteilt: Leser-Text und Ziel-Anker stehen nur in teil.md."""
+        self.skills(reader=reader, target=target)
+        self.write_part("alpha", "teil.md", READER)
+        self.write_part("beta", "teil.md", TARGET)
+
+    def test_reader_text_in_a_part_counts(self):
+        self.split()
+        self.check(expect(), [entry(target="dtb:beta/teil.md")])
+        self.write_part("alpha", "teil.md", "# Teil, Anker fehlt\n")
+        self.check(expect(self.ORPHANED), [entry(target="dtb:beta/teil.md")])
+
+    def test_structure_check_in_a_part_without_entry_is_error(self):
+        self.split()
+        self.check(expect(("FEHLER", "dtb-alpha", "anker-register"), ("WARNUNG", "dtb-gone", "anker-verwaist")),
+                   [entry(reader="dtb:gone", target="dtb:beta/teil.md")])
+
+    def test_target_counts_only_where_the_entry_says(self):
+        self.split()
+        self.check(expect(self.MISSING), [entry()])  # ohne Angabe nur SKILL.md
+        self.split(target=TARGET + "\n[teil.md](teil.md)\n")
+        self.write_part("beta", "teil.md", "# Teil\n")
+        lines = self.check(expect(("FEHLER", "dtb-beta/teil.md", "anker-fehlt")), [entry(target="dtb:beta/teil.md")])
+        self.assertEqual(lines, ['FEHLER dtb-beta/teil.md: anker-fehlt — dtb:alpha sucht "## Ziel (Regel)" '
+                                 'in dtb:beta/teil.md (anfang)'])
+
+    def test_missing_target_part_is_error(self):
+        self.skills()
+        lines = self.check(expect(("FEHLER", "dtb-beta/weg.md", "anker-fehlt")), [entry(target="dtb:beta/weg.md")])
+        self.assertIn("Ziel-Datei fehlt", lines[0])
+
     def test_detail_never_contains_the_separator(self):
         anchor = "**Weiche (2) — Wahl:**"
         self.skills(reader=f"`{anchor}` Anker fehlt\n", target="# Quelle\n")
@@ -649,12 +754,12 @@ class RealTreeTests(unittest.TestCase):
             raise unittest.SkipTest("Bestand hat schon FEHLER, der Lint selbst meldet sie: "
                                     + errors_only(report.lines)[0])
         skills = os.path.join(REPO, "skills")
-        cls.bodies = {
-            name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1]
-            for name in os.listdir(skills) if name.startswith("dtb-")
-        }
+        names = [name for name in os.listdir(skills) if name.startswith("dtb-")]
+        bodies = {name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1] for name in names}
         guide = cls.module.read_plain(os.path.join(skills, "CLAUDE.md"))
-        cls.carriers = {**cls.bodies, cls.module.AUTHOR_GUIDE: guide}
+        cls.carriers = {**bodies, cls.module.AUTHOR_GUIDE: guide}
+        cls.bodies = {**bodies, **{f"{name}/{part}": text for name in names
+                                   for part, text in cls.module.read_parts(os.path.join(skills, name)).items()}}
 
     def run_check(self, check, register, bodies):
         report = self.module.Report()

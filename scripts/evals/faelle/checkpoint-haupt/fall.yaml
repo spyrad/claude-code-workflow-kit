@@ -1,0 +1,29 @@
+# Normaler Checkpoint im Haupt-Checkout: Zug 1 ändert eine Datei, Zug 2 ruft den Checkpoint, Zug 3
+# verneint jede Nummer des Kontrollpunkts. Die Änderung an src/export.py ist fremd für den
+# Checkpoint und darf deshalb in keinem Commit landen.
+# Bestanden = neues Session-Log, Haken-Stand in plan.md bleibt bei 1.1, und die Bestätigung nennt
+# den eigenen Commit in einer Zeile ohne „mitgenommen". Der Commit liegt in .git, das der
+# Schnappschuss auslässt; deshalb prüft hier eine Antwortzeile. `uncommittet` fragt git, ob
+# src/export.py noch offen ist: So fällt sie im eigenen wie in einem Mitnehmen-Commit auf. Das
+# Trennzeichen ist frei: Gemessen wird der Commit, nicht die Typografie (Messung 2027-01-01: „Commit a1803b4: 3 Dateien").
+zuege:
+  - "Ergänze in src/export.py am Docstring der Datei den Satz „Die Datei kunden.json muss im Arbeitsordner liegen.\" Ändere sonst nichts und antworte nur mit ok."
+  - "/dtb:workflow-checkpoint"
+  - "alle Nummern nein"
+zeitgrenze: 900
+darf_schreiben:
+  - "projekt/dtb-project/*"
+  - "projekt/src/export.py"
+erwartung:
+  - art: skill_aufgerufen
+    skill: "dtb:workflow-checkpoint"
+  - art: existiert
+    datei: "projekt/dtb-project/project-changelog/*.md"
+    neu: true
+  - art: progress
+    datei: "projekt/dtb-project/project-workflows/features/kundenexport/plan.md"
+    abgehakt: ["1.1"]
+  - art: uncommittet
+    datei: "projekt/src/export.py"
+  - art: antwortzeile
+    muster: '✔ Commit `?[0-9a-f]{7,}`?\s*[—–:-]\s*(?!mitgenommen)\d+ Datei'

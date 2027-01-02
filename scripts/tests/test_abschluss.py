@@ -244,9 +244,9 @@ class Statisch(unittest.TestCase):
         self.assertEqual(text.count("\n| A | `"), len(M["m"].KLASSE_A))
 
     def test_klasse_a_vergleicht_je_segment(self):
-        treffer = ["skills/dtb-x/SKILL.md", "skills/dtb-x/a.py", "agents/a.md", "commands/dtb-a.md",
+        treffer = ["skills/dtb-x/SKILL.md", "skills/dtb-x/teil.md", "skills/dtb-x/a.py", "agents/a.md", "commands/dtb-a.md",
                    "output-styles/dtb-a.md"]
-        andere = ["skills/dtb-x/tief/a.py", "skills/CLAUDE.md", "agents/tief/a.md", "commands/a.md",
+        andere = ["skills/dtb-x/tief/a.py", "skills/dtb-x/tief/teil.md", "skills/CLAUDE.md", "agents/tief/a.md", "commands/a.md",
                   "x/agents/a.md", "scripts/a.py"]
         self.assertEqual(M["m"].klasse_a(treffer + andere), treffer)
 

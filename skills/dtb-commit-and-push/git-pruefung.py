@@ -6,6 +6,7 @@ deterministisch und meldet jeden Stopp-Grund ueber einen eigenen Exit-Code.
 Gegen-Hinweis (Kopplung): Dieses Programm gehoert `dtb:commit-and-push` und wird von
 `dtb:workflow-checkpoint` Schritt 5b, `dtb:worker` („Abschluss") und `dtb:implement` (Ritual
 Punkt 3) mitgenutzt - Pfad, Unterbefehle und Exit-Codes nur mit allen vier Seiten aendern.
+Den Unterbefehl `pfade` nutzt nur `dtb:workflow-checkpoint`; EIGENE_PFADE folgt dessen `produces`.
 `dtb:worker` ruft `pr` ueber `../dtb-worker/abschluss.py` auf, das dieses Programm als Modul laedt und
 diese Namen nutzt: finde_programm, git, git_root, pfad_aufloesen, sonderzustaende, enthalten, commits,
 abgenommen_pruefen, melde, Stopp, main (Selbsttest: test_namen_fuer_abschluss).
@@ -61,6 +62,24 @@ Aufruf
       eigenen Namen. Wiederholbar: nach 42 oder 45 holt ein zweiter Aufruf den Rest nach.
       Nie --force, nie `gh pr merge --admin`, keine Aenderung an Regeln oder Einstellungen.
       Ein fehlender Tracking-Branch ist hier kein Stopp. Bash-Zeitgrenze des Aufrufs: 600 s.
+
+  python git-pruefung.py pfade --projekt {ordner} [--root {ordner}]...
+                               [--changelog {pfad}] [--workflows {pfad}] [--rules {pfad}]
+      Trennt die offenen Aenderungen je Root in eigene Pfade des Checkpoints (EIGENE_PFADE,
+      relativ zum Projekt-Ordner) und fremde. Liest nur. Der Root des Projekts ist immer
+      dabei, weitere Roots (Code-Repos aus der Config) nennt --root; doppelte fallen weg.
+      --changelog/--workflows/--rules: Ordner aus der Config, relativ zum Projekt oder absolut;
+      weggelassen gelten die Standardpfade unter dtb-project/. Leer, `.`, `..`, der
+      Projekt-Ordner selbst oder ein Pfad ausserhalb -> Code 2: sonst zaehlte Fremdes als eigen.
+      Ebenso, wenn der Changelog-Ordner den Workflow- oder Regel-Ordner enthaelt.
+      stdout: `CODE 0 eigen={n} fremd={m} unklar={k}`. stderr: je Pfad eine Zeile, Felder durch
+      Tabulator getrennt, Pfade relativ zum Root und unveraendert lesbar (Umlaute, Leerzeichen):
+        EIGEN {root} {pfad} | FREMD {root} {pfad}
+        UNKLAR {root} {maskierter Name}   Name mit Steuerzeichen oder kein UTF-8: nicht committen
+        ROOT-FEHLER {root} {grund}        nur dieser Neben-Root ist nicht lesbar
+      Reihenfolge: EIGEN zuerst, FREMD zuletzt.
+      Eine Umbenennung liefert beide Pfade. Was selbst ein anderer Root ist oder darin liegt,
+      zaehlt nur dort. Ist der Root des Projekts nicht lesbar -> Code 2.
 
 Ausgabe
 -------
@@ -128,6 +147,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 import urllib.parse
 
 # ---------------------------------------------------------------------------
@@ -307,8 +327,10 @@ def hat_head(root):
     return git(root, "rev-parse", "--verify", "-q", "HEAD").returncode == 0
 
 
-def geaenderte_pfade(root, pfade):
-    """Liste (status, pfad) aus `git status --porcelain -z`, eingeschraenkt auf pfade."""
+def geaenderte_pfade(root, pfade, mit_quelle=False):
+    """Liste (status, pfad) aus `git status --porcelain -z`, eingeschraenkt auf pfade.
+    mit_quelle (nur `pfade`): auch der alte Name einer Umbenennung. commit-check prueft ihn
+    bewusst nicht - er bringt nichts in die Historie und loeste sonst Red-Flags aus."""
     args = ["status", "--porcelain=v1", "-z", "--untracked-files=all"]
     if pfade:
         args += ["--", *pfade]
@@ -324,9 +346,11 @@ def geaenderte_pfade(root, pfade):
         if len(eintrag) < 4:
             continue
         status, pfad = eintrag[:2], eintrag[3:]
-        if "R" in status or "C" in status:
-            i += 1  # Quellpfad der Umbenennung ueberspringen
         ergebnis.append((status, pfad))
+        if "R" in status or "C" in status:
+            if mit_quelle and "R" in status and i < len(teile):
+                ergebnis.append((status, teile[i]))
+            i += 1  # Quellpfad: eigener Eintrag ohne Status
     return ergebnis
 
 
@@ -436,6 +460,127 @@ def commit_check(args):
     if rf:
         raise Stopp(10, "Red-Flag", rf)
     return melde(0, f"ok ({len(eintraege)} Pfade geprueft)")
+
+
+# ---------------------------------------------------------------------------
+# pfade
+# ---------------------------------------------------------------------------
+
+# Schreibziele des Checkpoints (Frontmatter `produces` in dtb:workflow-checkpoint), relativ zum
+# Projekt-Ordner; `/` am Ende = der ganze Ordner. Bewusst nicht dabei: project-dashboard.html
+# (ignoriert, lokal), die Uebergabe-Notiz (Git-Verwaltungsordner) und Skill-Dateien; spec.md und
+# task.md stuft der Checkpoint selbst ein.
+EIGENE_PFADE = (
+    "{changelog}/",
+    "{workflows}/WORKFLOW_STATUS.md", "{workflows}/BACKLOG.md", "{workflows}/INBOX.md",
+    "{workflows}/INBOX-BEFUNDE.md",
+    "{rules}/lessons.md",
+    "dtb-project/project-strategy/ROADMAP.md",
+)
+STANDARD_ORDNER = {"changelog": "dtb-project/project-changelog",
+                   "workflows": "dtb-project/project-workflows",
+                   "rules": "dtb-project/project-rules"}
+
+
+def projekt_ordner(projekt, name, wert):
+    """--changelog/--workflows/--rules -> Pfad relativ zum Projekt. Alles, was den Projekt-Ordner
+    selbst oder etwas ausserhalb meint, ist ein Aufruffehler: Es machte Fremdes zu Eigenem."""
+    def ablehnen(grund):
+        raise Stopp(2, "Aufruffehler", [f"--{name} {grund}: '{wert}'"])
+    roh = wert.strip()
+    if not roh:
+        ablehnen("ist leer")
+    if ".." in re.split(r"[\\/]", roh):
+        ablehnen("enthaelt ..")
+    if os.path.isabs(roh) or roh.startswith("~") or re.match(r"^(/|[A-Za-z]:)", roh):
+        try:
+            roh = os.path.relpath(pfad_aufloesen(roh), projekt)
+        except ValueError:  # anderes Laufwerk
+            ablehnen("liegt ausserhalb des Projekts")
+        if roh.split(os.sep)[0] == "..":
+            ablehnen("liegt ausserhalb des Projekts")
+    teile = [t for t in re.split(r"[\\/]", roh) if t not in ("", ".")]
+    if not teile:
+        ablehnen("ist der Projekt-Ordner selbst")
+    return "/".join(teile)
+
+
+def vergleichsform(pfad):
+    """Absoluter Pfad mit `/`, unter Windows ohne Gross-/Kleinschreibung."""
+    return os.path.normcase(os.path.normpath(pfad)).replace("\\", "/")
+
+
+def liegt_in(pfad, ordner):
+    return pfad == ordner or pfad.startswith(ordner.rstrip("/") + "/")
+
+
+def maskiert(pfad):
+    """Pfad mit sichtbar gemachten Steuerzeichen, oder None, wenn er keine hat. Ein Name, der kein
+    UTF-8 ist, zaehlt dazu: git() hat seine Bytes ersetzt, er bezeichnet keine Datei mehr."""
+    def stoert(z):
+        return z == "\ufffd" or unicodedata.category(z) in ("Cc", "Zl", "Zp")
+    if not any(stoert(z) for z in pfad):
+        return None
+    return "".join(z.encode("unicode_escape").decode("ascii") if stoert(z) else z for z in pfad)
+
+
+def pfade(args):
+    projekt = pfad_aufloesen(args.projekt)
+    ordner = {name: projekt_ordner(projekt, name, standard if getattr(args, name) is None
+                                   else getattr(args, name))
+              for name, standard in STANDARD_ORDNER.items()}
+    for name in ("workflows", "rules"):  # der Changelog-Ordner zaehlt ganz als eigen
+        if liegt_in(vergleichsform(ordner[name]), vergleichsform(ordner["changelog"])):
+            raise Stopp(2, "Aufruffehler", [f"--changelog enthaelt den Ordner von --{name}: '{ordner['changelog']}'"])
+    eigener = git_root(projekt)
+    vorsatz = git(projekt, "rev-parse", "--show-prefix").stdout.rstrip("\n")
+    eigene = [vergleichsform(os.path.join(eigener, vorsatz + e.format(**ordner))) +
+              ("/" if e.endswith("/") else "") for e in EIGENE_PFADE]
+
+    roots, zeilen, alle = [eigener], [], {vergleichsform(eigener)}
+    for angabe in args.root or []:
+        genannt = pfad_aufloesen(angabe)
+        try:
+            root = git_root(genannt)
+        except Stopp as s:
+            # bleibt ein eigener Root: sein Ordner zaehlt auch dann nicht beim umgebenden Repo
+            alle.add(vergleichsform(genannt))
+            zeilen.append(f"ROOT-FEHLER\t{angabe}\t{'; '.join(s.details)}")
+            continue
+        if vergleichsform(root) not in alle:
+            alle.add(vergleichsform(root))
+            roots.append(root)
+
+    zahl = {"EIGEN": 0, "FREMD": 0, "UNKLAR": 0}
+    for root in roots:
+        hier = vergleichsform(root)
+        # nur Roots unterhalb: das umgebende Repo schliesst diesen hier nicht aus
+        andere = [r for r in alle if r != hier and liegt_in(r, hier)]
+        try:
+            eintraege = geaenderte_pfade(root, [], mit_quelle=True)
+        except Stopp as s:
+            if root == eigener:
+                raise
+            zeilen.append(f"ROOT-FEHLER\t{root}\t{'; '.join(s.details)}")
+            continue
+        for pfad in dict.fromkeys(p for _, p in eintraege):
+            voll = vergleichsform(os.path.join(root, pfad))
+            if any(liegt_in(voll, r) for r in andere):
+                continue
+            name = maskiert(pfad)
+            if name is not None:
+                art = "UNKLAR"
+            elif root == eigener and any(voll.startswith(e) if e.endswith("/") else voll == e
+                                         for e in eigene):
+                art = "EIGEN"
+            else:
+                art = "FREMD"
+            zahl[art] += 1
+            zeilen.append(f"{art}\t{root}\t{name or pfad}")
+    # Eigenes zuerst, Fremdes zuletzt: Kuerzt ein Werkzeug die lange Ausgabe, bleibt der eigene
+    # Commit trotzdem moeglich
+    zeilen.sort(key=lambda z: ("EIGEN", "ROOT-FEHLER", "UNKLAR", "FREMD").index(z.split("\t", 1)[0]))
+    return melde(0, f"eigen={zahl['EIGEN']} fremd={zahl['FREMD']} unklar={zahl['UNKLAR']}", zeilen)
 
 
 # ---------------------------------------------------------------------------
@@ -1080,6 +1225,11 @@ def main(argv=None):
     cc = sub.add_parser("commit-check")
     cc.add_argument("--root", required=True)
     cc.add_argument("--pfad", action="append")
+    pf = sub.add_parser("pfade")
+    pf.add_argument("--projekt", required=True)
+    pf.add_argument("--root", action="append")
+    for name in STANDARD_ORDNER:
+        pf.add_argument("--" + name)
     pu = sub.add_parser("push")
     schalter(pu, (20, 21, 24, 25))
     pu.add_argument("--pull-request", action="store_true")
@@ -1089,7 +1239,7 @@ def main(argv=None):
     pr_.add_argument("--stand")
     args = parser.parse_args(argv)
     try:
-        return {"commit-check": commit_check, "push": push, "pr": pr}[args.befehl](args)
+        return {"commit-check": commit_check, "pfade": pfade, "push": push, "pr": pr}[args.befehl](args)
     except Stopp as s:
         return melde(s.code, s.grund, s.details)
     except Exception as e:  # nie ohne CODE-Zeile enden (Vertrag mit allen vier Skills)

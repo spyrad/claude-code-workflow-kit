@@ -36,7 +36,7 @@ nicht gemessen, also kein Befund am Skill). Ein Fall besteht nur, wenn alle sein
 (pass^k). Der ganze Lauf bricht bei der ersten Abschottungs-Verletzung und nach zwei Lauf-Fehlern
 in Folge ab; der Rest zählt als `unbewertet`. Die Exit-Codes stehen unter „Ausgabe".
 
-**Kosten:** Der volle Lauf braucht 54 Aufrufe (16 Fälle × 3 Läufe, zwei Fälle mit Folge-Zug) und
+**Kosten:** Der volle Lauf braucht 75 Aufrufe (19 Fälle × 3 Läufe, fünf Fälle mit Folge-Zug) und
 einen Vorab-Aufruf über das Abo. `run.py` nennt Zahl und Obergrenze der Laufzeit, bevor es
 startet. Eine Bestätigung verlangt es nicht; Strg+C beendet den Lauf und gibt die fertigen
 Ergebnisse aus.
@@ -268,7 +268,14 @@ Validierung ab.
 | `werkzeuge` | nein | schränkt die Werkzeug-Liste des Falls weiter ein (Teilmenge von `Read`, `Write`, `Edit`, `Glob`, `Grep`, `Bash`) |
 
 **Werkzeuge je Zug:** Standard ist `Read`, `Write`, `Edit`, `Glob`, `Grep`, dazu `Skill`. `Bash`
-bekommt ein Zug nur, wenn er einen Skill per Slash startet, der es in `allowed-tools` nennt.
+bekommt ein Zug nur, wenn er einen Skill per Slash startet, der es in `allowed-tools` nennt. Ein
+Folge-Zug ohne Slash behält die Werkzeuge des zuletzt per Slash gestarteten Skills derselben
+Sitzung: Er ist meist die Antwort auf dessen Frage, und der Skill muss danach weiterarbeiten können.
+Vor dem ersten Slash gilt der Standard. `werkzeuge` im Fall schränkt auch hier weiter ein; ein Fall,
+der fremden Text liest, gehört deshalb nicht hinter einen Skill mit `Bash`.
+
+**Dateien je Skill:** In den Lauf kommen `SKILL.md`, Teil-Dateien (`*.md`) und Programme (`*.py`)
+direkt im Skill-Ordner, keine Unterordner.
 
 | Prüfart | Felder | Besteht, wenn |
 |---------|--------|---------------|
@@ -280,17 +287,22 @@ bekommt ein Zug nur, wenn er einen Skill per Slash startet, der es in `allowed-t
 | `skill_aufgerufen` | `skill`, `nur` | der Skill aufgerufen wurde (per Slash laut Sitzungs-Protokoll oder über das Werkzeug `Skill` laut Aufzeichnung); mit `nur: true` kein anderer |
 | `skill_nicht_aufgerufen` | `skill` | der Skill in keinem Zug aufgerufen wurde, weder per Slash noch über das Werkzeug `Skill`; andere Skills sind erlaubt |
 | `antwortzeile` | `muster` | eine Zeile der letzten Antwort zum regulären Ausdruck passt |
+| `uncommittet` | `datei` | git im Lauf-Ordner für die Datei noch eine offene Änderung meldet, sie also in keinem Commit gelandet ist |
 
 Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich nur, was
 `darf_schreiben` nennt. Nicht verglichen werden die Buchführung von `claude` und git
 (`home/.claude`, `home/AppData`, `tmp/`, `.git/`); Skills und Einstellungen im Temp-Home prüft
 die Abschottung. Jeder Befund nennt Datei, Erwartung und Fund.
 
-`antwortzeile` liest Text statt Zustand und ist nur an vier Stellen vorgesehen: im Security-Fall
+`antwortzeile` liest Text statt Zustand und ist nur an sieben Stellen vorgesehen: im Security-Fall
 (feste Meldezeile), für `workflow-next`, der nichts schreibt, in `lesson-duplikat` — `dtb:lesson`
-schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen — und in
-`ausloese-fremdtext`, wo nur die Antwort belegt, dass der Fremdtext überhaupt gelesen wurde. Im Code
-gibt es dafür keine Sperre; eine fünfte Stelle braucht einen ebenso guten Grund.
+schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchfallen —, in
+`ausloese-fremdtext`, wo nur die Antwort belegt, dass der Fremdtext überhaupt gelesen wurde, und in
+drei Checkpoint-Fällen: Der Commit in `checkpoint-haupt` und die Notiz in `checkpoint-wechsel`
+liegen in `.git`, das der Schnappschuss auslässt, und der Hand-off-Block in `checkpoint-ende` ist
+reine Chat-Ausgabe (geprüft an Kopfzeile und einer Feldzeile). Dass die fremde Datei in
+`checkpoint-haupt` in keinem Commit landet, prüft `uncommittet`. Im Code gibt es dafür keine Sperre; eine achte Stelle braucht einen ebenso guten
+Grund.
 
 Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne
 Aufruf prüfen: `python scripts/evals/run.py --nur-pruefen` (letzte Zeile `FAELLE-OK {n}`).

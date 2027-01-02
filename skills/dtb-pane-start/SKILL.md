@@ -372,8 +372,8 @@ die Datei bleibt liegen, der Orchestrator liest sie auf „Stand?".
   kein Tauglichkeitsurteil — es sitzt ein Mensch drin. Wer die Worker-Vorlage als Muster
   nimmt, laesst diese Zeilen ersatzlos weg
 - **Rueckweg-Anweisung woertlich uebernehmen.** Das Blockformat selbst wird NICHT hier
-  gepflegt: es steht in `dtb:workflow-checkpoint` → `### Hand-off-Block (Format — die eine
-  Quelle)`. Die Session erhaelt den Block ueber den `/dtb:workflow-checkpoint`-Aufruf bei
+  gepflegt: es steht in `dtb:workflow-checkpoint`, Datei `worktree.md` → `### Hand-off-Block`
+  (Format — die eine Quelle). Die Session erhaelt den Block ueber den `/dtb:workflow-checkpoint`-Aufruf bei
   der Wahl „Ende" — die Sende-Seite seines Worktree-Guards erzeugt ihn; das Format liest sie
   nie separat, gepflegt wird es nur dort
 - **Die Rueckweg-Kommandozeile der Vorlage ist ein DEKLARIERTER SPIEGEL** der
