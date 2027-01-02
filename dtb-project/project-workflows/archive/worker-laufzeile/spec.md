@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-02
 **Ziel:** An jedem Worker-Ergebnis ist ablesbar, mit welchem Code-Stand, Kit-Stand, Rechner und Modell es entstand.
 **Prioritaet:** Mittel
-**Status:** Spezifiziert <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 

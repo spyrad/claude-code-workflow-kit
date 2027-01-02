@@ -184,3 +184,5 @@
 | 2027-01-02 | Feature | skills-claude-md-aufteilen | features/skills-claude-md-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 16 von 16 Automated-Kriterien grün, 1 manuelle Prüfung; 10 Review-Findings behoben) |
 | 2027-01-02 | Idee | #230 "Worker-Rechte und Zeitbudget im Startbefehl erzwingen statt im Auftragstext" | INBOX.md | Ausgearbeitet → archive/worker-rechte-in-code/ |
 | 2027-01-02 | Feature | worker-rechte-in-code | features/worker-rechte-in-code/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 17 von 17 Automated-Kriterien grün, 1 manuelle Prüfung; 10 Review-Findings behoben, die Fixes nicht im echten Tab gelaufen) |
+| 2027-01-02 | Idee | #237 "Laufzeile in Worker-Report und Hand-off, per Skript erzeugt" | INBOX.md | Ausgearbeitet → archive/worker-laufzeile/ |
+| 2027-01-02 | Feature | worker-laufzeile | features/worker-laufzeile/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 14 von 15 Automated-Kriterien grün, 1 manuelle Prüfung; akzeptiert, nicht grün: alle Selbsttests unter Windows; 10 Review-Findings behoben) |
