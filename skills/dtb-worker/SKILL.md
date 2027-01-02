@@ -241,7 +241,9 @@ worker-report.md — der Hand-off-Block ersetzt ihn im Pane-Modus.
 {Vorab-Antworten aus der Freigabe, falls vorhanden}
 Committe deine Aenderungen auf dem aktuellen Branch (task/{slug}) mit aussagekraeftiger
 Message — NIEMALS pushen, keine anderen Branches.
-Deckelung: max. {worker.max_attempts} Versuche, max. {worker.max_minutes} Minuten.
+Deckelung: max. {worker.max_attempts} Versuche. Zeitrahmen: {worker.max_minutes} Minuten, die misst der
+Orchestrator. Hoere wegen der Zeit nie von selbst auf, auch nicht, wenn die Arbeit absehbar laenger
+dauert: Nach Ablauf entscheidet der Mensch, und der Orchestrator meldet sich bei dir, falls noetig.
 Triffst du auf eine ungeklaerte Entscheidung, die deine Vorab-Antworten nicht abdecken:
 stoppe die Arbeit und fuehre sie unter „Offene Punkte" im Hand-off-Block auf — niemals
 raten.
@@ -265,7 +267,7 @@ Dialog offen: 30 Sekunden warten, hoechstens vier Versuche; NIE --force). Jedes
 `SEND-FEHLT` (auch `SEND-FEHLT leer`) heisst: hoere auf — die Datei bleibt liegen, der
 Orchestrator liest sie; nicht von Hand wiederholen.
 
-Hoerst du OHNE Hand-off auf (Frage, Fehler, Deckelung erreicht), schicke stattdessen genau
+Hoerst du OHNE Hand-off auf (Frage, Fehler, Versuche verbraucht), schicke stattdessen genau
 eine Zeile, mit derselben Zeile (nur die Nachricht ersetzt), wieder in EINEM Bash-Aufruf:
 M="WORKER-MELDUNG (dtb) — {slug}: {ein Satz, was los ist}"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
 ```
@@ -555,7 +557,9 @@ Turn-Ende; das faengt die Meldepflicht des Auftrags, und wo der Worker sie vergi
   umgekehrt) → neu melden statt handeln; „weiter" gilt trotzdem, wenn kein Dialog offen ist. Neue Commits allein
   aendern nichts.
 
-  - **weiter** → neuer Wecker (`#### Hinweg: Wecker`, gleiche Frist)
+  - **weiter** → neuer Wecker (`#### Hinweg: Wecker`, gleiche Frist). Steht der Worker ohne Dialog, liefe die neue
+    Frist sonst leer: vorher in EINEM Bash-Aufruf wecken, Exit-Code wie bei „abschliessen"
+    `hc send {adresse} 'Die Zeit ist verlaengert. Bitte weiterarbeiten wie im Auftrag.'`
   - **abschliessen** → neuer Wecker, vorher in EINEM Bash-Aufruf (jeder andere Exit-Code als 0 → melden, nichts
     wiederholen, nie `--force`):
     `hc send {adresse} 'Die Zeit ist um. Bitte abschliessen: laufenden Schritt beenden, Stand committen, Hand-off-Block wie im Auftrag schreiben und senden. Was fehlt, steht unter Offene Punkte.'`
