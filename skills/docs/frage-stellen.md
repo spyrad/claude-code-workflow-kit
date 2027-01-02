@@ -128,7 +128,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F79 | `worker` Ausgang (b) — Worker haengt an einem Dialog | Freitext-Frage | Mensch | — | der Orchestrator antwortet nie fuer den Menschen |
 | F80 | `worker` Ausgaenge (d), (e) und Stand-Pruefung — Worker steht oder ist beendet ohne Hand-off | Freitext-Frage | Mensch | — | nachfassen, weiterarbeiten oder liegen lassen ist ein Urteil |
 | F81 | `worker` Branch-Verifikation — Block und Branch weichen ab | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
-| F82 | `worker` Branch-Verifikation — „Diff ansehen?" und Diff-Abnahme | Knopf | Mensch | — | Abnahme: Urteil ueber das Ergebnis |
+| F82 | `worker` Branch-Verifikation — „Diff ansehen?" und Diff-Abnahme | Knopf; Textnachricht, solange noch ein anderer Worker laeuft (ein offener Dialog wiese dessen Hand-off ab) | Mensch | — | Abnahme: Urteil ueber das Ergebnis |
 | F83 | `worker` Schritt 9 — Abnahme des Subagenten-Ergebnisses im Worktree | Handbefehl | Mensch | — | Abnahme: Urteil ueber das Ergebnis |
 
 **Summen:** Code 21 · Modell 7 · Mensch 55

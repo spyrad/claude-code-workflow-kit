@@ -24,7 +24,8 @@ PROG = os.path.join(REPO, "skills", "dtb-worker", "rechte.py")
 WINDOWS = os.name == "nt"
 
 BEFEHLE = [
-    "git push *", "git -C * push", "git -C * push *", "gh pr create*", "gh pr merge*",
+    "git push *", "git -C * push", "git -C * push *", "gh pr create*", "gh pr new*", "gh pr merge*",
+    "gh pr -* create*", "gh pr -* new*", "gh pr -* merge*",
     "* push --root *", "* pr --root *", "* uebernehmen --root *", "* abbauen --root *",
 ]
 ZENTRAL = [

@@ -217,7 +217,7 @@ aus der Uebergabe-Notiz (`hc get {orchestrator}`, nur der Exit-Code zaehlt: 0 = 
   der Dialog wird nicht beantwortet, die Nachricht kommt aber auch nicht an. NIE `--force`:
   es wuerde den Dialog beantworten und eine Entscheidung des Menschen umgehen
 
-Die Vorlage des Auftragstexts (`{handoff-datei}` und `{auftrag-datei}` liegen im
+Die Vorlage des Auftragstexts (`{handoff-datei}`, `{meldung-datei}` und `{auftrag-datei}` liegen im
 Git-Verwaltungsordner des Worktrees, Pfade aus der Start-Sequenz):
 
 ```
@@ -268,8 +268,11 @@ Dialog offen: 30 Sekunden warten, hoechstens vier Versuche; NIE --force). Jedes
 Orchestrator liest sie; nicht von Hand wiederholen.
 
 Hoerst du OHNE Hand-off auf (Frage, Fehler, Versuche verbraucht), schicke stattdessen genau
-eine Zeile, mit derselben Zeile (nur die Nachricht ersetzt), wieder in EINEM Bash-Aufruf:
-M="WORKER-MELDUNG (dtb) — {slug}: {ein Satz, was los ist}"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
+eine Zeile: WORKER-MELDUNG (dtb) — {slug}: {ein Satz, was los ist}
+Schreibe sie zuerst per Bash-Heredoc in die Datei {meldung-datei}
+(cat > '{meldung-datei}' <<'DTB_MELDUNG_EOF'), nie als Text in die Sende-Zeile: Dort koennte ein Wort wie
+„git push" die Meldung selbst sperren. Dann sende sie aus der Datei, wieder in EINEM Bash-Aufruf:
+M="$(cat '{meldung-datei}')"; if [ -z "$M" ]; then echo "SEND-FEHLT leer"; else for i in 1 2 3 4; do hc send {orchestrator} "$M" && { echo SEND-OK; break; }; rc=$?; [ $rc -eq 9 ] && [ $i -lt 4 ] || { echo "SEND-FEHLT $rc"; break; }; sleep 30; done; fi
 ```
 
 Der Block ersetzt im Pane-Modus den `worker-report.md` vollstaendig (er landet via
@@ -288,6 +291,8 @@ bleiben stehen, denn lueckenlos ist die Sperre nicht. Nicht erkannt werden:
 - Befehle in anderer Form: `sh -c "git push"`, voller Programmpfad, `git -c … push`, eigenes Skript
 - Schreiben per Shell ausserhalb der zentralen Dateien, auch ausserhalb des Worktrees (so entsteht die
   Hand-off-Datei); die Datei-Werkzeuge sind dort gesperrt
+- Schreiben per Shell auf zentrale Dateien, wenn Claude Code den Befehl nicht als Schreiben erkennt: geprobt sind
+  Umleitung (`>>`), `echo` und `Add-Content`; `git mv`, `git checkout -- {datei}` und `git apply` sind ungeprueft
 - Pull Requests ueber `gh api` und Dateien im Auto-Memory des Projekts
 - ein Neustart im Tab mit blossem `claude`: ohne `--settings` gelten die Sperren nicht mehr
 
@@ -377,6 +382,17 @@ Vor jedem Start, in dieser Reihenfolge:
       Ohne Sperren startet kein autonomer Worker. Alternative: Traeger subagent.
    ```
 
+   Danach den Modus des Projekts pruefen: `defaultMode: default` (steht im Settings-Seed des Kits) schlaegt den
+   Auto-Modus des Menschen, der Worker haengt dann schon am Lesen der Auftragsdatei (belegt 2027-01-02). Im Root
+   des Haupt-Checkouts:
+
+   ```bash
+   grep -qsE '"defaultMode"[[:space:]]*:[[:space:]]*"default"' .claude/settings.json .claude/settings.local.json && echo MODUS-FRAGT || echo MODUS-OK
+   ```
+
+   `MODUS-OK` → kein Output. `MODUS-FRAGT` → genau diese Zeile, kein Abbruch:
+   `⚠ Das Projekt setzt defaultMode: default — der Worker fragt im Tab bei jedem Schritt nach. Abhilfe: Wert aus .claude/settings.json entfernen und committen`
+
 #### Hinweg: Start-Sequenz
 
 Vier Schritte je Aufgabe — Antworten lesen, Adressen nie raten (Syntax-Stand 2026-11-12,
@@ -396,7 +412,7 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
    W="{worktree-pfad}"
    G=$(git -C "$W" rev-parse --git-dir 2>/dev/null) && G=$(cd "$W" && cd "$G" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }) || { echo "AUFTRAG-FEHLT Git-Verwaltungsordner nicht aufloesbar"; exit 0; }
    cat > "$G/dtb-auftrag.md" <<'DTB_AUFTRAG_EOF'
-   {Pane-Auftrag aus der Vorlage, alle Platzhalter eingesetzt; {handoff-datei} = {G}/dtb-handoff.md}
+   {Pane-Auftrag aus der Vorlage, alle Platzhalter eingesetzt; {handoff-datei} = {G}/dtb-handoff.md, {meldung-datei} = {G}/dtb-meldung.md}
    DTB_AUFTRAG_EOF
    [ -s "$G/dtb-auftrag.md" ] && echo "AUFTRAG-OK $G/dtb-auftrag.md" || echo "AUFTRAG-FEHLT Datei leer oder nicht schreibbar"
    ```
@@ -462,8 +478,8 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
      nur ein Kind meldet Rueckfrage und Ende von selbst. BEWUSST NICHT
      `herdr-app do tab.new`: der Tab haette sofort seinen Namen, das Terminal aber keinen
      Elternbezug, und Anfuehrungszeichen im Auftrag gingen verloren (beides belegt 2026-11-12)
-   - `START-OK {adresse} {terminal-name} {zeit}` → die Zeit ist die Startzeit, gegen die
-     `worker.max_minutes` geprueft wird. Im eigenen Chat genau eine Kopfzeile ausgeben:
+   - `START-OK {adresse} {terminal-name} {zeit}` → im eigenen Chat genau eine Kopfzeile ausgeben
+     (die Frist zaehlt ab dem Wecker, `#### Hinweg: Wecker`):
      `🔭 gestartet: {slug} ({adresse}, {branch}) um {YYYY-MM-DD HH:MM} — Stand jederzeit mit „Stand?"`
    - `TAB-NAME-FEHLT` → genau eine Zeile `⚠ Tab fuer {slug} traegt nur seine Nummer — Umbenennen gescheitert`, weiter
    - `ZUSTAND working` / `done` / `blocked` → der Auftrag ist angekommen. `ZUSTAND` leer
@@ -474,7 +490,7 @@ hc 0.1.20 / herdr-app 0.1.15; Kommandos nur hier und in der Vorlage oben):
      `⚠ Status-Erkennung fehlt auf diesem Rechner — {slug} meldet sich nur ueber eigene Nachrichten` (weiter)
    - `RECHTE-AKTIV` → kein Output. Den Marker legt ein Start-Hook aus der Rechte-Datei an: Er belegt, dass die
      Datei geladen ist, nicht jede einzelne Regel. `RECHTE-UNBELEGT` → steht im Tab noch der Start-Dialog, ist
-     das normal: nach der Antwort des Menschen `[ -s "{G}/dtb-rechte-aktiv" ]` erneut pruefen. Sonst genau diese
+     das normal: Nach der Antwort des Menschen prueft es jede Stand-Pruefung mit, spaetestens nach `ZEIT-UM`. Sonst genau diese
      Zeile, kein automatischer Abbruch:
      `⚠ {slug}: Sperren nicht belegt, der Worker laeuft vielleicht ohne → weiter oder beenden?` („beenden" wie in
      Ausgang (c), Block „Beenden")
@@ -491,19 +507,26 @@ Ein Bash-Aufruf mit `run_in_background: true`; er wartet einmal die Frist ab und
 danach gilt, entscheidet Ausgang (c), nicht der Wecker. `{minuten}` = `worker.max_minutes`:
 
 ```bash
-S="{slug}"; T="{adresse}"; M="{minuten}"
+W="{worktree-pfad}"; S="{slug}"; T="{adresse}"; M="{minuten}"
 printf '%s' "$M" | grep -qE '^[1-9][0-9]*$' || { echo "WECKER-FEHLT ungueltige Frist: $M"; exit 1; }
+G=$(git -C "$W" rev-parse --git-dir 2>/dev/null) && G=$(cd "$W" && cd "$G" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }) || { echo "WECKER-FEHLT Git-Verwaltungsordner nicht aufloesbar"; exit 1; }
+K="$(date +%s) $$"
+printf '%s' "$K" > "$G/dtb-frist" || { echo "WECKER-FEHLT Frist nicht schreibbar"; exit 1; }
 sleep $((M * 60)) || { echo "WECKER-FEHLT Warten abgebrochen"; exit 1; }
+[ "$(cat "$G/dtb-frist" 2>/dev/null)" = "$K" ] || { echo "WECKER-UEBERHOLT $S"; exit 3; }
 echo "ZEIT-UM $S $T $M → dtb:worker, Ausgang (c)"
 ```
 
 **Beschreibung des Aufrufs (Pflicht, woertlich):**
-`Wecker, bei Ende: ZEIT-UM {slug} {adresse} {minuten} → dtb:worker, Ausgang (c) in ~/.claude/skills/dtb-worker/SKILL.md`.
+`Wecker, bei Ende: ZEIT-UM {slug} {adresse} {minuten} → dtb:worker, Ausgang (c) in ~/.claude/skills/dtb-worker/SKILL.md (Exit 3 = ueberholt, nichts tun)`.
 Die Weckmeldung zeigt nur diese Beschreibung und den Exit-Code, nie die Ausgabe; nach `/clear` ist sie alles,
-was die Session weiss (belegt 2027-01-02). Exit 0 = Zeit um. Jeder andere Exit-Code →
+was die Session weiss (belegt 2027-01-02). Exit 0 = Zeit um. Exit 3 = ueberholt: Ein neuerer Wecker gilt oder der
+Worktree ist weg → keine Ausgabe, nichts tun. Jeder andere Exit-Code →
 `⚠ {slug}: Wecker ausgefallen — die Zeit zeigt nur noch „Stand?"`, der Worker laeuft weiter.
 
-Der Wecker ueberlebt `/clear`, nicht aber das Ende der Orchestrator-Session; dann bleibt „Stand?".
+`dtb-frist` haelt Startzeit und Kennung des juengsten Weckers fest, damit die Frist auch nach `/clear` stimmt: Die
+Stand-Pruefung rechnet dagegen, und ein aelterer Wecker verstummt von selbst. Der Wecker ueberlebt `/clear`, nicht
+aber das Ende der Orchestrator-Session; dann bleibt „Stand?".
 
 #### Rueckweg: Warten ohne Warten
 
@@ -526,7 +549,8 @@ Turn-Ende; das faengt die Meldepflicht des Auftrags, und wo der Worker sie vergi
   antwortet NIE selbst und sendet nichts an den Worker (`hc send` wiese ohnehin ab)
 - **(c) Zeit ueber `worker.max_minutes`** (der Wecker meldet `ZEIT-UM`, oder eine Stand-Pruefung zeigt es).
   **KEIN Auto-Stopp:** Ohne Antwort laeuft der Worker weiter, ein Abbruch wuerfe moeglicherweise fast
-  fertige Arbeit weg. Zuerst die `#### Rueckweg: Stand-Pruefung` nur fuer diesen Arbeitsplatz, dann genau einer:
+  fertige Arbeit weg. Zuerst die `#### Rueckweg: Stand-Pruefung`, Punkte 1 bis 3, nur fuer diesen Arbeitsplatz und
+  ohne deren Ausgabe (kommt der Anlass von dort, nicht noch einmal), dann genau einer:
   - Hand-off in dieser Session eingetroffen, oder Worktree weg → keine Ausgabe
   - Hand-off-Datei da, Block nicht eingetroffen → Ausgang (f)
   - Terminal beendet oder weg, ohne Hand-off → Ausgang (e); dort schon gemeldet → keine Ausgabe
@@ -538,6 +562,7 @@ Turn-Ende; das faengt die Meldepflicht des Auftrags, und wo der Worker sie vergi
   ⏰ {slug}: Die Zeit ist um ({max} Min.). {Was der Worker gerade tut, ein Satz}
      Stand: {zustand} · +{n} Commits · {k} uncommitted · {Fortschritt}
      ⚠ Im Tab {adresse} wartet ein Dialog: {Auszug} → bitte dort antworten
+     ⚠ Sperren nicht belegt, der Worker laeuft vielleicht ohne
      Empfehlung: {weiter | abschliessen} — {Grund in einem Halbsatz}
      weiter = noch einmal {max} Min. · abschliessen = committen und uebergeben · beenden = Tab zu, die Arbeit bleibt im Worktree
   ```
@@ -565,9 +590,12 @@ Turn-Ende; das faengt die Meldepflicht des Auftrags, und wo der Worker sie vergi
     `hc send {adresse} 'Die Zeit ist um. Bitte abschliessen: laufenden Schritt beenden, Stand committen, Hand-off-Block wie im Auftrag schreiben und senden. Was fehlt, steht unter Offene Punkte.'`
   - **beenden** → Block „Beenden" unten; kein neuer Wecker
 
-  „weiter" und „abschliessen" geben danach eine Zeile aus; gegen ihre Uhrzeit (`date '+%F %H:%M'`) rechnet die
-  Stand-Pruefung ab jetzt: `🔭 verlaengert: {slug} ({adresse}, {branch}) um {YYYY-MM-DD HH:MM} — naechste Meldung in {max} Min.`
-  Je Worker hoechstens ein laufender Wecker: Laeuft laut Verlauf noch einer (Anlass war „Stand?"), keinen zweiten starten.
+  Bei „weiter" und „abschliessen" startet der neue Wecker in jedem Fall, auch wenn das Senden scheitert: Sonst liefe
+  der Worker ohne Frist weiter.
+
+  „weiter" und „abschliessen" geben danach eine Zeile aus (Uhrzeit per `date '+%F %H:%M'`):
+  `🔭 verlaengert: {slug} ({adresse}, {branch}) um {YYYY-MM-DD HH:MM} — naechste Meldung in {max} Min.`
+  Immer einen neuen Wecker starten, auch wenn noch einer laeuft (Anlass war „Stand?"): Der aeltere verstummt von selbst.
 
   **Beenden** — nur nach dem Wort des Menschen, in EINEM selbstaendigen Bash-Block. Name, Elternbezug und Ordner
   muessen passen (wie `tab_schliessen` in `abschluss.py`), sonst wird nichts geschlossen:
@@ -655,7 +683,7 @@ in seiner laufenden Runde an. Nur auf Wunsch des Menschen, nie von selbst.
 > Aenderung dort → hier mitziehen (der Gegen-Hinweis steht in §10).
 
 Die Stand-Pruefung laeuft **auf Zuruf** („Stand?"), nach `ZEIT-UM` fuer genau diesen Arbeitsplatz
-(Ausgang (c)) oder wenn die naechste Aufgabe zugeteilt werden soll — nie getaktet (der fruehere
+(Ausgang (c), nur Punkte 1 bis 3) oder wenn die naechste Aufgabe zugeteilt werden soll — nie getaktet (der fruehere
 wiederkehrende Lauf ist seit 2026-11-12 entfallen:
 Rueckfrage und Ende meldet die App von selbst). Sie ist das Netz fuer die drei Faelle, die
 nicht von selbst ankommen: ein Worker, der ohne Meldung aufgehoert hat, ein
@@ -678,6 +706,12 @@ nichts.
 
    ```bash
    W="{worktree-pfad}"; S="{slug}"
+   G=$(git -C "$W" rev-parse --git-dir 2>/dev/null) && G=$(cd "$W" && cd "$G" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }) || { G=""; echo HANDOFF-UNGEPRUEFT; }
+   if [ -n "$G" ]; then
+     [ -s "$G/dtb-handoff.md" ] && echo "HANDOFF-DATEI $G/dtb-handoff.md" || echo KEINE-HANDOFF-DATEI
+     F=$(cut -d' ' -f1 "$G/dtb-frist" 2>/dev/null); [ -z "$F" ] || echo "LAUFZEIT $(( ($(date +%s) - F) / 60 ))"
+     [ ! -s "$G/dtb-rechte.json" ] || { [ -s "$G/dtb-rechte-aktiv" ] && echo RECHTE-AKTIV || echo RECHTE-UNBELEGT; }
+   fi
    N=$(printf '%s' "$S" | cut -c1-32)
    A=$(hc ls --all 2>/dev/null) || { echo HC-FEHLT; exit 0; }
    L=$(printf '%s' "$A" | tr '}' '\n' | grep "\"name\":\"$N\"" | tail -1)
@@ -685,15 +719,15 @@ nichts.
      echo "ADRESSE $(printf '%s' "$L" | grep -o '"address":"[^"]*"' | cut -d'"' -f4)"
      echo "ZUSTAND $(printf '%s' "$L" | grep -o '"state":"[^"]*"' | cut -d'"' -f4) $(printf '%s' "$L" | grep -o '"status":"[^"]*"' | cut -d'"' -f4)"
    fi
-   G=$(git -C "$W" rev-parse --git-dir 2>/dev/null) && G=$(cd "$W" && cd "$G" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }) || { echo "HANDOFF-UNGEPRUEFT"; exit 0; }
-   [ -s "$G/dtb-handoff.md" ] && echo "HANDOFF-DATEI $G/dtb-handoff.md" || echo KEINE-HANDOFF-DATEI
    ```
 
    `ZUSTAND live {working|done|idle|blocked|error}` — laufendes Terminal mit dem Zustand
    der Session (leer = `hc` kennt keinen Zustand); `ZUSTAND finished` — Session beendet
    oder Tab geschlossen; `TERMINAL-WEG` — kein Terminal dieses Namens mehr bekannt (bereits
    entfernt oder nie ueber diesen Skill gestartet); `HC-FEHLT` — Werkzeug-Fehlschlag, kein
-   Befund: eine Zeile `⚠ hc ls nicht lesbar — Terminal-Zustand ungeprueft`
+   Befund: eine Zeile `⚠ hc ls nicht lesbar — Terminal-Zustand ungeprueft`. `LAUFZEIT {m}` — Minuten seit dem
+   juengsten Wecker (Pruefpunkt 4). `RECHTE-UNBELEGT` bei laufendem Terminal → Hinweiszeile „Sperren nicht belegt",
+   ausser im Tab steht noch der Start-Dialog
 2. **Worktree-Stand** (Format gespiegelt aus DSR §10.2; nur die Lese-Kommandos aus §10.4):
    - Commits vor dem Hauptbranch: `git rev-list --count {default-branch}..{branch}`, Datum des
      letzten: `git log -1 --format=%cs {branch}`
@@ -706,9 +740,10 @@ nichts.
 3. **Hand-off:** Ist in dieser Session ein Block mit der Kopfzeile
    `WORKTREE-HANDOFF (dtb) — …` fuer `{slug}` eingetroffen? Wenn nein und Pruefpunkt 1
    meldet `HANDOFF-DATEI` → Ausgang (f) unter `#### Rueckweg: Warten ohne Warten`
-4. **Laufzeit** (nur Traeger `pane` von `dtb:worker`): Startzeit aus der juengsten Zeile
-   `🔭 gestartet: …` oder `🔭 verlaengert: …` im Verlauf, aktuelle Zeit per `date '+%F %H:%M'`. Fehlt beides
-   (neue Session), zaehlt die Aenderungszeit der Auftragsdatei `{G}/dtb-auftrag.md`. Ueber `worker.max_minutes` →
+4. **Laufzeit** (nur Traeger `pane` von `dtb:worker`, nur ohne Hand-off — weder eingetroffen noch als Datei — und
+   wenn das Terminal nicht beendet oder weg ist): die Minuten aus `LAUFZEIT` (Pruefpunkt 1), gezaehlt ab dem
+   juengsten Wecker. Fehlt die Zeile (Wecker nie gestartet), zaehlt die Aenderungszeit der Auftragsdatei
+   `{G}/dtb-auftrag.md`. Ab `worker.max_minutes` →
    Hinweiszeile und Meldung aus Ausgang (c)
 
 **Ausgabe:** je Arbeitsplatz genau eine Zeile, alle Felder, darunter bei Bedarf eine
@@ -718,6 +753,7 @@ Hinweiszeile:
 Stand {slug} ({adresse}, {branch}): {zustand} · +{n} Commits, zuletzt YYYY-MM-DD · {k} uncommitted · {Fortschritt} · {Hand-off eingetroffen | Hand-off in Datei | kein Hand-off}
    ⚠ blocked — Dialog: {Auszug aus hc read --lines 0 {adresse}} → du entscheidest
    ⚠ steht seit dem Start ohne Meldung still (done/idle, kein Hand-off) — im Tab nachsehen oder Block anfordern
+   ⚠ Sperren nicht belegt, der Worker laeuft vielleicht ohne → weiter oder beenden?
    ⚠ Laufzeit {m} Min., Frist {max} Min. abgelaufen — du entscheidest, kein Auto-Stopp (Ausgang (c))
    → Hand-off eingetroffen: {worker: Branch-Verifikation, dann /dtb:workflow-checkpoint | pane-start: /dtb:workflow-checkpoint}
    → Terminal beendet, kein Hand-off: git log {default-branch}..{branch} pruefen
@@ -753,15 +789,18 @@ unveraendert; seine Empfangsseite konsumiert wie bisher nur den Block):
    im Block, und umgekehrt)
 
 Abweichung → Befund melden, Block trotzdem anzeigen (Entscheidung beim Menschen), KEIN
-Merge-Angebot. Verifikation gruen → Meldung als blockierende Auswahlfrage:
-`Worker {slug} fertig — Diff ansehen?` (Optionen: Diff zeigen / direkt abnehmen /
-liegen lassen).
+Merge-Angebot. Verifikation gruen → die Frage
+`Worker {slug} fertig — Diff ansehen?` (Diff zeigen / direkt abnehmen / liegen lassen):
+
+- **Laeuft noch ein anderer Worker ohne Hand-off** → als Textnachricht mit denselben drei Wahlen, sie beendet die
+  Runde. Ein offener Dialog wiese dessen Hand-off ab (Exit 9, wie in Ausgang (c))
+- **Sonst** → als blockierende Auswahlfrage
 
 #### Abschluss (nach menschlicher Diff-Abnahme)
 
 Das Programm `abschluss.py` faehrt die feste Folge in zwei Laeufen. Dazwischen liegt der Checkpoint:
 Der Worktree bleibt bis dahin als Beweismittel lesbar (entschieden 2026-08-16). Die Abnahme selbst ist
-eine explizite Auswahlfrage und bleibt beim Menschen; ihr Ja deckt beide Laeufe ab, auch das Schliessen
+eine explizite Frage (Form wie in der Branch-Verifikation) und bleibt beim Menschen; ihr Ja deckt beide Laeufe ab, auch das Schliessen
 des Tabs. Beide Laeufe sind wiederholbar, Erledigtes wird uebersprungen. Gilt fuer `dtb:worker`
 (Traeger `pane`, Zweig `task/{slug}`) und `dtb:pane-start` (Zweig `feature/{slug}`); der Subagenten-Traeger
 hat keinen Zweig und endet in Schritt 9.
@@ -866,8 +905,8 @@ Arbeitsordner (`62`) · nicht committete Aenderungen (`61`) · Commits nach der 
 der Uebernahme (`50`). Nicht abgefangen: ein getippter, nicht abgeschickter Text und der Gespraechsverlauf
 gehen mit dem Tab verloren.
 
-Auftrags- und Hand-off-Datei (`dtb-auftrag.md`/`dtb-handoff.md`), Rechte-Datei und ihr Marker
-(`dtb-rechte.json`/`dtb-rechte-aktiv`) liegen im Git-Verwaltungsordner und verschwinden mit dem Worktree. Bewusstes Restrisiko: ein Abbau an diesem Programm vorbei
+Auftrags-, Hand-off- und Meldungs-Datei (`dtb-auftrag.md`/`dtb-handoff.md`/`dtb-meldung.md`), Rechte-Datei und ihr Marker
+(`dtb-rechte.json`/`dtb-rechte-aktiv`) und die Frist des Weckers (`dtb-frist`) liegen im Git-Verwaltungsordner und verschwinden mit dem Worktree. Bewusstes Restrisiko: ein Abbau an diesem Programm vorbei
 (`git worktree remove`/`prune` von Hand) loescht eine ungesendete Notiz still.
 
 **Notbremse:** die installierte Datei `~/.claude/skills/dtb-worker/abschluss.py` entfernen. Der Checkpoint
@@ -891,7 +930,7 @@ als Warteschlange ab:
 - **Kollidierende Aufgabe wartet**, bis die blockierende gemergt ist; danach entsteht
   ihr Worktree vom frischen `{default-branch}`-Stand (enthaelt den Vorgaenger-Merge)
 - **Abschluss je Aufgabe einzeln** (Verifikation → Abnahme → Merge) — kein
-  Sammel-Merge; die Meldungen bleiben je Aufgabe eine blockierende Auswahlfrage
+  Sammel-Merge; je Aufgabe eine eigene Frage, Form wie in der Branch-Verifikation
 
 ### Schritt 6: Worker starten (Einzel-Task — Traeger `subagent`)
 

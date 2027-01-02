@@ -40,7 +40,11 @@ BEFEHLE = (
     "git -C * push",
     "git -C * push *",
     "gh pr create*",
+    "gh pr new*",  # eingebauter Alias von create
     "gh pr merge*",
+    "gh pr -* create*",  # -R {repo} darf vor dem Unterbefehl stehen
+    "gh pr -* new*",
+    "gh pr -* merge*",
     "* push --root *",
     "* pr --root *",
     "* uebernehmen --root *",

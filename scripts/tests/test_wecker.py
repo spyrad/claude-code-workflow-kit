@@ -62,8 +62,19 @@ def run(script, **env):
 
 @unittest.skipUnless(BASH, "bash not available")
 class TimerTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.worktree = Path(folder.name) / "worker mit leer"
+        self.worktree.mkdir()
+        subprocess.run(["git", "init", "-q", str(self.worktree)], check=True)
+        self.deadline = self.worktree / ".git" / "dtb-frist"
+
     def timer(self, minutes):
-        return fill(block("ZEIT-UM $S"), slug="mein-change", adresse="t42", minuten=minutes)
+        return fill(
+            block("ZEIT-UM $S"), worktree_pfad=self.worktree.as_posix(), slug="mein-change", adresse="t42",
+            minuten=minutes,
+        )
 
     def test_waits_and_prints_exactly_one_line(self):
         script = self.timer("1")
@@ -81,6 +92,24 @@ class TimerTests(unittest.TestCase):
         for minutes in ("", "0", "08", "1.5", "null", "-1"):
             with self.subTest(minutes=minutes):
                 self.assertEqual(run(self.timer(minutes)), (1, f"WECKER-FEHLT ungueltige Frist: {minutes}\n"))
+
+    def test_deadline_file_holds_the_start_time(self):
+        before = int(time.time())
+        run("sleep() { :; }\n" + self.timer("1"))
+        start, _, mark = self.deadline.read_text().partition(" ")
+        self.assertTrue(before <= int(start) <= time.time(), start)
+        self.assertTrue(mark.isdigit(), mark)
+
+    def test_overtaken_timer_stays_quiet(self):
+        cases = {"newer timer": 'printf "1 2" > "$G/dtb-frist"', "worktree gone": 'rm "$G/dtb-frist"'}
+        for name, action in cases.items():
+            with self.subTest(name):
+                result = run("sleep() { " + action + "; }\n" + self.timer("1"))
+                self.assertEqual(result, (3, "WECKER-UEBERHOLT mein-change\n"))
+
+    def test_missing_worktree_is_no_alarm(self):
+        script = self.timer("1").replace(self.worktree.as_posix(), self.worktree.as_posix() + "-weg")
+        self.assertEqual(run(script), (1, "WECKER-FEHLT Git-Verwaltungsordner nicht aufloesbar\n"))
 
     def test_aborted_wait_is_no_alarm(self):
         self.assertEqual(run("sleep() { return 1; }\n" + self.timer("1")), (1, "WECKER-FEHLT Warten abgebrochen\n"))
