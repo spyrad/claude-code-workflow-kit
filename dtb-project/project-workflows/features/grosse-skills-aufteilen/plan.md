@@ -407,6 +407,7 @@ Vor dem Merge nicht prüfbar, gehört in den Hand-off an den Orchestrator:
 - Dort ein echter Checkpoint im Haupt-Checkout und ein „Ende" im Worktree mit der installierten Fassung
 - Erst danach die übrigen Rechner. Abbruch und Notausgang (unten), wenn der Commit fremde Dateien enthält oder eine gewohnte Zeile der Bestätigung fehlt
 - INBOX: je weiterer großer Skill ein eigener Eintrag nach diesem Muster
+- INBOX, eigener Eintrag (impl-review F8): „Repo zuerst" beim Auflösen fremder Skills (`dtb:workflow-checkpoint` Schritt 0 und 4b, `dtb:idea-triage`, `dtb:idea-rank`, `dtb:project-dashboard`) nur noch im Kit-Repo zulassen. In einem Zielprojekt würde sonst eine Datei unter `skills/dtb-…/` zur Anleitung
 
 ## Rueckweg
 
@@ -442,9 +443,9 @@ Vor dem Merge nicht prüfbar, gehört in den Hand-off an den Orchestrator:
 - [x] 5.1 `pfade` einsetzen — `5825512`
 - [x] 5.2 Kürzen — `5825512`
 - [x] 5.3 Gegenprüfung — `5825512`
-- [x] 6.1 Messung nachher
-- [x] 6.2 Proben
-- [x] 6.3 Gesamtprüfung
+- [x] 6.1 Messung nachher — `30f6888`
+- [x] 6.2 Proben — `30f6888`
+- [x] 6.3 Gesamtprüfung — `30f6888`
 
 ---
 
@@ -459,3 +460,12 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2027-01-02
+- Stand: `4f2df54`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
+- Akzeptiert, nicht gruen: Checkpoint noch unverändert, `git diff --quiet d74c666 -- skills/dtb-workflow-checkpoint; echo $?` (ab Phase 4 planmäßig umgebaut)
+- Akzeptiert, nicht gruen: Jede alte Zeile hat ein Ziel, `pruefe-nachweis.py --nur-ziel` (Phase 5 stuft Zeilen als „entfällt" ein, volle Prüfung grün)
