@@ -349,9 +349,9 @@ Die Erfolgskriterien der Spec sind mit den fertigen Repo-Fassungen belegt.
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [ ] 1.1 Wegwerf-Umgebung und Rechte-Datei
-- [ ] 1.2 Rechte und Start pruefen
-- [ ] 1.3 Wecker pruefen
+- [x] 1.1 Wegwerf-Umgebung und Rechte-Datei
+- [x] 1.2 Rechte und Start pruefen
+- [x] 1.3 Wecker pruefen
 - [ ] 2.1 Programm rechte.py
 - [ ] 2.2 Selbsttest
 - [ ] 2.3 Start-Sequenz und Auftrag
