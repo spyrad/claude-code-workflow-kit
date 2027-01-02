@@ -96,7 +96,8 @@ Lies die zustaendige Datei **vollstaendig, bevor du handelst**, und nur, wenn ih
 
 Wer nur das Format des Hand-off-Blocks braucht (Worker-Tab), liest `worktree.md` → `### Hand-off-Block`
 und fuehrt diesen Skill nicht aus. Nach einer **Verdichtung des Verlaufs** die zustaendige Datei erneut
-vollstaendig lesen, spaetestens vor Schritt 5b.
+vollstaendig lesen, spaetestens vor Schritt 5b. Fehlt danach die Fremd-Liste: kein Mitnehmen,
+`spec.md`/`task.md` gelten als fremd.
 
 ## Schritte im Haupt-Checkout
 

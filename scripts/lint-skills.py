@@ -211,6 +211,8 @@ QUOTE_RE = re.compile(r"^[ \t]*>")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 # Verweis auf eine Teil-Datei im selben Ordner. Dateinamen in Backticks bleiben frei fuer Artefakte.
 PART_LINK_RE = re.compile(r"\]\(([\w.-]+\.md)\)")
+# Jedes andere relative .md-Ziel (Anker, ./, Unterordner, Titel); Adressen mit Schema sind keine Teile.
+RELATIVE_MD_RE = re.compile(r"\]\((?![A-Za-z][\w+.-]*:)([^)]*\.md\b[^)]*)\)")
 
 
 class UsageError(Exception):
@@ -276,11 +278,13 @@ def read_parts(folder):
 
 
 def part_links(text):
-    """Verlinkte Dateinamen ausserhalb von Code-Bloecken und Backticks (dort stehen nur Beispiele)."""
+    """(Namen, falsche Ziele) der relativen .md-Links ausserhalb von Code-Bloecken und Backticks
+    (dort stehen nur Beispiele)."""
     lines = text.split("\n")
     fenced = fenced_lines(code_blocks(lines))
-    return {name for index, line in enumerate(lines) if index not in fenced
-            for name in PART_LINK_RE.findall(INLINE_CODE_RE.sub("", line))}
+    prose = "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
+    names = set(PART_LINK_RE.findall(prose))
+    return names, set(RELATIVE_MD_RE.findall(prose)) - names
 
 
 def whole_text(bodies, skill):
@@ -368,14 +372,23 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
 
 def check_parts(report, skill, body, parts):
     """Teil-Dateien: Verweis und Datei gehoeren zusammen, und nur SKILL.md traegt Frontmatter."""
-    links = {"SKILL.md": part_links(body), **{name: part_links(text) for name, text in parts.items()}}
+    links = {}
+    for source, text in [("SKILL.md", body), *parts.items()]:
+        links[source], malformed = part_links(text)
+        for target in sorted(malformed):
+            report.error(skill, "teil-form", f"{source} verlinkt ({target}), erlaubt ist nur (name.md) im selben Ordner")
+    reached, pending = set(), ["SKILL.md"]
+    while pending:
+        source = pending.pop()
+        if source in links and source not in reached:
+            reached.add(source)
+            pending += links[source]
     for source, names in links.items():
         for name in sorted(names - set(parts) - {"SKILL.md"}):
             report.error(skill, "teil-fehlt", f"{source} verweist auf {name}, die Datei fehlt")
     for name, text in parts.items():
-        if not any(name in names for source, names in links.items() if source != name):
-            report.error(skill, "teil-verwaist",
-                         f"weder SKILL.md noch eine andere Teil-Datei verweist auf {name} ([{name}]({name}))")
+        if name not in reached:
+            report.error(skill, "teil-verwaist", f"von SKILL.md aus fuehrt kein Verweis zu {name} ([{name}]({name}))")
         if text.startswith("---"):
             report.error(skill, "teil-frontmatter", f"{name} beginnt mit ---, Frontmatter gehoert nur in SKILL.md")
 

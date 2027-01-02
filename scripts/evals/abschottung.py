@@ -261,6 +261,15 @@ def git_grenze(ordner, lauf):
     return False
 
 
+def ist_offen(lauf, datei):
+    """True, wenn git fuer `datei` (relativ zum Lauf-Ordner) eine nicht committete Aenderung meldet."""
+    ordner, name = os.path.split(os.path.join(lauf["ordner"], *datei.split("/")))
+    code, aus = git(lauf, "status", "--porcelain", "--", name, ordner=ordner)
+    if code != 0:
+        raise Abbruch(3, "git status gescheitert: " + aus.strip()[:120])
+    return any(re.match(r"[ MADRCUT?]{2} ", zeile) for zeile in aus.splitlines())
+
+
 def lauf_entfernen(lauf):
     def schreibbar(funktion, pfad, _):
         try:

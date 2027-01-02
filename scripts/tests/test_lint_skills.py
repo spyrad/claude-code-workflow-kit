@@ -309,11 +309,25 @@ class PartTests(LintCase):
         self.assert_findings(expect(("FEHLER", "dtb-alpha", "teil-verwaist")))
 
     def test_names_in_backticks_other_files_and_subfolders_are_no_parts(self):
-        self.skill("# Fixture\n\n`spec.md`, `[name.md](name.md)`, [Doku](docs/x.md), [Netz](https://example.org/a.md)\n")
+        self.skill("# Fixture\n\n`spec.md`, `[name.md](name.md)`, [Netz](https://example.org/a.md)\n")
         self.write_part("alpha", "hilfe.py", "pass\n")
         os.mkdir(os.path.join(self.root, "skills", "dtb-alpha", "tief"))
         self.write_part("alpha", os.path.join("tief", "x.md"), "---\n")
         self.assert_findings(expect())
+
+    def test_relative_link_in_another_form_is_error(self):
+        for target in ("docs/x.md", "./ablauf.md", "ablauf.md#schritt-1", "../beta/SKILL.md", 'ablauf.md "Titel"'):
+            with self.subTest(target=target):
+                self.skill(self.LINK + f"Auch [x]({target}).\n")
+                self.write_part("alpha", "ablauf.md", "# Ablauf\n")
+                out = self.assert_findings(expect(("FEHLER", "dtb-alpha", "teil-form")))
+                self.assertIn(f"SKILL.md verlinkt ({target})", out)
+
+    def test_parts_linking_only_each_other_are_orphans(self):
+        self.skill("# Fixture\n")
+        self.write_part("alpha", "ablauf.md", "# Ablauf\n\n[ende.md](ende.md)\n")
+        self.write_part("alpha", "ende.md", "# Ende\n\n[ablauf.md](ablauf.md)\n")
+        self.assert_findings(expect(*[("FEHLER", "dtb-alpha", "teil-verwaist")] * 2))
 
     def test_part_with_frontmatter_is_error(self):
         self.skill()

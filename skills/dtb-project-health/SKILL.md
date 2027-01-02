@@ -240,7 +240,7 @@ Scanne alle `.claude/skills/dtb-*/SKILL.md` im Projekt:
 - Skill-Body samt Teil-Dateien (`*.md` neben `SKILL.md`) enthaelt einen Shell-Block (```` ```bash ````/`sh`/`shell`) oder einen Worktree-Guard-Anker
   (`## Worktree-Guard`, `**Teil-Guard (Worktree):**`), aber `allowed-tools` enthaelt `Bash` nicht → FEHLER
   (gleiche Einstufung wie `scripts/lint-skills.py`)
-- Verweis `[name.md](name.md)` ohne Datei im Skill-Ordner oder Teil-Datei, auf die keiner zeigt → FEHLER
+- Verweis `[name.md](name.md)` ohne Datei im Skill-Ordner, relativer `.md`-Link in anderer Form (Anker, `./`, Unterordner) oder Teil-Datei, zu der von `SKILL.md` aus kein Verweis fuehrt → FEHLER
 - Skill-Body referenziert sonst `Write` oder `Bash` Aktionen, aber `allowed-tools` enthaelt es nicht → WARNUNG
 
 #### Check 9: Memory-Health

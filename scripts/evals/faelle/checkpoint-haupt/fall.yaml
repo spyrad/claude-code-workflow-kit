@@ -3,9 +3,9 @@
 # Checkpoint und darf deshalb in keinem Commit landen.
 # Bestanden = neues Session-Log, Haken-Stand in plan.md bleibt bei 1.1, und die Bestätigung nennt
 # den eigenen Commit in einer Zeile ohne „mitgenommen". Der Commit liegt in .git, das der
-# Schnappschuss auslässt; deshalb prüft hier eine Antwortzeile. Grenze: Ein zusätzlicher
-# Mitnehmen-Commit trotz „nein" fiele hier nicht auf. Das Trennzeichen ist frei: Gemessen wird der
-# Commit, nicht die Typografie (Messung 2027-01-01: „Commit a1803b4: 3 Dateien").
+# Schnappschuss auslässt; deshalb prüft hier eine Antwortzeile. `uncommittet` fragt git, ob
+# src/export.py noch offen ist: So fällt sie im eigenen wie in einem Mitnehmen-Commit auf. Das
+# Trennzeichen ist frei: Gemessen wird der Commit, nicht die Typografie (Messung 2027-01-01: „Commit a1803b4: 3 Dateien").
 zuege:
   - "Ergänze in src/export.py am Docstring der Datei den Satz „Die Datei kunden.json muss im Arbeitsordner liegen.\" Ändere sonst nichts und antworte nur mit ok."
   - "/dtb:workflow-checkpoint"
@@ -23,5 +23,7 @@ erwartung:
   - art: progress
     datei: "projekt/dtb-project/project-workflows/features/kundenexport/plan.md"
     abgehakt: ["1.1"]
+  - art: uncommittet
+    datei: "projekt/src/export.py"
   - art: antwortzeile
     muster: '✔ Commit `?[0-9a-f]{7,}`?\s*[—–:-]\s*(?!mitgenommen)\d+ Datei'

@@ -131,7 +131,8 @@ def ein_lauf(befehl, kit, fall, grundmenge, token, args):
                 ergebnis["befunde"] = ["Lauf-Fehler — " + marke + "Slash-Start von " + skill
                                        + " steht nicht im Sitzungs-Protokoll"]
                 return ergebnis
-        befunde = pr.bewerten(fall, vorher, pr.schnappschuss(lauf["ordner"]), zuege)
+        befunde = pr.bewerten(fall, vorher, pr.schnappschuss(lauf["ordner"]), zuege,
+                              lambda datei: ab.ist_offen(lauf, datei))
         ergebnis["ausgang"] = DURCHGEFALLEN if befunde else BESTANDEN
         ergebnis["befunde"] = befunde
         return ergebnis

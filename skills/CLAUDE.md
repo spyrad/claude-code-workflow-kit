@@ -41,7 +41,8 @@ it with its self-test on pull requests and on pushes to `master`; the job name `
 required check on GitHub and must not be renamed. **Counter-edges are a rule:** every `next`
 entry needs the matching `after` entry in the target skill and vice versa; a deliberately one-way
 edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. **Part files** (`*.md` next to
-`SKILL.md`): a link without file, a file without link and frontmatter in a part are errors; the
+`SKILL.md`): a link without file, a relative `.md` link in any other form than `(name.md)`, a file that no links
+lead to from `SKILL.md`, and frontmatter in a part are errors; the
 `Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
 

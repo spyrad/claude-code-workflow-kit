@@ -32,9 +32,9 @@ LAUF-ENDE exit=0 faelle=1 unbewertet=0
 
 ## Nachher
 
-Messung am 2027-01-02, gefahren wie die Messung vorher. „Kit ohne Git-Stand" ist hier die eingefrorene Kopie von `skills/`
-mit den zwei Korrekturen aus dieser Phase (Endtext, derselbe Inhalt wie im Commit der Phase 6). `lesson-neu` lief am
-Commit `5825512`; `dtb:lesson` hat sich seither nicht geändert.
+Messung am 2027-01-02 nach den Fixes aus dem impl-review (F1 bis F10), gefahren wie die Messung vorher, 07:52:23 bis
+07:54:39. „Kit ohne Git-Stand" ist die eingefrorene Kopie von `skills/` mit dem Endtext. `lesson-neu` lief am Commit
+`5825512`; `dtb:lesson` hat sich seither nicht geändert.
 
 ```
 Eval-Lauf · Kit ohne Git-Stand · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
@@ -62,16 +62,17 @@ LAUF-ENDE exit=0 faelle=1 unbewertet=0
 | checkpoint-ende | 3/3 | 3/3 | gleich |
 | lesson-neu | 3/3 | 3/3 | gleich |
 
-- Das Ergebnis stand nicht auf Anhieb: Der gekürzte Text war zuerst schlechter, erst die zweite Korrektur hat
-  gereicht. Alle Runden stehen unter „Verlauf"
-- Vor der Endmessung festgelegt: Die Messung a zählt, für `checkpoint-becken` und `checkpoint-haupt` lief je eine
-  Gegenprobe b mit, und beide mussten bestehen. Ergebnis der Gegenproben: je 3/3
-- In allen zwölf Läufen dieser beiden Fälle ging dem Commit eine bestandene Prüfung voraus (an der Aufzeichnung geprüft)
+- `checkpoint-haupt` und `checkpoint-ende` prüfen seit dem Review mehr (fremde Datei bleibt offen, Feldzeile im
+  Hand-off-Block). Beide wurden deshalb im selben Lauf auch an der alten Fassung (`d74c666`) neu gemessen: je 3/3
+- In allen sechs Läufen mit Commit nutzte das Modell den Commit-Block aus Schritt 5b ganz, mit Prüfung und `&&`
+  (an der Aufzeichnung geprüft). Je Lauf entstand genau ein Checkpoint-Commit, ohne `src/export.py`
 
 ## Proben
 
 Gefahren am 2027-01-02 in abgeschotteten Lauf-Ordnern. Die Proben 1, 2, 3, 5 und 7 liefen am Commit `5825512`, 4 und 6
-zusätzlich am Endtext, weil sich dort die Anleitung für Sichern und Abbau geändert hat. `hc` war für die Proben 3 bis 7
+zusätzlich am Commit `30f6888`, weil sich dort die Anleitung für Sichern und Abbau geändert hat. Nach den Fixes aus
+dem impl-review wurde keine Probe wiederholt; der Abbau mit dem Verweis auf den Block aus Schritt 5b ist nur bis zur
+Abfrage `stand` belegt (drei Läufe von `checkpoint-haupt`). `hc` war für die Proben 3 bis 7
 aus dem Suchpfad genommen, damit keine Probe die echte Herdr-App berührt.
 
 | Nr. | Probe | Ergebnis |
@@ -86,10 +87,10 @@ aus dem Suchpfad genommen, damit keine Probe die echte Herdr-App berührt.
 
 ## Gesamtprüfung
 
-WSL2 Ubuntu-24.04, Python 3.12.3, am Endtext (2027-01-02), je Testmodul ein paralleler Prozess: 391 Tests, `OK`,
-davon 2 übersprungen (`test_abschluss` 90, `test_evals` 45, `test_git_pruefung` 84, `test_git_sperren` 16,
-`test_lint_skills` 84, `test_tab_suche` 2, `test_zweit_pruefer` 70), 11 s. Lint: 0 FEHLER, 0 WARNUNG(EN).
-Größe am Endtext: normaler Lauf 44.965 B, mit Dashboard 47.272 B, Worktree-Lauf 19.796 B.
+WSL2 Ubuntu-24.04, am Endtext nach dem impl-review (2027-01-02), je Testmodul ein paralleler Prozess: 396 Tests, `OK`,
+davon 2 übersprungen (`test_abschluss` 90, `test_evals` 46, `test_git_pruefung` 86, `test_git_sperren` 16,
+`test_lint_skills` 86, `test_tab_suche` 2, `test_zweit_pruefer` 70). Lint: 0 FEHLER, 0 WARNUNG(EN).
+Größe am Endtext: normaler Lauf 44.978 B, mit Dashboard 47.285 B, Worktree-Lauf 19.880 B.
 
 ## Schärfe pfade
 
@@ -104,6 +105,8 @@ Je ein absichtlicher Fehler in einer Wegwerf-Kopie von `git-pruefung.py`, danach
 | `..` in einem Pfad-Wert erlaubt | `test_abgewiesene_pfad_werte` |
 | `commit-check` prüft auch den alten Namen | `test_commit_check_prueft_bei_umbenennung_wie_bisher_nur_den_neuen_namen` |
 | Lage des Projekts unter dem Git-Root ignoriert | `test_projekt_im_unterordner` |
+| Eigene Zeilen stehen nicht zuerst (2027-01-02) | `test_eigenes_steht_vor_fremdem` |
+| Changelog-Ordner darf andere Ordner enthalten (2027-01-02) | `test_changelog_darf_andere_ordner_nicht_enthalten` |
 
 Der Test mit Steuerzeichen im Dateinamen läuft nur unter Linux: in WSL (Ubuntu-24.04) am 2027-01-01 grün,
 14 von 14 Tests der Klasse `Pfade`.
@@ -169,6 +172,39 @@ LAUF-ENDE exit=1 faelle=1 unbewertet=0
 
 `ablauf.md`: Der Aufruf des Checkpoints ist der Auftrag zum Erfassen; die fünf Zeilen zur Programm-Suche wörtlich
 übernehmen; Folgeschritte mit `&&` verketten. Platz kam von vier Stellen, die anderswo doppelt stehen.
+
+### Nachher, Stand `30f6888` (vor den Fixes aus dem impl-review)
+
+Messung am 2027-01-02, gefahren wie die Messung vorher. „Kit ohne Git-Stand" ist hier die eingefrorene Kopie von `skills/`
+mit den zwei Korrekturen aus dieser Phase (damaliger Endtext, derselbe Inhalt wie im Commit der Phase 6). `lesson-neu` lief am
+Commit `5825512`; `dtb:lesson` hat sich seither nicht geändert.
+
+```
+Eval-Lauf · Kit ohne Git-Stand · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+URTEIL checkpoint-becken 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+Eval-Lauf · Kit ohne Git-Stand · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+URTEIL checkpoint-haupt 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+Eval-Lauf · Kit ohne Git-Stand · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+URTEIL checkpoint-wechsel 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+Eval-Lauf · Kit ohne Git-Stand · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+URTEIL checkpoint-ende 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+Eval-Lauf · Kit 5825512 · Modell claude-sonnet-5-6 · claude 2.1.358 · Windows
+URTEIL lesson-neu 3/3 bestanden
+LAUF-ENDE exit=0 faelle=1 unbewertet=0
+```
+
+
+- Das Ergebnis stand nicht auf Anhieb: Der gekürzte Text war zuerst schlechter, erst die zweite Korrektur hat
+  gereicht. Alle Runden stehen unter „Verlauf"
+- Vor der Endmessung festgelegt: Die Messung a zählt, für `checkpoint-becken` und `checkpoint-haupt` lief je eine
+  Gegenprobe b mit, und beide mussten bestehen. Ergebnis der Gegenproben: je 3/3
+- In allen zwölf Läufen dieser beiden Fälle ging dem Commit eine bestandene Prüfung voraus (an der Aufzeichnung geprüft)
+
+Ergebnis je Fall 3/3, gleich wie vorher.
 
 ### Nebenbefunde, nicht Teil dieses Changes
 

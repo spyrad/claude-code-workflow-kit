@@ -180,8 +180,8 @@ diesen Checkpoint. Der Aufruf aus diesem Skill ist erlaubt.
 
 **Eingang:** die Funde mit einer `→ /dtb:lesson`- oder `→ /dtb:idea`-Zeile unter
 `## Vor dem Checkpoint erledigen` **plus die Ideen-Funde aus `## Kann warten`**. Der Aufruf des
-Checkpoints ist der Auftrag dazu, ein frueheres „jetzt nichts speichern" gilt nicht mehr. Lektionen nur aus der
-ersten Gruppe. Die `→`-Zeile liefert Typ und Freitext. Funde anderer Skills (`open-question`) gehoeren
+Checkpoints ist der Auftrag dazu, ein frueheres „jetzt nichts speichern" gilt nicht mehr, ein „nie speichern" zu einer
+Sache schon. Lektionen nur aus der ersten Gruppe. Die `→`-Zeile liefert Typ und Freitext. Funde anderer Skills (`open-question`) gehoeren
 **nie** zum Eingang: Sie bleiben Befehle im Report und zaehlen nur in `{D}` mit, nie in Mengenprobe,
 Mengengrenze, Pfeil-Teil oder unter „erfasst". Ohne Eingang entfaellt dieser Block **still**.
 
@@ -260,7 +260,7 @@ die ⚠-Zeile. Beides erscheint erst in Schritt 6 und im Pfeil-Teil des Log-Bull
 
 **Aus Git (alle config.repos pruefen):**
 ```bash
-git -C {repo.path} status --short && git -C {repo.path} log --oneline -3
+git -C '{repo.path}' status --short && git -C '{repo.path}' log --oneline -3
 ```
 
 **Eigene und fremde Pfade** (nur bei Guard `HAUPT-CHECKOUT`, VOR Schritt 2, bevor der Lauf etwas
@@ -272,16 +272,16 @@ PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; 
 PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
 [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
 [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-"$PY" -I "$PROG" pfade --projekt . --root "{repo.path}" --changelog "{config.paths.changelog}" --workflows "{config.paths.workflows}" --rules "{config.paths.rules}"
+"$PY" -I "$PROG" pfade --projekt . --root '{repo.path}' --changelog '{config.paths.changelog}' --workflows '{config.paths.workflows}' --rules '{config.paths.rules}'
 ```
 
 Je `config.repos`-Eintrag ein `--root`. Fehlt ein Schluessel in der Config, die Option weglassen, nie leer
-uebergeben. Die Fassung unter `skills/` gilt nur im Kit-Repo selbst, nie in einem Zielprojekt.
+uebergeben. Die Fassung unter `skills/` gilt nur im Kit-Repo selbst.
 
 stdout: `CODE 0 eigen={n} fremd={m} unklar={k}`; stderr: je Pfad eine Zeile, Felder durch Tabulator
 getrennt, Pfade relativ zum Root und unmaskiert (so an `--pfad` und `commit --` geben):
 - `EIGEN {root} {pfad}` → Schreibziel dieses Skills. **Eigener Root** = `git rev-parse --show-toplevel` im
-  Projekt-Root. Roots und Pfade in Kommandos immer in Anfuehrungszeichen
+  Projekt-Root. Roots und Pfade in Kommandos immer in `'…'`, ein `'` darin als `'\''`
 - `FREMD {root} {pfad}` → **Fremd-Liste je Root**, gilt bis Schritt 5b. Ein Root ohne Fremdes bekommt
   keine Mitnehmen-Zeile
 - `UNKLAR {root} {Name}` → in keinen Commit, Schritt 6: `⚠ nicht committet, Dateiname mit Steuerzeichen: {Name}`
@@ -299,7 +299,7 @@ getrennt, Pfade relativ zum Root und unmaskiert (so an `--pfad` und `commit --` 
 `**Status:**`-Feld schreibt UND sie hier NICHT unter `FREMD` standen. Standen sie dort, bleiben sie fremd:
 Sie laufen ueber die Mitnehmen-Frage, und bei `nein` bleibt auch ihre Status-Synchronisation uncommittet
 (eine `↷`-Zeile in Schritt 6) — sonst ginge ein fremder Spec-Entwurf still mit. Skill-Dateien sind immer
-fremd: Nacharbeit an Skills bekommt einen eigenen Commit, nie den `docs(session)`-Commit.
+fremd, nie im `docs(session)`-Commit.
 
 **Aufgaben-Vergleich (§9 — hier, VOR Teil 1: der Log braucht die Abgaenge):** Jeder Punkt der bisherigen Liste wird weitergetragen oder bekommt genau einen Abgangsvermerk in `### Aufgaben-Abgaenge`.
 - **Basis:** `## Offene Aufgaben` der `WORKFLOW_STATUS.md` auf der Platte, gelesen VOR dem Ueberschreiben. Datei/Sektion fehlt oder leer → kein Vergleich, alle Punkte gelten als neu
@@ -347,7 +347,7 @@ Eine Antwort, z. B. „1 ja · 2 nein · 3 ja · 4 verwerfen: doppelt · 5 ja":
   {Nr} ja | {Nr} nein · {Nr} verwerfen: {Grund} (nur Abgangs-Zeilen) · {Nr} ja, Message: {Text} (nur Mitnehmen-Zeilen)
 ```
 
-**Message der Mitnehmen-Zeile:** Stil aus `git -C {Root} log --oneline -5` (Sprache,
+**Message der Mitnehmen-Zeile:** Stil aus `git -C '{Root}' log --oneline -5` (Sprache,
 Conventional-Commits-Praefix), Titel imperativ, knapp, ohne Punkt — abgeleitet aus den fremden Pfaden und dem
 Chat-Verlauf. Ohne das Wort „push" und ohne Git-Schalter (z.B. `--amend`): Die Git-Sperren pruefen auch die
 Nachricht. `{Root}` als Ordnername, bei nur einem Root genuegt `.`.
@@ -494,36 +494,45 @@ Zaehle in INBOX.md (Status `Verworfen` + `Ausgearbeitet` nur mit gueltigem Chang
 
 ### Schritt 5b: Sichern (Commit und Push)
 
-Committet ohne Rueckfrage die eigenen Pfade, Fremdes nur nach `ja` im Kontrollpunkt als eigenen Commit. Jeder
-Folgeschritt haengt per `&&` am Erfolg des vorigen (`set -e` wirkt hier nicht); alle Zeilen sammeln sich fuer Schritt 6.
+Committet ohne Rueckfrage die eigenen Pfade, Fremdes nur nach `ja` im Kontrollpunkt als eigenen Commit. Im
+Commit-Block haengen die Schritte per `&&` (`set -e` wirkt nicht); alle Zeilen sammeln sich fuer Schritt 6.
 
 1. **Nur bei Guard `HAUPT-CHECKOUT`.** `DURCHLASS-NOGIT` → Schritt entfaellt still
-2. **Pruefprogramm** wie in Schritt 1 („Eigene und fremde Pfade") aufloesen: die ersten fuenf Zeilen jenes
-   Blocks woertlich in jeden Bash-Block (eigene Shell; eine kuerzere Python-Suche trifft den Store-Platzhalter). Meldete Schritt 1, dass es fehlt oder
-   scheitert → weiter mit 5c (zaehlt dort als gestoppter Commit), nie ein Commit ohne Pruefung.
+2. **Commit-Block**, je Commit einmal, vollstaendig und woertlich (eine kuerzere Python-Suche trifft den
+   Store-Platzhalter); die `add`-Zeile entfaellt ohne untracked Pfade. Meldete Schritt 1, dass das Programm fehlt
+   oder scheitert → weiter mit 5c (zaehlt dort als gestoppter Commit), nie ein Commit ohne Pruefung.
+
+   ```bash
+   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
+   [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
+   PROG="$HOME/.claude/skills/dtb-commit-and-push/git-pruefung.py"
+   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-commit-and-push/git-pruefung.py"; }
+   [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
+   "$PY" -I "$PROG" commit-check --root '{root}' --pfad '{Pfad}' … &&
+   git -C '{root}' add -- '{untracked Pfad}' … &&
+   git -C '{root}' commit -q -m "{Message}" -- '{Pfad}' … &&
+   git -C '{root}' rev-parse --short HEAD
+   ```
 
    > **Kopplung:** Programm und Codes gehoeren `dtb:commit-and-push`. Den Unterbefehl `pr` ruft dieser Skill nie auf.
 
-   **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root "{root}" …`; stdout ist genau eine
+   **Aufruf und Ausgabe:** `"$PY" -I "$PROG" {unterbefehl} --root '{root}' …`, auch fuer `push` nach den ersten
+   fuenf Zeilen des Blocks (eigene Shell); stdout ist genau eine
    Zeile `CODE {n} {kurzgrund}`. Der Kurzgrund ist der Text jeder ⚠-Zeile unten — nie selbst
    umformulieren, keine Deutung der git-Ausgabe. `commit-check`: `0` ok, sonst Stopp. `push`: `0` gepusht,
    `30` nichts zu pushen, sonst Stopp. Betroffene Pfade stehen auf stderr
 3. **Je Root mit `ja` im Kontrollpunkt zuerst der Mitnehmen-Commit:**
-   1. `commit-check --root "{root}" --pfad "{fremder Pfad}" …` (alle Pfade der Fremd-Liste, relativ zum
-      Root) → Code ≠ 0: `⚠ Mitnehmen ({Root}): {kurzgrund}`, nichts stagen, nichts committen
-   2. Sonst untracked fremde Pfade gezielt `git -C {root} add -- {pfad}`, dann
-      `git -C {root} commit -q -m "{Message}" -- {fremde Pfade}` mit der Message aus dem Kontrollpunkt
+   1. Commit-Block mit allen Pfaden der Fremd-Liste, relativ zum Root, und der Message aus dem
+      Kontrollpunkt. Code ≠ 0: `⚠ Mitnehmen ({Root}): {kurzgrund}`
 4. **Eigene Pfade bestimmen:** den `pfade`-Block aus Schritt 1 erneut ausfuehren (jetzt ist geschrieben) und
    die `EIGEN`-Zeilen nehmen, dazu die eigenen `spec.md`/`task.md` mit dem Pfad aus ihrer `FREMD`-Zeile dieses
    Laufs (keine Zeile = unveraendert oder ignoriert). Sonst gilt fuer Fremdes weiter die Liste aus Schritt 1.
-   `UNKLAR` und Fehler wie dort; weicht die Zahl der Zeilen ab → kein Checkpoint-Commit, ⚠-Zeile wie dort, weiter mit Punkt 7. Keine →
+   `UNKLAR` und Fehler wie dort; weicht die `EIGEN`-Zahl ab → kein Checkpoint-Commit, ⚠-Zeile wie dort, weiter mit Punkt 7 (nur die `FREMD`-Zahl → ohne `spec.md`/`task.md`). Keine →
    `↷ nichts zu committen (eigene Pfade ignoriert oder unveraendert)`, weiter mit Punkt 7
-5. **`commit-check --root "{root}" --pfad "{eigener Pfad}" …`** → Code ≠ 0:
+5. **Dann der Checkpoint-Commit:** Commit-Block mit den eigenen Pfaden. Code ≠ 0:
    `⚠ {kurzgrund}` + Hinweis, kein Checkpoint-Commit
-6. **Dann der Checkpoint-Commit:** untracked eigene Pfade (neuer Session-Log, neuer Monatsordner)
-   gezielt `git -C {root} add -- {pfad}`, dann `git -C {root} commit -q -m "{Message}" -- {eigene Pfade}`.
-   Immer per Pfadangabe, nie `add -A`: vorab gestagte fremde Dateien bleiben draussen
-   und gestaged. Message: `docs(session): Checkpoint {YYYY-MM-DD} S{N} - {Kurzthema}` (Session-Nummer
+6. **Fuer beide Commits:** Immer per Pfadangabe, nie `add -A`: vorab gestagte fremde Dateien bleiben draussen
+   und gestaged. Message des Checkpoint-Commits: `docs(session): Checkpoint {YYYY-MM-DD} S{N} - {Kurzthema}` (Session-Nummer
    aus Teil 1, Kurzthema aus dem Log-Eintrag)
 
    **Message einzeilig per `-m`** (beide Commits), nie per Datei oder heredoc. Vor dem
@@ -535,42 +544,34 @@ Folgeschritt haengt per `&&` am Erfolg des vorigen (`set -e` wirkt hier nicht); 
    `--no-verify`, `--amend` oder `--force`, kein Rollback; der Push fuer diesen Root entfaellt. Die beiden
    Commits sind unabhaengig: scheitert einer, laeuft der andere trotzdem
 7. **Kein Auto-Push vor der Abnahme** (nur bei `auto_push: true`; ohne Upstream entfaellt die Pruefung, dort
-   stoppt das Programm selbst): Zuerst je Root pruefen, ob `git -C {root} log --format=%H '@{u}..HEAD'`
+   stoppt das Programm selbst): Zuerst je Root pruefen, ob `git -C '{root}' log --format=%H '@{u}..HEAD'`
    eine SHA (Vergleich per Anfang) aus dem `## Progress` eines Plans enthaelt, dessen Abnahme nicht gilt (Schritt 2 Punkt 3) und
    dessen `spec.md` nicht `Abgenommen` traegt. Traegt so ein Plan abgehakte Zeilen ohne SHA, zaehlt auch ein
    nicht bestaetigter Commit als Treffer: einer, der Zeilen dieser Phase abgehakt hat
-   (`git -C {root} log --format='%H %s' -G'^- \[x\] {N}\.' '@{u}..HEAD' -- '{plan.md}'`, ohne Subject
+   (`git -C '{root}' log --format='%H %s' -G'^- \[x\] {N}\.' '@{u}..HEAD' -- '{plan.md}'`, ohne Subject
    `docs(session)`), in einem Root ohne `plan.md` jeder mit `({slug})` im Subject. Treffer → kein Push fuer diesen Root; Schritt 6 zeigt
    `→ Push wartet auf die Abnahme von {slug}: /dtb:implement {slug} · trotzdem: /dtb:commit-and-push`,
    bei einem nicht bestaetigten Commit stattdessen
    `→ Push wartet: Commit {SHA} von {slug} ist nicht bestaetigt — /dtb:implement {slug}`.
    **Push nur per Opt-in:** `auto_push: true` am zugeordneten `config.repos`-Eintrag (Root =
-   `git -C "{repo.path}" rev-parse --show-toplevel`, auch ohne offene Aenderungen; kein Eintrag, Schluessel fehlt/`false` → kein Push,
+   `git -C '{repo.path}' rev-parse --show-toplevel`, auch ohne offene Aenderungen; kein Eintrag, Schluessel fehlt/`false` → kein Push,
    Schritt 6 zeigt `→ Push: /dtb:commit-and-push`). **`pull_request: true` am selben Eintrag schlaegt
    `auto_push`:** kein Push, dieselbe Zeile. Sonst je Root, in dem kein Commit gestoppt (⚠ aus
-   Punkt 3.1/4/5) oder gescheitert (6a) ist:
-   `push --root "{root}"`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
+   Punkt 3.1/5, `EIGEN`-Zahl in 4) oder gescheitert (6a) ist:
+   `push --root '{root}'`, dazu `--deploy-on-push`, wenn `deploy_on_push: true` am Eintrag steht —
    nie `--ohne-sichtbarkeit` oder `--bestaetigt`.
    `CODE 0` → Berichtszeile `✔ Push {kurzgrund}`; `CODE 30` → `↷ Push: nichts zu pushen`; jeder
    andere Code → `⚠ Push ({Root}): {kurzgrund}`. Das Programm pusht selbst — nie ein
    eigener `git push`, nie `pull`/`rebase` als Ausweg
-8. **Kurz-SHA je Commit** (`git -C {root} rev-parse --short HEAD` direkt nach dem jeweiligen Commit)
-   und Dateizahl fuer Schritt 6 merken
+8. **Kurz-SHA je Commit** (letzte Zeile des Blocks) und Dateizahl fuer Schritt 6 merken
 
 ### Schritt 5c: Abbau uebernommener Arbeitsplaetze
 
 Baut uebernommene Arbeitsplaetze ab (Tab, Worktree, Zweig). Das deckt das Ja zur Diff-Abnahme in `dtb:worker`: nie eine Frage, kein Commit.
 
 1. **Nur bei Guard `HAUPT-CHECKOUT`.** `{root}` = eigener Root aus Schritt 1; weitere Repos aus
-   `config.repos` prueft der Schritt nicht. In EINEM Bash-Block:
-   ```bash
-   PY=""; for c in python3 python; do P=$(command -v "$c") && "$P" -c 'import sys; sys.exit(sys.version_info < (3, 7))' 2>/dev/null && { PY=$P; break; }; done
-   [ -n "$PY" ] || { echo PYTHON-FEHLT; exit 0; }
-   PROG="$HOME/.claude/skills/dtb-worker/abschluss.py"
-   [ -f "$PROG" ] || { [ -f skills/dtb-kit-sync/SKILL.md ] && PROG="skills/dtb-worker/abschluss.py"; }
-   [ -f "$PROG" ] || { echo PROGRAMM-FEHLT; exit 0; }
-   "$PY" -I "$PROG" stand --root "{root}"
-   ```
+   `config.repos` prueft der Schritt nicht. In EINEM Bash-Block: die ersten fuenf Zeilen des Commit-Blocks
+   (5b) woertlich, beide Programmpfade mit `dtb-worker/abschluss.py`, dann `"$PY" -I "$PROG" stand --root '{root}'`
    - `PYTHON-FEHLT`, `PROGRAMM-FEHLT` oder `CODE 0 abbaubereit: keiner` → der Schritt entfaellt still
    - `CODE 0 abbaubereit: {slug}, …` → weiter mit Punkt 2 in [abbau.md](abbau.md)
    - anderer Code → Zeile `⚠ Abbau nicht geprueft: {kurzgrund}`; gar keine `CODE`-Zeile →
@@ -629,5 +630,4 @@ Schritt 1). Bei mehreren Roots je Root die eigenen Zeilen.
 Erfassungs-Befehl.
 
 **Kein Commit-Nachlauf:** Nach der Bestaetigung endet der Skill. Frage NICHT, ob committet oder
-gepusht werden soll, und biete es nicht an. Ein Stopp oder fehlender Push fuehrt per Textzeile zu
-`/dtb:commit-and-push`, nie per Frage.
+gepusht werden soll, und biete es nicht an.

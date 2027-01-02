@@ -571,6 +571,13 @@ class Pfade(Basis):
         self.soll(arten, EIGEN=[(d.name, p) for p in ("doku/log/x.md", "doku/wf/INBOX.md", "regeln/lessons.md")],
                   FREMD=[(d.name, self.WF + "INBOX.md")])
 
+    def test_eigenes_steht_vor_fremdem(self):
+        d = self.repo()
+        self.anlegen(d, "a.py", self.WF + "INBOX.md", "z.py", self.CL + "2099-01/x.md")
+        r, _ = self.trenne(d, "--root", d / "fehlt")
+        self.assertEqual([z.split("\t")[0] for z in r.err.splitlines()],
+                         ["EIGEN", "EIGEN", "ROOT-FEHLER", "FREMD", "FREMD"])
+
     def test_abgewiesene_pfad_werte(self):
         d = self.repo()
         self.anlegen(d, "src/a.py")
@@ -585,6 +592,19 @@ class Pfade(Basis):
                 with self.subTest(wert=wert, name=name):
                     r, _ = self.trenne(d / "projekt", f"--{name}={wert}", code=2)
                     self.assertEqual(r.err, f"--{name} {grund}: '{wert}'\n")
+
+    def test_changelog_darf_andere_ordner_nicht_enthalten(self):
+        d = self.repo()
+        self.anlegen(d, self.WF + "features/x/spec.md")
+        for args, name, wert in ((("--changelog", "dtb-project"), "workflows", "dtb-project"),
+                                 (("--changelog", self.WF), "workflows", self.WF[:-1]),
+                                 (("--changelog", "doku", "--rules", "doku/regeln"), "rules", "doku")):
+            with self.subTest(args=args):
+                r, _ = self.trenne(d, *args, code=2)
+                self.assertEqual(r.err, f"--changelog enthaelt den Ordner von --{name}: '{wert}'\n")
+        # umgekehrt erlaubt: nur der Changelog-Ordner zaehlt als Ganzes
+        _, arten = self.trenne(d, "--changelog", self.WF + "log")
+        self.soll(arten, EIGEN=[], FREMD=[(d.name, self.WF + "features/x/spec.md")])
 
     @unittest.skipIf(WINDOWS, "Windows erlaubt keine Steuerzeichen in Dateinamen")
     def test_steuerzeichen_sperren_nur_diesen_pfad(self):

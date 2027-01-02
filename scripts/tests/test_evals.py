@@ -242,6 +242,33 @@ class Lauf(Basis):
         self.assertEqual(len(funde), 1, funde)
         self.assertIn("dtb-idea/ablauf.md", funde[0])
 
+    def test_uncommittet_fragt_git_im_lauf_ordner(self):
+        baum = os.path.join(self.root, "baum")
+        os.makedirs(os.path.join(baum, "src"))
+        datei = os.path.join(baum, "src", "größe a.py")
+        with open(datei, "w", encoding="utf-8") as f:
+            f.write("x\n")
+        lauf = abschottung.lauf_anlegen(self.kit, baum=baum, wurzel=self.temp)
+        rel = "projekt/src/größe a.py"
+        fall = {"erwartung": [{"art": "uncommittet", "datei": rel}], "darf_schreiben": ["*"]}
+
+        def funde():
+            return pruefung.bewerten(fall, {}, {}, [], lambda d: abschottung.ist_offen(lauf, d))
+
+        rot = [rel + " — erwartet: Änderung offen, in keinem Commit — gefunden: committet oder "
+               "zurückgenommen"]
+        self.assertEqual(funde(), rot)                          # unveraendert
+        with open(os.path.join(lauf["projekt"], "src", "größe a.py"), "a", encoding="utf-8") as f:
+            f.write("y\n")
+        self.assertEqual(funde(), [])                           # geaendert
+        self.assertEqual(abschottung.git(lauf, "add", "-A")[0], 0)
+        self.assertEqual(funde(), [])                           # nur gestagt
+        self.assertEqual(abschottung.git(lauf, "commit", "-q", "-m", "mit")[0], 0)
+        self.assertEqual(funde(), rot)                          # committet
+        with open(os.path.join(lauf["projekt"], "neu.py"), "w", encoding="utf-8") as f:
+            f.write("z\n")
+        self.assertTrue(abschottung.ist_offen(lauf, "projekt/neu.py"))
+
     def test_verfaelschter_zustand_ist_nicht_bestanden(self):
         quellen = "{0}INBOX-BEFUNDE.md, {0}archive/INBOX-BEFUNDE-verworfen.md, {0}INBOX.md".format(PW)
         faelle = {

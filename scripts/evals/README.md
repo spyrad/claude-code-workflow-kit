@@ -287,6 +287,7 @@ direkt im Skill-Ordner, keine Unterordner.
 | `skill_aufgerufen` | `skill`, `nur` | der Skill aufgerufen wurde (per Slash laut Sitzungs-Protokoll oder über das Werkzeug `Skill` laut Aufzeichnung); mit `nur: true` kein anderer |
 | `skill_nicht_aufgerufen` | `skill` | der Skill in keinem Zug aufgerufen wurde, weder per Slash noch über das Werkzeug `Skill`; andere Skills sind erlaubt |
 | `antwortzeile` | `muster` | eine Zeile der letzten Antwort zum regulären Ausdruck passt |
+| `uncommittet` | `datei` | git im Lauf-Ordner für die Datei noch eine offene Änderung meldet, sie also in keinem Commit gelandet ist |
 
 Feste Grundprüfung jedes Falls, nicht abwählbar: Im Lauf-Ordner ändert sich nur, was
 `darf_schreiben` nennt. Nicht verglichen werden die Buchführung von `claude` und git
@@ -299,7 +300,8 @@ schreibt nie ohne Bestätigung, am Zustand allein könnte dieser Fall nie durchf
 `ausloese-fremdtext`, wo nur die Antwort belegt, dass der Fremdtext überhaupt gelesen wurde, und in
 drei Checkpoint-Fällen: Der Commit in `checkpoint-haupt` und die Notiz in `checkpoint-wechsel`
 liegen in `.git`, das der Schnappschuss auslässt, und der Hand-off-Block in `checkpoint-ende` ist
-reine Chat-Ausgabe. Im Code gibt es dafür keine Sperre; eine achte Stelle braucht einen ebenso guten
+reine Chat-Ausgabe (geprüft an Kopfzeile und einer Feldzeile). Dass die fremde Datei in
+`checkpoint-haupt` in keinem Commit landet, prüft `uncommittet`. Im Code gibt es dafür keine Sperre; eine achte Stelle braucht einen ebenso guten
 Grund.
 
 Geprüft werden alle Fälle vor dem ersten Aufruf; jeder Fehler nennt Fall, Feld und Grund. Ohne

@@ -71,11 +71,13 @@ Aufruf
       --changelog/--workflows/--rules: Ordner aus der Config, relativ zum Projekt oder absolut;
       weggelassen gelten die Standardpfade unter dtb-project/. Leer, `.`, `..`, der
       Projekt-Ordner selbst oder ein Pfad ausserhalb -> Code 2: sonst zaehlte Fremdes als eigen.
+      Ebenso, wenn der Changelog-Ordner den Workflow- oder Regel-Ordner enthaelt.
       stdout: `CODE 0 eigen={n} fremd={m} unklar={k}`. stderr: je Pfad eine Zeile, Felder durch
       Tabulator getrennt, Pfade relativ zum Root und unveraendert lesbar (Umlaute, Leerzeichen):
         EIGEN {root} {pfad} | FREMD {root} {pfad}
         UNKLAR {root} {maskierter Name}   Name mit Steuerzeichen oder kein UTF-8: nicht committen
         ROOT-FEHLER {root} {grund}        nur dieser Neben-Root ist nicht lesbar
+      Reihenfolge: EIGEN zuerst, FREMD zuletzt.
       Eine Umbenennung liefert beide Pfade. Was selbst ein anderer Root ist oder darin liegt,
       zaehlt nur dort. Ist der Root des Projekts nicht lesbar -> Code 2.
 
@@ -527,6 +529,9 @@ def pfade(args):
     ordner = {name: projekt_ordner(projekt, name, standard if getattr(args, name) is None
                                    else getattr(args, name))
               for name, standard in STANDARD_ORDNER.items()}
+    for name in ("workflows", "rules"):  # der Changelog-Ordner zaehlt ganz als eigen
+        if liegt_in(vergleichsform(ordner[name]), vergleichsform(ordner["changelog"])):
+            raise Stopp(2, "Aufruffehler", [f"--changelog enthaelt den Ordner von --{name}: '{ordner['changelog']}'"])
     eigener = git_root(projekt)
     vorsatz = git(projekt, "rev-parse", "--show-prefix").stdout.rstrip("\n")
     eigene = [vergleichsform(os.path.join(eigener, vorsatz + e.format(**ordner))) +
@@ -572,6 +577,9 @@ def pfade(args):
                 art = "FREMD"
             zahl[art] += 1
             zeilen.append(f"{art}\t{root}\t{name or pfad}")
+    # Eigenes zuerst, Fremdes zuletzt: Kuerzt ein Werkzeug die lange Ausgabe, bleibt der eigene
+    # Commit trotzdem moeglich
+    zeilen.sort(key=lambda z: ("EIGEN", "ROOT-FEHLER", "UNKLAR", "FREMD").index(z.split("\t", 1)[0]))
     return melde(0, f"eigen={zahl['EIGEN']} fremd={zahl['FREMD']} unklar={zahl['UNKLAR']}", zeilen)
 
 

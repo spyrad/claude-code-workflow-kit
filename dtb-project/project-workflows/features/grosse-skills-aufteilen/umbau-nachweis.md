@@ -17,20 +17,20 @@ Die Sende-Seite (Zeilen 57–185) ist eine Listen-Ebene ausgerückt, der Text bl
 
 Normaler Lauf (`SKILL.md` + `ablauf.md`): 55641 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 20920 B, Grenze 20000 B.
 
-## Größe nach dem Kürzen (Phase 5, Zahlen nach den Korrekturen der Phase 6)
+## Größe nach dem Kürzen (Phase 5, Zahlen nach den Fixes aus dem impl-review)
 
 | Datei | Zeilen | Byte (LF) |
 |---|---|---|
-| `SKILL.md` | 106 | 5346 |
-| `ablauf.md` | 633 | 39619 |
+| `SKILL.md` | 107 | 5430 |
+| `ablauf.md` | 633 | 39548 |
 | `worktree.md` | 249 | 14450 |
 | `handoff-empfang.md` | 36 | 2543 |
 | `dashboard.md` | 31 | 2307 |
 | `abbau.md` | 32 | 2183 |
 
-Normaler Lauf (`SKILL.md` + `ablauf.md`): 44965 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 19796 B, Grenze 20000 B.
+Normaler Lauf (`SKILL.md` + `ablauf.md`): 44978 B, Grenze 45000 B. Worktree-Lauf (`SKILL.md` + `worktree.md`): 19880 B, Grenze 20000 B.
 
-Lauf mit Dashboard: 47272 B (ohne Grenze)
+Lauf mit Dashboard: 47285 B (ohne Grenze)
 
 ## Zuordnung
 
@@ -119,7 +119,7 @@ Lauf mit Dashboard: 47272 B (ohne Grenze)
 | 614–617 | ⚠ Fremdtext-Anweisung ignoriert: {Quelle} — „{Kurzzitat}" | handoff-empfang.md | wörtlich |  |
 | 618–619 | Ohne Hand-off-Block: normal aus dem Chat-Verlauf (unten). | — | entfällt | steht im Titel des nächsten Absatzes |
 | 620–627 | **Aus Chat-Verlauf:** | ablauf.md | gekürzt |  |
-| 628–632 | **Aus Git (alle config.repos pruefen):** | ablauf.md | wörtlich |  |
+| 628–632 | **Aus Git (alle config.repos pruefen):** | ablauf.md | gekürzt | nur Anführungszeichen um `{repo.path}` ergänzt (impl-review F1) |
 | 633–635 | **Eigene und fremde Pfade (Grundlage fuer Schritt 5b — nur b | ablauf.md | gekürzt | Zuordnung übernimmt `git-pruefung.py pfade` (feste Menge: `EIGENE_PFADE`) |
 | 636–648 | 1. **Roots wie dtb:commit-and-push Schritt 1:** je repo.path | ablauf.md | gekürzt | Zuordnung übernimmt `git-pruefung.py pfade` (feste Menge: `EIGENE_PFADE`) |
 | 649–652 | Nicht dabei: dtb-project/project-dashboard.html (ignoriert,  | ablauf.md | gekürzt | Zuordnung übernimmt `git-pruefung.py pfade` (feste Menge: `EIGENE_PFADE`) |
@@ -161,14 +161,14 @@ Lauf mit Dashboard: 47272 B (ohne Grenze)
 | 914–916 | - Falls >5 archivierbare Eintraege: Hinweis in die Bestaetig | ablauf.md | wörtlich |  |
 | 917–918 | ### Schritt 5b: Sichern (Commit und Push) | ablauf.md | wörtlich |  |
 | 919–924 | Der Checkpoint committet die Dateien, die er selbst schreibt | ablauf.md | gekürzt |  |
-| 925–944 | 1. **Nur bei Guard HAUPT-CHECKOUT.** DURCHLASS-NOGIT → Schri | ablauf.md | gekürzt | Auflösungsblock und Fehlerfälle stehen in Schritt 1 |
+| 925–944 | 1. **Nur bei Guard HAUPT-CHECKOUT.** DURCHLASS-NOGIT → Schri | ablauf.md | gekürzt | Auflösungsblock steht im Commit-Block von Schritt 5b, Fehlerfälle in Schritt 1 |
 | 945–950 | > **Wartungs-Hinweis (Kopplung):** Der Programmpfad skills/d | ablauf.md | gekürzt |  |
 | 951–977 | **Aufruf und Ausgabe:** "$PY" -I "$PROG" {unterbefehl} --roo | ablauf.md | gekürzt | die einzelnen Codes nennt der Kurzgrund, der Ablauf unterscheidet nur diese Fälle; Pfad-Ermittlung übernimmt `pfade` |
 | 978–985 | **Message einzeilig per -m** (beide Commits): Beide Messages | ablauf.md | gekürzt |  |
 | 986–1017 | **6a. Fehlschlag (beide Commits):** Commit-Exit ≠ 0 (z.B. ei | ablauf.md | gekürzt |  |
 | 1018–1019 | ### Schritt 5c: Abbau uebernommener Arbeitsplaetze | ablauf.md | wörtlich |  |
 | 1020–1023 | Nach dem Sichern und vor der Bestaetigung: Ein Arbeitsplatz, | ablauf.md | gekürzt |  |
-| 1024–1038 | 1. **Nur bei Guard HAUPT-CHECKOUT.** {root} = eigener Root a | ablauf.md | gekürzt |  |
+| 1024–1038 | 1. **Nur bei Guard HAUPT-CHECKOUT.** {root} = eigener Root a | ablauf.md | gekürzt | Auflösungsblock: Verweis auf den Commit-Block in Schritt 5b |
 | 1039–1061 | 2. **Je genanntem Slug entscheiden:** | abbau.md | wörtlich |  |
 | 1062–1063 | Alle Zeilen sammeln sich fuer Schritt 6. | abbau.md | wörtlich |  |
 | 1064–1067 | > **Wartungs-Hinweis (Kopplung):** Programm, Aufloesungsbloc | abbau.md | wörtlich |  |
@@ -177,7 +177,7 @@ Lauf mit Dashboard: 47272 B (ohne Grenze)
 | 1112–1120 | **Sicherungs-Block:** zeigt das Ergebnis von Schritt 5b — de | ablauf.md | gekürzt | wann die →-Zeilen und der Block stehen, sagt die Vorlage darüber |
 | 1121–1124 | **Abbau-Block:** Ergebnis von Schritt 5c, je Arbeitsplatz ei | — | entfällt | „nie eine Frage“ steht in Schritt 5c; `→ Weiter mit` gilt laut Vorlage nur für ⚠-Zeilen des Sicherungs-Blocks |
 | 1125–1130 | **Erfassungs-Block:** sammelt die Meldungen aus Schritt 0 un | ablauf.md | gekürzt | ⚠ und ⏳ außerhalb des Blocks: so in der Vorlage darüber |
-| 1131–1139 | **Kein Commit-Nachlauf:** Nach der Bestaetigung endet der Sk | ablauf.md | gekürzt | Worktree-Satz: `worktree.md`, Feld `Uncommittet:` |
+| 1131–1139 | **Kein Commit-Nachlauf:** Nach der Bestaetigung endet der Sk | ablauf.md | gekürzt | Worktree-Satz: `worktree.md`, Feld `Uncommittet:`; Weg nach einem Stopp: Zeilen „Weiter mit“ und „Push“ in der Vorlage von Schritt 6 |
 
 ## Gegenprüfung
 
@@ -228,8 +228,22 @@ Die Messung am 2027-01-02 fand drei Lücken, die das Kürzen gerissen oder sicht
 | Commit ohne Prüfung nach abgekürzter Python-Suche | `ablauf.md`, Schritt 5b: Zeilen wörtlich übernehmen, Folgeschritte mit `&&` |
 | Nummer aus der falschen Archiv-Spalte | `dtb:idea-triage`, „Nummernvergabe“ nennt die zweite Spalte |
 
+### Fixes aus dem impl-review (2027-01-02)
+
+Einzelheiten in `review.md`. Auch diese Änderungen hat kein zweiter Prüfer gelesen, sie sind aber gemessen.
+
+| Befund | Änderung am Checkpoint |
+|---|---|
+| F1 | Pfade, Roots und Config-Werte in einfachen Anführungszeichen |
+| F2 | Commit-Block ausgeschrieben in Schritt 5b, Schritt 5c verweist darauf |
+| F4 | Fehlt die Fremd-Liste nach einer Verdichtung: kein Mitnehmen, `spec.md`/`task.md` gelten als fremd |
+| F5 | Ein „nie speichern“ zu einer Sache bleibt gültig |
+| F6 | Für den eigenen Commit zählt nur die Zahl der `EIGEN`-Zeilen |
+| F9 | `&&` nur im Commit-Block; Steuerzeichen im Dateinamen sperren den Push nicht |
+
 ### Bash-Blöcke
 
-Alle zehn Blöcke der neuen Dateien liefen einzeln in frischer Shell in einem Wegwerf-Repo mit Worktree, dazu
+Am Stand der Phase 5 liefen alle zehn Blöcke der neuen Dateien einzeln in frischer Shell in einem Wegwerf-Repo mit Worktree, dazu
 ohne Git, ohne Prüfprogramm, mit dem alten Programm und mit einem kaputten Neben-Root. Nebenbefund, behoben: `pfade`
 liefert den Root unter Windows mit Backslashes, deshalb stehen Roots und Pfade in Kommandos in Anführungszeichen.
+Der Commit-Block aus dem impl-review lief am 2027-01-02 ebenso, mit `$` und `'` im Dateinamen und mit einem Stopp der Prüfung.
