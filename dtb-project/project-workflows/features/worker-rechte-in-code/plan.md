@@ -357,12 +357,12 @@ Die Erfolgskriterien der Spec sind mit den fertigen Repo-Fassungen belegt.
 - [x] 2.3 Start-Sequenz und Auftrag — `30cc133`
 - [x] 2.4 pane-start abgrenzen — `30cc133`
 - [x] 2.5 Sperre in git-pruefung.py (bedingt; entfaellt laut probe.md) — `30cc133`
-- [x] 3.1 Wecker nach dem Start
-- [x] 3.2 Rueckfrage nach Ablauf
-- [x] 3.3 Texte nachziehen
-- [ ] 4.1 Worker-Lauf im Wegwerf-Repo
-- [ ] 4.2 Zeitablauf
-- [ ] 4.3 Gegenproben
+- [x] 3.1 Wecker nach dem Start — `67ac86b`, `f4878e1`
+- [x] 3.2 Rueckfrage nach Ablauf — `67ac86b`, `f4878e1`
+- [x] 3.3 Texte nachziehen — `67ac86b`
+- [x] 4.1 Worker-Lauf im Wegwerf-Repo
+- [x] 4.2 Zeitablauf
+- [x] 4.3 Gegenproben
 
 ---
 

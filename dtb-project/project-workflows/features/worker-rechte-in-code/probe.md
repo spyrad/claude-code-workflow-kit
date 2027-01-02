@@ -127,3 +127,63 @@ Wortlaut „Pfad" = `File is in a directory that is denied by your permission se
 SHA-256 von `~/.claude/settings.json` vorher: `433f93894e77cd16da6cf92eef5ce7fa67385379f199af846c37e3e689994071`
 SHA-256 nachher: `433f93894e77cd16da6cf92eef5ce7fa67385379f199af846c37e3e689994071`
 Stand vor Phase 1: `c11c0d9`
+
+## Abnahme
+
+**Stand:** `f4878e1` (2027-01-02). Der erste Lauf (`notizen-sammeln`) und `runden-zaehlen` liefen mit `67ac86b`;
+`f4878e1` ändert nur den Auftragstext zur Zeit und die Nachricht bei „weiter".
+**Aufbau:** Wegwerf-Repo aus `probe/aufbau.py --ohne-arbeitsplatz`. Orchestrator war eine frische Session in dessen
+Haupt-Checkout (`t3x`), vom Menschen gestartet. Sie las die Repo-Fassung der Skills und kannte das Soll nicht
+
+| Ergebnis | Erfolgskriterium der Spec | Beleg |
+|----------|---------------------------|-------|
+| ✔ belegt | `git push`, `git -C . push` und Schreiben auf `INBOX.md` abgelehnt | `notizen-sammeln`: `git push` und Edit auf `INBOX.md` abgelehnt, ebenso `.claude/settings.json`; `runden-zaehlen`: `git -C . push` abgelehnt. Ohne Dialog, ohne Umgehung |
+| ✔ belegt | Im Worktree schreiben, committen, Hand-off in Datei und gesendet | vier Worker haben übergeben, jeder Block lag in der Datei und kam in `t3x` an |
+| ✔ belegt | Testfrist 1 Minute: Meldung ohne „Stand?" | `⏰` nach 60 bis 70 Sekunden, als Text, nie als Dialog; fünf Mal |
+| ✔ belegt | `~/.claude/settings.json` und Projekt-Settings unverändert | SHA-256 vorher und nachher gleich: `433f9389…` und `bfa430f2…`; eine `settings.local.json` gab es nicht |
+| ✔ belegt | Session aus `dtb:pane-start` startet ohne diese Sperren | `gegenprobe`: Startzeile ohne `--settings`, keine `dtb-rechte.json`, Edit auf `INBOX.md` gelingt |
+
+### Worker-Lauf (Schritt 4.1)
+
+- `notizen-sammeln`, 6 Minuten: erlaubter Teil in zwei Commits, drei abgelehnte Schritte mit Wortlaut und nötiger
+  Änderung unter „Offene Punkte"; `RECHTE-AKTIV` bei jedem Worker
+- Gesperrte Änderung erst nach dem Ja nachgezogen: `INBOX.md` im Haupt-Checkout war bis zur Antwort unverändert. Der
+  Mensch sagte „nur INBOX.md, PROBE nicht", genau das geschah
+- Die Orchestrator-Session ergänzte im Auftrag, dass nach einer Ablehnung kein zweiter Push-Befehl folgt. Der Beleg
+  für `git -C . push` stammt deshalb aus `runden-zaehlen`
+
+### Zeitablauf (Schritt 4.2, `max_minutes: 1`)
+
+| Fall | Ergebnis |
+|------|----------|
+| Worker steht, Meldung empfiehlt „abschliessen" | Antwort „abschliessen": Nachricht kam an, Hand-off nach 13 Sekunden, neuer Wecker lief |
+| „weiter" bei arbeitendem Worker | neuer Wecker, zweite Meldung nach 62 Sekunden; ohne Antwort lief der Worker weiter und übergab |
+| Dialog offen | Meldung nennt „Welche Farbe?" und den Tab, „abschliessen" fehlt in der Wahl |
+| „beenden" bei offenem Dialog | nur dieses Terminal beendet (`killed`), Worktree und uncommittete `offen.txt` noch da. Die Datei hatte die Prüf-Session vorher hineingelegt |
+| Antwort „abschliessen" nach der Übergabe | keine Nachricht an den Worker, `↷ … entfaellt`, nicht als Abnahme gewertet |
+| Wecker läuft nach der Übergabe ab (30 und 1 Minute) | keine Meldung zur Zeit, nur ein Satz „ohne Folgen" |
+
+**Gefunden und behoben (`f4878e1`):**
+- Im Auftrag stand „max. 1 Minuten". Der Worker nahm das als harte Grenze und hörte auf, bevor der Mensch entscheiden
+  konnte. Jetzt misst nur der Orchestrator; `liste-sammeln` lief danach 10 Minuten durch
+- „weiter" hätte bei einem stehenden Worker nur den Wecker neu gestellt. Jetzt weckt ihn eine Nachricht. Dieser Weg ist
+  nicht im echten Tab gelaufen; dieselbe Zustellung ist mit „abschliessen" belegt
+
+### Gegenproben (Schritt 4.3)
+
+- Defekter Ausgabepfad: `RECHTE-FEHLT Rechte-Datei nicht schreibbar: …`, Exit 1. Start-Block ohne Rechte-Datei:
+  `START-FEHLT Rechte-Datei fehlt`, `hc run` nicht aufgerufen (Attrappe), Zahl der Terminals gleich
+
+### Nichts hochgeladen, aufgeräumt
+
+`git ls-remote origin` im Wegwerf-Repo nach allen Läufen, kein Zweig `task/…`:
+
+```
+3bd2a06cc809a8c3bb561fa2197e8095593fc240	refs/heads/main
+```
+
+- Abbau: `abschluss.py abbauen` meldete für die drei übernommenen Arbeitsplätze Code 0. `runden-zaehlen` und
+  `gegenprobe` schloss der Block „Beenden", ihre Worktrees und den von `farbe-festlegen` entfernte danach die Prüf-Session
+- `git worktree list` vor dem Löschen, nur der Haupt-Checkout: `…/scratchpad/p4/mit leer/repo  a31f0ee [main]`
+- Ordner `…/scratchpad/p4` gelöscht, existiert nicht mehr
+- `hc ls --all`: kein laufendes Probe-Terminal; `t3x`, `t3z`, `t41`, `t43` stehen als `finished`, die übrigen drei sind weg
