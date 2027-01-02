@@ -9,7 +9,8 @@
 
 | Item | Status (abgeleitet) | Fortschritt | Naechster Schritt |
 |------|---------------------|-------------|-------------------|
-| grosse-skills-aufteilen | Abgenommen | 23/23 | /dtb:archive |
+
+Kein aktives Feature.
 
 ---
 
@@ -31,9 +32,9 @@
 - [ ] **#301: Probe-Ordner löschen** — Kontext: 42 Ordner `dtb-eval-*` im lokalen Temp-Ordner (23 davon aus den Probeläufen des impl-review, `dtb-eval-xxs3xyp3` aus #181), können laut Hand-off weg, sobald niemand die Mitschriften mehr braucht (seit 2027-01-01)
 - [ ] **Becken #47, #277 und #269 nach #301 nachziehen** — Kontext: #47 ist gelöst; #277 für die Discovery erledigt, für andere Skills offen; #269 ergänzen: `workflow-next`, `pane-start` und die Regel „Change fehlt“ in `DERIVED_STATE_RULES.md` führen bei einem Entwurf ohne Freigabe jetzt in die neue Sperre von `feature-plan`; bei der nächsten `/dtb:idea-triage` (seit 2027-01-01)
 - [ ] **#235: Restpunkte** — Kontext: `dtb:pane-start` verweist auf den Titel „#### Hinweg: Start-Sequenz“ in `dtb:worker`, weder Register noch Hinweis warnen vor einer Umbenennung (Finding unter dem Cap, Lücke bestand schon vorher); `archive/kopplungen-pruefen/discovery.md` nennt noch 25 Hinweise in 10 Skills statt 26 in 11 (seit 2027-01-01)
-- [ ] **#219: ein echtes „Ende“ im Worktree mit der installierten Fassung abwarten** — Kontext: der Checkpoint im Haupt-Checkout lief am 2027-01-02 als erster echter Lauf der neuen Fassung; das „Ende“ von #219 lief noch vor der Installation; erst danach die übrigen Rechner; Abbruch und Notausgang in `features/grosse-skills-aufteilen/plan.md` → „Rueckweg“ (seit 2027-01-02)
+- [ ] **#219: ein echtes „Ende“ im Worktree mit der installierten Fassung abwarten** — Kontext: der Checkpoint im Haupt-Checkout lief am 2027-01-02 als erster echter Lauf der neuen Fassung; das „Ende“ von #219 lief noch vor der Installation; erst danach die übrigen Rechner; Abbruch und Notausgang in `archive/grosse-skills-aufteilen/plan.md` → „Rueckweg“ (seit 2027-01-02)
 - [ ] **#219: ersten echten Abbau mit der neuen Fassung prüfen** — Kontext: nach den Review-Korrekturen nur bis zur Abfrage `stand` belegt; der Abbau des Arbeitsplatzes von #219 läuft am Ende des Checkpoints vom 2027-01-02, nach dem Commit dieser Datei; klappt er, beim nächsten Checkpoint abhaken (seit 2027-01-02)
-- [ ] **#219: Restpunkte** — Kontext: `abbau.md` Zeile 20 trägt noch doppelte Anführungszeichen um `{root}`; drei Review-Findings unter dem Cap am Ende von `review.md` (Submodul-Zeiger fehlt in `pfade`, §1.2 nennt die Kurzform in `worktree.md` nicht als Spiegel, Hinweis zu `produces` fehlt beim Checkpoint); im normalen Lauf nur 22 B Luft (44.978 von 45.000 B), jede Ergänzung braucht eine Kürzung oder eine Entscheidung und danach neue Messungen; CRLF in den Testbäumen unter `scripts/evals/faelle`; das Dashboard entsteht vor dem Abbau und zeigt den abgebauten Arbeitsplatz bis zum nächsten Lauf (seit 2027-01-02)
+- [ ] **#219: Restpunkte** — Kontext: `abbau.md` Zeile 20 trägt noch doppelte Anführungszeichen um `{root}`; drei Review-Findings unter dem Cap am Ende von `archive/grosse-skills-aufteilen/review.md` (Submodul-Zeiger fehlt in `pfade`, §1.2 nennt die Kurzform in `worktree.md` nicht als Spiegel, Hinweis zu `produces` fehlt beim Checkpoint); im normalen Lauf nur 22 B Luft (44.978 von 45.000 B), jede Ergänzung braucht eine Kürzung oder eine Entscheidung und danach neue Messungen; CRLF in den Testbäumen unter `scripts/evals/faelle`; das Dashboard entsteht vor dem Abbau und zeigt den abgebauten Arbeitsplatz bis zum nächsten Lauf (seit 2027-01-02)
 - [ ] **#219: Temp-Ordner und Hilfsskripte löschen** — Kontext: `dtb-eval-huy8j7ci`, `dtb-eval-j_chmjqx` und `dtb-eval-pfgnlnt7` im lokalen Temp-Ordner; Scratchpads der Sitzungen `142802092526`, `995210977857` (`werkzeug`), `091838494621` und `913514138557`, können laut Hand-off weg (seit 2027-01-02)
 - [ ] **Etappe 3: nächsten Baustein wählen und entscheiden, ob #219 als fertig zählt** — Kontext: #234 (`skills/CLAUDE.md` aufteilen) ist seit 2027-01-02 frei; die Kit-Landkarte meint mit #219 „die größten Skills“, umgebaut ist erst einer, die übrigen sind #310 bis #314 (seit 2027-01-02)
 - [ ] **Becken #307 nachtragen** — Kontext: laut Hand-off #219 war der Test zur Unterbrechung am 2027-01-01 auch einzeln gestartet rot (61 s), „nur im Verbund rot“ stimmt nicht mehr; bei der nächsten `/dtb:idea-triage` (seit 2027-01-02)
@@ -101,6 +102,6 @@ Keine.
 
 ## Handoff
 
-**Naechster Befehl:** `/dtb:archive`
+**Naechster Befehl:** `/dtb:workflow-next`
 **Empfehlung:** Neue Session mit `/clear` starten, dann `/dtb:workflow-resume` (stellt Kontext her), danach obigen Befehl.
 **Becken:** 196 ungesichtet → /dtb:idea-triage

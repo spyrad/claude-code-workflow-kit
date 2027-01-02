@@ -178,3 +178,5 @@
 | 2027-01-01 | Feature | kopplungen-pruefen | features/kopplungen-pruefen/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; ein Kriterium akzeptiert, nicht grün; 10 Review-Findings behoben) |
 | 2027-01-01 | Idee | #181 "Kette straffen, zweiter Durchgang (nach #177–#180): Freigabe und Ausmisten" | INBOX.md | Ausgearbeitet → archive/skills-ausmisten/ |
 | 2027-01-01 | Feature | skills-ausmisten | features/skills-ausmisten/ | Abgenommen 2027-01-01 (Beleg: am Sammel-Gate bestätigt, 22 von 22 Automated-Kriterien grün, 1 manuelle Prüfung; 8 Review-Findings behoben) |
+| 2027-01-02 | Idee | #219 "Große Kit-Skills nach dem Muster der Rook-Skills aufteilen (kurzer Einstieg + Skripte + Teil-Skills + Vorlagen)" | INBOX.md | Ausgearbeitet → archive/grosse-skills-aufteilen/ (erster Skill `dtb:workflow-checkpoint`; die übrigen sind #310 bis #314) |
+| 2027-01-02 | Feature | grosse-skills-aufteilen | features/grosse-skills-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; 30 von 32 Automated-Kriterien grün, zwei akzeptiert; 10 Review-Findings behoben) |

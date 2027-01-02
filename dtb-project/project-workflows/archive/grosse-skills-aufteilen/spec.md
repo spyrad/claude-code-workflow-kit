@@ -3,7 +3,7 @@
 **Erstellt:** 2027-01-01
 **Ziel:** Der Checkpoint lädt nur noch die Anleitung, die der jeweilige Lauf braucht, bei gleichem Verhalten.
 **Prioritaet:** Hoch (Vorschlag)
-**Status:** Abgenommen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
+**Status:** Abgeschlossen <!-- abgeleitete Anzeige, wird von dtb:workflow-checkpoint synchronisiert (project-rules/DERIVED_STATE_RULES.md) -->
 
 ---
 
