@@ -242,7 +242,7 @@ Verwende folgende Struktur:
 8a. **Implementierungsplan mitlaufen lassen (`dtb:impl-plan` per Referenz):**
 
    Die Nummer `8a` ist Absicht: Punkt 9–11 behalten ihre Nummern, weil andere Skills und
-   `skills/CLAUDE.md` sie zitieren (z.B. „analog feature-plan Schritt 10").
+   `skills/docs/rueckfragen-defaults.md` sie zitieren (z.B. „analog feature-plan Schritt 10").
 
    **(a) Stopp-Weiche:** Gilt „nur spec.md" (Abschnitt oben unter dem Titel) → diesen Punkt
    ueberspringen, weiter mit Punkt 9. Ausgang fuer Punkt 10/11: **nur Spec**.

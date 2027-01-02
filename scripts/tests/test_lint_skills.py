@@ -349,6 +349,112 @@ class PartTests(LintCase):
         self.assert_findings(expect())
 
 
+class GuideTests(LintCase):
+    """Einstieg skills/CLAUDE.md und seine Seiten unter skills/docs/."""
+
+    ENTRY = "skills/CLAUDE.md"
+
+    def setUp(self):
+        super().setUp()
+        self.pair()
+
+    def put(self, path, text, crlf=False):
+        full = os.path.join(self.root, *path.split("/"))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        data = text.replace("\n", "\r\n") if crlf else text
+        with open(full, "wb") as handle:
+            handle.write(data.encode("utf-8"))
+
+    def guide(self, entry="# Einstieg\n\nLies [a.md](docs/a.md).\n", crlf=False, **pages):
+        """Einstieg und Seiten; ohne Angabe eine verlinkte Seite a.md."""
+        self.put(self.ENTRY, entry, crlf)
+        for name, text in (pages or {"a": "## Seite\n"}).items():
+            self.put(f"skills/docs/{name}.md", text, crlf)
+
+    def test_tree_without_guide_has_no_finding(self):
+        self.assert_findings(expect())
+
+    def test_linked_pages_are_green(self):
+        for crlf in (False, True):
+            with self.subTest(crlf=crlf):
+                self.guide("# Einstieg\n\n[a.md](docs/a.md), [`b.md`](docs/b.md), [Doku](https://example.org/x.md)\n",
+                           crlf, a="Siehe [b.md](b.md).\n", b="Siehe [a.md](a.md).\n")
+                self.assert_findings(expect())
+
+    def test_size_limit_counts_bytes_without_carriage_returns(self):
+        # Die Grenze steht hier fest als Zahl: Wer sie im Lint aendert, soll es am Test merken.
+        head = "# Einstieg\n\nLies [a.md](docs/a.md).\n"
+        lines = "ä\n" * 100
+        fill = 10240 - len((head + lines).encode("utf-8")) - 1
+        for extra, crlf, error in ((0, False, False), (1, False, True), (0, True, False), (1, True, True)):
+            with self.subTest(extra=extra, crlf=crlf):
+                text = head + lines + "x" * (fill + extra) + "\n"
+                self.assertEqual(len(text.encode("utf-8")), 10240 + extra)
+                self.guide(text, crlf)
+                out = self.assert_findings(
+                    expect(("FEHLER", self.ENTRY, "einstieg-groesse")) if error else expect())
+                if error:
+                    for part in ("10241", "10240", "skills/docs/"):
+                        self.assertIn(part, out)
+
+    def test_folder_named_like_a_page_is_ignored(self):
+        self.guide()
+        os.makedirs(os.path.join(self.root, "skills", "docs", "ordner.md"))
+        self.assert_findings(expect())
+
+    def test_pages_have_no_size_limit(self):
+        self.guide(a="x" * 20000 + "\n")
+        self.assert_findings(expect())
+
+    def test_import_in_the_entry_is_error(self):
+        for line in ("Siehe @docs/a.md", "@docs/a.md.", "(@./docs/a.md)"):
+            with self.subTest(line=line):
+                self.guide(f"[a.md](docs/a.md)\n\n{line}\n")
+                self.assert_findings(expect(("FEHLER", self.ENTRY, "einstieg-import")))
+        for line in ("`@docs/a.md`", "```\n@docs/a.md\n```", "name@example.md"):
+            with self.subTest(line=line):
+                self.guide(f"[a.md](docs/a.md)\n\n{line}\n")
+                self.assert_findings(expect())
+
+    def test_link_to_missing_page_is_error(self):
+        self.guide("[a.md](docs/a.md) [weg.md](docs/weg.md)\n")
+        self.assert_findings(expect(("FEHLER", self.ENTRY, "seite-fehlt")))
+        self.guide(a="[weg.md](weg.md)\n")
+        self.assert_findings(expect(("FEHLER", "skills/docs/a.md", "seite-fehlt")))
+
+    def test_entry_without_docs_folder_reports_the_missing_page(self):
+        self.put(self.ENTRY, "[a.md](docs/a.md)\n")
+        self.assert_findings(expect(("FEHLER", self.ENTRY, "seite-fehlt")))
+
+    def test_page_without_link_from_the_entry_is_error(self):
+        orphan = expect(("FEHLER", "skills/docs/b.md", "seite-verwaist"))
+        self.guide(a="## Seite\n", b="## Seite\n")
+        self.assert_findings(orphan)
+        self.guide(a="Nur hier: [b.md](b.md)\n", b="## Seite\n")
+        self.assert_findings(orphan)
+
+    def test_example_links_do_not_count(self):
+        for example in ("`[b.md](docs/b.md)`", "```\n[b.md](docs/b.md)\n```"):
+            with self.subTest(example=example):
+                self.guide(f"[a.md](docs/a.md)\n\n{example}\n", a="## Seite\n", b="## Seite\n")
+                self.assert_findings(expect(("FEHLER", "skills/docs/b.md", "seite-verwaist")))
+
+    def test_wrong_link_form_is_error(self):
+        for target in ("./docs/a.md", "docs/a.md#anker", "a.md", "../README.md", 'docs/a.md "Titel"'):
+            with self.subTest(source="Einstieg", target=target):
+                self.guide(f"[a.md](docs/a.md) [a.md]({target})\n")
+                self.assert_findings(expect(("FEHLER", self.ENTRY, "seite-form")))
+        for target in ("docs/a.md", "./a.md", "a.md#anker", "../CLAUDE.md"):
+            with self.subTest(source="Seite", target=target):
+                self.guide(a=f"[a.md]({target})\n")
+                self.assert_findings(expect(("FEHLER", "skills/docs/a.md", "seite-form")))
+
+    def test_pages_without_entry_are_one_error(self):
+        self.put("skills/docs/a.md", "## Seite\n")
+        self.put("skills/docs/b.md", "## Seite\n")
+        self.assert_findings(expect(("FEHLER", self.ENTRY, "einstieg-fehlt")))
+
+
 class DollarDigitTests(LintCase):
     def body_case(self, line):
         body = f"# Fixture\n\n```bash\n{line}\n```\n"
@@ -445,9 +551,14 @@ class CouplingCase(LintCase):
         return report.lines
 
     def write_guide(self, text, crlf=False):
-        data = text.replace("\n", "\r\n") if crlf else text
-        with open(os.path.join(self.root, "skills", "CLAUDE.md"), "wb") as handle:
-            handle.write(data.encode("utf-8"))
+        """Seite mit der Guard-Vorlage, dazu der Einstieg, der auf sie verweist."""
+        page = self.module.GUARD_TEMPLATE_PAGE
+        name = page.rsplit("/", 1)[1]
+        os.makedirs(os.path.join(self.root, *page.split("/")[:-1]), exist_ok=True)
+        for path, content in ((page, text), ("skills/CLAUDE.md", f"# Einstieg\n\nLies [{name}](docs/{name}).\n")):
+            data = content.replace("\n", "\r\n") if crlf else content
+            with open(os.path.join(self.root, *path.split("/")), "wb") as handle:
+                handle.write(data.encode("utf-8"))
 
 
 BROKEN = "---\nname: dtb:broken\ndescription: [offen\n---\n"
@@ -708,21 +819,21 @@ class BlockTests(CouplingCase):
     def test_author_guide_is_a_carrier(self):
         self.guard("alpha")
         self.guard("beta")
-        blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
+        blocks = self.blocks((self.module.GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"),
                              kinds=("bash",), others=True)
-        self.check(expect(("FEHLER", "skills/CLAUDE.md", "block-fehlt")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.GUARD_TEMPLATE_PAGE, "block-fehlt")), blocks=blocks)
         for crlf in (False, True):
             with self.subTest(crlf=crlf):
                 self.write_guide(GUIDE, crlf)
                 self.check(expect(), blocks=blocks)
         self.write_guide(GUIDE.replace("echo ja", "echo nein"))
-        self.check(expect(("FEHLER", "skills/CLAUDE.md", "block-abweichung")), blocks=blocks)
+        self.check(expect(("FEHLER", self.module.GUARD_TEMPLATE_PAGE, "block-abweichung")), blocks=blocks)
 
     def test_author_guide_describing_structure_checks_is_no_reader(self):
         self.guard("alpha", GUARD + READER)
         self.guard("beta", GUARD + TARGET)
         self.write_guide(GUIDE + READER)
-        blocks = self.blocks((self.module.AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"), kinds=("bash",))
+        blocks = self.blocks((self.module.GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"), kinds=("bash",))
         self.check(expect(), [entry()], blocks)
 
     def test_range_block_runs_from_anchor_to_the_end_of_its_code_block(self):
@@ -756,8 +867,8 @@ class RealTreeTests(unittest.TestCase):
         skills = os.path.join(REPO, "skills")
         names = [name for name in os.listdir(skills) if name.startswith("dtb-")]
         bodies = {name: cls.module.read_skill(os.path.join(skills, name, "SKILL.md"))[1] for name in names}
-        guide = cls.module.read_plain(os.path.join(skills, "CLAUDE.md"))
-        cls.carriers = {**bodies, cls.module.AUTHOR_GUIDE: guide}
+        guide = cls.module.read_plain(os.path.join(REPO, *cls.module.GUARD_TEMPLATE_PAGE.split("/")))
+        cls.carriers = {**bodies, cls.module.GUARD_TEMPLATE_PAGE: guide}
         cls.bodies = {**bodies, **{f"{name}/{part}": text for name in names
                                    for part, text in cls.module.read_parts(os.path.join(skills, name)).items()}}
 

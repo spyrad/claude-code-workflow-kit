@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Mechanischer Lint fuer die Kit-Skills (skills/dtb-*/SKILL.md): Frontmatter und Kopplungen.
 
-Prueft die eindeutigen Regeln aus skills/CLAUDE.md -> "Frontmatter (Pflichtfelder)".
+Prueft die eindeutigen Regeln aus skills/docs/frontmatter.md.
 Einstufung wie dtb:project-health Check 8, ergaenzt um Praefix, Stage, Laenge,
 Werkzeug-Pflicht und Gegenkante als FEHLER. Dazu die Kopplungen zwischen Skills:
 ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLOCKS
-(wortgleiche Bloecke samt Guard-Vorlage in skills/CLAUDE.md). Geprueft werden Existenz und
+(wortgleiche Bloecke samt Guard-Vorlage in skills/docs/parallele-sessions.md). Geprueft werden Existenz und
 Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
 Teil-Dateien (weitere *.md neben SKILL.md, verwiesen als Markdown-Link [name.md](name.md))
 zaehlen fuer die Bash-Pflicht und als Text des Lesers mit; Bloecke und $0-$9 nur in SKILL.md.
+Dazu die Autoren-Anleitung selbst: Groesse des Einstiegs skills/CLAUDE.md, @-Einbindungen darin, Links zwischen Einstieg
+und Seiten unter skills/docs/ (Ziel, Form), verwaiste Seiten und Seiten ohne Einstieg.
 
 Aufruf:  python scripts/lint-skills.py [REPO-ROOT]
          (ohne -I: -I blendet die User-site-packages aus, PyYAML fehlt dann)
@@ -18,7 +20,7 @@ Exit:    0 = kein FEHLER, 1 = mindestens ein FEHLER, 2 = Aufruf-/Umgebungsfehler
 Ausgabe: je Befund eine Zeile "{FEHLER|WARNUNG} {skill}: {regel} — {detail}"
          (das Detail enthaelt selbst kein " — "), danach eine Schlusszeile mit Zaehlern.
 
-Regel-Aenderungen in skills/CLAUDE.md ziehen dieses Skript im selben Zug mit.
+Regel-Aenderungen in skills/docs/frontmatter.md ziehen dieses Skript im selben Zug mit.
 """
 
 import sys
@@ -173,7 +175,13 @@ ANCHORS = (
 # mit Worktree-Guard vergleichen; die feste Liste dient dazu, einen verlorenen Guard zu bemerken.
 Block = collections.namedtuple("Block", "name art referenz traeger weitere_guards")
 BLOCK_KINDS = ("bash", "meldung", "bereich")
-AUTHOR_GUIDE = "skills/CLAUDE.md"
+# Autoren-Anleitung: kurzer Einstieg, den Claude Code bei Arbeit unter skills/ immer laedt, und
+# Seiten, die nur bei Bedarf gelesen werden. Ohne Grenze wuchs der Einstieg unbemerkt auf 91 KB.
+GUIDE_ENTRY = "skills/CLAUDE.md"
+GUIDE_PAGES = "skills/docs"
+GUIDE_MAX_BYTES = 10240
+# Seite mit der Guard-Vorlage
+GUARD_TEMPLATE_PAGE = "skills/docs/parallele-sessions.md"
 GUARD_ANCHOR = "## Worktree-Guard"
 GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
 GUARD_SKILLS = tuple((skill, GUARD_ANCHOR) for skill in (
@@ -184,7 +192,7 @@ WORKTREE_ANCHOR = "**Worktree-Stand (operative Kopie"
 BLOCKS = (
     Block("Guard-Bash", "bash", GUARD_REFERENCE, GUARD_SKILLS + (
         ("dtb:project-dashboard", "### Schritt 1: Worktree-Erkennung"),
-        (AUTHOR_GUIDE, "### Worktree-Guard (kanonische Vorlage)"),
+        (GUARD_TEMPLATE_PAGE, "### Worktree-Guard (kanonische Vorlage)"),
     ), True),
     Block("Guard-Meldung", "meldung", GUARD_REFERENCE, GUARD_SKILLS, True),
     Block("In Worktrees", "bereich", ("dtb:workflow-next", WORKTREE_ANCHOR), (
@@ -213,6 +221,8 @@ INLINE_CODE_RE = re.compile(r"`[^`]*`")
 PART_LINK_RE = re.compile(r"\]\(([\w.-]+\.md)\)")
 # Jedes andere relative .md-Ziel (Anker, ./, Unterordner, Titel); Adressen mit Schema sind keine Teile.
 RELATIVE_MD_RE = re.compile(r"\]\((?![A-Za-z][\w+.-]*:)([^)]*\.md\b[^)]*)\)")
+# Claude Code laedt @pfad.md aus dem Einstieg immer mit, ausser in Code und Backticks
+GUIDE_IMPORT_RE = re.compile(r"(?<!\w)@[^\s()]+\.md\b")
 
 
 class UsageError(Exception):
@@ -270,21 +280,27 @@ def read_plain(path):
 
 
 def read_parts(folder):
-    """Teil-Dateien eines Skills: Dateiname -> Text (jede *.md neben SKILL.md, keine Unterordner)."""
+    """Teil-Dateien eines Skills oder Seiten der Anleitung: Dateiname -> Text (jede *.md im Ordner
+    ausser SKILL.md, keine Unterordner)."""
     return {
         entry: read_plain(os.path.join(folder, entry)) for entry in sorted(os.listdir(folder))
         if entry.endswith(".md") and entry != "SKILL.md" and os.path.isfile(os.path.join(folder, entry))
     }
 
 
+def prose(text):
+    """Text ohne Code-Bloecke und Backticks."""
+    lines = text.split("\n")
+    fenced = fenced_lines(code_blocks(lines))
+    return "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
+
+
 def part_links(text):
     """(Namen, falsche Ziele) der relativen .md-Links ausserhalb von Code-Bloecken und Backticks
     (dort stehen nur Beispiele)."""
-    lines = text.split("\n")
-    fenced = fenced_lines(code_blocks(lines))
-    prose = "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
-    names = set(PART_LINK_RE.findall(prose))
-    return names, set(RELATIVE_MD_RE.findall(prose)) - names
+    text = prose(text)
+    names = set(PART_LINK_RE.findall(text))
+    return names, set(RELATIVE_MD_RE.findall(text)) - names
 
 
 def whole_text(bodies, skill):
@@ -304,7 +320,7 @@ def tool_list(value):
 
 
 def folded(text):
-    """Faltung laut skills/CLAUDE.md: Zeilenumbruch + Einrueckung = ein Leerzeichen."""
+    """Faltung laut skills/docs/frontmatter.md: Zeilenumbruch + Einrueckung = ein Leerzeichen."""
     return re.sub(r"\n[ \t]*", " ", text).strip()
 
 
@@ -316,7 +332,7 @@ def skill_dir_for(name):
 
 
 def body_key(name):
-    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei skills/CLAUDE.md, der Pfad."""
+    """Schluessel im Text-Woerterbuch: Skill-Verzeichnis oder, bei GUARD_TEMPLATE_PAGE, der Pfad."""
     return skill_dir_for(name) or name
 
 
@@ -360,12 +376,13 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
         if pipelines[skill] is not None:
             check_edges(report, skill, pipelines, existing, allowed)
     check_exceptions(report, pipelines, exceptions)
+    check_guide(report, root, GUIDE_MAX_BYTES)
     if anchors:
         check_anchors(report, {**bodies, **parts}, anchors)
     if blocks:
-        guide = read_plain(os.path.join(root, *AUTHOR_GUIDE.split("/")))
-        # eigenes Woerterbuch: der Guide beschreibt Struktur-Checks, ist aber kein Leser
-        carriers = bodies if guide is None else {**bodies, AUTHOR_GUIDE: guide}
+        guide = read_plain(os.path.join(root, *GUARD_TEMPLATE_PAGE.split("/")))
+        # eigenes Woerterbuch: die Seite traegt nur die Guard-Vorlage und ist kein Leser von Ankern
+        carriers = bodies if guide is None else {**bodies, GUARD_TEMPLATE_PAGE: guide}
         check_blocks(report, carriers, blocks)
     return len(dirs), report
 
@@ -391,6 +408,41 @@ def check_parts(report, skill, body, parts):
             report.error(skill, "teil-verwaist", f"von SKILL.md aus fuehrt kein Verweis zu {name} ([{name}]({name}))")
         if text.startswith("---"):
             report.error(skill, "teil-frontmatter", f"{name} beginnt mit ---, Frontmatter gehoert nur in SKILL.md")
+
+
+def check_guide(report, root, limit):
+    """Autoren-Anleitung: Der Einstieg bleibt klein, und jede Seite ist direkt von ihm aus erreichbar."""
+    entry = read_plain(os.path.join(root, *GUIDE_ENTRY.split("/")))
+    folder = os.path.join(root, *GUIDE_PAGES.split("/"))
+    pages = read_parts(folder) if os.path.isdir(folder) else {}
+    sources = [(f"{GUIDE_PAGES}/{name}", text, "") for name, text in pages.items()]
+    if entry is not None:
+        sources.insert(0, (GUIDE_ENTRY, entry, "docs/"))
+        size = len(entry.encode("utf-8"))
+        if size > limit:
+            report.error(GUIDE_ENTRY, "einstieg-groesse",
+                         f"{size} B, erlaubt sind {limit} B (ohne CR): Text auf eine Seite unter {GUIDE_PAGES}/ "
+                         "legen, hier bleiben Regel, Grund und Link")
+        for target in sorted(set(GUIDE_IMPORT_RE.findall(prose(entry)))):
+            report.error(GUIDE_ENTRY, "einstieg-import",
+                         f"{target} laedt die Datei immer mit, erlaubt ist nur ein Link (docs/name.md)")
+    elif pages:
+        report.error(GUIDE_ENTRY, "einstieg-fehlt", f"{len(pages)} Seiten unter {GUIDE_PAGES}/, aber kein Einstieg")
+    linked = set()
+    for source, text, prefix in sources:
+        for target in sorted(set(RELATIVE_MD_RE.findall(prose(text)))):
+            match = re.fullmatch(re.escape(prefix) + r"([\w.-]+\.md)", target)
+            if not match:
+                report.error(source, "seite-form", f"Link ({target}), erlaubt ist hier nur ({prefix}name.md)")
+                continue
+            if match.group(1) not in pages:
+                report.error(source, "seite-fehlt", f"Link auf {target}, die Seite fehlt unter {GUIDE_PAGES}/")
+            if source == GUIDE_ENTRY:
+                linked.add(match.group(1))
+    if entry is not None:
+        for name in sorted(set(pages) - linked):
+            report.error(f"{GUIDE_PAGES}/{name}", "seite-verwaist",
+                         f"{GUIDE_ENTRY} verweist nicht direkt darauf ([{name}](docs/{name}))")
 
 
 def check_skill(report, skill, data, body, whole):
@@ -657,7 +709,7 @@ def first_difference(expected, actual):
 
 
 def check_blocks(report, bodies, blocks):
-    """bodies wie bei check_anchors, dazu skills/CLAUDE.md unter seinem Pfad."""
+    """bodies wie bei check_anchors, dazu GUARD_TEMPLATE_PAGE unter seinem Pfad."""
     for block in blocks:
         if block.art not in BLOCK_KINDS:
             report.error("lint-skills", "block-art",

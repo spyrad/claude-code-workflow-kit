@@ -15,7 +15,7 @@ pipeline:
   stage: development
   after: [dtb:lesson]
   next: null
-  consumes: [project-rules/lessons.md, archive/lessons-ausgemustert.md, workflow.config.yaml, skills/CLAUDE.md, project-rules/*.md, features/*/spec.md, features/*/plan.md]
+  consumes: [project-rules/lessons.md, archive/lessons-ausgemustert.md, workflow.config.yaml, skills/CLAUDE.md, skills/docs/*.md, project-rules/*.md, features/*/spec.md, features/*/plan.md]
   produces: [project-rules/lessons.md, archive/lessons-ausgemustert.md]
 ---
 
@@ -179,8 +179,8 @@ entscheidet nichts: was mit einer Lektion passiert, bestaetigt der Mensch.
 
 Platzhalter fuellen: `{root}` = absoluter Projekt-Root, `{rules}` = `{config.paths.rules}`,
 `{portion}` = die Nummern der Portion, kommagetrennt (`1, 2, 3, …`), `{hebeziele}` = die
-vorhandenen Dateien aus: `{root}/skills/CLAUDE.md` und `{rules}/*.md` ohne `lessons.md` und
-`DERIVED_STATE_RULES.md` (Glob; keine vorhanden → `—`).
+vorhandenen Dateien aus: `{root}/skills/CLAUDE.md`, `{root}/skills/docs/*.md` und `{rules}/*.md` ohne
+`lessons.md` und `DERIVED_STATE_RULES.md` (Glob; keine vorhanden → `—`).
 
 **Nur Nummern, nie Zeilen in den Auftrag:** Der Agent liest `lessons.md` selbst. So sieht er alle
 Lektionen im vollen Wortlaut (genauere Dubletten-Pruefung), und der Auftrag bleibt klein — die
@@ -562,7 +562,7 @@ Darunter, je nur wenn zutreffend, genau eine Zeile:
 - Neuer Umfang `KB ≥ schwelle_kb` (dieselbe Bedingung, mit der `dtb:lesson` warnt):
   `⚠ lessons.md bleibt bei KB ≥ {schwelle_kb} — die Warnung in /dtb:lesson feuert weiter`
 - Lektionen mit `Applies-to: alle` vorhanden (nur Hinweis — gehoben wird nicht hier):
-  `💡 {K} Lektion(en) gelten fuer alle Skills ({Nummern}) — Kandidaten zum Heben nach skills/CLAUDE.md bzw. {rules}/`
+  `💡 {K} Lektion(en) gelten fuer alle Skills ({Nummern}) — Kandidaten zum Heben auf eine Seite unter skills/docs/ (Kit-Repo) bzw. nach {rules}/`
 - Abbruch oder Schreibfehler mitten im Durchgang:
   `Abgebrochen nach Entscheidung {K} von {M} — die {K} getroffenen Entscheidungen sind geschrieben.`
 
