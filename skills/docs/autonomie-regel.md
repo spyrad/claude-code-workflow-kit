@@ -10,9 +10,17 @@ Hand-off-Block statt Report — beides status-neutral nach `DERIVED_STATE_RULES.
 pushen, zentrale Dateien (WORKFLOW_STATUS.md, INBOX.md, BACKLOG.md),
 Status-/Anzeigefelder, Schreibzugriffe ausserhalb des eigenen Worktrees. Committen:
 der Subagenten-Traeger nie; der Pane-Traeger ausschliesslich auf seinem eigenen
-Task-Branch (Traeger-Weiche: `skills/dtb-worker/SKILL.md`). Die Deckelung
-(`worker.max_attempts`/`worker.max_minutes` in `workflow.config.yaml`, Defaults 3/30) ist
-Anweisungs-Ebene — kein harter Timer; der Bericht weist die Laufzeit je Versuch aus.
+Task-Branch (Traeger-Weiche: `skills/dtb-worker/SKILL.md`).
+
+**Was Code durchsetzt und was Anweisung bleibt** (`worker.max_attempts`/`worker.max_minutes` in
+`workflow.config.yaml`, Defaults 3/30):
+
+| Grenze | Pane-Traeger | Subagenten-Traeger |
+|--------|--------------|--------------------|
+| Push, Pull Request, zentrale Dateien, Schreiben ausserhalb des Worktrees | Settings der Session (`rechte.py`), ohne sie kein Start; nicht lueckenlos, die Verbote im Auftrag bleiben | Anweisung im Auftrag |
+| Zeit | Wecker in der Orchestrator-Session, danach entscheidet der Mensch; nie ein Auto-Stopp | Anweisung im Auftrag; der Bericht weist die Laufzeit je Versuch aus |
+| Versuche | Anweisung im Auftrag | Anweisung im Auftrag |
+
 Die Worktree-Grenze der Worker ist die Worker-Instanz der kitweiten
 **Schreibgrenzen-Regel** ([parallele-sessions.md](parallele-sessions.md)) — dort ist sie kanonisch formuliert.
 

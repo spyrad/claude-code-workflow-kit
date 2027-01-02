@@ -34,7 +34,12 @@ Autonomie-Regel von `dtb:worker` verweisen hierher, kein zweiter gepflegter Wort
   statt Subagent; seit 2026-11-12 ueber `hc`/`herdr-app`, die alte `herdr`-CLI ist
   abgeloest) — Worktree-Anlage, Beauftragung und Rueckweg des Hand-off-Blocks laufen dann
   automatisiert; Rueckfrage und Ende meldet die App von selbst, ein Hook oder Takt ist
-  nicht noetig. Der Mensch behaelt Freigabe und Diff-Abnahme. Mechanik, Auftragstext
+  nicht noetig, nur die Zeit misst ein einmaliger Wecker. Der Mensch behaelt Freigabe und
+  Diff-Abnahme. Die Schreibgrenze setzt hier zusaetzlich Claude Code durch: Der Worker startet mit eigenen
+  Settings, die Push, Pull Request, zentrale Dateien, MCP-Dienste und Write/Edit ausserhalb des Worktrees
+  ablehnen. Luecken bleiben, vor allem Umwege ueber die Shell (`sh -c`, eigenes Skript, Schreiben
+  ausserhalb der zentralen Dateien); deshalb stehen die Verbote weiter im Auftrag. Interaktive Tabs aus
+  `dtb:pane-start` und Subagenten haben diese Sperren nicht. Mechanik, Auftragstext, Luecken
   und Gate: `skills/dtb-worker/SKILL.md` → „Traeger-Weiche" / „Pane-Auftrag"
   (die eine Quelle — hier nur der Verweis)
 - **Bekannte Grenze:** Der Guard erkennt nur verlinkte Worktrees. Zwei Sessions im
