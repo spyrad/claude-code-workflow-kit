@@ -275,14 +275,14 @@ Der Change ist ein Pull Request ohne Datenumzug in Zielprojekten. Zurück geht e
 - [x] 1.2 Elf Seiten anlegen — `e803b78`
 - [x] 1.3 Einstieg schreiben — `e803b78`
 - [x] 1.4 Lint auf den neuen Ort der Guard-Vorlage — `e803b78`
-- [x] 2.1 Selbsttests zuerst
-- [x] 2.2 Lint-Regeln
-- [x] 2.3 Beschreibung des Lints nachziehen
-- [x] 2.4 dtb:lesson-curate und dtb:lesson nachziehen
-- [ ] 3.1 Testlauf-Skript
-- [ ] 3.2 Abgleich mit master
-- [ ] 3.3 Läufe und Protokoll
-- [ ] 3.4 Hand-off-Punkte
+- [x] 2.1 Selbsttests zuerst — `eab2d24`
+- [x] 2.2 Lint-Regeln — `eab2d24`
+- [x] 2.3 Beschreibung des Lints nachziehen — `eab2d24`
+- [x] 2.4 dtb:lesson-curate und dtb:lesson nachziehen — `eab2d24`
+- [x] 3.1 Testlauf-Skript
+- [x] 3.2 Abgleich mit master
+- [x] 3.3 Läufe und Protokoll
+- [x] 3.4 Hand-off-Punkte
 
 ---
 
