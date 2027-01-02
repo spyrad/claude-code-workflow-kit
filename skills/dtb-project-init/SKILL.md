@@ -103,7 +103,7 @@ repos:
 
 worker:
   max_attempts: 3   # dtb:worker — Versuche pro Task
-  max_minutes: 30   # dtb:worker — Minuten pro Task (Anweisungs-Ebene)
+  max_minutes: 30   # dtb:worker — Minuten pro Task (Tab-Worker: Wecker, danach fragt er dich; Subagent: nur Anweisung)
 
 parallel:
   default_branch: null  # Worktree-Guard — optional: Branch des Haupt-Checkouts; null = nur Worktree-Check (Verhalten wie ohne Key)

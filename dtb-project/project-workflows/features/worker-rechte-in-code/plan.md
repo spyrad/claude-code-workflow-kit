@@ -352,14 +352,14 @@ Die Erfolgskriterien der Spec sind mit den fertigen Repo-Fassungen belegt.
 - [x] 1.1 Wegwerf-Umgebung und Rechte-Datei — `5c9990f`
 - [x] 1.2 Rechte und Start pruefen — `5c9990f`
 - [x] 1.3 Wecker pruefen — `5c9990f`
-- [x] 2.1 Programm rechte.py
-- [x] 2.2 Selbsttest
-- [x] 2.3 Start-Sequenz und Auftrag
-- [x] 2.4 pane-start abgrenzen
-- [x] 2.5 Sperre in git-pruefung.py (bedingt; entfaellt laut probe.md)
-- [ ] 3.1 Wecker nach dem Start
-- [ ] 3.2 Rueckfrage nach Ablauf
-- [ ] 3.3 Texte nachziehen
+- [x] 2.1 Programm rechte.py — `30cc133`
+- [x] 2.2 Selbsttest — `30cc133`
+- [x] 2.3 Start-Sequenz und Auftrag — `30cc133`
+- [x] 2.4 pane-start abgrenzen — `30cc133`
+- [x] 2.5 Sperre in git-pruefung.py (bedingt; entfaellt laut probe.md) — `30cc133`
+- [x] 3.1 Wecker nach dem Start
+- [x] 3.2 Rueckfrage nach Ablauf
+- [x] 3.3 Texte nachziehen
 - [ ] 4.1 Worker-Lauf im Wegwerf-Repo
 - [ ] 4.2 Zeitablauf
 - [ ] 4.3 Gegenproben

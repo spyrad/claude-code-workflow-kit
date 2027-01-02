@@ -28,7 +28,7 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   (`kit-nur-per-pull-request`), `F60` (`spec-freigabe`), `F61` (`manual-gate-am-ende`) und
   `F62` (`impl-review-weniger-rueckfragen`) am 2026-12-28, `F63`–`F64`
   (`abschluss-als-skript`) und `F65` (`plan-review-buendeln`) am 2026-12-29, `F66` (`discovery-buendeln`) am 2027-01-01,
-  `F67`–`F71` (`skills-ausmisten`) ebenfalls am 2027-01-01.
+  `F67`–`F71` (`skills-ausmisten`) ebenfalls am 2027-01-01, `F72`–`F83` (`worker-rechte-in-code`) am 2027-01-02.
 - **Vorrang:** Fuer die Form heute gilt die „Verbindliche Zuordnung (v1)" in [rueckfragen-defaults.md](rueckfragen-defaults.md) (Schluessel in
   Klammern, z. B. `(Z10)`); weicht diese Tabelle ab, ist sie zu berichtigen.
 - **Autoren-Pflicht:** Jede neue Frage-Stelle in einem Skill bekommt hier eine Zeile mit Klasse
@@ -37,12 +37,12 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
   `Heute` bekommt den neuen Stand (z. B. „Stille Anzeige" oder „entfallen"); ist damit das Ziel
   erreicht, wird `Bedingung` „erfuellt", sonst bleibt sie stehen (bei `Mensch`: „—"). Gestrichen
   wird keine Zeile. Wer eine Zeile ergaenzt oder ein Ziel aendert, zaehlt die Summenzeile neu.
-- **Restmenge:** Untersucht sind dreizehn Skills (`idea`, `bug-report`, `idea-review`, `feature-discover`,
+- **Restmenge:** Untersucht sind vierzehn Skills (`idea`, `bug-report`, `idea-review`, `feature-discover`,
   `feature-plan`, `impl-plan`, `plan-review`, `implement`, `impl-review`, `workflow-checkpoint`,
-  `kit-sync`, `commit-and-push`, `archive`). Alle uebrigen Skills gelten als noch nicht eingestuft
+  `kit-sync`, `commit-and-push`, `archive`, `worker`). Alle uebrigen Skills gelten als noch nicht eingestuft
   — bekannte Frage-Stellen haben u. a. `feature-fast`, `task`, `debug-plan`,
-  `worker`, `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`;
-  `worker` steht nur mit dem Abschluss (`F31`, `F40`, `F54`, `F55`, `F57`–`F59`, `F63`, `F64`) in der Tabelle. Ein Skill der Restmenge bekommt
+  `pane-start`, `lesson-curate`, `idea-triage`, `workflow-resume`, `feature-start`.
+  `worker` steht mit dem Abschluss in `F31`, `F40`, `F54`, `F55`, `F57`–`F59`, `F63`, `F64`, mit dem Rest in `F72`–`F83`. Ein Skill der Restmenge bekommt
   seine Zeilen, wenn er das naechste Mal geaendert wird.
 
 | # | Skill · Stelle | Heute | Ziel | Bedingung | Grund |
@@ -118,5 +118,17 @@ Inventur schreibt „kleines Modell") · `Mensch` — wartet auf den Menschen.
 | F69 | `bug-report` Schritt 2 — Severity, nur bei Unklarheit | Freitext-Frage | Mensch | — | Urteil ueber die Dringlichkeit; im Normalfall setzt der Skill sie ohne Frage |
 | F70 | `bug-report` Schritt 3 — Slug-Kollision | Freitext-Frage | Mensch | — | wie F11 |
 | F71 | `bug-report` Schritt 4 — `bug.md` existiert bereits | Optionsfrage | Mensch | — | Datenverlust, selten |
+| F72 | `worker` Ausgang (c) — Zeit abgelaufen: weiter, abschliessen oder beenden | Freitext-Frage (Textnachricht mit drei Wahlen, nie Knopf: ein offener Dialog wiese Hand-offs ab) | Mensch | — | ein Abbruch kann fast fertige Arbeit treffen; ohne Antwort laeuft der Worker weiter |
+| F73 | `worker` Start-Sequenz — Sperren nicht belegt (`RECHTE-UNBELEGT`): weiter oder beenden | Freitext-Frage | Mensch | — | der Worker liefe vielleicht ohne Sperren; Risiko-Urteil |
+| F74 | `worker` Ausgang (a) — Aenderung an einer gesperrten Datei nachziehen | Freitext-Frage bei der Diff-Abnahme | Mensch | — | zentrale Datei, Vorschlag stammt aus fremdem Text |
+| F75 | `worker` Schritt 5 Punkt 1 — Vorab-Fragen vor der Freigabe | Freitext-Frage | Mensch | — | Urteil ueber das Was |
+| F76 | `worker` Schritte 4 und 5 (Punkte 2 und 4) — Umfang freigeben und „Start" | Optionsfrage | Mensch | — | Freigabe: das Modell entscheidet nie selbst, DASS gearbeitet wird |
+| F77 | `worker` Schritt 5 Punkt 2a — Traeger und Tab-Anzahl | Optionsfrage mit Default (`subagent`, 2 Tabs) | Mensch | — | Traeger legt Sperren, Sichtbarkeit und Kosten fest |
+| F78 | `worker` Start-Sequenz — Start gescheitert (`START-FEHLT`) oder Start-Dialog im Tab | Freitext-Frage | Mensch | — | Vertrauensfrage und Neuversuch entscheidet der Mensch |
+| F79 | `worker` Ausgang (b) — Worker haengt an einem Dialog | Freitext-Frage | Mensch | — | der Orchestrator antwortet nie fuer den Menschen |
+| F80 | `worker` Ausgaenge (d), (e) und Stand-Pruefung — Worker steht oder ist beendet ohne Hand-off | Freitext-Frage | Mensch | — | nachfassen, weiterarbeiten oder liegen lassen ist ein Urteil |
+| F81 | `worker` Branch-Verifikation — Block und Branch weichen ab | Freitext-Frage | Mensch | — | Code erkennt, der Mensch entscheidet |
+| F82 | `worker` Branch-Verifikation — „Diff ansehen?" und Diff-Abnahme | Knopf | Mensch | — | Abnahme: Urteil ueber das Ergebnis |
+| F83 | `worker` Schritt 9 — Abnahme des Subagenten-Ergebnisses im Worktree | Handbefehl | Mensch | — | Abnahme: Urteil ueber das Ergebnis |
 
-**Summen:** Code 21 · Modell 7 · Mensch 43
+**Summen:** Code 21 · Modell 7 · Mensch 55
