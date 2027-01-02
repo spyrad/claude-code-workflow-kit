@@ -279,10 +279,10 @@ Der Change ist ein Pull Request ohne Datenumzug in Zielprojekten. Zurück geht e
 - [x] 2.2 Lint-Regeln — `eab2d24`
 - [x] 2.3 Beschreibung des Lints nachziehen — `eab2d24`
 - [x] 2.4 dtb:lesson-curate und dtb:lesson nachziehen — `eab2d24`
-- [x] 3.1 Testlauf-Skript
-- [x] 3.2 Abgleich mit master
-- [x] 3.3 Läufe und Protokoll
-- [x] 3.4 Hand-off-Punkte
+- [x] 3.1 Testlauf-Skript — `3f527b0`
+- [x] 3.2 Abgleich mit master — `3f527b0`
+- [x] 3.3 Läufe und Protokoll — `3f527b0`
+- [x] 3.4 Hand-off-Punkte — `3f527b0`
 
 ---
 
@@ -297,3 +297,10 @@ Erkenntnisse/Abweichungen gehoeren in den Session-Log (`/dtb:workflow-checkpoint
 ---
 
 **Erstellt mit:** `/dtb:impl-plan`
+
+## Abnahme
+
+- Datum: 2027-01-02
+- Stand: `08ca105`
+- Beleg: am Sammel-Gate bestaetigt
+- Geprueft: 1 manuelle Pruefungen, davon 0 nicht ausfuehrbar
