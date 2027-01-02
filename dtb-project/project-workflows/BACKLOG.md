@@ -1,6 +1,6 @@
 # Feature Backlog
 
-**Letzte Aktualisierung:** 2027-01-02 (#230 abgenommen)
+**Letzte Aktualisierung:** 2027-01-02 (#230 archiviert)
 
 > Die **Status-Spalte ist eine abgeleitete Anzeige** (Quelle: Artefakte + `## Progress`-Checkboxen,
 > Regeln: `project-rules/DERIVED_STATE_RULES.md`). Sie wird von `dtb:workflow-checkpoint`
@@ -12,7 +12,6 @@
 
 | # | Feature | Status | Prio | Datei | Ziel |
 |---|---------|--------|------|-------|------|
-| 230 | worker-rechte-in-code | Abgenommen | Mittel | features/worker-rechte-in-code/spec.md | Ein autonomer Worker im Tab startet mit eigenen Sperren, und nach Ablauf der Zeit entscheidet der Mensch |
 
 ---
 

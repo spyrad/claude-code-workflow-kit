@@ -182,3 +182,5 @@
 | 2027-01-02 | Feature | grosse-skills-aufteilen | features/grosse-skills-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 1 manuelle Prüfung; 30 von 32 Automated-Kriterien grün, zwei akzeptiert; 10 Review-Findings behoben) |
 | 2027-01-02 | Idee | #234 "`skills/CLAUDE.md` als kurzer Einstieg mit Links auf Prinzipienseiten" | INBOX.md | Ausgearbeitet → archive/skills-claude-md-aufteilen/ |
 | 2027-01-02 | Feature | skills-claude-md-aufteilen | features/skills-claude-md-aufteilen/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 16 von 16 Automated-Kriterien grün, 1 manuelle Prüfung; 10 Review-Findings behoben) |
+| 2027-01-02 | Idee | #230 "Worker-Rechte und Zeitbudget im Startbefehl erzwingen statt im Auftragstext" | INBOX.md | Ausgearbeitet → archive/worker-rechte-in-code/ |
+| 2027-01-02 | Feature | worker-rechte-in-code | features/worker-rechte-in-code/ | Abgenommen 2027-01-02 (Beleg: am Sammel-Gate bestätigt, 17 von 17 Automated-Kriterien grün, 1 manuelle Prüfung; 10 Review-Findings behoben, die Fixes nicht im echten Tab gelaufen) |
