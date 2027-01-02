@@ -41,7 +41,10 @@ entry needs the matching `after` entry in the target skill and vice versa; a del
 edge goes into `EDGE_EXCEPTIONS` in the script, with a reason. **Part files** (`*.md` next to
 `SKILL.md`): a link without file, a relative `.md` link in any other form than `(name.md)`, a file that no links
 lead to from `SKILL.md`, and frontmatter in a part are errors; the
-`Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). Whoever changes a rule in this
+`Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). **Author guide**
+(`skills/CLAUDE.md` and the pages in `skills/docs/`): an entry above its size limit (`GUIDE_MAX_BYTES`, counted without
+CR), a link to a missing page, a relative `.md` link in any other form than `(docs/name.md)` in the entry or `(name.md)`
+on a page, a page the entry does not link directly, and pages without the entry are errors. Whoever changes a rule in this
 section changes the script and its self-test (`scripts/tests/`) in the same change.
 
 **Couplings between skills:** the same script keeps two registers. `ANCHORS` lists every text a skill

@@ -271,14 +271,14 @@ Der Change ist ein Pull Request ohne Datenumzug in Zielprojekten. Zurück geht e
 > Abhaken gemaess Flip-Bedingung §2 (kein Automated-Kriterium der Phase verletzt); SHA-Nachtrag beim
 > Phasen-Ende-Commit — geflippte Zeile ohne SHA ist mid-phase gueltig (§2 Regel 4).
 
-- [x] 1.1 Vergleichs-Skript
-- [x] 1.2 Elf Seiten anlegen
-- [x] 1.3 Einstieg schreiben
-- [x] 1.4 Lint auf den neuen Ort der Guard-Vorlage
-- [ ] 2.1 Selbsttests zuerst
-- [ ] 2.2 Lint-Regeln
-- [ ] 2.3 Beschreibung des Lints nachziehen
-- [ ] 2.4 dtb:lesson-curate und dtb:lesson nachziehen
+- [x] 1.1 Vergleichs-Skript — `e803b78`
+- [x] 1.2 Elf Seiten anlegen — `e803b78`
+- [x] 1.3 Einstieg schreiben — `e803b78`
+- [x] 1.4 Lint auf den neuen Ort der Guard-Vorlage — `e803b78`
+- [x] 2.1 Selbsttests zuerst
+- [x] 2.2 Lint-Regeln
+- [x] 2.3 Beschreibung des Lints nachziehen
+- [x] 2.4 dtb:lesson-curate und dtb:lesson nachziehen
 - [ ] 3.1 Testlauf-Skript
 - [ ] 3.2 Abgleich mit master
 - [ ] 3.3 Läufe und Protokoll

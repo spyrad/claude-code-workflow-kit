@@ -92,3 +92,14 @@ ALT: **Schreibgrenzen-Regel** (naechste Sektion) — dort ist sie kanonisch form
 NEU: **Schreibgrenzen-Regel** (`parallele-sessions.md`) — dort ist sie kanonisch formuliert.
 GRUND: der Abschnitt liegt jetzt auf einer anderen Seite
 ```
+
+## Neue Lint-Regeln im Absatz „Machine check" (Phase 2)
+
+Alte Zeile 46, aufgeteilt; dazwischen steht neuer Text
+
+```
+ALT: `Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). Whoever changes a rule in this
+NEU: `Bash` rule reads `SKILL.md` and parts together, `$0`–`$9` only `SKILL.md` (see „Skill aufteilen"). **Author guide**
+NEU: on a page, a page the entry does not link directly, and pages without the entry are errors. Whoever changes a rule in this
+GRUND: die fünf neuen Lint-Regeln sind im selben Absatz beschrieben
+```

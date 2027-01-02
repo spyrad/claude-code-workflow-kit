@@ -214,8 +214,10 @@ Quelle `skills/dtb-*/SKILL.md` und deckt ab: Pflichtfelder, `name` = Verzeichnis
 `Use when:`-Praefix, Listenform von `after`/`next`, Kanten-Ziel, Gegenkante (mit Ausnahmeliste
 im Skript), Stage im Wertebereich, Beschreibungslaenge, `Bash`-Pflicht bei Shell-Block oder
 Worktree-Guard, das Anker-Register (`ANCHORS`: Textstellen, die ein Skill zur Laufzeit in einem anderen
-sucht), wortgleiche Bloecke (`BLOCKS`: Worktree-Guard, „In Worktrees") und Teil-Dateien neben
-`SKILL.md` (Verweis ohne Datei, Datei ohne Verweis, Frontmatter in einer Teil-Datei). Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
+sucht), wortgleiche Bloecke (`BLOCKS`: Worktree-Guard, „In Worktrees"), Teil-Dateien neben
+`SKILL.md` (Verweis ohne Datei, Datei ohne Verweis, Frontmatter in einer Teil-Datei) und die Autoren-Anleitung
+(`skills/CLAUDE.md` zu gross oder fehlend, Link auf eine fehlende Seite unter `skills/docs/`, falsche Link-Form,
+Seite ohne Link aus `skills/CLAUDE.md`). Die Modell-Sicht unten prueft dann nur noch, was das Skript nicht abdeckt:
 verwaiste `consumes`, zirkulaere `next`-Ketten und `Write` im Body ohne `allowed-tools`-Eintrag —
 und zwar ueber dieselbe Quelle `skills/dtb-*/SKILL.md` (im Kit-Repo gibt es kein `.claude/skills/`).
 Endet das Skript mit Exit 2 (Aufruf-/Umgebungsfehler, z.B. PyYAML fehlt) → seine Meldung als

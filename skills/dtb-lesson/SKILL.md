@@ -226,7 +226,7 @@ Ist `Applies-to` = `alle` **und** beschreibt die `Rule` eine dauerhafte Autoring
 (keinen Einzelfall), zusaetzlich diesen Hinweis ausgeben (**nicht** blocken, keine Rueckfrage):
 ```
 Hinweis: Applies-to = "alle" — dauerhafte Konvention? Dann die Regel zusaetzlich in eine
-versionierte Regel-Datei heben (Kit-Repo: skills/CLAUDE.md; Projekt: {config.paths.rules}/<BEREICH>.md).
+versionierte Regel-Datei heben (Kit-Repo: passende Seite unter skills/docs/; Projekt: {config.paths.rules}/<BEREICH>.md).
 lessons.md kann per .gitignore lokal sein und reist dann nicht ueber Klone/Arbeitsorte mit.
 ```
 Grund (Praxisfall 2026-07-29): der Lektionen-Prior lief auf **0 Treffer**, obwohl eine passende

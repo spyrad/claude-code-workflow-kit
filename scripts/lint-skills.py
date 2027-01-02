@@ -9,6 +9,8 @@ ANCHORS (Textstellen, die ein Skill zur Laufzeit in einem anderen sucht) und BLO
 Gleichheit, nicht ob der Text unter einem Anker inhaltlich noch zum Leser passt.
 Teil-Dateien (weitere *.md neben SKILL.md, verwiesen als Markdown-Link [name.md](name.md))
 zaehlen fuer die Bash-Pflicht und als Text des Lesers mit; Bloecke und $0-$9 nur in SKILL.md.
+Dazu die Autoren-Anleitung selbst: Groesse des Einstiegs skills/CLAUDE.md, Links zwischen Einstieg
+und Seiten unter skills/docs/ (Ziel, Form), verwaiste Seiten und Seiten ohne Einstieg.
 
 Aufruf:  python scripts/lint-skills.py [REPO-ROOT]
          (ohne -I: -I blendet die User-site-packages aus, PyYAML fehlt dann)
@@ -173,7 +175,12 @@ ANCHORS = (
 # mit Worktree-Guard vergleichen; die feste Liste dient dazu, einen verlorenen Guard zu bemerken.
 Block = collections.namedtuple("Block", "name art referenz traeger weitere_guards")
 BLOCK_KINDS = ("bash", "meldung", "bereich")
-# Seite der Autoren-Anleitung mit der Guard-Vorlage
+# Autoren-Anleitung: kurzer Einstieg, den Claude Code bei Arbeit unter skills/ immer laedt, und
+# Seiten, die nur bei Bedarf gelesen werden. Ohne Grenze wuchs der Einstieg unbemerkt auf 91 KB.
+GUIDE_ENTRY = "skills/CLAUDE.md"
+GUIDE_PAGES = "skills/docs"
+GUIDE_MAX_BYTES = 10240
+# Seite mit der Guard-Vorlage
 AUTHOR_GUIDE = "skills/docs/parallele-sessions.md"
 GUARD_ANCHOR = "## Worktree-Guard"
 GUARD_REFERENCE = ("dtb:idea", GUARD_ANCHOR)
@@ -278,14 +285,19 @@ def read_parts(folder):
     }
 
 
+def prose(text):
+    """Text ohne Code-Bloecke und Backticks."""
+    lines = text.split("\n")
+    fenced = fenced_lines(code_blocks(lines))
+    return "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
+
+
 def part_links(text):
     """(Namen, falsche Ziele) der relativen .md-Links ausserhalb von Code-Bloecken und Backticks
     (dort stehen nur Beispiele)."""
-    lines = text.split("\n")
-    fenced = fenced_lines(code_blocks(lines))
-    prose = "\n".join(INLINE_CODE_RE.sub("", line) for index, line in enumerate(lines) if index not in fenced)
-    names = set(PART_LINK_RE.findall(prose))
-    return names, set(RELATIVE_MD_RE.findall(prose)) - names
+    text = prose(text)
+    names = set(PART_LINK_RE.findall(text))
+    return names, set(RELATIVE_MD_RE.findall(text)) - names
 
 
 def whole_text(bodies, skill):
@@ -361,6 +373,7 @@ def lint(root, exceptions=EDGE_EXCEPTIONS, anchors=ANCHORS, blocks=BLOCKS):
         if pipelines[skill] is not None:
             check_edges(report, skill, pipelines, existing, allowed)
     check_exceptions(report, pipelines, exceptions)
+    check_guide(report, root, GUIDE_MAX_BYTES)
     if anchors:
         check_anchors(report, {**bodies, **parts}, anchors)
     if blocks:
@@ -392,6 +405,39 @@ def check_parts(report, skill, body, parts):
             report.error(skill, "teil-verwaist", f"von SKILL.md aus fuehrt kein Verweis zu {name} ([{name}]({name}))")
         if text.startswith("---"):
             report.error(skill, "teil-frontmatter", f"{name} beginnt mit ---, Frontmatter gehoert nur in SKILL.md")
+
+
+def check_guide(report, root, limit):
+    """Autoren-Anleitung: Der Einstieg bleibt klein, und jede Seite ist direkt von ihm aus erreichbar."""
+    entry = read_plain(os.path.join(root, *GUIDE_ENTRY.split("/")))
+    folder = os.path.join(root, *GUIDE_PAGES.split("/"))
+    pages = {name: read_plain(os.path.join(folder, name)) for name in
+             (sorted(os.listdir(folder)) if os.path.isdir(folder) else ()) if name.endswith(".md")}
+    sources = [(f"{GUIDE_PAGES}/{name}", text, "") for name, text in pages.items()]
+    if entry is not None:
+        sources.insert(0, (GUIDE_ENTRY, entry, "docs/"))
+        size = len(entry.encode("utf-8"))
+        if size > limit:
+            report.error(GUIDE_ENTRY, "einstieg-groesse",
+                         f"{size} B, erlaubt sind {limit} B (ohne CR): Text auf eine Seite unter {GUIDE_PAGES}/ "
+                         "legen, hier bleiben Regel, Grund und Link")
+    elif pages:
+        report.error(GUIDE_ENTRY, "einstieg-fehlt", f"{len(pages)} Seiten unter {GUIDE_PAGES}/, aber kein Einstieg")
+    linked = set()
+    for source, text, prefix in sources:
+        for target in sorted(set(RELATIVE_MD_RE.findall(prose(text)))):
+            match = re.fullmatch(re.escape(prefix) + r"([\w.-]+\.md)", target)
+            if not match:
+                report.error(source, "seite-form", f"Link ({target}), erlaubt ist hier nur ({prefix}name.md)")
+                continue
+            if match.group(1) not in pages:
+                report.error(source, "seite-fehlt", f"Link auf {target}, die Seite fehlt unter {GUIDE_PAGES}/")
+            if source == GUIDE_ENTRY:
+                linked.add(match.group(1))
+    if entry is not None:
+        for name in sorted(set(pages) - linked):
+            report.error(f"{GUIDE_PAGES}/{name}", "seite-verwaist",
+                         f"{GUIDE_ENTRY} verweist nicht direkt darauf ([{name}](docs/{name}))")
 
 
 def check_skill(report, skill, data, body, whole):
